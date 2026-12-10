@@ -201,10 +201,6 @@
 
   const bookTenTitle='Jump and Go';
   const bookTenRooms=['jump','coming','ducks','puppies','elephants'];
-  const jumpCover='./game-book-art/v375/jump-and-move/cover.webp';
-  const duckCover='./duck-pond-art/cover.webp';
-  const puppyCover='./puppy-parade-art/cover.webp';
-  const elephantCover='./elephant-trail-art/cover.webp';
   function activityForAge(id){
     if(!bookTenRooms.includes(id))return id;
     if(state.age===5)return 'jump';
@@ -1275,40 +1271,27 @@
   }
   function preview(id){
     const covers={
-      bubbles:'bubble-garden.jpg',slide:'peek-a-boo-friends.jpg',brush:'little-art-studio.jpg',
-      abacus:'counting-adventures.jpg',drag:'shape-picnic.jpg',puzzle:'picture-puzzle.jpg',
-      glossy:'glossy-blocks.jpg',machines:'kids-assemble-exploring.png'
+      bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
+      abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
+      glossy:'v210/glossy-blocks.jpg',machines:'v217/kids-assemble-exploring.png',
+      neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp'
     };
     const file=covers[id];
-    return file?'<image href="./game-book-art/'+(id==='machines'?'v217/':'v210/')+file+'" x="0" y="0" width="220" height="180" preserveAspectRatio="xMidYMid meet"/>':'';
+    return file?'<image href="./game-book-art/'+file+'" x="0" y="0" width="220" height="180" preserveAspectRatio="xMidYMid meet"/>':'';
   }
   function bookCard(id,activity){
-    const featured=id==='jump'||id==='neuro';
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
-    const description=id==='neuro'?'Left and right brain work':activity.caption;
-    const covers=id==='jump'?[duckCover,puppyCover,elephantCover,jumpCover]:['./game-book-art/v346/neuro-gym/cover.webp'];
-    const art=featured
-      ? `<strong class="book-cover-title">${title}</strong><span class="book-cover-art" aria-hidden="true">${covers.map(src=>`<img src="${src}" alt="">`).join('')}</span>`
-      : `<svg class="card-art" viewBox="0 0 220 180" role="img" aria-label="${title}"><title>${title}</title>${preview(id)}</svg>`;
-    const caption=id==='jump'?'<span class="book-cover-game"></span><span class="book-cover-description"></span>':description;
-    return `<button class="activity-card${featured?' featured-book':''}" type="button" data-activity="${id}" aria-label="${title}: ${description}"><span class="card-arrow" aria-hidden="true">↗</span>${art}<small>${caption}</small></button>`;
+    const description=id==='jump'?'Help to Get Food':id==='neuro'?'Left and right brain work':activity.caption;
+    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${description}"><span class="card-arrow" aria-hidden="true">↗</span><svg class="card-art" viewBox="0 0 220 180" role="img" aria-label="${title}"><title>${title}</title>${preview(id)}</svg><small>${description}</small></button>`;
   }
   $('activity-grid').innerHTML=Object.entries(activities).filter(([id])=>id==='jump'||!bookTenRooms.includes(id)).map(([id,activity])=>bookCard(id,activity)).join('');
   const cardGrid=$('activity-grid');
-  const jumpBookCard=cardGrid.querySelector('[data-activity="jump"]');
-  const jumpBookGame=jumpBookCard.querySelector('.book-cover-game');
-  const jumpBookDescription=jumpBookCard.querySelector('.book-cover-description');
   let chooserPage=0;
   const extraBooks=['glossy','machines','neuro',...bookTenRooms];
   const welcomeRow=app.querySelector('#home-view .welcome');
   welcomeRow.append($('first-games'),$('more-games'));
   function setChooserPage(page){
     chooserPage=page===1?1:0;
-    const bookRoom=activityForAge('jump');
-    const book=activities[bookRoom];
-    jumpBookGame.textContent=book.title;
-    jumpBookDescription.textContent=book.title===book.caption?'':book.caption;
-    jumpBookCard.setAttribute('aria-label',[bookTenTitle,book.title,jumpBookDescription.textContent].filter(Boolean).join('. '));
     let visibleCount=0;
     for(const card of cardGrid.querySelectorAll('[data-activity]')){
       const id=card.dataset.activity;
