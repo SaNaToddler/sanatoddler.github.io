@@ -123,14 +123,58 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 #frame.portrait-welcome .footer-actions{justify-content:center}#frame.portrait-welcome .footer-actions #about{flex:0 1 270px;width:100%;min-height:48px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .age-picker{max-width:600px;margin:0 0 14px;padding:10px 13px;border:1.5px solid #fff2b6;border-radius:17px;background:#fff7e9;color:#243f36;text-align:center}.age-picker p{margin:0 0 7px;font-size:13px;font-weight:900;line-height:1.3}.age-choices{display:flex;justify-content:center;gap:8px}.age-choices .age-chip{display:flex;align-items:center;justify-content:center;flex:1;max-width:100px;min-height:44px;border:2px solid #b9cdbd;border-radius:12px;background:#d9efdb;color:#173e35;font-size:20px;font-weight:900}.age-choices .age-chip:nth-child(2){background:#ffe17a}.age-choices .age-chip:nth-child(3){background:#c9e8f3}.age-choices .age-chip:nth-child(4){background:#ffc2a8}.age-choices .age-chip[aria-pressed="true"]{border-color:#246653;box-shadow:inset 0 0 0 1px #246653}.age-choices small{font-size:11px;margin-left:3px}.compact .age-picker{padding:6px 9px;margin-bottom:10px}.compact .age-picker p{font-size:11px;margin-bottom:4px}.compact .age-choices .age-chip{min-height:38px;font-size:18px}#frame.portrait-welcome .age-picker{margin:0 auto 12px;padding:8px 10px}#frame.portrait-welcome .mascot-space{height:clamp(115px,calc(var(--h) * .20),175px);max-height:175px}#frame.portrait-welcome.short-welcome .mascot-space{height:100px;max-height:100px}
-/* Fit the whole opening once; touch gestures must not resize or pan it. */
-#frame{transform:translate(-50%,-50%) scale(var(--welcome-scale,1));overflow:hidden!important}
 
 /* v1.04: smaller SeSe portrait, separated from SaNa's yellow mascot circle. */
 .mascot-space .sese-welcome{position:absolute;z-index:2;left:-5%;right:auto;bottom:0;width:27%;max-height:58%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 5px 5px #3b214a55)}
 .mascot-space .mascot-art{transform:translateX(7%)}
 #frame.portrait-welcome .mascot-space .sese-welcome{left:-3%;right:auto;bottom:0;width:29%;max-height:58%}
 #frame.portrait-welcome .mascot-space .mascot-art{transform:translateX(9%)}
+
+/* The welcome collection follows the bookshelf order across both rows. */
+.welcome-books{margin:0;padding:3px 3px 7px;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:#ffe17a #4d367a;scrollbar-width:thin;list-style:none}
+.welcome-books li{--cover-x:0%;display:flex;flex-direction:column;scroll-snap-align:start;overflow:hidden;border:1px solid #fff5e4;border-radius:12px;background:#fff6e7;color:#2e2350;text-align:center}
+.welcome-books .book-name{flex:1;display:grid;place-items:center;min-height:2.5em;padding:3px 4px;font-size:16px;line-height:1.1;font-weight:900}
+.welcome-books .book-art{display:block;aspect-ratio:3/2;background-image:url('./game-book-art/welcome-book-collection-v455.webp');background-size:500% 300%;background-position:var(--cover-x) 12.5%}
+.welcome-books li:nth-child(even) .book-art{background-position-y:87.5%}
+.welcome-books li:nth-child(n+3){--cover-x:25%}
+.welcome-books li:nth-child(n+5){--cover-x:50%}
+.welcome-books li:nth-child(n+7){--cover-x:75%}
+.welcome-books li:nth-child(n+9){--cover-x:100%}
+.welcome-books:focus-visible{outline:3px solid #ffe17a;outline-offset:2px}
+.copy{display:grid;gap:10px;justify-items:stretch}
+.copy .age-picker,.copy .parent-note,.copy .actions{width:100%;max-width:none;margin:0}
+.copy .age-picker{display:flex;align-items:center;justify-content:center;gap:12px;padding:5px 8px}
+.copy .age-picker p{margin:0;font-size:16px;white-space:nowrap}
+.copy .age-choices{flex:1;min-width:0}
+.copy .age-choices .age-chip{min-height:40px}
+.copy .parent-note{padding:10px 15px}
+#frame.portrait-welcome .copy{gap:10px}
+#frame.portrait-welcome .hero{max-width:680px}
+#frame.portrait-welcome .mascot-space{height:104px;min-height:0;max-height:104px}
+#frame.portrait-welcome .copy .age-picker{gap:6px}
+#frame.portrait-welcome .copy .age-choices{gap:4px}
+#frame.portrait-welcome .copy .age-chip{font-size:18px;padding-inline:3px}
+#frame.portrait-welcome .copy .age-choices small{display:none}
+.compact .copy{gap:8px}
+.compact .welcome-books{gap:4px}
+.compact .welcome-books .book-art{aspect-ratio:2;background-size:500% 400%;background-position-y:16.667%}
+.compact .welcome-books li:nth-child(even) .book-art{background-position-y:83.333%}
+@media(max-width:540px) and (orientation:portrait){
+  .welcome-books{grid-template-rows:auto;grid-auto-columns:minmax(124px,1fr)}
+  .welcome-books .book-art{aspect-ratio:1.8;background-size:500% 360%;background-position-y:15.385%}
+  .welcome-books li:nth-child(even) .book-art{background-position-y:84.615%}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #frame .hero{align-items:start}
+  #frame .mascot-space{align-self:start;height:clamp(175px,49vh,250px)}
+  #frame .mascot-art{max-height:100%}
+  #frame .copy{grid-template-areas:"title" "age" "actions" "books" "health"}
+  #welcome-title{grid-area:title}
+  .copy .age-picker{grid-area:age}
+  .copy .actions{grid-area:actions}
+  .welcome-books{grid-area:books}
+  .copy .parent-note{grid-area:health}
+}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
@@ -140,7 +184,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v454-offline-instructions">
+<meta name="sana-release" content="sana-toddler-public-v455-welcome-book-gallery">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="screen-export.css?v404">
 </head>
@@ -169,8 +213,19 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     </div>
     <div class="copy">
       <h1 id="welcome-title"><span>SaNa</span> Little Hands</h1>
-      <p class="tagline">Count, tap, drag, slide and paint.<br>Little fingers, happy discoveries.</p>
-      <section class="age-picker" aria-label="Parent starting age"><p>Choose a starting age, then tap to play.<br>Jump and Go (Book 10 under More games) opens Follow Mother Duck at Age 2, Puppy Parade at Age 3, Elephant Splash Trail at Age 4, and Jump and Move at Age 5.</p><div class="age-choices"><button class="age-chip" type="button" data-age="2" aria-label="Age 2" aria-pressed="false">2<small>years</small></button><button class="age-chip" type="button" data-age="3" aria-label="Age 3" aria-pressed="false">3<small>years</small></button><button class="age-chip" type="button" data-age="4" aria-label="Age 4" aria-pressed="false">4<small>years</small></button><button class="age-chip" type="button" data-age="5" aria-label="Age 5" aria-pressed="false">5<small>years</small></button></div></section>
+      <ul class="welcome-books" aria-label="Game books" tabindex="0">
+        <li><span class="book-name">Shape Picnic</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Little Art Studio</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Bubble Garden</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Counting Adventures</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Peek-a-boo Friends</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Picture Puzzle</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Glossy Blocks</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Kids Assemble Exploring</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Neuro Gym</span><span class="book-art" aria-hidden="true"></span></li>
+        <li><span class="book-name">Jump and Go</span><span class="book-art" aria-hidden="true"></span></li>
+      </ul>
+      <section class="age-picker" aria-label="Parent starting age"><p>Starting age</p><div class="age-choices"><button class="age-chip" type="button" data-age="2" aria-label="Age 2" aria-pressed="false">2<small>years</small></button><button class="age-chip" type="button" data-age="3" aria-label="Age 3" aria-pressed="false">3<small>years</small></button><button class="age-chip" type="button" data-age="4" aria-label="Age 4" aria-pressed="false">4<small>years</small></button><button class="age-chip" type="button" data-age="5" aria-label="Age 5" aria-pressed="false">5<small>years</small></button></div></section>
       <aside class="parent-note" aria-label="Before you play, health first"><strong>🛡️ Before you play — health first</strong><ol><li>Keep <b>brightness low</b>. Use Night Mode after dark.</li><li><b>Take short breaks</b> often.</li><li><b>Play with a parent or guardian</b> nearby.</li></ol></aside>
       <div class="actions">
         <a class="play-button" id="play" href="play.html?v160"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12L5 21Z"/></svg>Tap to play</a>
@@ -211,12 +266,6 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     frame.style.paddingLeft='';frame.style.paddingRight='';
     frame.style.left=((viewport?.offsetLeft||0)+width/2)+'px';frame.style.top=((viewport?.offsetTop||0)+height/2)+'px';
     frame.classList.toggle('compact',h<580);frame.classList.toggle('small',w<730||h<350);
-    let scale=1;frame.style.setProperty('--welcome-scale','1');
-    // Short screens use a single fitted composition, without scrolling to Play.
-    for(let pass=0;pass<4;pass++){
-      const overflow=frame.scrollHeight/frame.clientHeight;if(overflow<=1.002)break;
-      scale/=overflow;frame.style.setProperty('--w',w/scale+'px');frame.style.setProperty('--h',h/scale+'px');frame.style.setProperty('--welcome-scale',String(scale));
-    }
   }
   fit();window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.addEventListener('pageshow',event=>{if(event.persisted){fit();}});window.addEventListener('orientationchange',fit);
   const shade=document.getElementById('dialog-shade'),panel=document.getElementById('dialog-panel');
