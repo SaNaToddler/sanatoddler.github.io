@@ -171,6 +171,14 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   #frame .bottomline p{font-size:12px}
   #frame .bottomline .about-button{min-height:36px;font-size:13px}
 }
+/* Match the supporting labels while keeping the two primary actions prominent. */
+#frame{--welcome-label-size:16px}
+#frame :is(.family,.preview-tag,#update-app,.offline-tip,.parent-note,.parent-note strong,.bottomline p,#about,.screen-export-trigger){
+  font-family:inherit;
+  font-size:var(--welcome-label-size)!important;
+  line-height:1.25;
+}
+#frame .parent-note ol{line-height:1.35}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
@@ -180,7 +188,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v456-fit-welcome">
+<meta name="sana-release" content="sana-toddler-public-v457-welcome-type">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="screen-export.css?v404">
 </head>
