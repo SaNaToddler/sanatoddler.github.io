@@ -1,0 +1,675 @@
+/* Shared control sizing. Game targets, Store art and welcome cards are excluded. */
+#app{--control-height:30px;--control-gap:4px}
+#app :is(.topbar,.companion-bar,.play-navigation){gap:var(--control-gap);padding:3px 5px}
+#app>.topbar{min-height:36px}
+#app :is(.topbar,.companion-bar,.play-navigation) :is(button,summary),
+#app #play-options button,
+#app #robot-machines-room :is(.robot-heading,.robot-pages,.robot-view-tools,.robot-actions) :is(button,select),
+#app #glossy-room :is(.glossy-build-heading,.glossy-shelf-heading,.glossy-store-pager,.glossy-actions)>button,
+#app #glossy-room :is(#glossy-category-toggle,.glossy-palette>summary),
+#app .glossy-quick-actions button{
+ box-sizing:border-box;flex:0 0 auto!important;width:max-content!important;min-width:0!important;
+ height:var(--control-height)!important;min-height:var(--control-height)!important;max-height:none!important;
+ padding:3px 6px!important;gap:3px;font-size:13px;line-height:1.15;white-space:nowrap
+}
+/* Nested menu options keep their own grid widths and wrapping. */
+#app #glossy-room .glossy-category-menu button{width:auto!important;white-space:normal}
+#app :is(.topbar,.companion-bar,.play-navigation) :is(button,summary) svg{width:20px;height:20px;flex:none}
+#app :is(.topbar,.play-navigation) .icon-button{width:30px!important;min-width:30px!important;padding:3px!important}
+
+#app #play-settings{position:static}
+#app #play-settings>summary{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-width:70px!important;height:max(36px,var(--control-height))!important;
+ padding-inline:8px!important
+}
+#app #play-settings>summary svg{width:48px;height:23px}
+#app #play-settings[open]>summary{border-color:#387b69;box-shadow:inset 0 0 0 1px #387b69}
+#app #play-settings>summary:focus-visible{outline:3px solid #226b75;outline-offset:2px}
+#app #play-settings-panel{
+ box-sizing:border-box;left:50%;right:auto;transform:translateX(-50%);
+ width:min(410px,calc(100% - 12px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr))
+}
+.play-settings-label{display:none}
+#app #play-settings-panel .play-settings-label{display:inline}
+#app .play-navigation #play-settings-panel .icon-button{
+ display:inline-flex;justify-content:flex-start;align-items:center;gap:5px;
+ width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;
+ padding:6px 8px!important;font-size:13px!important;line-height:1.12;
+ white-space:normal;text-align:left
+}
+#app #play-settings-panel :is(#sound,#music-toggle,#vibration-toggle)[aria-pressed="false"]::after{
+ content:"";position:absolute;z-index:3;pointer-events:none;left:8px;top:50%;width:20px;height:2px;
+ background:#e21d29;border-radius:3px;transform:translateY(-50%) rotate(-43deg)
+}
+#app #play-settings-panel #vibration-toggle{position:relative}
+@media(max-width:599px){
+ #app #play-settings .play-settings-title{display:none}
+}
+@media(max-width:360px){
+ #app.portrait .play-navigation{gap:2px;padding-inline:3px}
+ #app.portrait #game-mid-controls{gap:2px}
+ #app .play-navigation #play-settings-panel .icon-button{
+  flex-direction:column;justify-content:center;gap:3px;padding:4px!important;
+  height:58px!important;text-align:center
+ }
+ #app #play-settings-panel :is(#sound,#music-toggle,#vibration-toggle)[aria-pressed="false"]::after{
+  left:calc(50% - 10px);top:13px
+ }
+}
+#app .parent-age{gap:3px;font-size:11px}
+#app .topbar .age-radio{padding:2px 6px!important;font-size:14px}
+#app .app-update-button{gap:4px;font-size:13px}
+#app .app-update-button svg{width:16px;height:16px}
+#app .guide-trigger{font-size:12px}
+#app #game-mid-controls{gap:4px}
+#app .companion-bar{min-height:38px}
+#app .sana-badge{width:28px}
+#app .sana-badge svg{width:26px;height:26px}
+#app .sana-badge small{font-size:9px}
+#app.portrait .companion-bar{grid-template-columns:28px minmax(0,1fr) auto auto}
+/* Robot captions must remain a stable row while a finger is dragging. */
+#app.robot-active .companion-bar{height:42px;min-height:42px;max-height:42px}
+#app:not([data-view="home"]) #activity-view{padding:2px 5px 3px;gap:2px}
+#app:not([data-view="home"]) .play-mat>.play-toolbar{padding:2px 4px!important}
+#app:not([data-view="home"]):not(.immersive) .play-mat>.play-toolbar{
+ flex-basis:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important
+}
+#app #play-options :is(.mode-switch,.levels){padding:1px;gap:3px}
+#app :is(#bubble-settings,#art-tools,#paint-tools){gap:3px;padding:2px 4px}
+#app :is(#bubble-modes,#brush-modes,.bubble-setting-group) button{
+ box-sizing:border-box;width:max-content;min-width:0;min-height:28px;height:auto;padding:3px 6px;font-size:12px;line-height:1.15
+}
+#app .bubble-setting-group{gap:3px;padding:2px 3px}
+#app #bubble-full-set,#app #art-tools .art-tool{
+ box-sizing:border-box;width:max-content;min-width:0;height:28px!important;min-height:28px!important;
+ padding:3px 6px!important;gap:3px;font-size:12px;line-height:1.15;white-space:nowrap
+}
+#app #erase-paint svg{width:20px;height:20px}
+
+/* Picture actions retain their icon-over-label layout in a shorter row. */
+#app[data-view="puzzle"] #activity-view .play-mat>#item-progress-strip{
+ grid-template-columns:repeat(7,max-content)!important;grid-template-rows:34px!important;
+ justify-content:center!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:2px 4px!important;gap:3px!important
+}
+#app[data-view="puzzle"] #activity-view #item-progress-strip>:is(.item-chip,.puzzle-grid-label,.puzzle-placed){
+ width:max-content!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:1px 3px!important;gap:0;font-size:12px
+}
+#app[data-view="puzzle"] #activity-view #item-progress-strip .item-chip>span{font-size:14px;line-height:15px}
+#app #puzzle-upload .puzzle-gallery-icon{width:20px;height:16px}
+
+/* Machine controls size to their labels, rather than stretching across a row. */
+#app #robot-machines-room{padding:3px}
+#app :is(.robot-stores,.robot-assemble){padding:4px;gap:3px}
+#app .robot-workspace{gap:5px}
+#app .robot-heading{min-height:var(--control-height);gap:3px}
+#app .robot-control-heading{display:flex;flex-wrap:wrap;justify-content:flex-start}
+#app #robot-machines-room .robot-control-heading h2{font-size:13px}
+#app #robot-machines-room .robot-control-heading select{width:auto;min-width:0;max-width:100%;padding:2px 3px;font-size:12px}
+#app #robot-machines-room .robot-variant-label select,
+#app #robot-machines-room .robot-category-label select{
+ box-sizing:border-box;min-height:var(--control-height);height:var(--control-height);padding:2px 4px;font-size:12px
+}
+#app #robot-machines-room :is(.robot-view-tools,.robot-actions){justify-content:flex-start;gap:3px}
+#app #robot-machines-room #robot-zoom-level{min-width:0;padding:3px 5px!important}
+#app #robot-machines-room :is(#robot-rotate-left,#robot-rotate-right){font-size:20px;min-width:28px!important}
+#app #robot-machines-room :is(#robot-zoom-in,#robot-zoom-out){min-width:28px!important;font-size:18px}
+/* Machines: two tool rows, with status announcements outside the visual layout. */
+#app #robot-machines-room .robot-assemble-title{min-height:0;line-height:1}
+#app #robot-machines-room .robot-assemble-title h2{font-size:14px;line-height:1.1}
+#app #robot-machines-room .robot-toolbar{display:flex;flex-direction:column;flex:none;gap:3px;min-width:0}
+#app #robot-machines-room .robot-tool-row{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:3px;min-width:0}
+#app #robot-machines-room .robot-tool-row :is(button,select){font-size:12px;padding-inline:5px!important}
+#app #robot-machines-room .robot-selection-row.robot-sr{min-height:0;min-width:0}
+#app #robot-remove svg{display:none;width:16px;height:16px}
+
+/* Blocks headers and paging rows shrink together with their controls. */
+#app #glossy-room{padding:3px;gap:4px}
+#app :is(.glossy-shelf,.glossy-build){padding:4px;gap:3px}
+#app #glossy-room :is(.glossy-shelf-heading,.glossy-build-heading){
+ height:auto;min-height:var(--control-height);flex:0 0 auto;gap:3px
+}
+#app #glossy-room .glossy-shelf-heading{justify-content:flex-start}
+#app #glossy-category-toggle>span[aria-hidden]{flex:none;font-size:12px;line-height:1}
+#app #glossy-room #glossy-category-toggle{padding-right:10px!important}
+#app #glossy-room :is(#glossy-inventory,#glossy-count){
+ width:max-content!important;min-width:0;flex:0 0 auto;height:var(--control-height);min-height:var(--control-height);padding:2px 5px;font-size:12px
+}
+#app #glossy-room #glossy-inventory{flex-direction:row;gap:3px;white-space:nowrap}
+#app #glossy-room #glossy-inventory span{font-size:11px}
+#app #glossy-room .glossy-palette{height:var(--control-height)}
+#app #glossy-room .glossy-palette>summary{height:calc(var(--control-height) - 2px)!important;min-height:0!important}
+#app #glossy-colour-preview{width:18px;height:18px}
+#app #glossy-room :is(#glossy-rotate-left,#glossy-rotate-right){font-size:20px!important;min-width:28px!important}
+#app #glossy-room #glossy-snapshot svg{width:20px;height:20px}
+#app #glossy-room .glossy-store-pager{flex:0 0 auto;min-height:var(--control-height);gap:4px;padding:0}
+#app #glossy-room .glossy-store-pager span{min-width:0}
+#app #glossy-room .glossy-actions{gap:3px}
+
+/* Short landscape already places Demo/Again inside the header's reserved end. */
+#app.short-play:not([data-view="home"])>.companion-bar{height:28px;min-height:0;max-height:28px;padding:0;gap:3px}
+#app.short-play .companion-bar .soft-button{font-size:12px}
+#app.short-play .companion-bar .soft-button svg{width:16px;height:16px}
+#app.short-play:not([data-view="home"]) .guide-trigger>span:first-child{max-width:none}
+
+@media(max-height:460px) and (orientation:landscape){
+ #app{--control-height:28px}
+ #app>.topbar{min-height:32px;padding-block:2px}
+ #app.robot-active .companion-bar{height:36px;min-height:36px;max-height:36px}
+}
+@media(max-width:360px){
+ #app :is(.robot-heading,.robot-view-tools,.robot-actions) button{font-size:11px!important;padding-inline:4px!important}
+ #app #robot-machines-room .robot-control-heading select{font-size:11px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row{gap:2px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row :is(button,select){font-size:11px!important;padding-inline:3px!important}
+ #app #robot-remove svg{display:block}
+ #app #robot-remove span{display:none}
+}
+/* The landscape panes are half the viewport width, regardless of its height. */
+@media(orientation:landscape) and (max-width:760px){
+ #app #robot-machines-room .robot-toolbar .robot-tool-row{gap:2px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row :is(button,select){font-size:11px!important;padding-inline:3px!important}
+ #app #robot-remove svg{display:block}
+ #app #robot-remove span{display:none}
+}
+/* Icon controls keep both rows usable even in a 480px-wide landscape window. */
+@media(orientation:landscape) and (max-width:560px){
+ #app #robot-machines-room .robot-toolbar .robot-tool-row{gap:1px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row button:not(#robot-zoom-level){font-size:0!important;width:24px!important;min-width:24px!important;padding:2px!important;gap:0}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row button:is(#robot-rotate-left,#robot-rotate-right,#robot-zoom-out,#robot-zoom-in){font-size:18px!important;line-height:1}
+ #app #robot-machines-room #robot-part-axis{width:56px!important;min-width:0!important;font-size:10px!important;padding-inline:2px!important}
+ #app #robot-machines-room #robot-zoom-level{font-size:10px!important;padding-inline:2px!important}
+ #app #robot-machines-room :is(#robot-look,#robot-part-flip,#robot-clear,#robot-view-fit,#robot-grid,#robot-done,#robot-snapshot)::before{content:"";display:block;flex:none;width:16px;height:16px;background:var(--robot-tool-icon) center/contain no-repeat}
+ #app #robot-look{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M2%2012s4-7%2010-7%2010%207%2010%207-4%207-10%207-10-7-10-7Z'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'3'%2F%3E%3C%2Fsvg%3E")}
+ #app #robot-part-flip{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203v18M3%206h6v12H3ZM21%206h-6v12h6Z'%2F%3E%3C%2Fsvg%3E")}
+ #app #robot-clear{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%206h16M9%206V3h6v3M6%206l1%2015h10l1-15M10%2010v7M14%2010v7'%2F%3E%3C%2Fsvg%3E")}
+ #app #robot-view-fit{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M8%203H3v5M16%203h5v5M21%2016v5h-5M8%2021H3v-5M8%208h8v8H8Z'%2F%3E%3C%2Fsvg%3E")}
+ #app #robot-grid{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'3'%20y%3D'3'%20width%3D'18'%20height%3D'18'%20rx%3D'1'%2F%3E%3Cpath%20d%3D'M9%203v18M15%203v18M3%209h18M3%2015h18'%2F%3E%3C%2Fsvg%3E")}
+ #app #robot-done{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'm4%2012%205%206L21%205'%2F%3E%3C%2Fsvg%3E")}
+ #app #robot-snapshot{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3%207h5l2-3h4l2%203h5v13H3Z'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'13'%20r%3D'4'%2F%3E%3C%2Fsvg%3E")}
+ #app #robot-look[aria-pressed="true"]{--robot-tool-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23173e35'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'm4%2016%2012-12%204%204L8%2020H4ZM13%207l4%204'%2F%3E%3C%2Fsvg%3E")}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #app{--control-height:26px}
+ #app #robot-machines-room :is(.robot-heading,.robot-view-tools,.robot-actions) button{font-size:11px;padding:2px 4px!important}
+ #app #robot-machines-room .robot-control-heading :is(h2,select){font-size:11px}
+ #app #robot-machines-room :is(#robot-rotate-left,#robot-rotate-right,#robot-zoom-in,#robot-zoom-out){min-width:26px!important;font-size:18px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row{gap:2px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row :is(button,select){font-size:11px!important;padding-inline:3px!important}
+ #app #robot-remove svg{display:block}
+ #app #robot-remove span{display:none}
+}
+
+/* Wider zoom targets, with breathing room at the canvas edge, retain both rows. */
+#app #robot-machines-room .robot-toolbar .robot-tool-row.robot-view-tools{box-sizing:border-box;padding-inline-start:8px;column-gap:4px}
+#app #robot-machines-room .robot-toolbar .robot-tool-row button:is(#robot-zoom-out,#robot-zoom-in){width:40px!important;min-width:40px!important;padding-block:1px!important;font-size:18px!important;line-height:1}
+@media(max-width:380px),(orientation:landscape) and (max-width:760px){
+ #app #robot-machines-room .robot-toolbar .robot-tool-row.robot-view-tools{padding-inline-start:6px;column-gap:3px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row button:is(#robot-zoom-out,#robot-zoom-in){width:36px!important;min-width:36px!important}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row #robot-zoom-level{width:36px!important;min-width:36px!important;white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-size:10px!important;line-height:11px;padding:0 2px!important}
+}
+@media(max-width:380px){
+ #app #robot-machines-room .robot-toolbar .robot-tool-row{gap:2px}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row :is(button,select){font-size:11px!important;padding-inline:3px!important}
+ #app #robot-machines-room .robot-control-heading select{font-size:11px}
+ #app #robot-remove svg{display:block}
+ #app #robot-remove span{display:none}
+}
+@media(orientation:landscape) and (max-width:760px){
+ #app #robot-machines-room .robot-toolbar .robot-tool-row button:is(#robot-view-fit,#robot-grid,#robot-done,#robot-snapshot){padding-inline:2px!important}
+}
+@media(orientation:landscape) and (max-width:560px){
+ #app #robot-machines-room .robot-toolbar .robot-tool-row button:is(#robot-zoom-out,#robot-zoom-in){width:30px!important;min-width:30px!important}
+ #app #robot-machines-room .robot-toolbar .robot-tool-row #robot-zoom-level{width:32px!important;min-width:32px!important;padding-inline:0!important}
+}
+
+/* v2.77 shared dropdown and text-tab appearance, including immersive play. */
+#app :is(select,select option,.mode-button,.levels .level,.age-radio,[role="tab"],.glossy-category-tab,.glossy-category-menu button,.glossy-inventory-tab,.glossy-palette>summary,#robot-machines-room .robot-picker summary,#robot-machines-room .robot-picker-options button,#play-settings>summary){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-weight:800!important;color:#173e35!important;background-color:#fff!important}
+#app :is(select,.mode-button,.levels .level,[role="tab"],.glossy-category-tab,#robot-variant-menu summary){max-width:100%;min-width:0;box-sizing:border-box}
+#app :is(#robot-variant-menu summary,#robot-variant-options button,.glossy-category-menu button){white-space:normal;overflow-wrap:anywhere}
+#app #robot-variant-options,#app .glossy-category-menu,#app #glossy-category-name{background-color:#fff!important;font-weight:800!important}
+#app :is(.mode-button,.levels .level,[role="tab"],.glossy-category-menu button,#robot-variant-options button):is([aria-pressed="true"],[aria-selected="true"],[aria-current="true"],.active){outline:1px solid #527e62;outline-offset:-2px}
+
+/* Match text-bearing Stores and Assemble controls across portrait and landscape. */
+#app #robot-machines-room :is(.robot-picker summary,.robot-picker-options button,.robot-edit-tools label,.robot-assemble-title output),
+#app #robot-machines-room .robot-toolbar .robot-tool-row button:not(:is(#robot-rotate-left,#robot-rotate-right,#robot-zoom-out,#robot-zoom-in)) {
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  font-weight:800!important;
+}
+#app #robot-machines-room :is(.robot-picker summary,.robot-picker-options button,.robot-edit-tools label,.robot-assemble-title output) {
+  font-size:12px!important;
+  line-height:1.2;
+}
+
+/* Assembly controls share one line. The canvas keeps the remaining height. */
+#app .sana-assemble-tools{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+ min-width:0;gap:0;flex:none
+}
+#app .sana-assemble-tools[data-overflow]{gap:3px}
+#app .sana-assemble-scroll{
+ grid-column:2;display:flex;min-width:0;overflow:auto hidden;scrollbar-width:none;
+ overscroll-behavior-x:contain;touch-action:pan-x
+}
+#app .sana-assemble-scroll::-webkit-scrollbar{display:none}
+#app .sana-assemble-scroll>:is(.robot-toolbar,.glossy-build-heading){
+ width:max-content;max-width:none;flex:none;padding:2px;box-sizing:border-box
+}
+#app .sana-assemble-tools>.sana-tool-arrow{
+ box-sizing:border-box;display:none;width:30px;min-width:30px;height:var(--control-height);
+ min-height:var(--control-height);margin:0;padding:0;font:850 24px/1 system-ui
+}
+#app .sana-assemble-tools[data-overflow]>.sana-tool-arrow{display:inline-grid;place-items:center}
+#app .sana-assemble-tools>.sana-tool-arrow:first-child{grid-column:1}
+#app .sana-assemble-tools>.sana-tool-arrow:last-child{grid-column:3}
+#app .sana-assemble-tools>*{grid-row:1}
+
+#app[data-view="brush"] #art-tools:not([hidden]){
+ display:flex;flex-wrap:nowrap;justify-content:safe center;min-width:0;
+ overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain
+}
+#app[data-view="brush"] #art-tools>*{flex:0 0 auto;white-space:nowrap}
+#app[data-view="brush"] #art-tools :is(#paint-tools,.brush-sizes,#brush-modes){flex-wrap:nowrap}
+
+/* Keep the global controls on the same row on compact portrait screens. */
+@media(max-width:440px) and (orientation:portrait){
+ #app:not([data-view="home"]):not(.immersive)>.topbar{justify-content:flex-start}
+ #app:not([data-view="home"]) #update-app .update-copy{flex-direction:column;gap:0}
+ #app:not([data-view="home"]) #update-app{min-width:64px;font-size:12px}
+ #app:not([data-view="home"]) .topbar .age-radio{min-width:24px;padding-inline:4px!important}
+ #app[data-white-board] #art-tools :is(#white-board-guide,#white-board-guide-trigger){
+   width:auto;flex:0 0 auto;min-width:88px;padding:3px 21px 3px 5px;
+   background-position:right 5px center;font-size:12px;
+ }
+ #app[data-creative-studio] #white-board-studio-tools-wrap>span{display:none}
+ #app[data-creative-studio] #white-board-studio-tools{max-width:108px;padding-inline:3px;font-size:12px}
+ #app[data-view="brush"][data-creative-studio] #art-tools{gap:2px;padding-inline:1px}
+ #app[data-creative-studio] #art-tools :is(#white-board-guide,#white-board-guide-trigger){
+   min-width:78px;font-size:11px;padding-inline:4px 16px;background-size:9px 7px;
+ }
+ #app[data-creative-studio] #art-tools :is(#white-board-studio-toggle,.white-board-choice){
+   font-size:11px;padding-inline:4px!important;
+ }
+ #app[data-creative-studio] #white-board-studio-tools{max-width:90px;font-size:11px}
+}
+
+/* Place game controls beside the shared guidance and actions while they fit. */
+#app[data-packed-controls] { grid-template-columns: minmax(0,1fr); }
+#app[data-packed-controls] > .companion-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  gap: 3px 6px;
+  padding: 3px 5px;
+}
+#app[data-packed-controls] > .companion-bar #hint {
+  flex: 1 0 min(100%, 290px);
+  min-width: 0;
+  margin: 0;
+}
+#app[data-packed-controls] > .companion-bar #game-session-actions { flex: none; }
+#app[data-packed-controls] > .companion-bar :is(#art-tools,#bubble-settings) {
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #93aa88;
+  border-radius: 8px;
+  background: #f1f5e6eb;
+}
+#app[data-packed-controls] #activity-view {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  grid-template-areas: "board";
+}
+#app[data-view="brush"][data-packed-controls] > .companion-bar #art-tools:not([hidden]) { flex-wrap: wrap; }
+#app[data-view="brush"][data-packed-controls] > .companion-bar #art-tools :is(#paint-tools,.brush-sizes,#brush-modes) {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+@media (max-width: 739px) {
+  #app[data-packed-controls] > .companion-bar #hint { flex-basis: min(100%, 145px); }
+  #app[data-packed-controls] > .companion-bar :is(#art-tools,#bubble-settings) { font-size: 12px; }
+}
+@media (max-width: 440px) {
+  #app.portrait[data-white-board] #game-mid-controls #white-board-haptics {
+    width: 30px !important;
+    min-width: 30px !important;
+  }
+  #app.portrait .play-navigation #white-board-haptics > span:last-child { display: none; }
+  #app.portrait .play-navigation #game-mid-controls {
+    min-width: 0;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 360px) {
+  #app[data-packed-controls] > .companion-bar #hint { flex-basis: min(100%, 95px); }
+  #app.portrait .play-navigation #white-board-haptics { display: none !important; }
+}
+
+/* Keep the words children use to play readable across all books. */
+#app {
+  --child-label-size: 16px;
+  --child-prompt-size: clamp(17px, 1.25vw, 23px);
+}
+#app #hint {
+  font-size: var(--child-prompt-size);
+  line-height: 1.2;
+}
+#app #hint-copy { overflow-wrap: anywhere; }
+#app #show-me, #app #again,
+#app .play-navigation :is(#game-home, #game-back, #game-front, #fit-playroom, .screen-export-trigger),
+#app :is(#art-tools, #bubble-settings) :is(button, select, label),
+#app #play-options :is(button, .level) {
+  font-size: var(--child-label-size);
+  line-height: 1.15;
+}
+#app :is(#art-tools .art-tool, #bubble-full-set) {
+  height: auto !important;
+  min-height: 32px !important;
+}
+#app #art-tools :is(.paint-label, .brush-sizes > span) { font-size: var(--child-label-size); }
+#app:not([data-view="home"]) :is(#activity-name, #result-score, #bubble-score),
+#app #jump-and-move-room .monkey-climb-hud,
+#app #neuro-room :is(.neuro-tools, .neuro-drawing-tools, .neuro-lane-tools) :is(button, select, label),
+#app #neuro-room :is(.neuro-size-label, .neuro-color-row button) {
+  font-size: var(--child-label-size);
+}
+#app #jump-and-move-room .monkey-climb-hud { font-size: clamp(16px, 1.05vw, 20px); }
+#app #neuro-room :is(.neuro-tools, .neuro-drawing-tools, .neuro-lane-tools) :is(button, select) { line-height: 1.15; }
+#app #neuro-room :is(#neuro-writing-category, .writing-category-trigger) { width: auto; }
+#app[data-view="puzzle"] #activity-view #item-progress-strip > :is(.item-chip, .puzzle-grid-label, .puzzle-placed),
+#app[data-view="puzzle"] #activity-view #item-progress-strip .item-chip > span {
+  font-size: var(--child-label-size);
+  line-height: 1.05;
+}
+#app #glossy-room :is(#glossy-category-toggle, #glossy-category-name, #glossy-inventory, #glossy-inventory span, #glossy-count),
+#app #glossy-room :is(.glossy-shelf-heading, .glossy-build-heading, .glossy-store-pager, .glossy-category-menu) button:not(:is(#glossy-rotate-left, #glossy-rotate-right)),
+#app #glossy-room .glossy-palette > summary,
+#app #robot-machines-room .robot-control-heading :is(h2, select),
+#app #robot-machines-room .robot-assemble-title h2 {
+  font-size: var(--child-label-size);
+}
+#app #robot-machines-room :is(.robot-picker summary, .robot-picker-options button, .robot-edit-tools label, .robot-assemble-title output) {
+  font-size: var(--child-label-size) !important;
+}
+@media (min-width: 761px) {
+  #app #robot-machines-room :is(.robot-actions, .robot-pages) button,
+  #app #robot-machines-room .robot-toolbar .robot-tool-row :is(button, select):not(:is(#robot-rotate-left, #robot-rotate-right, #robot-zoom-out, #robot-zoom-in)) {
+    font-size: var(--child-label-size) !important;
+  }
+}
+
+/* Give the picker label and its arrow separate space on every screen. */
+#app[data-white-board] #art-tools #white-board-guide-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 0 auto;
+  min-height: 36px !important;
+  height: auto !important;
+  padding: 4px 10px !important;
+  font-size: clamp(17px, 1vw, 19px);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: normal;
+}
+#app[data-white-board] #art-tools #white-board-guide-trigger[hidden] { display: none !important; }
+#app #white-board-guide-trigger::after {
+  position: static;
+  flex: 0 0 7px;
+  transform: translateY(-2px) rotate(45deg);
+}
+#app #white-board-guide-trigger[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.writing-category-menu button {
+  min-height: 40px;
+  font: 700 17px/1.2 system-ui, sans-serif;
+  white-space: normal;
+}
+
+#app.portrait #hint { font-size: var(--child-prompt-size); line-height: 1.2; }
+#app #hint-copy { font-size: var(--child-prompt-size); }
+#app #count-room-picker,
+#app #neuro-room :is(.neuro-thumb, .neuro-pages > button),
+#app #glossy-room :is(#glossy-category-toggle, #glossy-inventory, #glossy-colour-toggle),
+#app[data-view="brush"] #art-tools :is(#brush-modes button, .art-tool, .white-board-choice, #white-board-studio-tools),
+#app[data-view="brush"] #art-tools .brush-sizes > .paint-label,
+#app[data-view="brush"] #white-board-actions :is(#white-board-undo, #white-board-redo),
+#app.immersive #game-session-actions button {
+  font-size: var(--child-label-size);
+  line-height: 1.15;
+}
+#app.narrow[data-view="brush"] #art-tools :is(.art-tool, #brush-modes button),
+#app[data-view="brush"][data-creative-studio] #art-tools :is(#white-board-studio-toggle, .white-board-choice, #white-board-studio-tools) {
+  font-size: var(--child-label-size);
+}
+#app[data-white-board] #art-tools #white-board-guide {
+  width: auto;
+  min-width: 145px;
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-weight: 800;
+}
+#app[data-creative-studio] #art-tools #white-board-studio-tools { max-width: none; }
+#app .robot-picker summary > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+#app #glossy-room #glossy-category-toggle { width: auto !important; }
+#app #glossy-room #glossy-category-name { white-space: normal; overflow-wrap: anywhere; }
+
+/* Spend the current row before wrapping, with compact action placement on small phones. */
+@media (min-width: 700px) and (max-width: 900px) {
+  #app[data-view="brush"][data-packed-controls] > .companion-bar #art-tools:not([hidden]) { gap: 4px; }
+  #app[data-view="brush"][data-packed-controls] > .companion-bar #art-tools #paint-tools { gap: 2px; }
+  #app[data-view="brush"][data-packed-controls] > .companion-bar #art-tools :is(.brush-sizes, #brush-modes) button { padding-inline: 4px !important; }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  #app.portrait .companion-bar #game-session-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  #app.portrait .companion-bar #game-session-actions :is(#show-me, #again) { width: 100% !important; }
+  #app.portrait[data-packed-controls] > .companion-bar #hint { flex-basis: min(100%, 165px); }
+  #app.portrait[data-white-board] #art-tools :is(#white-board-background button, .white-board-choice, #white-board-rainbow, #erase-paint) {
+    padding-inline: 4px !important;
+  }
+}
+
+/* Place the Creative Studio Brush next to SaNa's guidance when the header is visible. */
+#app[data-creative-studio][data-packed-controls] > .companion-bar #hint {
+  flex: 0 1 auto;
+  text-align: start;
+}
+#studio-header-brush[hidden] { display: none; }
+#studio-header-brush {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 8px;
+  border: 1px solid #638c77;
+  border-radius: 9px;
+  background: #f1f5e6;
+  color: #173e35;
+  font: 800 var(--child-label-size)/1.15 system-ui, sans-serif;
+}
+#studio-header-brush input {
+  inline-size: clamp(54px, 6vw, 96px);
+  min-block-size: 28px;
+  margin: 0;
+  accent-color: #286755;
+  cursor: pointer;
+}
+#studio-header-brush output {
+  inline-size: 2ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 479px) and (orientation: portrait) {
+  #app.portrait[data-creative-studio][data-packed-controls] > .companion-bar {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+  #app.portrait[data-creative-studio][data-packed-controls] > .companion-bar .sana-badge { grid-area: 1 / 1; }
+  #app.portrait[data-creative-studio][data-packed-controls] > .companion-bar #hint { grid-area: 1 / 2 / 2 / -1; }
+  #app.portrait[data-creative-studio][data-packed-controls] > .companion-bar #studio-header-brush {
+    grid-area: 2 / 1 / 3 / 3;
+    justify-self: start;
+  }
+  #app.portrait[data-creative-studio][data-packed-controls] > .companion-bar #game-session-actions { grid-area: 2 / 3; }
+  #app.portrait[data-creative-studio][data-packed-controls] > .companion-bar #art-tools {
+    grid-area: 3 / 1 / 4 / -1;
+    justify-self: center;
+  }
+}
+
+/* Put short controls in the guidance row when that row is available. */
+#app[data-packed-controls] > .companion-bar #hint {
+  flex: 0 1 auto;
+  text-align: start;
+}
+#app[data-packed-controls] > .companion-bar > .game-status-top {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#app[data-packed-controls] > .companion-bar .game-status-top #game-results {
+  min-height: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+}
+#app[data-packed-controls] > .companion-bar .game-status-top #activity-name { white-space: normal; }
+#app[data-packed-controls] :is(#art-tools, #bubble-settings) { min-width: 0; }
+#app[data-white-board] > .companion-bar > .game-status-top { display: none !important; }
+#app[data-packed-controls] > .companion-bar #bubble-settings {
+  justify-content: safe center;
+}
+#app:is([data-view="drag"], [data-view="slide"]) > .companion-bar > :is(#item-progress-strip, [data-demo-progress]):not([hidden]) {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 3px;
+  gap: 3px;
+  background: #f1f5e6eb;
+  border: 1px solid #93aa88;
+  border-radius: 8px;
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  touch-action: pan-x;
+}
+#app:is([data-view="drag"], [data-view="slide"]) > .companion-bar :is(#item-progress-strip, [data-demo-progress]) .item-chip {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 1px 3px;
+}
+#app #game-status-top:has(> #count-room-picker:not([hidden])) {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+#app #game-status-top > #count-room-picker { order: 0; margin: 0; }
+#app:is(.immersive,[data-cookie-room]) #game-status-top:has(> #count-room-picker:not([hidden])) #game-results {
+  display: none !important;
+}
+
+/* Gallery and puzzle tabs share one strip in the playroom and flow into the
+   guidance row in normal view. A saved-picture library can scroll within it. */
+#app[data-view="puzzle"] #game-status-top { display: none !important; }
+#app[data-view="puzzle"][data-packed-controls] > .companion-bar > #item-progress-strip:not([hidden]) { display: contents; }
+#app[data-view="puzzle"] #activity-view .play-mat > #item-progress-strip:not([hidden]) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  align-self: stretch;
+  padding: 3px 4px !important;
+  overflow: visible !important;
+}
+#app[data-view="puzzle"] #item-progress-strip #puzzle-gallery {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: min(275px, 46vw);
+  min-width: 107px;
+  height: 39px;
+  gap: 3px;
+}
+#app[data-view="puzzle"] #puzzle-gallery .puzzle-choices { min-width: 49px; height: 39px; padding: 0; }
+#app[data-view="puzzle"] #puzzle-gallery .puzzle-choice-track { justify-content: flex-start; }
+#app[data-view="puzzle"] #item-progress-strip :is(.item-chip, .puzzle-grid-label, .puzzle-placed),
+#app[data-view="puzzle"] #activity-view #item-progress-strip > :is(.item-chip, .puzzle-grid-label, .puzzle-placed) {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 1px 5px !important;
+}
+#app[data-view="puzzle"] #puzzle-remove { height: 38px !important; min-height: 38px !important; width: 54px !important; }
+#app[data-view="puzzle"] #puzzle-remove small { font-size: 12px; }
+@media (max-width: 600px) {
+  #app[data-packed-controls] > .companion-bar #hint { flex: 1 0 min(100%, 155px); }
+  #app[data-view="puzzle"] #item-progress-strip #puzzle-gallery { min-width: 102px; }
+}
+
+/* The exercise selector and its scrolling thumbnails share the room's tool
+   row at widths that can show several exercises at once. */
+@media (min-width: 1000px) {
+  #app #neuro-room:not([data-mode="free"], [data-mode="letters"]):not([hidden]) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #app #neuro-room:not([data-mode="free"], [data-mode="letters"]) > #neuro-boards {
+    grid-column: 1 / -1;
+  }
+}
+@media (orientation: landscape) and (max-width: 709px) {
+  #app #glossy-room .glossy-store-pager {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  #app #glossy-room .glossy-store-pager button { padding-inline: 4px !important; }
+  #app #robot-machines-room .robot-pages button { padding-inline: 4px !important; }
+}
+
+@media (min-width: 800px) {
+  #app[data-white-board]:not([data-creative-studio])[data-packed-controls] > .companion-bar #hint {
+    flex: 1 0 min(100%, 290px);
+  }
+}
+@media (min-width: 1540px) and (orientation: landscape) {
+  #app #glossy-room .glossy-shelf:has(> .glossy-store-pager:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #app #glossy-room .glossy-shelf > .glossy-store-pager { grid-area: 1 / 2; }
+  #app #glossy-room .glossy-shelf > .glossy-store-canvas { grid-area: 2 / 1 / 3 / -1; }
+}

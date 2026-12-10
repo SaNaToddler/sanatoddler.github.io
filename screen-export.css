@@ -1,0 +1,107 @@
+.screen-export-trigger {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  box-sizing: border-box; min-width: 38px; min-height: 36px; padding: 4px 7px;
+  border: 1px solid #628d83; border-radius: 9px; background: #edf8f2;
+  color: #173e35; font: 800 13px system-ui, sans-serif; cursor: pointer;
+}
+.screen-export-trigger svg { flex: none; width: 19px; height: 19px; }
+.screen-export-trigger:focus-visible, #screen-export-dialog button:focus-visible {
+  outline: 3px solid #226b75; outline-offset: 2px;
+}
+#app:not([data-view="home"]) .screen-export-home { display: none; }
+#app .screen-export-game { flex: none; min-width: 42px; min-height: 38px; }
+@media (max-width: 850px), (max-height: 540px) {
+  .screen-export-trigger span { display: none; }
+}
+@media (max-width: 380px) {
+  #app.portrait #game-mid-controls .screen-export-game { min-width: 34px; padding-inline: 4px; }
+  #app.portrait .screen-export-home { min-width: 33px; padding-inline: 4px; }
+}
+#screen-export-dialog {
+  box-sizing: border-box; width: min(430px, calc(100% - 24px)); max-height: calc(100% - 24px);
+  padding: 18px; overflow: auto; border: 1px solid #628d83; border-radius: 16px;
+  color: #173e35; background: #f5fcf7; box-shadow: 0 12px 42px #082b3663;
+  font: 600 14px/1.4 system-ui, sans-serif;
+}
+#screen-export-dialog::backdrop { background: #0d252b8c; }
+#screen-export-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#screen-export-dialog h2 { margin: 0; font-size: 20px; }
+#screen-export-dialog button {
+  min-height: 40px; padding: 6px 10px; border: 1px solid #628d83;
+  border-radius: 8px; background: #e1f1ea; color: #173e35; font: 750 14px system-ui, sans-serif; cursor: pointer;
+}
+#screen-export-dialog .screen-export-name-field { display: grid; gap: 4px; margin: 10px 0; }
+#screen-export-name {
+  box-sizing: border-box; min-width: 0; width: 100%; min-height: 42px;
+  padding: 6px 9px; border: 1px solid #628d83; border-radius: 8px;
+  color: #173e35; background: #fff; font: 600 16px/1.3 system-ui, sans-serif;
+}
+#screen-export-name:focus-visible { outline: 3px solid #226b75; outline-offset: 2px; }
+#screen-export-dialog button:disabled { opacity: .55; cursor: default; }
+#screen-export-dialog button[data-export="print"] { width: 100%; background: #ffe49a; }
+#screen-export-dialog .screen-export-formats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+#screen-export-download:not([hidden]) { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px; }
+#screen-export-confirm { background: #ffe49a !important; }
+#screen-export-dialog .screen-export-status { min-height: 1.4em; margin: 10px 0 6px; }
+#screen-export-dialog .screen-export-preview { display: block; width: 100%; max-height: min(30vh, 200px); object-fit: contain; margin: 10px 0; }
+#screen-export-dialog .screen-export-preview[hidden] { display: none; }
+
+/* Playroom fit uses the game's regular layout with the app bars removed. */
+#app.playroom-fit {
+  grid-template-rows: minmax(0,1fr) !important;
+  border: 0;
+  border-radius: 0;
+}
+#app.playroom-fit :is(.topbar, .companion-bar, .activity-heading, .play-navigation) {
+  display: none !important;
+}
+#app.playroom-fit #activity-view { padding: 0; gap: 0; }
+#app.playroom-fit :is(.play-mat, .monkey-climb-stage) { border: 0; border-radius: 0; box-shadow: none; }
+#playroom-fit-actions { display: none; }
+#app.playroom-fit #playroom-fit-actions {
+  display: flex;
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 110;
+  gap: 5px;
+}
+#playroom-fit-actions button {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 5px;
+  border: 2px solid #628d83;
+  border-radius: 9px;
+  background: #edf8f2;
+  color: #173e35;
+  box-shadow: 0 2px 8px #10262342;
+  cursor: pointer;
+}
+#playroom-fit-actions button svg { width: 23px; height: 23px; }
+#playroom-fit-actions .screen-export-trigger span { display: none; }
+#playroom-fit-actions #fit-playroom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-width: 40px;
+  padding-inline: 9px;
+  white-space: nowrap;
+  font: 800 16px/1.2 system-ui, sans-serif;
+}
+#playroom-fit-actions button:focus-visible, #fit-playroom:focus-visible {
+  outline: 3px solid #226b75;
+  outline-offset: 2px;
+}
+#app .play-navigation #fit-playroom { background: #edf8f2; }
+#app .play-navigation #fit-playroom span { margin-inline-start: 3px; }
+@media (max-width: 850px) {
+  #app .play-navigation #fit-playroom span { display: none; }
+}
+@media (max-width: 400px) {
+  #app.portrait .play-navigation #game-home span { display: none; }
+}
