@@ -77,7 +77,7 @@
 #play-options .levels{margin:0;padding:2px;gap:2px;border-radius:8px}#play-options .level{font-size:14px;min-height:34px;padding:3px 8px;border-radius:7px}#play-options .level small{display:none}
 #play-options .mode-switch{margin:0;border-radius:8px;padding:2px;gap:2px}#play-options .mode-button{font-size:14px;min-height:34px;padding:3px 8px;border-radius:6px}
 .bubble-tracker{background:#D8B98E;border:0;padding:0 6px 5px;gap:0;min-height:0}.bubble-targets{flex:1;max-width:none;min-height:24px}.compact .bubble-targets{max-width:none;gap:2px}.compact .bubble-target{min-width:21px;height:24px;font-size:13px;padding:1px 3px}
-.play-navigation{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px;background:#D8B98E;z-index:2}
+.play-navigation{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px;background:#D8B98E;z-index:2;touch-action:pan-y pinch-zoom;user-select:none}
 .play-navigation .soft-button{font-size:16px;min-height:40px;box-shadow:none;background:#ffe17a;border:2px solid #80613b;border-radius:9px;padding:4px 10px}.play-navigation .soft-button svg{width:22px;height:22px}
 #game-mid-controls{display:flex;align-items:center;justify-content:center;gap:8px}.play-navigation .icon-button{position:static;min-width:42px;width:42px;height:40px;padding:7px;border:2px solid #fff;border-radius:9px;box-shadow:none}
 .compact .play-toolbar{padding:4px 5px;gap:6px}.compact #game-results{min-width:105px;flex-basis:150px;padding:3px 6px}.compact #activity-name{font-size:14px}.compact #result-score,.compact .bubble-score{font-size:14px}
@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v450-about-dedication">
+<meta name="sana-release" content="sana-toddler-public-v451-book-swipe">
 <link rel="stylesheet" href="demo-tour.css?v323">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1444,7 +1444,7 @@ body .sana-touch-wave {
   <canvas id="puppy-parade-field" tabindex="0" aria-label="Puppy Parade. Drag a ball to lead the puppies. Drag Mama or use the arrow keys to move her. Press Space to gather. Use F to feed, B for a ball, T for a tunnel, K for the puppy home, S for the bed, W for the pool, or E for a treat.">Drag Mama or a ball. Tap a play spot.</canvas>
   <div class="puppy-parade-load"><span role="status" hidden></span><button type="button" class="soft-button" hidden>Try again</button></div>
 </section>
-<svg id="scene" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Play area"></svg><div id="game-art-status" role="status" aria-live="polite" hidden><span>Getting your game ready…</span><button type="button" id="game-art-retry" hidden>Try again</button></div><nav class="play-navigation" aria-label="Game and sub-level navigation"><button class="soft-button" id="game-back" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#back-icon"/></svg><span>Back</span></button><div id="game-mid-controls"><button class="soft-button" id="game-home" type="button" aria-label="Games"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>Games</span></button><button class="soft-button" id="fit-playroom" type="button" aria-label="Fit playroom" title="Fit playroom"><svg aria-hidden="true"><use href="#playroom-fit-icon"/></svg><span>Fit playroom</span></button></div><button class="soft-button" id="game-front" type="button" aria-label="Front"><span>Front</span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#back-icon" transform="translate(32 0) scale(-1 1)"/></svg></button></nav><div id="celebrate" hidden aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div><div id="art-reward" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#monkey"/></svg> 👏<b>Congratulations!</b>Love from SaNa</div></div>
+<svg id="scene" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Play area"></svg><div id="game-art-status" role="status" aria-live="polite" hidden><span>Getting your game ready…</span><button type="button" id="game-art-retry" hidden>Try again</button></div><nav class="play-navigation" aria-label="Game and sub-level navigation" aria-description="Swipe left for Front or right for Back."><button class="soft-button" id="game-back" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#back-icon"/></svg><span>Back</span></button><div id="game-mid-controls"><button class="soft-button" id="game-home" type="button" aria-label="Games"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>Games</span></button><button class="soft-button" id="fit-playroom" type="button" aria-label="Fit playroom" title="Fit playroom"><svg aria-hidden="true"><use href="#playroom-fit-icon"/></svg><span>Fit playroom</span></button></div><button class="soft-button" id="game-front" type="button" aria-label="Front"><span>Front</span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#back-icon" transform="translate(32 0) scale(-1 1)"/></svg></button></nav><div id="celebrate" hidden aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div><div id="art-reward" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#monkey"/></svg> 👏<b>Congratulations!</b>Love from SaNa</div></div>
 </main>
 <div id="playroom-fit-actions" role="group" aria-label="Fit playroom controls">
 
@@ -1498,7 +1498,7 @@ body .sana-touch-wave {
 <script src="duck-pond.js?v436"></script>
 <script src="puppy-parade.js?v436"></script>
 <script src="elephant-trail.js?v436"></script>
-<script src="app.js?v448"></script>
+<script src="app.js?v451"></script>
 <script src="parent-guide.js?v438"></script>
 <script src="pwa.js?v450"></script>
 <script>

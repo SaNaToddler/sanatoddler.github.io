@@ -2751,6 +2751,28 @@
   function gameMenu(){fitPlayroom(false);home();$('home').focus({preventScroll:true});}
   function stepGame(direction){const next=gameSteps()[currentStep()+direction];if(!next){void gameMenu();return;}setLevel(next.level,false);if(next.activity==='bubbles')state.bubbleMode=next.mode;startActivity(next.activity,next.mode==='paint');}
   $('game-back').addEventListener('click',()=>stepGame(-1));$('game-front').addEventListener('click',()=>stepGame(1));$('game-home').addEventListener('click',gameMenu);
+  const bookNavigation=$('game-back').closest('nav');
+  let bookSwipe=null,suppressBookClick=false;
+  bookNavigation.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    suppressBookClick=false;
+    bookSwipe={id:event.pointerId,x:event.clientX,y:event.clientY};
+  });
+  window.addEventListener('pointerup',event=>{
+    if(bookSwipe?.id!==event.pointerId)return;
+    const dx=event.clientX-bookSwipe.x,dy=event.clientY-bookSwipe.y;
+    bookSwipe=null;
+    if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    suppressBookClick=true;
+    stepGame(dx<0?1:-1);
+  });
+  window.addEventListener('pointercancel',event=>{if(bookSwipe?.id===event.pointerId)bookSwipe=null;});
+  bookNavigation.addEventListener('click',event=>{
+    if(!suppressBookClick||!event.detail)return;
+    suppressBookClick=false;
+    event.preventDefault();
+    event.stopPropagation();
+  },true);
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||event.defaultPrevented||document.querySelector('dialog[open]'))return;
     if(habitatRooms[state.activity]?.stopDemo()){event.preventDefault();return;}
