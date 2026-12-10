@@ -4,12 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#d9eff1">
-<title>Update SaNaToddler to v4.43</title>
+<title>Update SaNaToddler to v4.44</title>
 <style>
 body{margin:0;background:#d9eff1;color:#173e35;font:18px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}main{max-width:30rem;margin:20px;padding:24px;border:2px solid #91b7a2;border-radius:22px;background:#fffaf0}h1{font-size:28px;margin-top:0}button,a{display:inline-block;padding:12px 18px;margin:8px 8px 0 0;border:2px solid #91b7a2;border-radius:12px;background:#ffe17a;color:#173e35;font:700 17px system-ui;text-decoration:none}small{display:block;margin-top:18px}[hidden]{display:none!important}
 </style>
 <main>
-<h1>SaNaToddler v4.43</h1>
+<h1>SaNaToddler v4.44</h1>
 <p id="progress" role="status" aria-live="polite">Preparing the puppy update…</p>
 <button id="retry" type="button" hidden>Try again</button>
 <a id="open-chrome" hidden>Open in Chrome</a>
@@ -20,7 +20,7 @@ body{margin:0;background:#d9eff1;color:#173e35;font:18px/1.5 system-ui,sans-seri
 <script>
 // This page sits at the project path so the old Live worker cannot serve its cached welcome here.
 (()=>{
-  const appBase=new URL('./',location.href),target='sana-toddler-public-v443-install-check';
+  const appBase=new URL('./',location.href),target='sana-toddler-public-v444-book-covers';
   const progress=document.getElementById('progress'),retry=document.getElementById('retry');
   const android=/Android/i.test(navigator.userAgent),embeddedAndroid=android&&/(?:;\s*wv\b|Version\/4\.0)/i.test(navigator.userAgent);
   if(android){
@@ -64,8 +64,8 @@ body{margin:0;background:#d9eff1;color:#173e35;font:18px/1.5 system-ui,sans-seri
           ? 'v' + Math.floor(Number(number) / 100) + '.' + number.slice(-2)
           : '';
         progress.textContent = oldVersion
-          ? 'Updating ' + oldVersion + ' to v4.43. Keep this page open…'
-          : 'Downloading v4.43 games. Keep this page open…';
+          ? 'Updating ' + oldVersion + ' to v4.44. Keep this page open…'
+          : 'Downloading v4.44 games. Keep this page open…';
 
         // Request a fresh script URL while keeping the existing app scope and data.
         const workerUrl = new URL('sw.js', appBase);
@@ -80,11 +80,11 @@ body{margin:0;background:#d9eff1;color:#173e35;font:18px/1.5 system-ui,sans-seri
 
         progress.textContent = 'Verifying the new offline games…';
         if (!await timed(prepared(registration))) {
-          throw Error('v4.43 is still preparing. Keep this page open and tap Try again.');
+          throw Error('v4.44 is still preparing. Keep this page open and tap Try again.');
         }
       }
       // The updater is deliberately fresh in the Live project scope; the next navigation selects its active worker.
-      progress.textContent='v4.43 is ready. Opening SaNaToddler…';location.replace(new URL('index.html',appBase).href);
+      progress.textContent='v4.44 is ready. Opening SaNaToddler…';location.replace(new URL('index.html',appBase).href);
     }catch(error){progress.textContent=error.message||'The update did not finish. Please try again.';retry.hidden=false;retry.disabled=false;}
   }
   retry.addEventListener('click',run);
