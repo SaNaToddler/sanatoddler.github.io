@@ -56,7 +56,9 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 .parent-note strong{display:block;font-size:15px;color:#ffe49a;margin-bottom:3px}.parent-note p{margin:0}
 .bottomline{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:18px;font-weight:900;color:#fff6e9;padding-top:10px}
 .bottomline p{margin:0;opacity:1}
-.offline-tip{display:block;max-width:36rem;margin-top:4px;font-size:clamp(12px,1.25vw,15px);font-weight:700;line-height:1.25}.about-button{background:#32236157;color:#fff8eb;border:1px solid #ffffff70;border-radius:28px;padding:11px 22px;font-weight:800;min-height:44px}
+.welcome-update-info{display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-inline-size:min(100%,31rem);min-inline-size:min-content}
+.offline-tip{margin:0;padding:5px 10px;border:1px solid #ffe17a;border-radius:9px;background:#302450;color:#fff084;text-align:center;font-size:clamp(16px,1.12vw,18px);font-weight:900;line-height:1.25}
+#frame.portrait-welcome .welcome-update-info{align-items:center;margin-inline:auto;min-inline-size:0}.about-button{background:#32236157;color:#fff8eb;border:1px solid #ffffff70;border-radius:28px;padding:11px 22px;font-weight:800;min-height:44px}
 .dialog-shade{position:absolute;inset:0;z-index:4;background:#22204a99;display:grid;place-items:center;padding:22px}
 .dialog-panel{color:#3c3452;background:#fff8e9;border:3px solid #ffe18c;border-radius:27px;width:min(560px,86%);max-height:100%;overflow:auto;padding:26px 30px;box-shadow:0 20px 70px #17143355}
 .dialog-panel:focus{outline:none}.dialog-panel h2{margin:0 0 13px;font-size:27px;letter-spacing:-.6px}.dialog-panel p{font-size:17px;line-height:1.55;margin:10px 0}.dialog-panel button{display:block;margin:20px 0 0 auto;background:#563f8c;color:white;min-height:46px;border:0;border-radius:24px;padding:10px 26px;font-weight:800}
@@ -138,13 +140,13 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v451-book-swipe">
+<meta name="sana-release" content="sana-toddler-public-v452-reliable-startup">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="screen-export.css?v404">
 </head>
 <body>
 <main id="frame">
-  <header class="topline"><div class="family"><span aria-hidden="true"><img src="sana-puppy-welcome-circle-v199.png" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:middle;border-radius:50%"></span> A little world with SaNa</div><div class="release-tools"><span class="preview-tag">Live</span><button class="update-button" id="update-app" type="button" aria-label="Update app" aria-busy="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7V3M20 7H16M20 7A8 8 0 1 0 21 14"/></svg><span data-update-label>Update app</span></button><button class="welcome-share" id="share-app" type="button" aria-label="Share app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="20" r="3"/><path d="M9 10L15 6M9 14L15 18"/></svg></button></div></header>
+  <header class="topline"><div class="family"><span aria-hidden="true"><img src="sana-puppy-welcome-circle-v199.png" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:middle;border-radius:50%"></span> A little world with SaNa</div><div class="welcome-update-info"><div class="release-tools"><span class="preview-tag">Live</span><button class="update-button" id="update-app" type="button" aria-label="Update app" aria-busy="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7V3M20 7H16M20 7A8 8 0 1 0 21 14"/></svg><span data-update-label>Update app</span></button><button class="welcome-share" id="share-app" type="button" aria-label="Share app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="20" r="3"/><path d="M9 10L15 6M9 14L15 18"/></svg></button></div><p class="offline-tip"><strong>Wi-Fi connected but no internet?</strong> Once offline play is ready, turn on Aeroplane Mode and reopen the app.</p></div></header>
   <section class="hero" aria-labelledby="welcome-title">
     <div class="mascot-space">
       <p class="sana-says">Hello, little explorer!</p>
@@ -176,7 +178,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
       </div>
     </div>
   </section>
-  <footer class="bottomline"><p>Starting sets for ages 2–5 · Choose freely<br><span id="offline-status" role="status">Preparing offline play…</span><span class="offline-tip">Once offline play is ready, turn on Aeroplane Mode and reopen the app if it stalls on Wi-Fi without internet.</span></p><div class="footer-actions"><button class="about-button" type="button" id="about">About this project</button></div></footer>
+  <footer class="bottomline"><p>Starting sets for ages 2–5 · Choose freely<br><span id="offline-status" role="status">Preparing offline play…</span></p><div class="footer-actions"><button class="about-button" type="button" id="about">About this project</button></div></footer>
   <div class="dialog-shade" id="dialog-shade" hidden>
     <section class="dialog-panel" id="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
       <h2 id="dialog-title"></h2><div id="dialog-copy"></div><button id="close-dialog" type="button">Got it</button>
