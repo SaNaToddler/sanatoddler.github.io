@@ -6,18 +6,9 @@
   const normalUpdateLabel=updateLabel?.textContent;
   const app=document.getElementById('app');
   const release=document.querySelector('meta[name="sana-release"]')?.content;
-  // Report the page currently running, even while a newer worker downloads.
   const versionNumber=value=>Number(value?.match(/-v(\d+)(?:-|$)/)?.[1]||0);
-  const releaseNumber=release?.match(/-v(\d+)(?:-|$)/)?.[1];
   const reloadGuardKey='sana-update-reload-target';
   try{if(sessionStorage.getItem(reloadGuardKey)===release)sessionStorage.removeItem(reloadGuardKey);}catch{/* Optional loop guard. */}
-  if(releaseNumber){
-    const number=Number(releaseNumber),version=`v${Math.floor(number/100)}.${String(number%100).padStart(2,'0')}`;
-    document.querySelectorAll('[data-release-version]').forEach(label=>{
-      label.textContent=version;label.title=`Currently running ${version}`;
-      label.setAttribute('aria-label',`App version ${version}`);
-    });
-  }
   const standalone = window.matchMedia('(display-mode: standalone)');
   const manifestUrl = document.querySelector('link[rel="manifest"]')?.href;
   const appId = manifestUrl && new URL('./', manifestUrl).href;
