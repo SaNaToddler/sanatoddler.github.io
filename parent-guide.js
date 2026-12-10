@@ -47,7 +47,7 @@
       ],
       tools: [
         ['Page arrows', '#previous-games,#next-games', 'Use the arrows, swipe the game row, or tap More games to browse.'],
-        ['Choose age', '#age-range', 'Choose an age on the game shelf. Book 10 shows Follow Mother Duck at Age 2, Puppy Parade at Age 3, New game coming soon at Age 4, and Jump and Move at Age 5.']
+        ['Choose age', '.brand', 'Choose an age on the welcome screen or in a game’s header. Book 10 opens a different game for each age.']
       ]
     },
     drag: {
@@ -398,12 +398,6 @@
   const trigger = makeTrigger('how-to-play');
   if (app) {
     document.getElementById('update-app').after(trigger);
-    if (!document.getElementById('age-range')) {
-      // An older cached Play page may still expect the informational badge.
-      const ageRange = element('span','','Age 2 to 5');
-      ageRange.id = 'age-range';
-      trigger.after(ageRange);
-    }
   } else {
     studioToolbar.append(trigger);
   }

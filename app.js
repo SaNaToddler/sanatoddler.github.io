@@ -1321,11 +1321,9 @@
     scene.querySelector('#brush-cursor')?.remove();
   }
   const ageOptions=[...document.querySelectorAll('.age-radio')];
-  const shelfAge=document.querySelector('select#age-range');
   function closeAgeMenu(){} // Legacy call sites retained without altering game transitions.
   function parentAgeControls(){
     app.dataset.age=String(state.age??'family');
-    if(shelfAge)shelfAge.value=String(state.age??2);
     ageOptions.forEach(option=>{const active=Number(option.dataset.ageOption)===(state.age??2);option.setAttribute('aria-checked',String(active));option.tabIndex=active?0:-1;});
     app.classList.toggle('age-profile',state.age!==null);
     const welcome=app.querySelector('a.brand');if(welcome)welcome.href=ageProfiles.navigation('index.html');
@@ -1344,7 +1342,6 @@
     if(!activityAvailable(activityForAge(activity))){gameMenu();return;}
     startActivity(activity,paintMode,showWhiteBoard);
   }
-  shelfAge?.addEventListener('change',()=>chooseParentAge(shelfAge.value));
   ageOptions.forEach((option,index)=>{
     option.addEventListener('click',()=>chooseParentAge(option.dataset.ageOption));
     option.addEventListener('keydown',event=>{

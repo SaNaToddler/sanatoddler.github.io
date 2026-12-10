@@ -371,7 +371,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v452-reliable-startup">
+<meta name="sana-release" content="sana-toddler-public-v453-home-controls">
 <link rel="stylesheet" href="demo-tour.css?v323">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1022,8 +1022,8 @@ body .sana-touch-wave {
   min-width:32px; min-height:30px; padding:2px 4px; background:#b3def0;
 }
 </style>
-<link rel="stylesheet" href="parent-guide.css?v417">
-<link rel="stylesheet" href="responsive.css?v449">
+<link rel="stylesheet" href="parent-guide.css?v453">
+<link rel="stylesheet" href="responsive.css?v453">
 <link rel="stylesheet" href="glossy-blocks.css?v345">
 <link rel="stylesheet" href="robot-machines.css?v405">
 <link rel="stylesheet" href="compact-controls.css?v403">
@@ -1204,12 +1204,6 @@ body .sana-touch-wave {
   <a class="brand" href="index.html" aria-label="SaNaToddler welcome" style="color:inherit;text-decoration:none"><svg class="brand-mark" aria-hidden="true"><use href="#monkey"/></svg><div class="brand-copy"><div class="wordmark">SaNa</div><small>little hands · live</small></div></a><button class="app-update-button" id="update-app" type="button" aria-label="Update app" aria-busy="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7V3M20 7H16M20 7A8 8 0 1 0 21 14"/></svg><span data-update-label>Update</span></button>
   <div class="parent-age" role="radiogroup" aria-label="Choose age"><span>Age:</span><button type="button" class="age-radio" data-age-option="2" role="radio" aria-checked="false">2</button><button type="button" class="age-radio" data-age-option="3" role="radio" aria-checked="false">3</button><button type="button" class="age-radio" data-age-option="4" role="radio" aria-checked="false">4</button><button type="button" class="age-radio" data-age-option="5" role="radio" aria-checked="false">5</button></div>
 
-  <select id="age-range" aria-label="Choose age">
-    <option value="2">Age 2</option>
-    <option value="3">Age 3</option>
-    <option value="4">Age 4</option>
-    <option value="5">Age 5</option>
-  </select>
   <nav class="game-pages" id="game-pages" aria-label="Browse game cards"><button class="icon-button" id="previous-games" type="button" aria-label="Previous games" aria-controls="activity-grid" disabled><svg aria-hidden="true"><use href="#back-icon"/></svg></button><span class="visually-hidden" id="card-page" aria-live="polite"></span><button class="icon-button" id="next-games" type="button" aria-label="Next games" aria-controls="activity-grid"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#back-icon" transform="translate(32 0) scale(-1 1)"/></svg></button></nav>
   <button class="icon-button" id="sound" type="button" aria-label="Sound off" aria-pressed="false"><svg aria-hidden="true"><use href="#sound-icon"/></svg><span class="play-settings-label">Sound</span></button>
   <button class="icon-button" id="music-toggle" type="button" aria-label="Background music off" aria-pressed="false" title="Background music"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M13 7v17a5 5 0 1 1-2.6-4.4V10l15-4v14a5 5 0 1 1-2.6-4.4V3Z"/></svg><span class="play-settings-label">Music</span></button>
@@ -1501,8 +1495,8 @@ body .sana-touch-wave {
 <script src="duck-pond.js?v436"></script>
 <script src="puppy-parade.js?v436"></script>
 <script src="elephant-trail.js?v436"></script>
-<script src="app.js?v452"></script>
-<script src="parent-guide.js?v438"></script>
+<script src="app.js?v453"></script>
+<script src="parent-guide.js?v453"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

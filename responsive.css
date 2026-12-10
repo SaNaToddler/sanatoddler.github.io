@@ -68,7 +68,6 @@
 }
 @media(max-width:420px){
  #app .topbar .brand{display:none}
- #app[data-view="home"] #age-range{display:none}
  #app .activity-card .card-art{max-height:105px}
  #app .activity-card small{font-size:12px}
 }
