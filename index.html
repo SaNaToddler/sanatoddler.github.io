@@ -55,7 +55,8 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 .parent-note{max-width:600px;margin:23px 0 0;padding:14px 18px;border:1px solid #ffffff70;border-radius:18px;background:#33276269;line-height:1.5;font-size:14px}
 .parent-note strong{display:block;font-size:15px;color:#ffe49a;margin-bottom:3px}.parent-note p{margin:0}
 .bottomline{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:18px;font-weight:900;color:#fff6e9;padding-top:10px}
-.bottomline p{margin:0;opacity:1}.about-button{background:#32236157;color:#fff8eb;border:1px solid #ffffff70;border-radius:28px;padding:11px 22px;font-weight:800;min-height:44px}
+.bottomline p{margin:0;opacity:1}
+.offline-tip{display:block;max-width:36rem;margin-top:4px;font-size:clamp(12px,1.25vw,15px);font-weight:700;line-height:1.25}.about-button{background:#32236157;color:#fff8eb;border:1px solid #ffffff70;border-radius:28px;padding:11px 22px;font-weight:800;min-height:44px}
 .dialog-shade{position:absolute;inset:0;z-index:4;background:#22204a99;display:grid;place-items:center;padding:22px}
 .dialog-panel{color:#3c3452;background:#fff8e9;border:3px solid #ffe18c;border-radius:27px;width:min(560px,86%);max-height:100%;overflow:auto;padding:26px 30px;box-shadow:0 20px 70px #17143355}
 .dialog-panel:focus{outline:none}.dialog-panel h2{margin:0 0 13px;font-size:27px;letter-spacing:-.6px}.dialog-panel p{font-size:17px;line-height:1.55;margin:10px 0}.dialog-panel button{display:block;margin:20px 0 0 auto;background:#563f8c;color:white;min-height:46px;border:0;border-radius:24px;padding:10px 26px;font-weight:800}
@@ -175,7 +176,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
       </div>
     </div>
   </section>
-  <footer class="bottomline"><p>Starting sets for ages 2–5 · Choose freely<br><span id="offline-status" role="status">Preparing offline play…</span></p><div class="footer-actions"><button class="about-button" type="button" id="about">About this project</button></div></footer>
+  <footer class="bottomline"><p>Starting sets for ages 2–5 · Choose freely<br><span id="offline-status" role="status">Preparing offline play…</span><span class="offline-tip">Once offline play is ready, turn on Aeroplane Mode and reopen the app if it stalls on Wi-Fi without internet.</span></p><div class="footer-actions"><button class="about-button" type="button" id="about">About this project</button></div></footer>
   <div class="dialog-shade" id="dialog-shade" hidden>
     <section class="dialog-panel" id="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
       <h2 id="dialog-title"></h2><div id="dialog-copy"></div><button id="close-dialog" type="button">Got it</button>
