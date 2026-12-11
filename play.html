@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v469-age-five-preview">
+<meta name="sana-release" content="sana-toddler-public-v470-waiting-bear-landscape">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1079,8 +1079,17 @@ body .sana-touch-wave {
 #app[data-view="age-five-preview"] #coming-soon-room::after {
   background:url("./game-book-art/coming-soon.webp") center / contain no-repeat;
 }
+#app:not(.portrait)[data-view="age-five-preview"] #coming-soon-room::before {content:none}
+#app:not(.portrait)[data-view="age-five-preview"] #coming-soon-room::after {
+  background:url("./game-book-art/waiting-bear-landscape.webp") center 77% / cover no-repeat;
+}
 #app[data-view="age-five-preview"] #coming-soon-room h2 {
   padding:.28em .55em;translate:0 -55%;border-radius:12px;background:#193829eb;
+}
+@media (max-height:480px) {
+  #app:not(.portrait)[data-view="age-five-preview"] #coming-soon-room h2 {
+    align-self:start;margin-top:9px;translate:none;
+  }
 }
 @media (max-width:440px) {
   #app.playroom-fit[data-view="age-five-preview"] #playroom-fit-actions :is(#game-home,#fit-playroom) span { display:none }
