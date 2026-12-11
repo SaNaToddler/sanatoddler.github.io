@@ -371,7 +371,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v460-welcome-text">
+<meta name="sana-release" content="sana-toddler-public-v461-square-books">
 <link rel="stylesheet" href="demo-tour.css?v323">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1023,13 +1023,13 @@ body .sana-touch-wave {
 }
 </style>
 <link rel="stylesheet" href="parent-guide.css?v453">
-<link rel="stylesheet" href="responsive.css?v453">
-<link rel="stylesheet" href="glossy-blocks.css?v345">
+<link rel="stylesheet" href="responsive.css?v461">
+<link rel="stylesheet" href="glossy-blocks.css?v461">
 <link rel="stylesheet" href="robot-machines.css?v405">
 <link rel="stylesheet" href="compact-controls.css?v403">
-<link rel="stylesheet" href="neuro-gym.css?v438">
+<link rel="stylesheet" href="neuro-gym.css?v461">
 <link rel="stylesheet" href="brush-size.css?v438">
-<link rel="stylesheet" href="monkey-climb.css?v391">
+<link rel="stylesheet" href="monkey-climb.css?v461">
 <link rel="stylesheet" href="monkey-forest.css?v413">
 <style>
 #app:not(.immersive):not([data-view="home"])>.topbar,
@@ -1231,7 +1231,7 @@ body .sana-touch-wave {
 </aside>
 <main id="home-view">
   <div class="welcome"><h1>Come, let’s play.</h1><p>Curious fingers. Wonderful little discoveries.</p></div>
-  <div class="activity-grid" id="activity-grid" role="region" aria-label="Choose from six games" tabindex="0"></div>
+  <div id="activity-grid" role="region" aria-label="Choose from six games" tabindex="0"></div>
 </main>
 <main id="activity-view" hidden>
   <span id="step-note" hidden></span>
@@ -1495,7 +1495,7 @@ body .sana-touch-wave {
 <script src="duck-pond.js?v436"></script>
 <script src="puppy-parade.js?v436"></script>
 <script src="elephant-trail.js?v436"></script>
-<script src="app.js?v453"></script>
+<script src="app.js?v461"></script>
 <script src="parent-guide.js?v453"></script>
 <script src="pwa.js?v450"></script>
 <script>

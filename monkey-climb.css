@@ -38,18 +38,6 @@
   min-height: 30px;
 }
 
-#app[data-view="home"] #activity-grid.extra-games {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
-}
-
-@media (orientation: portrait) and (max-width: 620px) {
-  #app[data-view="home"] #activity-grid.extra-games {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-  }
-}
-
 #jump-and-move-room {
   flex: 1 1 0;
   display: flex;

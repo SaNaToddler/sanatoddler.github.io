@@ -616,16 +616,6 @@
 .neuro-rung[data-passed] { opacity:.42; }
 #neuro-room[data-demonstrating] .neuro-ink { opacity:.28; }
 
-#app[data-view="home"] #activity-grid.extra-games {
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  grid-template-rows:minmax(0,1fr);
-}
-@media (orientation:portrait) and (max-width:620px) {
-  #app[data-view="home"] #activity-grid.extra-games {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-rows:repeat(2,minmax(0,1fr));
-  }
-}
 @media (max-width:540px) {
   #neuro-room .neuro-pages > .soft-button span { display:none; }
 }

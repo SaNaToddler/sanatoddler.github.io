@@ -1269,43 +1269,68 @@
     const picture=artPicture();if(state.activity==='brush')return `<g data-art-picture="" stroke="#536b5b" stroke-width="5" stroke-linejoin="round" fill="${outline?'none':brushThumbColor(picture.name)}">${picture.region}</g>`;if(picture.name==='puppy')return puppy(outline);
     return `<g stroke="#5c6555" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g fill="${outline?'none':picture.color}">${picture.region}</g><g fill="${outline?'none':'#f6d789'}">${picture.details}</g></g>`;
   }
-  function preview(id){
-    const covers={
-      bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
-      abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
-      glossy:'v210/glossy-blocks.jpg',machines:'v217/kids-assemble-exploring.png',
-      neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp'
-    };
-    const file=covers[id];
-    return file?'<image href="./game-book-art/'+file+'" x="0" y="0" width="220" height="180" preserveAspectRatio="xMidYMid meet"/>':'';
-  }
+  const bookCovers={
+    bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
+    abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
+    glossy:'v210/glossy-blocks.jpg',machines:'v217/kids-assemble-exploring.png',
+    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp'
+  };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
     const description=id==='jump'?'Help to Get Food':id==='neuro'?'Left and right brain work':activity.caption;
-    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${description}"><span class="card-arrow" aria-hidden="true">↗</span><svg class="card-art" viewBox="0 0 220 180" role="img" aria-label="${title}"><title>${title}</title>${preview(id)}</svg><small>${description}</small></button>`;
+    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${description}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" alt="" draggable="false"><small>${description}</small></button>`;
   }
-  $('activity-grid').innerHTML=Object.entries(activities).filter(([id])=>id==='jump'||!bookTenRooms.includes(id)).map(([id,activity])=>bookCard(id,activity)).join('');
   const cardGrid=$('activity-grid');
-  let chooserPage=0;
   const extraBooks=['glossy','machines','neuro',...bookTenRooms];
+  cardGrid.innerHTML=Object.entries(activities).filter(([id])=>Object.hasOwn(bookCovers,id)).map(([id,activity])=>bookCard(id,activity)).join('');
+  const bookCards=[...cardGrid.querySelectorAll('[data-activity]')];
+  const firstBookCount=bookCards.filter(card=>!extraBooks.includes(card.dataset.activity)).length;
+  const largestShelf=Math.max(firstBookCount,bookCards.length-firstBookCount);
+  let chooserPage=0,visibleBookCount=0;
+  function fitBookShelf(){
+    const style=getComputedStyle(cardGrid);
+    const width=cardGrid.clientWidth,height=cardGrid.clientHeight-parseFloat(style.paddingBottom);
+    if(width<=0||height<=0)return;
+    const gap=parseFloat(style.columnGap);
+    const minimumCardSize=112;
+    let fittedSize=0;
+    for(let columns=1;columns<=largestShelf;columns++){
+      const rows=Math.ceil(largestShelf/columns);
+      fittedSize=Math.max(fittedSize,Math.min((width+gap)/columns-gap,(height+gap)/rows-gap));
+    }
+    const size=Math.min(width,Math.max(minimumCardSize,Math.floor(fittedSize)));
+    const columns=Math.max(1,Math.min(largestShelf,Math.floor((width+gap)/(size+gap))));
+    const rows=Math.floor((height+gap)/(size+gap));
+    cardGrid.style.setProperty('--book-size',size+'px');
+    cardGrid.style.setProperty('--book-columns',columns);
+    const spareSlots=Math.max(0,columns*rows-visibleBookCount);
+    const placeholders=cardGrid.querySelectorAll('.upcoming-book');
+    if(spareSlots===placeholders.length)return;
+    placeholders.forEach(card=>card.remove());
+    cardGrid.insertAdjacentHTML('beforeend', '<div class="activity-card upcoming-book"><span>New Game<br>Coming Soon</span></div>'.repeat(spareSlots));
+  }
   const welcomeRow=app.querySelector('#home-view .welcome');
   welcomeRow.append($('first-games'),$('more-games'));
   function setChooserPage(page){
     chooserPage=page===1?1:0;
-    let visibleCount=0;
-    for(const card of cardGrid.querySelectorAll('[data-activity]')){
+    visibleBookCount=0;
+    for(const card of bookCards){
       const id=card.dataset.activity;
       card.hidden=!activityAvailable(activityForAge(id))||extraBooks.includes(id)!==(chooserPage===1);
-      if(!card.hidden)visibleCount++;
+      if(!card.hidden)visibleBookCount++;
     }
     cardGrid.classList.toggle('extra-games',chooserPage===1);
-    cardGrid.setAttribute('aria-label',chooserPage?'Choose from '+visibleCount+' more games':'Choose from six games');
+    cardGrid.setAttribute('aria-label',chooserPage?'Choose from '+visibleBookCount+' more games':'Choose from six games');
     $('more-games').hidden=chooserPage===1;$('more-games').disabled=false;$('more-games').title='Open more games';$('more-games-label').textContent='More games';
     $('first-games').hidden=chooserPage===0;$('first-games').disabled=false;$('first-games').title='Back to first games';
     $('card-page').textContent=chooserPage?'More games':'First six games';
+    cardGrid.scrollTop=0;
+    fitBookShelf();
   }
   $('more-games').addEventListener('click',()=>{setChooserPage(1);cardGrid.querySelector('[data-activity="glossy"]').focus({preventScroll:true});});
   $('first-games').addEventListener('click',()=>{setChooserPage(0);cardGrid.querySelector('[data-activity]').focus({preventScroll:true});});
+  if('ResizeObserver' in window)new ResizeObserver(fitBookShelf).observe(cardGrid);
+  else window.addEventListener('resize',fitBookShelf);
   setChooserPage(0);
   $('erase-paint').insertAdjacentHTML('beforebegin',artPalette.map(([name,color])=>`<button class="paint-color" type="button" data-paint="${color}" data-paint-name="${name}" style="--paint:${color}" aria-label="${name} paint" aria-pressed="${color===state.paintColor}"></button>`).join(''));
   function clearEffects(){glossy.cancel();robots.cancel();clearObjectFeedback();stopDemo();clearTimeout(nextRoundTimer);nextRoundTimer=null;clearTimeout(rewardTimer);clearTimeout(guideTimer);$('celebrate').hidden=true;$('art-reward').hidden=true;scene.querySelector('[data-guide]')?.remove();}
@@ -1337,7 +1362,6 @@
     state.bubbleSet=selected.bubbleSet==='full'||state.age===null?'full':'starter';state.bubbleMode=profile().bubbleMode;state.brushSize=presets[profile().brushSize];
     try{history.replaceState(null,'',ageProfiles.navigation(location.pathname+location.search));}catch{/* The current page choice still works without history access. */}
     save();levelControls();parentAgeControls();
-    document.querySelector('[data-activity="brush"] .card-art').innerHTML=preview('brush');
     if(!activity){setChooserPage(chooserPage);return;}
     if(!activityAvailable(activityForAge(activity))){gameMenu();return;}
     startActivity(activity,paintMode,showWhiteBoard);
@@ -1358,7 +1382,7 @@
   }
   function home(){comingPage.hidden=true;whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();setChooserPage(chooserPage);$('home-view').hidden=false;$('activity-view').hidden=true;$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
-  function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();document.querySelector('[data-activity="brush"] .card-art').innerHTML=preview('brush');if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
+  function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function startActivity(id,paintMode=false,showWhiteBoard=false){
     id=activityForAge(id);
     if(!activityAvailable(id))return;
