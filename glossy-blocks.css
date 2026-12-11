@@ -3,7 +3,7 @@
 #app[data-view="home"] :is(#more-games,#first-games):not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:max-content!important;max-width:100%;flex:0 0 auto;white-space:nowrap;min-height:44px;padding:5px 12px;font:800 15px/1.15 system-ui,sans-serif;color:#173e35;background:#ffe17a;border:2px solid #b49c50;border-radius:12px;box-shadow:0 3px 0 #b49c50}
 #app[data-view="home"] :is(#more-games,#first-games) svg{width:22px;height:22px}
 #app[data-view="home"] :is(#more-games,#first-games) span{flex:none;min-width:max-content}
-#app #activity-grid.extra-games .activity-card{--card:#e9e1f2;--edge:#a591b5}
+#app #activity-grid .activity-card:is([data-activity="glossy"],[data-activity="machines"],[data-activity="neuro"],[data-activity="jump"]){--card:#e9e1f2;--edge:#a591b5}
 #app:is([data-view="glossy"],[data-view="machines"]) #activity-view{grid-template-rows:minmax(0,1fr);grid-template-areas:"board";gap:0}
 #app:is([data-view="glossy"],[data-view="machines"]) .play-mat>:is(#scene,.play-toolbar,.game-status-top){display:none!important}
 #glossy-room{order:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"workspace";flex:1 1 0;min-height:0;min-width:0;padding:6px;gap:6px;overflow:hidden;color:#173e35;font-family:system-ui,sans-serif}

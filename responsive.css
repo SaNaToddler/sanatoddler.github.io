@@ -28,7 +28,7 @@
 #app #activity-grid .upcoming-book:active{transform:none;box-shadow:none}
 #app.compact #activity-grid{gap:8px}
 #app.compact #activity-grid .activity-card{gap:4px;padding:4px}
-#app .welcome{white-space:normal;justify-content:center;flex-wrap:wrap;text-align:center}
+#app .welcome{min-height:52px;white-space:normal;justify-content:center;align-content:center;flex-wrap:wrap;text-align:center}
 #app #puzzle-retry{align-self:center;flex:none;min-height:44px;padding:8px 16px;margin:5px;border:2px solid #527e62;border-radius:12px;background:#ffe17a;font-weight:900;color:#173e35}
 #app.portrait:not(.immersive)>.topbar{justify-content:center}
 #app.portrait .topbar .brand-mark{width:32px;height:32px}
@@ -62,7 +62,7 @@
 #app:not(.immersive) .play-navigation #fullscreen{width:44px;min-width:44px;height:44px}
 #frame .tagline{color:#fff8e9;text-shadow:0 2px 4px #37245e}
 @media(max-height:450px){
- #app .welcome{font-size:14px;padding:0}
+ #app .welcome{min-height:44px;font-size:14px;padding:0}
  #app>.topbar{min-height:44px;padding:2px 6px}
  #app .companion-bar{min-height:32px}
  #app.compact .companion-bar .sana-badge small{display:none}
