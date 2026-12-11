@@ -78,9 +78,6 @@
 #play-options .mode-switch{margin:0;border-radius:8px;padding:2px;gap:2px}#play-options .mode-button{font-size:14px;min-height:34px;padding:3px 8px;border-radius:6px}
 .bubble-tracker{background:#D8B98E;border:0;padding:0 6px 5px;gap:0;min-height:0}.bubble-targets{flex:1;max-width:none;min-height:24px}.compact .bubble-targets{max-width:none;gap:2px}.compact .bubble-target{min-width:21px;height:24px;font-size:13px;padding:1px 3px}
 .play-navigation{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px;background:#D8B98E;z-index:2;touch-action:pan-y pinch-zoom;user-select:none}
-.book-swipe-edge{position:absolute;inset-block-start:50%;transform:translateY(-50%);z-index:11;display:grid;place-items:center;width:26px;height:48px;padding:0;border:1px solid #80613b;border-radius:10px;background:#fff2c8;color:#173e35;font-size:26px;font-weight:900;line-height:1;cursor:ew-resize;touch-action:pan-y pinch-zoom;user-select:none}
-#book-edge-back{inset-inline-start:8px}#book-edge-front{inset-inline-end:8px}
-#app.immersive .book-swipe-edge{display:none}
 .play-navigation .soft-button{font-size:16px;min-height:40px;box-shadow:none;background:#ffe17a;border:2px solid #80613b;border-radius:9px;padding:4px 10px}.play-navigation .soft-button svg{width:22px;height:22px}
 #game-mid-controls{display:flex;align-items:center;justify-content:center;gap:8px}.play-navigation .icon-button{position:static;min-width:42px;width:42px;height:40px;padding:7px;border:2px solid #fff;border-radius:9px;box-shadow:none}
 .compact .play-toolbar{padding:4px 5px;gap:6px}.compact #game-results{min-width:105px;flex-basis:150px;padding:3px 6px}.compact #activity-name{font-size:14px}.compact #result-score,.compact .bubble-score{font-size:14px}
@@ -371,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v464-unified-narration">
+<meta name="sana-release" content="sana-toddler-public-v465-studio-narration-and-navigation">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -611,7 +608,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #app #hint-layout{visibility:hidden}
 #app[data-voice-cue]:not([data-voice-overlay]) #hint{position:relative}
 #app[data-voice-cue]:not([data-voice-overlay]) #hint-copy{position:absolute;left:0;top:0;max-width:100%;pointer-events:none}
-#app[data-habitat-demo] #hint-copy{visibility:hidden}
+#app:is([data-habitat-demo],[data-studio-demo]) #hint-copy{visibility:hidden}
 #app.short-play[data-voice-overlay]:not([data-view="home"]) .companion-bar #hint{display:block;position:fixed;left:50%;bottom:max(50px,calc(env(safe-area-inset-bottom) + 43px));transform:translateX(-50%);width:max-content;max-width:85vw;text-align:center;white-space:normal;font-size:16px;line-height:1.25;pointer-events:none}
 #app #art-reward,#app #game-art-status{width:max-content;max-width:calc(100% - 24px);align-self:center}
 #app .play-mat>.item-progress-strip .item-chip{
@@ -1189,7 +1186,7 @@ body .sana-touch-wave {
 
 <link rel="preload" href="cookie-baked-texture.png" as="image">
 <link rel="stylesheet" href="toggle-states.css?v367">
-<link rel="stylesheet" href="screen-export.css?v404">
+<link rel="stylesheet" href="screen-export.css?v465">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -1242,7 +1239,7 @@ body .sana-touch-wave {
   <span id="step-note" hidden></span>
   <div class="bubble-settings" id="bubble-settings" hidden><div class="bubble-setting-group" role="group" aria-label="Bubble speed"><span>Speed</span><button type="button" data-bubble-speed="slow" aria-label="Slow bubble speed" aria-pressed="false">Slow</button><button type="button" data-bubble-speed="medium" aria-label="Medium bubble speed" aria-pressed="true">Medium</button><button type="button" data-bubble-speed="fast" aria-label="High bubble speed" aria-pressed="false">High</button></div><div class="bubble-setting-group" role="group" aria-label="Bubble size"><span>Size</span><button type="button" data-bubble-size="small" aria-label="Small bubbles" aria-pressed="false">Small</button><button type="button" data-bubble-size="medium" aria-label="Medium bubbles" aria-pressed="true">Medium</button><button type="button" data-bubble-size="large" aria-label="Large bubbles" aria-pressed="false">Large</button></div><button type="button" class="mode-button" id="bubble-full-set" aria-label="Full bubble collection" aria-pressed="false" hidden>Full set</button></div>
   <div class="art-tools" id="art-tools" hidden><select id="white-board-guide" aria-label="White Board category" hidden disabled><option value="">Blank Board</option><option value="upper">Uppercase</option><option value="lower">Lowercase</option><option value="numbers">Numbers</option><option value="signs">Signs</option></select><button id="white-board-studio-toggle" class="art-tool" type="button" aria-pressed="false" hidden>Creative Studio</button><div id="white-board-background" class="writing-background" role="group" aria-label="Board background" hidden><button class="art-tool" type="button" data-writing-paper="white" aria-pressed="true">White</button><button class="art-tool" type="button" data-writing-paper="black" aria-pressed="false">Black</button><button class="art-tool" type="button" data-writing-grid aria-pressed="false">Grid</button></div><label id="white-board-studio-tools-wrap" hidden><span>Tools</span><select id="white-board-studio-tools" aria-label="Creative Studio tools" disabled><option value="beam">Light Beams</option><option value="turn">Move &amp; Turn</option></select></label><button id="white-board-directions" class="art-tool" type="button" aria-pressed="true" hidden>Directions</button><div id="art-brush-size" class="brush-sizes brush-size-control" role="group" aria-label="Brush size"><label for="brush-size" class="paint-label">Brush</label><input id="brush-size" type="range" min="1" max="40" value="19" aria-label="Brush size"><output for="brush-size" aria-hidden="true">19</output><button class="art-tool" type="button" data-brush-size="pen" data-pen aria-label="Pen (ultra-thin)" title="Ultra-thin pen" aria-pressed="false">Pen</button></div><div class="paint-tools" id="paint-tools" role="group" hidden><span class="paint-label">Color</span><button id="white-board-rainbow" class="art-tool" type="button" aria-pressed="false" hidden>Rainbow</button><button class="art-tool" type="button" id="erase-paint" aria-label="Erase paint" title="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14 13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9H9Z" fill="#efa497" stroke="#385b4d" stroke-width="1.8"/><path d="m7 11 8 8-2 2H9l-5-7Z" fill="#fff9e9" stroke="#385b4d" stroke-width="1.5"/></svg><span>Eraser</span></button></div></div>
-  <div class="play-mat"><button id="book-edge-back" class="book-swipe-edge" type="button" aria-label="Back, swipe right" title="Tap Back or swipe right"><span aria-hidden="true">‹</span></button><button id="book-edge-front" class="book-swipe-edge" type="button" aria-label="Front, swipe left" title="Tap Front or swipe left"><span aria-hidden="true">›</span></button><div id="game-status-top" class="game-status-top" aria-label="Current game status"></div><div class="play-toolbar"><div id="game-results" aria-label="Game results" aria-live="polite"><h1 id="activity-name">Shape picnic</h1><span id="result-score"></span><span class="bubble-score" id="bubble-score" hidden></span></div><div id="play-options" aria-label="Sub-levels"><div class="levels" id="play-levels" role="group" aria-label="Difficulty level">
+  <div class="play-mat"><div id="game-status-top" class="game-status-top" aria-label="Current game status"></div><div class="play-toolbar"><div id="game-results" aria-label="Game results" aria-live="polite"><h1 id="activity-name">Shape picnic</h1><span id="result-score"></span><span class="bubble-score" id="bubble-score" hidden></span></div><div id="play-options" aria-label="Sub-levels"><div class="levels" id="play-levels" role="group" aria-label="Difficulty level">
     <button class="level" type="button" data-level="1" aria-label="Easy level" aria-pressed="false">Easy<small>little steps</small></button>
     <button class="level" type="button" data-level="2" aria-label="Medium level" aria-pressed="true">Medium<small>guided play</small></button>
     <button class="level" type="button" data-level="3" aria-label="Challenge level" aria-pressed="false">Challenge<small>extra fun</small></button>
@@ -1446,11 +1443,8 @@ body .sana-touch-wave {
   <canvas id="puppy-parade-field" tabindex="0" aria-label="Puppy Parade. Drag a ball to lead the puppies. Drag Mama or use the arrow keys to move her. Press Space to gather. Use F to feed, B for a ball, T for a tunnel, K for the puppy home, S for the bed, W for the pool, or E for a treat.">Drag Mama or a ball. Tap a play spot.</canvas>
   <div class="puppy-parade-load"><span role="status" hidden></span><button type="button" class="soft-button" hidden>Try again</button></div>
 </section>
-<svg id="scene" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Play area"></svg><div id="game-art-status" role="status" aria-live="polite" hidden><span>Getting your game ready…</span><button type="button" id="game-art-retry" hidden>Try again</button></div><nav class="play-navigation" aria-label="Game and sub-level navigation" aria-description="Swipe left for Front or right for Back."><button class="soft-button" id="game-back" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#back-icon"/></svg><span>Back</span></button><div id="game-mid-controls"><button class="soft-button" id="game-home" type="button" aria-label="Games"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>Games</span></button><button class="soft-button" id="fit-playroom" type="button" aria-label="Fit playroom" title="Fit playroom"><svg aria-hidden="true"><use href="#playroom-fit-icon"/></svg><span>Fit playroom</span></button></div><button class="soft-button" id="game-front" type="button" aria-label="Front"><span>Front</span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#back-icon" transform="translate(32 0) scale(-1 1)"/></svg></button></nav><div id="celebrate" hidden aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div><div id="art-reward" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#monkey"/></svg> 👏<b>Congratulations!</b>Love from SaNa</div></div>
+<svg id="scene" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Play area"></svg><div id="game-art-status" role="status" aria-live="polite" hidden><span>Getting your game ready…</span><button type="button" id="game-art-retry" hidden>Try again</button></div><nav class="play-navigation" aria-label="Game and sub-level navigation" aria-description="Swipe left for Front or right for Back."><button class="soft-button" id="game-back" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#back-icon"/></svg><span>Back</span></button><div id="game-mid-controls"><button class="soft-button" id="game-home" type="button" aria-label="Games"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>Games</span></button><button class="soft-button" id="fit-playroom" type="button" aria-label="Fit playroom" title="Fit playroom"><svg aria-hidden="true"><use href="#playroom-fit-icon"/></svg><span>Fit playroom</span></button></div><div id="playroom-fit-actions" role="group" aria-label="Fit playroom controls"></div><button class="soft-button" id="game-front" type="button" aria-label="Front"><span>Front</span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#back-icon" transform="translate(32 0) scale(-1 1)"/></svg></button></nav><div id="celebrate" hidden aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div><div id="art-reward" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#monkey"/></svg> 👏<b>Congratulations!</b>Love from SaNa</div></div>
 </main>
-<div id="playroom-fit-actions" role="group" aria-label="Fit playroom controls">
-
-</div>
 
 </div></div>
 <script>
@@ -1477,7 +1471,7 @@ body .sana-touch-wave {
   <button type="button" data-studio-tour="cut">Photo, cut &amp; turn</button>
   <button type="button" data-studio-tour="beam">Light Beam</button>
 </div>
-<script src="demo-tour.js?v464"></script>
+<script src="demo-tour.js?v465"></script>
 <script src="age-profiles.js?v322"></script>
 <script src="paint-palette.js?v359"></script>
 <script src="picture-puzzle.js?v403"></script>
@@ -1500,9 +1494,9 @@ body .sana-touch-wave {
 <script src="duck-pond.js?v464"></script>
 <script src="puppy-parade.js?v464"></script>
 <script src="elephant-trail.js?v464"></script>
-<script src="voice-audio/sana-cues-v1.js"></script>
+<script src="voice-audio/sana-cues-v2.js"></script>
 <script src="sana-voice.js?v464"></script>
-<script src="app.js?v464"></script>
+<script src="app.js?v465"></script>
 <script src="parent-guide.js?v453"></script>
 <script src="pwa.js?v450"></script>
 <script>

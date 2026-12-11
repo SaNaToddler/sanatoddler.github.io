@@ -130,6 +130,7 @@
     get active(){return Boolean(session);},
     connect(api) { game = api; },
     narrate(sample, text) { return session?.sample === sample ? game?.narrate(text) : 0; },
+    stopNarration(sample) { if (session?.sample===sample) game?.stopSpeaking(); },
     completed(sample) {
       if(session?.sample!==sample)return;
       session.layer.setAttribute('data-tour-complete','');
@@ -326,7 +327,8 @@
       motion.point({x:-80,y:-80});
       hand=null;
     }
-    return {tap,choose,show,drag,touch,tapMoving,waitFor,pause,caption,waitNarration,point,svgPoint,center,release,signal:motion.signal};
+    return {tap,choose,show,drag,touch,tapMoving,waitFor,pause,caption,waitNarration,point,svgPoint,center,release,signal:motion.signal,
+      showCaption:show=>{notice.hidden=!show;}};
   }
 
   async function run(activity,params) {
@@ -651,9 +653,12 @@
     if (!own) return;
     p.release();
     if(!await p.caption('Creative Studio · Draw, erase, add a photo, cut and turn it, then watch the Light Beam.'))return;
-    own.value='all';
-    frame.contentWindow.SaNaStudioDemo.toggle();
-    await p.waitFor(()=>!frame.contentDocument.querySelector('#studio-demo-frame'),100000);
+    if(!await p.waitNarration())return;
+    p.showCaption(false);
+    frame.contentWindow.SaNaStudioDemo.toggle(null,'all',true);
+    const finished=await p.waitFor(()=>!frame.contentDocument.querySelector('#studio-demo-frame'),360000);
+    p.showCaption(true);
+    if(!finished)return;
     await p.tap('#white-board-studio-toggle','Use Creative Studio again to return to White Board.');
   }
 

@@ -409,7 +409,7 @@
     #studio-demo-stop{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
     #studio-demo-stop:focus-visible{outline:3px solid #276a57;outline-offset:-4px}
     .studio-demo-export{position:absolute;inset:9% 10%;margin:auto;max-width:80%;max-height:75%;z-index:14;border:4px solid #fff4b7;box-shadow:0 5px 20px #10292385;border-radius:11px;pointer-events:none}
-    #studio-demo-stop span{position:absolute;bottom:54px;left:8px;padding:6px 9px;border:1px solid #9e7b36;border-radius:10px;background:#ffe795;color:#3b2b03;font:800 11px system-ui}
+    #studio-demo-stop span{position:absolute;bottom:54px;left:8px;padding:6px 9px;border:1px solid #9e7b36;border-radius:10px;background:#ffe795;color:#3b2b03;font:800 16px system-ui}
   </style>
 <link rel="stylesheet" href="toggle-states.css?v359">
 <link rel="stylesheet" href="brush-size.css?v438">
@@ -504,7 +504,7 @@
     </div>
   </div>
 
-  <div id="guideBar">Draw, or choose a tool from Light Beams.</div>
+  <div id="guideBar" role="status">Draw, or choose a tool from Light Beams.</div>
 
   <div id="stage">
     <canvas id="bgLayer"></canvas>
@@ -629,8 +629,10 @@
       const yVal = document.getElementById('yVal');
       const xVal = document.getElementById('xVal');
 
+      let studioDemoCaption='';
       function setGuide(msg) {
-        if (guideBar.textContent !== msg) guideBar.textContent = msg;
+        const visible=studioDemoCaption||msg;
+        if (guideBar.textContent !== visible) guideBar.textContent = visible;
       }
 
       function wrapAngle(deg) {
@@ -2216,6 +2218,7 @@
         ? new URLSearchParams(location.search).get('sana-demo') : null;
       const newButton=document.getElementById('studio-new');
       const embedded=sampleFrame?.id==='white-board-studio';
+      const studioNarration=embedded?window.parent.SaNaStudioNarration:null;
       document.getElementById('studio-tool-picker-wrap').hidden=embedded;
       const toolPanels = {
         beam: document.getElementById('studio-beam-tools'),
@@ -2278,6 +2281,7 @@
         const focused = demoLayer.contains(document.activeElement);
         demoLayer.remove();
         demoLayer = null;
+        studioNarration?.stop(sampleFrame);
         toolbar.inert = stage.inert = false;
         demoButton.setAttribute('aria-pressed','false');
         if (focused&&!embedded) demoButton.focus({preventScroll:true});
@@ -2286,11 +2290,12 @@
         finished?.();
       }
 
-      function toggleStudioDemo(onFinished, topic=demoTopic.value) {
+      function toggleStudioDemo(onFinished, topic=demoTopic.value, continueTour=false) {
         if (demoLayer) {stopStudioDemo();return;}
         demoFinished=typeof onFinished==='function'?onFinished:null;
         const url = new URL(location.href);
         url.searchParams.set('sana-demo',topic);
+        if(continueTour)url.searchParams.set('sana-tour-continue','1');
         const frame = document.createElement('iframe');
         frame.id = 'studio-demo-frame';
         frame.title = 'Creative Studio practice demonstration';
@@ -2309,6 +2314,7 @@
         demoButton.setAttribute('aria-pressed','true');
         toolbar.inert = stage.inert = true;
         document.body.append(demoLayer);
+        studioNarration?.start(sampleFrame);
         stop.focus({preventScroll:true});
       }
 
@@ -2329,8 +2335,15 @@
             demoLayer.setAttribute('data-ready','');
             return true;
           },
-          finish(frame) {
-            if (frame && frame.parentElement === demoLayer) stopStudioDemo();
+          narrate(frame,caption) {
+            return frame && frame.parentElement===demoLayer ? studioNarration?.caption(sampleFrame,caption)??0 : 0;
+          },
+          finish(frame,complete=false) {
+            if(!frame||frame.parentElement!==demoLayer)return;
+            if(complete){
+              demoLayer.setAttribute('data-studio-demo-complete','');
+              demoLayer.querySelector('#studio-demo-stop span').textContent='Tap anywhere to return';
+            }else stopStudioDemo();
           }
         };
         demoButton.addEventListener('click',toggleStudioDemo);
@@ -2353,26 +2366,32 @@
           return window.SaNaDemoMotion.center(node);
         };
         window.addEventListener('pagehide',motion.stop,{once:true});
-        const phase = (key,caption) => {
+        let narrationEnds=0;
+        const waitNarration=()=>motion.pause(Math.max(0,narrationEnds-performance.now()));
+        async function phase(key,caption) {
+          if(!await waitNarration())return false;
           stage.dataset.studioDemoPhase = key;
-          setGuide('Demo: ' + caption);
-        };
+          studioDemoCaption=caption;
+          setGuide(caption);
+          const length=window.parent.SaNaStudioDemo?.narrate(sampleFrame,caption)??0;
+          narrationEnds=performance.now()+length+160;
+          return true;
+        }
         const screen = ({x,y}) => {
           const box = canvas.getBoundingClientRect();
           return {x:box.left+x,y:box.top+y};
         };
         const at = (x,y) => ({x:x*logicalWidth,y:y*logicalHeight});
         async function use(button,key,caption) {
+          if (!await phase(key,caption)) return false;
           motion.point(center(button));
-          phase(key,caption);
           if (!await motion.pause(650)) return false;
           motion.press(center(button));
           button.click();
-          phase(key,caption);
           return motion.pause(520);
         }
         async function mark(points,key,caption) {
-          phase(key,caption);
+          if (!await phase(key,caption)) return false;
           motion.point(screen(points[0]));
           if (!await motion.pause(350)) return false;
           let last=points[0];
@@ -2390,8 +2409,8 @@
           captureSnapshot();
           return motion.pause(400);
         }
-        async function setAngle(slider,target,key,caption,unit='°') {
-          phase(key,caption);
+        async function setAngle(slider,target,key,caption) {
+          if (!await phase(key,caption)) return false;
           const value=slider.valueAsNumber;
           slider.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           const {left,top,width,height}=slider.getBoundingClientRect();
@@ -2399,7 +2418,6 @@
           await motion.animate(800,progress => {
             slider.value=Math.round(value+(target-value)*progress);
             slider.dispatchEvent(new Event('input'));
-            setGuide('Demo: '+caption+' '+slider.value+unit);
             motion.point({x:left+width*(slider.valueAsNumber-min)/(max-min),y:top+height/2});
           });
           slider.dispatchEvent(new Event('change'));
@@ -2409,17 +2427,17 @@
         async function playTopic(topic) {
           if (topic === 'cut' || topic === 'beam') {
             const turning = topic === 'cut';
+            if (!await phase(turning ? 'tools-turn' : 'tools-beam',
+              turning ? 'Choose Move & Turn from Tools.' : 'Choose Light Beams from Tools.')) return false;
             motion.press(center(toolPicker));
-            phase(turning ? 'tools-turn' : 'tools-beam',
-              turning ? 'Choose Move & Turn from Tools.' : 'Choose Light Beams from Tools.');
             if (!await motion.pause(700)) return;
             toolPicker.value = turning ? 'turn' : 'beam';
             toolPicker.dispatchEvent(new Event('change'));
             if (!await motion.pause(550)) return;
           }
           if (topic==='cut') {
+            if (!await phase('photo','Tap the picture button to choose your own picture. Here is a sample from SaNa.')) return false;
             motion.point(center(addPhotoBtn));
-            phase('photo','Tap the picture button to choose your own picture. Here is a sample from SaNa.');
             if (!await motion.pause(1150)) return;
             const image=new Image();
             image.src='sana-puppy-v199-192.png';
@@ -2431,8 +2449,8 @@
             async function demoDrag(element, from, to, key, caption) {
               const eventAt=(type,point)=>demoPointer(element,type,point);
               const start=screen(from), end=screen(to);
+              if (!await phase(key,caption)) return false;
               motion.press(start);
-              phase(key,caption);
               eventAt('pointerdown',start);
               const finished=await motion.animate(850,t=>{
                 const point={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};
@@ -2442,17 +2460,17 @@
               eventAt(finished?'pointerup':'pointercancel',end);
               return finished && await motion.pause(400);
             }
-            if (!await setAngle(itemSize,44,'size','Use Size to make the photo smaller.','%')) return;
+            if (!await setAngle(itemSize,44,'size','Use Size to make the photo smaller.')) return;
             if (!await demoDrag(canvas,at(.5,.5),at(.24,.5),'move-photo','Hold and drag the first photo to the left.')) return;
             const first=studioItems.active;
-            phase('second-photo','Add another photo while the first is still selected.');
+            if (!await phase('second-photo','Add another photo while the first is still selected.')) return false;
             motion.press(center(addPhotoBtn));
             if (!await motion.pause(720)) return;
             const secondImage=new Image();
             secondImage.src='sese-enhanced-v89.png';
             await secondImage.decode();
             const next=placePhoto(secondImage);
-            if (!await setAngle(itemSize,44,'size-second','Give the second photo its own size.','%')) return;
+            if (!await setAngle(itemSize,44,'size-second','Give the second photo its own size.')) return;
             if (!await demoDrag(canvas,{x:next.x+next.w/2,y:next.y+next.h/2},at(.76,.5),'move-second','Move the second photo. The first one stays where you put it.')) return;
             const second=studioItems.active;
             if (!await use(dotCutBtn,'dot-cut','Choose Dot Cut and tap points around part of the first photo.')) return;
@@ -2477,7 +2495,7 @@
             if (!await use(nextAreaBtn,'next-area','Tap Next Area to select more. Your earlier pieces stay.')) return;
             if (!await use(freeCutBtn,'free-select','Choose Free Select to draw an outline by hand.')) return;
             const outline=[at(.40,.86),at(.42,.74),at(.51,.70),at(.59,.79),at(.58,.91),at(.40,.86)].map(screen);
-            phase('outline-draft','Drag around your drawing and lift to keep the outline.');
+            if (!await phase('outline-draft','Drag around your drawing and lift to keep the outline.')) return false;
             motion.press(outline[0]);
             demoPointer(lassoCanvas,'pointerdown',outline[0]);
             for (const point of outline.slice(1)) {
@@ -2490,7 +2508,7 @@
             const drawing = studioItems.active;
             if (!await use(itemExit,'clear-selection','Tap Exit to clear the selection. The artwork stays where it is.')) return;
             const drawingCenter = screen(drawing);
-            phase('select-again','Tap the drawing again to choose it before turning it.');
+            if (!await phase('select-again','Tap the drawing again to choose it before turning it.')) return false;
             motion.press(drawingCenter);
             demoPointer(canvas,'pointerdown',drawingCenter);
             demoPointer(canvas,'pointerup',drawingCenter);
@@ -2501,21 +2519,20 @@
             const otherCut=studioItems.items.filter(item=>item.kind==='Cutout')[0];
             const from=screen(otherCut || at(.45,.45));
             const gesture=(type,x,y)=>stage.dispatchEvent(new PointerEvent(type,{pointerId:1,clientX:x,clientY:y,bubbles:true}));
+            if (!await phase('drag-tilt','Drag the other cutout to turn it on its own.')) return false;
             motion.point(from);
             gesture('pointerdown',from.x,from.y);
-            phase('drag-tilt','Drag the other cutout to turn it on its own.');
             if (!await motion.animate(950,t=>{
               const x=from.x+logicalWidth*.22*t,y=from.y+logicalHeight*.2*t;
               gesture('pointermove',x,y);motion.point({x,y});
-              setGuide('Demo: Drag to spin and tilt. '+rotY.value+'° / '+rotX.value+'°');
             })) return;
             gesture('pointerup',from.x,from.y);
             const left=screen(studioItems.active || at(.37,.55)),right=screen(at(.62,.52));
             motion.point(left);
             const moveRight=motion.addPointer(right);
             const touch=(type,id,p)=>stage.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:p.x,clientY:p.y,bubbles:true}));
+            if (!await phase('twist-depth','Twist or spread two fingers to adjust spin and depth.')) return false;
             touch('pointerdown',2,left);touch('pointerdown',3,right);
-            phase('twist-depth','Twist or spread two fingers to adjust spin and depth.');
             await motion.animate(1100,t=>{
               const next={x:right.x+logicalWidth*.13*t,y:right.y-logicalHeight*.19*t};
               touch('pointermove',3,next);moveRight(next);
@@ -2524,7 +2541,7 @@
             if (!await use(centerBtn,'center','Tap 0° to center both angles and depth.')) return;
             if (!await use(doneBtn,'edit','Tap Edit to unlock drawing.')) return;
             const individual = studioItems.selected;
-            phase('all-cutouts','Choose All Cutouts in the item list.');
+            if (!await phase('all-cutouts','Choose All Cutouts in the item list.')) return false;
             motion.press(center(itemSelect));
             itemSelect.value = allCutouts;
             itemSelect.dispatchEvent(new Event('change'));
@@ -2533,7 +2550,7 @@
             if (!await setAngle(rotX,-19,'group-tilt','Tilt the cutouts together.')) return;
             if (!await demoDrag(canvas,at(.08,.88),at(.15,.79),
               'group-move','Hold anywhere on the drawing board and drag to move all the cutouts.')) return;
-            phase('all-artwork','Choose All Artwork to include the photos and drawings.');
+            if (!await phase('all-artwork','Choose All Artwork to include the photos and drawings.')) return false;
             motion.press(center(itemSelect));
             itemSelect.value = allArtwork;
             itemSelect.dispatchEvent(new Event('change'));
@@ -2552,11 +2569,11 @@
             if (!await use(beamBridgeBtn,'beam-bridge','On a touchscreen, tap Two-Finger Beam to use both fingers.')) return;
             const first=at(.34,.5),second=at(.64,.52);
             let last=second;
+            if (!await phase('two-touches','Hold one finger and move a second finger to draw the light bridge.')) return false;
             motion.point(screen(first));
             const moveSecond=motion.addPointer(screen(second));
             activePointers.set(1,first);
             drawStroke(first.x,first.y,first.x+.5,first.y+.5);
-            phase('two-touches','Hold one finger and move a second finger to draw the light bridge.');
             if (!await motion.animate(1650,t=>{
               const next=at(.64+.12*t,.52+.18*t);
               moveSecond(screen(next));
@@ -2576,8 +2593,8 @@
               }));
             };
             async function tapBeam(point, key, caption, pointerType = 'touch', ctrlKey = false) {
+              if (!await phase(key, caption)) return false;
               motion.point(screen(point));
-              phase(key, caption);
               if (!await motion.pause(650)) return false;
               motion.press(screen(point));
               beamEvent('pointerdown', point, pointerType, ctrlKey);
@@ -2586,9 +2603,9 @@
             }
             async function traceSample(pointAt, key, caption, pointerType = 'touch') {
               const start = pointAt(0);
+              if (!await phase(key, caption)) return false;
               motion.point(screen(start));
               beamEvent('pointerdown', start, pointerType);
-              phase(key, caption);
               const finished = await motion.animate(1300, progress => {
                 const point = pointAt(progress);
                 beamEvent('pointermove', point, pointerType);
@@ -2635,8 +2652,8 @@
             if (!await use(redBrush,'solid','Tap a color dot for a solid line.')) return;
             if (!await mark([at(.27,.26),at(.47,.26)],'solid-line','Drag to draw a solid line.')) return;
             if (!await use(rainbowBtn,'rainbow','Choose Rainbow to change color as you draw.')) return;
+            if (!await phase('brush','Move the Brush slider to make a wider line.')) return false;
             motion.point(center(brushSizeInput));
-            phase('brush','Move the Brush slider to make a wider line.');
             if (!await motion.pause(680)) return;
             brushSizeInput.value=25;
             brushSizeInput.dispatchEvent(new Event('input'));
@@ -2648,16 +2665,19 @@
           }
           if (!await use(clearAllBtn,'clear-all','Clear All resets the sample board and cutout.')) return;
         }
+        let complete=false;
         try {
           for(const sample of topic==='all'?['draw','cut','beam']:[topic]){
             await playTopic(sample);
             if(motion.signal.aborted)return;
           }
-          phase('ready','Your own artwork is ready to edit.');
-          await motion.pause(1200);
+          if(!await waitNarration())return;
+          if(new URLSearchParams(location.search).has('sana-tour-continue'))return;
+          if(!await phase('ready','Your turn! Tap anywhere to go back to your artwork.'))return;
+          complete=true;
         } finally {
           motion.stop();
-          window.parent.SaNaStudioDemo?.finish(sampleFrame);
+          window.parent.SaNaStudioDemo?.finish(sampleFrame,complete);
         }
       }
 

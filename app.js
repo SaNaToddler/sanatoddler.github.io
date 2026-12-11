@@ -691,6 +691,24 @@
   let boardDemo=null;
   const studiosByAge=new Map();
   let studioFrame=$('white-board-studio');
+  window.SaNaStudioNarration={
+    start(frame){
+      if(frame!==studioFrame||!app.hasAttribute('data-creative-studio'))return;
+      app.setAttribute('data-studio-demo','');
+      if(!window.SaNaTour?.isSample)voice.prime('studio');
+    },
+    caption(frame,words){
+      if(frame!==studioFrame||!app.hasAttribute('data-studio-demo'))return 0;
+      if(window.SaNaTour?.isSample)return window.parent.SaNaTour?.narrate(window.frameElement,words)??0;
+      return narrate(words,false);
+    },
+    stop(frame){
+      if(frame!==studioFrame||!app.hasAttribute('data-studio-demo'))return;
+      app.removeAttribute('data-studio-demo');
+      if(window.SaNaTour?.isSample)window.parent.SaNaTour?.stopNarration(window.frameElement);
+      else stopSpeaking();
+    }
+  };
   const studioToolsWrap=$('white-board-studio-tools-wrap'),studioTools=$('white-board-studio-tools');
   const studioBrush=$('studio-header-brush');
   const studioSize=brushSize.mount(studioBrush,(size,pen)=>{
@@ -742,7 +760,7 @@
           connectStudioFeedback(frame);
           if(frame===studioFrame)syncStudioTools();
         });
-        frame.src='whiteboard-creative-studio.html?v438';
+        frame.src='whiteboard-creative-studio.html?v465';
         studiosByAge.set(state.age,frame);
       }
       if(frame!==studioFrame){
@@ -2722,7 +2740,10 @@
     else resetRound({nextPairSet:true});
   });
   $('show-me').addEventListener('click',event=>{
-    if(!window.SaNaTour?.isSample)voice.prime(state.activity==='abacus'?'counting':'tour');
+    if(!window.SaNaTour?.isSample){
+      if(state.activity==='brush')voice.prime('studio');
+      if(!app.hasAttribute('data-creative-studio'))voice.prime(state.activity==='abacus'?'counting':'tour');
+    }
     if(state.activity==='neuro')void neuroGym.playDemo();
     else if(state.activity==='jump')void monkeyClimb.playDemo();
     else if(habitatRooms[state.activity])habitatRooms[state.activity].playDemo();
@@ -2826,9 +2847,7 @@
   function gameMenu(){fitPlayroom(false);home();$('home').focus({preventScroll:true});}
   function stepGame(direction){const next=gameSteps()[currentStep()+direction];if(!next){void gameMenu();return;}setLevel(next.level,false);if(next.activity==='bubbles')state.bubbleMode=next.mode;startActivity(next.activity,next.mode==='paint');}
   $('game-back').addEventListener('click',()=>stepGame(-1));$('game-front').addEventListener('click',()=>stepGame(1));$('game-home').addEventListener('click',gameMenu);
-  $('book-edge-back').addEventListener('click',()=>stepGame(-1));
-  $('book-edge-front').addEventListener('click',()=>stepGame(1));
-  const bookSwipeAreas=app.querySelectorAll('.play-navigation,.book-swipe-edge');
+  const bookSwipeAreas=app.querySelectorAll('.play-navigation');
   let bookSwipe=null,suppressBookClick=false;
   bookSwipeAreas.forEach(area=>area.addEventListener('pointerdown',event=>{
     if(!event.isPrimary||event.button!==0)return;
