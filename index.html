@@ -189,7 +189,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v458-welcome-borders">
+<meta name="sana-release" content="sana-toddler-public-v459-welcome-borders">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="screen-export.css?v404">
 </head>
@@ -262,7 +262,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
       frame.style.setProperty('--welcome-scale',String(scale));
     }
   }
-  fit();window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.addEventListener('pageshow',event=>{if(event.persisted){fit();}});window.addEventListener('orientationchange',fit);
+  fit();window.addEventListener('load',fit,{once:true});window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.addEventListener('pageshow',event=>{if(event.persisted){fit();}});window.addEventListener('orientationchange',fit);
   const shade=document.getElementById('dialog-shade'),panel=document.getElementById('dialog-panel');
   let opener;
   function show(title,copy,source){const about=source?.id==='about';panel.classList.toggle('about-dialog',about);const closeButton=document.getElementById('close-dialog');closeButton.textContent=about?'×':'Got it';closeButton.setAttribute('aria-label',about?'Close About':'Got it');opener=source;document.getElementById('dialog-title').textContent=title;document.getElementById('dialog-copy').innerHTML=copy;shade.hidden=false;panel.focus();}
