@@ -1321,8 +1321,11 @@
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
-    const description=id==='jump'?'Help to Get Food':id==='neuro'?'Left and right brain work':activity.caption;
-    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${description}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" alt="" draggable="false"><small>${description}</small></button>`;
+    const description=id==='jump'?'Help to Get Food':id==='neuro'?'Left &amp; Right Brain':activity.caption;
+    const detail=id==='neuro'?'Bilateral integration':'';
+    const caption=detail?`${description}<br><strong>${detail}</strong>`:description;
+    const label=detail?`${description}. ${detail}`:description;
+    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" alt="" draggable="false"><small>${caption}</small></button>`;
   }
   const cardGrid=$('activity-grid');
   const firstGamesButton=$('first-games'),moreGamesButton=$('more-games');
