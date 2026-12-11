@@ -754,12 +754,14 @@ window.SaNaMonkeyForest = {
         ['butterfly','Tap a butterfly. SaNa catches it, then lets it fly.'],
         ['trail','SaNa goes to the Food Trail automatically.']
       ]:[['food','Hold a finger on a food to choose it next.']];
+      let complete=false,narrationEnds=0;
       try{
         for(const [action,text] of steps){
           const button=action==='food'?visibleFood()[0]:pool.querySelector('[data-forest-action="'+action+'"]');
           if(!button)continue;
+          if(!await motion.pause(Math.max(0,narrationEnds-performance.now())))return;
           hint(text);
-          speak(text);
+          narrationEnds=performance.now()+speak(text)+160;
           const target=window.SaNaDemoMotion.center(button);
           const moved=await motion.animate(480,t=>motion.point({x:origin.x+(target.x-origin.x)*t,y:origin.y+(target.y-origin.y)*t}));
           if(!moved)return;
@@ -774,10 +776,21 @@ window.SaNaMonkeyForest = {
           button.removeAttribute('data-forest-demo');
           session.highlighted=null;
         }
+        if(!await motion.pause(Math.max(0,narrationEnds-performance.now())))return;
+        hint('Your turn! Tap anywhere to go back to your game.');
+        speak('Your turn! Tap anywhere to go back to your game.');
+        complete=true;
       }finally{
-        if(demo===session)stopDemo();
+        if(demo===session&&!complete)stopDemo();
       }
     }
+
+    document.addEventListener('click',event=>{
+      if(!demo||!event.isTrusted)return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      stopDemo();
+    },true);
 
     function leave() {
       stopDemo();

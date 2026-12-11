@@ -67,7 +67,7 @@
   const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
   const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 
-  function mount({room,app,hint:showHint,speak:voice,praise,isBlocked,defaultHint,demoState}) {
+  function mount({room,app,hint:showHint,speak:voice,stopSpeaking,praise,isBlocked,defaultHint,demoState}) {
     const canvas = room.querySelector('canvas');
     const ctx = canvas.getContext('2d',{alpha:false});
     const status = room.querySelector('[role="status"]');
@@ -78,7 +78,7 @@
     let dogs = [], stations, balls = [], treats = [], clock = 0, refillIn = 0;
     let pointer = null, destination = null, pack = null, visit = null, resting = null;
     let emptyBowls = new Set();
-    const demo = window.SaNaHabitatDemo.mount({room,ctx,speak:voice,onState:demoState,
+    const demo = window.SaNaHabitatDemo.mount({room,ctx,speak:voice,stopSpeaking,onState:demoState,
       ready:()=>active&&Boolean(art)&&!isBlocked(),
       capture:()=>({dogs,balls,treats,clock,refillIn,destination,pack,visit,resting,emptyBowls}),
       practice:()=>{releasePointer();keys.clear();resetFarm();},
@@ -1055,11 +1055,12 @@
     function tick(now) {
       frame = 0;
       if (!active || document.hidden) return;
-      const dt = last ? Math.min((now-last)/1000,.04) : 0;
+      const elapsed = last ? (now-last)/1000 : 0;
+      const dt = Math.min(elapsed,.04);
       last = now;
       if (isBlocked()) pause();
       else {
-        demo.tick(dt,step=>{clock+=step;update(step);});
+        demo.tick(dt,step=>{clock+=step;update(step);},elapsed);
         draw();
         demo.draw();
       }

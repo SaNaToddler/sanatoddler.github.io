@@ -371,8 +371,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v463-game-voice">
-<link rel="stylesheet" href="demo-tour.css?v323">
+<meta name="sana-release" content="sana-toddler-public-v464-unified-narration">
+<link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
 #app[data-view="bubbles"] #bubble-settings{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:4px;scrollbar-width:thin}
@@ -607,7 +607,12 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 }
 #app #activity-name,#app #result-score,#app #bubble-score{flex:0 1 auto!important;padding:2px 6px!important;line-height:1.15!important}
 #app #result-score:empty,#app #bubble-score:empty{display:none!important}
-#app #hint-copy{padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#app #hint-copy,#app #hint-layout{padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#app #hint-layout{visibility:hidden}
+#app[data-voice-cue]:not([data-voice-overlay]) #hint{position:relative}
+#app[data-voice-cue]:not([data-voice-overlay]) #hint-copy{position:absolute;left:0;top:0;max-width:100%;pointer-events:none}
+#app[data-habitat-demo] #hint-copy{visibility:hidden}
+#app.short-play[data-voice-overlay]:not([data-view="home"]) .companion-bar #hint{display:block;position:fixed;left:50%;bottom:max(50px,calc(env(safe-area-inset-bottom) + 43px));transform:translateX(-50%);width:max-content;max-width:85vw;text-align:center;white-space:normal;font-size:16px;line-height:1.25;pointer-events:none}
 #app #art-reward,#app #game-art-status{width:max-content;max-width:calc(100% - 24px);align-self:center}
 #app .play-mat>.item-progress-strip .item-chip{
   justify-self:center!important;width:max-content!important;max-width:100%!important;
@@ -1213,7 +1218,7 @@ body .sana-touch-wave {
 </header>
 <aside class="companion-bar" aria-label="SaNa tips and actions">
   <div class="sana-badge" aria-hidden="true"><svg><use href="#monkey"/></svg><small>SaNa</small></div>
-  <div id="hint" role="status" aria-live="polite" aria-atomic="true"><span id="hint-copy">Choose a picture. I’ll play with you!</span></div>
+  <div id="hint" role="status" aria-live="polite" aria-atomic="true"><span id="hint-copy">Choose a picture. I’ll play with you!</span><span id="hint-layout" aria-hidden="true" hidden></span></div>
   <div id="studio-header-brush" class="brush-size-control" hidden>
     <label for="studio-header-brush-size">Brush</label>
     <input id="studio-header-brush-size" type="range" min="1" max="40" value="10">
@@ -1472,7 +1477,7 @@ body .sana-touch-wave {
   <button type="button" data-studio-tour="cut">Photo, cut &amp; turn</button>
   <button type="button" data-studio-tour="beam">Light Beam</button>
 </div>
-<script src="demo-tour.js?v463"></script>
+<script src="demo-tour.js?v464"></script>
 <script src="age-profiles.js?v322"></script>
 <script src="paint-palette.js?v359"></script>
 <script src="picture-puzzle.js?v403"></script>
@@ -1481,21 +1486,23 @@ body .sana-touch-wave {
 <script src="glossy-blocks.js?v463"></script>
 <script src="robot-catalogue.js?v324"></script>
 <script src="robot-viewport.js"></script>
-<script src="demo-motion.js?v323"></script>
+<script src="demo-motion.js?v464"></script>
 <script src="robot-machines.js?v463"></script>
 <script src="handwriting.js?v374"></script>
 <script src="brush-size.js?v438"></script>
 <script src="cookie-counting.js?v463"></script>
 <script src="studio-beams.js?v364"></script>
-<script src="neuro-gym.js?v463"></script>
-<script src="monkey-forest.js?v414"></script>
-<script src="monkey-climb.js?v463"></script>
-<script src="habitat-demo.js?v436"></script>
+<script src="neuro-gym.js?v464"></script>
+<script src="monkey-forest.js?v464"></script>
+<script src="monkey-climb.js?v464"></script>
+<script src="habitat-demo.js?v464"></script>
 <script src="duck-pond-wildlife.js?v436"></script>
-<script src="duck-pond.js?v463"></script>
-<script src="puppy-parade.js?v463"></script>
-<script src="elephant-trail.js?v463"></script>
-<script src="app.js?v463"></script>
+<script src="duck-pond.js?v464"></script>
+<script src="puppy-parade.js?v464"></script>
+<script src="elephant-trail.js?v464"></script>
+<script src="voice-audio/sana-cues-v1.js"></script>
+<script src="sana-voice.js?v464"></script>
+<script src="app.js?v464"></script>
 <script src="parent-guide.js?v453"></script>
 <script src="pwa.js?v450"></script>
 <script>

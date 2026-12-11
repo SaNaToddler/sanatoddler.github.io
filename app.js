@@ -267,7 +267,7 @@
   const glossy=window.SaNaGlossyBlocks.mount({app,scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();scheduleNextRound();},onReset:()=>{clearEffects();state.done=false;}});
   const robots=window.SaNaRobotMachines.mount({scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();},onReset:()=>{clearEffects();state.done=false;}});
   const neuroGym=window.SaNaNeuroGym.mount({
-    scene,hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,stopSpeaking,feedback:()=>{tone(530);haptic(18,0);},
+    scene,hint:words=>hint(words),speak:narrate,praise:sanaPraise,stopSpeaking,feedback:()=>{tone(530);haptic(18,0);},
     celebrate:()=>{tone(523,true);haptic(35,0);applause();showCelebration(false);},
     demoState:active=>$('show-me').setAttribute('aria-pressed',String(active)),
     practiceGroups:age=>[...guideSelect.options].filter(option=>option.value).map(option=>({
@@ -277,27 +277,28 @@
   });
   const playIsBlocked=()=>['parent-guide','sana-update-shade'].some(id=>$(id)?.hidden===false)||$('screen-export-dialog')?.open;
   function habitatDemoState(active){
+    app.toggleAttribute('data-habitat-demo',active);
     const button=$('show-me');
     button.setAttribute('aria-pressed',String(active));
     button.setAttribute('aria-label',active?'Stop Demo':'Demo');
     button.querySelector('.button-label').textContent=active?'Stop':'Demo';
   }
   const duckRoom=$('duck-pond-room');
-  const duckPond=duckRoom&&window.SaNaDuckPond?.mount({room:duckRoom,app,speak:sanaSay,praise:sanaPraise,demoState:habitatDemoState,isBlocked:()=>playSettings.open||playIsBlocked()});
+  const duckPond=duckRoom&&window.SaNaDuckPond?.mount({room:duckRoom,app,speak:words=>narrate(words,false),stopSpeaking,praise:sanaPraise,demoState:habitatDemoState,isBlocked:()=>playSettings.open||playIsBlocked()});
   const puppyRoom=$('puppy-parade-room');
   const puppyParade=puppyRoom&&window.SaNaPuppyParade?.mount({
-    room:puppyRoom,app,hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,demoState:habitatDemoState,defaultHint:activities.puppies.hint,
+    room:puppyRoom,app,hint:words=>hint(words),speak:words=>narrate(words,false),stopSpeaking,praise:sanaPraise,demoState:habitatDemoState,defaultHint:activities.puppies.hint,
     isBlocked:()=>playSettings.open||playIsBlocked()
   });
   const elephantRoom=$('elephant-trail-room');
   const elephantTrail=elephantRoom&&window.SaNaElephantTrail?.mount({
-    room:elephantRoom,app,hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,demoState:habitatDemoState,defaultHint:activities.elephants.hint,
+    room:elephantRoom,app,hint:words=>hint(words),speak:words=>narrate(words,false),stopSpeaking,praise:sanaPraise,demoState:habitatDemoState,defaultHint:activities.elephants.hint,
     isBlocked:()=>playSettings.open||playIsBlocked(),
     feedback:kind=>{tone(({mud:158,log:215,falls:390,pond:435,shade:290,wave:475,fruit:530,step:148,mudStep:112,waterStep:318})[kind]||400);haptic(kind==='mud'||kind==='mudStep'?32:21);}
   });
   const habitatRooms={ducks:duckPond,puppies:puppyParade,elephants:elephantTrail};
   const monkeyClimb=window.SaNaMonkeyClimb.mount({
-    room:$('jump-and-move-room'),demoButton:$('show-me'),hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,
+    room:$('jump-and-move-room'),demoButton:$('show-me'),hint:words=>hint(words),speak:narrate,praise:sanaPraise,
     stopSpeaking,
     demoState:active=>{
       const button=$('show-me');
@@ -440,7 +441,22 @@
       localStorage.setItem('sanaLittleHandsV1',JSON.stringify({level:state.level,sound,bubbleSpeed:state.bubbleSpeed,bubbleSize:state.bubbleSize,ageSettings}));
     }catch{/* Play and per-age preferences also work in memory when storage is unavailable. */}
   };
-  const hint=text=>{$('hint-copy').textContent=text;};
+  let gameHint='',voiceHint='',tourHint='',narrationHint='',voiceHintTimer;
+  function renderHint(){
+    const speaking=Boolean(narrationHint||voiceHint);
+    if(speaking&&!app.hasAttribute('data-voice-cue')){
+      app.toggleAttribute('data-voice-overlay',!$('hint').getBoundingClientRect().height);
+    }else if(!speaking){
+      app.removeAttribute('data-voice-overlay');
+    }
+    const layout=$('hint-layout');
+    layout.hidden=!speaking;
+    if(speaking)layout.textContent=gameHint;
+    app.toggleAttribute('data-voice-cue',speaking);
+    $('hint-copy').textContent=tourHint||narrationHint||voiceHint||gameHint;
+  }
+  function hint(text){gameHint=text;renderHint();}
+  function clearVoiceHint(){clearTimeout(voiceHintTimer);voiceHint='';renderHint();}
   function trackSound(source,gain){
     activeSounds.add(source);
     source.onended=()=>{activeSounds.delete(source);source.disconnect();gain.disconnect();};
@@ -453,12 +469,20 @@
     activeSounds.clear();
     if(audio?.state==='running')audio.suspend().catch(()=>{});
   }
+  function playAudioContext(){
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;
+      audio??=new Audio();
+      if(audio.state!=='running')audio.resume().catch(()=>{});
+      return audio;
+    }catch{return null;}
+  }
+  const voice=window.SaNaVoice.mount({audioContext:playAudioContext,audible:()=>state.sound&&!document.hidden});
   function tone(frequency=590,win=false){
     if(!state.sound||document.hidden)return;
     if(!win&&performance.now()-lastTone<90)return;lastTone=performance.now();
     try{
-      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
-      audio??=new Audio();if(audio.state==='suspended')audio.resume().catch(()=>{});
+      if(!playAudioContext())return;
       for(let i=0;i<(win?3:1);i++){
         const oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+i*.12;
         oscillator.type='sine';oscillator.frequency.value=frequency*(win?[1,1.25,1.5][i]:1);
@@ -1406,6 +1430,7 @@
     id=activityForAge(id);
     if(!activityAvailable(id))return;
     stopSpeaking();lastPraise=-Infinity;
+    if(!window.SaNaTour?.isSample)voice.prime();
     whiteBoardSelected=showWhiteBoard;setChooserPage(pageForBook(id));closeAgeMenu();playSettings.open=false;$('play-settings-panel').append($('sound'),$('music-toggle'),$('vibration-toggle'));state.activity=id;state.paintMode=paintMode;app.dataset.view=id;placeGameTools();syncBookTitle();$('home-view').hidden=true;$('activity-view').hidden=false;$('again').hidden=false;$('show-me').hidden=false;$('activity-name').textContent=activities[id].title;$('step-note').textContent=activities[id].note;resetRound();}
   function resetRound({nextPairSet=false}={}){
     roundSerial++;
@@ -1742,7 +1767,7 @@
     restoreAbacusRow(row);popObject(state.abacusElements[row].beads[Math.min(9,Math.max(0,10-count))],'bead');updateAbacusProgress();updateAbacusFeedback(row,count,!previous&&!!count);tone(520+count*20);
     // The rainbow and circle monitor the freely movable beads; they do not end a game.
     abacusHint();
-    sanaPraise(count===1?'One bead.':count+' beads.');
+    sanaPraise(count===0?'Zero beads.':count===1?'One bead.':count+' beads.',false,true);
   }
   function finishAbacusBead(row,index,toRight=true){const count=abacusCount(row);setAbacusCount(row,toRight?Math.max(count,10-index):Math.min(count,9-index));}
   function beginAbacusSlide(point,id){
@@ -2477,50 +2502,33 @@
     if(demoProgress){const {strip,copy,hidden,scroll}=demoProgress;copy.remove();strip.hidden=hidden;strip.scrollLeft=scroll;demoProgress=null;}
     if(demoStatus){demoStatus.forEach(({node,text})=>{node.textContent=text;});demoStatus=null;}
     if(restoreCountHint)hint(harvestInstruction(Math.min(countStage+1,countMax())));
-    $('show-me').setAttribute('aria-pressed','false');
+    if(!window.SaNaTour?.active)$('show-me').setAttribute('aria-pressed','false');
     if(wasPlaying)stopSpeaking();
   }
-  function stopSpeaking(){
-    try{window.speechSynthesis?.cancel();}catch{/* Speech is optional. */}
+  function stopSpeaking(){voice.stop();narrationHint='';clearVoiceHint();}
+  function sanaSay(words){return voice.speak(words);}
+  function showVoiceHint(words){
+    clearTimeout(voiceHintTimer);
+    voiceHint=words;
+    renderHint();
+    voiceHintTimer=setTimeout(clearVoiceHint,window.SaNaVoice.duration(words)+280);
   }
-  function sanaSay(words){
-    if(!words||!state.sound||document.hidden)return false;
-    try{
-      const utterance=new SpeechSynthesisUtterance(words);
-      utterance.lang='en-US';utterance.rate=.82;utterance.pitch=1.1;utterance.volume=.85;
-      speechSynthesis.cancel();speechSynthesis.speak(utterance);
-      return true;
-    }catch{return false;}
+  function narrate(words,show=true){
+    if(show){narrationHint=words;renderHint();}
+    if(!window.SaNaTour?.isSample)sanaSay(words);
+    return window.SaNaVoice.duration(words);
   }
-  function sanaPraise(words,completed=false){
+  function sanaPraise(words,completed=false,latest=false){
     if(demoActive||window.SaNaTour?.isSample)return;
     const now=performance.now();
-    if((completed||now-lastPraise>=1200)&&sanaSay(words))lastPraise=now;
+    if(completed||latest||now-lastPraise>=1200){
+      if(sanaSay(words)){lastPraise=now;showVoiceHint(words);}
+    }
   }
   function demoSpeak(words,token){
-    return new Promise(resolve=>{
-      if(!state.sound||!window.speechSynthesis||!window.SpeechSynthesisUtterance){resolve(false);return;}
-      let finished=false,timer,utterance;
-      const complete=spoken=>{
-        if(finished)return;finished=true;clearTimeout(timer);
-        if(utterance)utterance.onend=utterance.onerror=null;
-        if(demoVoiceCancel===cancel)demoVoiceCancel=null;
-        resolve(spoken&&token===demoGeneration);
-      };
-      const cancel=()=>{complete(false);try{speechSynthesis.cancel();}catch{}};
-      demoVoiceCancel=cancel;
-      try{
-        utterance=new SpeechSynthesisUtterance(words);
-        const voices=speechSynthesis.getVoices();
-        const voice=voices.find(v=>/^en-IN$/i.test(v.lang))||voices.find(v=>/^en[-_]/i.test(v.lang));
-        if(voice)utterance.voice=voice;
-        utterance.lang=voice?.lang||'en-US';utterance.rate=.74;utterance.pitch=1.1;utterance.volume=.85;
-        utterance.onend=()=>complete(true);utterance.onerror=()=>complete(false);
-        // A missing engine completion event must not trap the child in Demo.
-        timer=setTimeout(cancel,Math.max(15000,words.trim().split(/\s+/).length*2000));
-        speechSynthesis.speak(utterance);
-      }catch{complete(false);}
-    });
+    if(token!==demoGeneration)return;
+    narrate(words);
+    demoVoiceCancel=()=>{demoVoiceCancel=null;stopSpeaking();};
   }
   function demoBounds(node){
     const b=node.getBBox(),inverse=scene.getScreenCTM().inverse(),matrix=node.getScreenCTM();
@@ -2714,6 +2722,7 @@
     else resetRound({nextPairSet:true});
   });
   $('show-me').addEventListener('click',event=>{
+    if(!window.SaNaTour?.isSample)voice.prime(state.activity==='abacus'?'counting':'tour');
     if(state.activity==='neuro')void neuroGym.playDemo();
     else if(state.activity==='jump')void monkeyClimb.playDemo();
     else if(habitatRooms[state.activity])habitatRooms[state.activity].playDemo();
@@ -2759,7 +2768,7 @@
   $('sound').addEventListener('click',()=>{
     setSound(!state.sound);
     save({soundChanged:true});
-    if(state.sound)tone(600);
+    if(state.sound){voice.prime();tone(600);}
   });
   window.addEventListener('storage',event=>{
     if(event.key===null||event.key==='sanaLittleHandsV1')readSharedSound();
@@ -2849,7 +2858,7 @@
   });
   window.addEventListener('resize',scheduleFrameFit);window.visualViewport?.addEventListener('resize',scheduleFrameFit);window.addEventListener('orientationchange',scheduleFrameFit);
   window.addEventListener('pageshow',scheduleFrameFit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFrameFit();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBubbles();cancelGesture();stopAppSounds();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBubbles();cancelGesture();stopAppSounds();stopSpeaking();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
   window.addEventListener('pagehide',()=>{monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
   app.addEventListener('sana-guide-open',()=>{
     stopDemo();
@@ -2911,7 +2920,12 @@
   }
   window.SaNaTour?.connect({
     open:openTourRoom,
-    narrate:sanaSay,stopSpeaking,
+    narrate:words=>narrate(words,false),stopSpeaking,
+    demoHint:words=>{
+      tourHint=words;
+      $('hint').setAttribute('aria-live','off');
+      renderHint();
+    },
     ready:()=>gameReady()&&(!app.hasAttribute('data-creative-studio')||!!studioFrame.contentWindow?.SaNaStudioDemo),
     done:()=>state.done,
     age:()=>state.age,

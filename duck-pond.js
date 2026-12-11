@@ -18,7 +18,7 @@
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  function mount({room,app,isBlocked,speak,praise,demoState}) {
+  function mount({room,app,isBlocked,speak,stopSpeaking,praise,demoState}) {
     const canvas = room.querySelector('canvas');
     const ctx = canvas.getContext('2d', {alpha:false});
     const wildlife = window.SaNaDuckPondWildlife?.mount({ctx});
@@ -30,7 +30,7 @@
     let active = false, gathering = false, joined = 0, joinDelay = 0, restTime = 0;
     let pointer = null, dragTarget = null, grab = null, trail = [];
     let waterline, fieldViewport, splashes = [];
-    const demo = window.SaNaHabitatDemo.mount({room,ctx,speak,onState:demoState,
+    const demo = window.SaNaHabitatDemo.mount({room,ctx,speak,stopSpeaking,onState:demoState,
       ready:()=>active&&Boolean(art)&&!isBlocked(),
       capture:()=>({birds,gathering,joined,joinDelay,restTime,dragTarget,trail,splashes,wildlifeState:wildlife?.snapshot()}),
       practice:()=>{releasePointer();keys.clear();resetPond();},
@@ -464,7 +464,8 @@
     function tick(time) {
       frame = 0;
       if (!active || document.hidden) return;
-      const dt = previousTime ? Math.min((time - previousTime)/1000, .04) : 0;
+      const elapsed = previousTime ? (time-previousTime)/1000 : 0;
+      const dt = Math.min(elapsed,.04);
       previousTime = time;
       if (isBlocked()) {
         pause();
@@ -473,7 +474,7 @@
           play(step);
           updateWater(step);
           wildlife?.tick(step);
-        });
+        },elapsed);
         draw();
         demo.draw();
       }

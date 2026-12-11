@@ -59,7 +59,7 @@
       if (signal.aborted) return Promise.resolve(false);
       if (reduced) {
         update(1);
-        return pause(240);
+        return pause(duration);
       }
       return new Promise(resolve => {
         let frame;

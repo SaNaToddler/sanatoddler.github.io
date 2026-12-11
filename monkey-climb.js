@@ -607,7 +607,7 @@ window.SaNaMonkeyClimb = {
       if(text===lastGuide)return;
       lastGuide=text;
       hint(text);
-      if(animate&&demoSession)speak(text);
+      if(animate&&demoSession)demoSession.narrationEnds=performance.now()+speak(text)+160;
     }
     function syncControls() {
       const ready=Boolean(treeReadyToJump());
@@ -846,8 +846,13 @@ window.SaNaMonkeyClimb = {
       restoreRound(current.snapshot);
       if(active&&restoreFocus)demoButton.focus({preventScroll:true});
     }
-    async function guideHand(session,targetPoint,text) {
+    async function demoSay(session,text){
+      if(!await session.motion.pause(Math.max(0,(session.narrationEnds??0)-performance.now())))return false;
       say(text,true);
+      return true;
+    }
+    async function guideHand(session,targetPoint,text) {
+      if(!await demoSay(session,text))return false;
       const origin=session.last;
       const move=await session.motion.animate(540,fraction=>{
         const t=fraction*fraction*(3-2*fraction);
@@ -876,9 +881,9 @@ window.SaNaMonkeyClimb = {
       const point=targetTree();
       activatePoint(worldPoint(fieldPoint({clientX:point.x,clientY:point.y})));
       if(!await waitDemo(session,()=>Boolean(monkey.harvest)))return false;
-      say('SaNa’s fingers reach the bananas and pick them.',true);
+      if(!await demoSay(session,'SaNa’s fingers reach the bananas and pick them.'))return false;
       if(!await waitDemo(session,()=>monkey.harvest?.stage==='eat'))return false;
-      say('SaNa eats the banana at the top.',true);
+      if(!await demoSay(session,'SaNa eats the banana at the top.'))return false;
       if(!await waitDemo(session,()=>Boolean(treeReadyToJump())))return false;
       return await demoJump(session,'Double-tap the playfield to jump.');
     }
@@ -934,14 +939,14 @@ window.SaNaMonkeyClimb = {
         forest.demoPoolAction(action);
         if(!await waitDemo(session,()=>!forest.demoActionRunning()))return false;
       }
-      say('SaNa heads to the Food Trail automatically.',true);
+      if(!await demoSay(session,'SaNa heads to the Food Trail automatically.'))return false;
       if(!await session.motion.pause(720))return false;
       forest.demoOpenTrail();
       const food=trailScene.querySelector('[data-food]:not([hidden])');
       if(!await guideHand(session,()=>SaNaDemoMotion.center(food),'Touch a food to choose it next.'))return false;
       forest.demoPickFood(food);
       if(!await waitDemo(session,()=>!forest.demoActionRunning()))return false;
-      say('After the last bite, SaNa goes back to the banana trees.',true);
+      if(!await demoSay(session,'After the last bite, SaNa goes back to the banana trees.'))return false;
       if(!await session.motion.pause(850))return false;
       if(advance)resumeCanopy({fromFood:true});
       return true;
@@ -960,11 +965,11 @@ window.SaNaMonkeyClimb = {
       try{
         if(mode==='full'){
           if(!await demoFirstClimb(session))return;
-          say('Here’s what happens at each of the three levels.',true);
+          if(!await demoSay(session,'Here’s what happens at each of the three levels.'))return;
           if(!await motion.pause(720))return;
           for(const target of [treesPerLevel,summitGoal,finalGoal]){
             demoCheckpoint(target);
-            say(levelTitle.textContent+' '+levelPraise.textContent,true);
+            if(!await demoSay(session,levelTitle.textContent+' '+levelPraise.textContent))return;
             if(!await motion.pause(950))return;
             const last=target===finalGoal;
             const nextButton=last?poolNext:poolSkip;
@@ -984,14 +989,14 @@ window.SaNaMonkeyClimb = {
         }else{
           setPhase('forest');
           forest.start(age,poolVisit,{focus:false,autoplay:false,layout:goal/treesPerLevel});
-          say('Let’s visit the Forest Pool.',true);
+          if(!await demoSay(session,'Let’s visit the Forest Pool.'))return;
           if(!await motion.pause(650))return;
         }
         if(!await demoForestPool(session,mode==='full'))return;
-        say(mode==='full'?'Back on flat ground, ready to climb uphill again!':'You can visit the pool at any completed level.',true);
-        await motion.pause(1000);
+        if(!await demoSay(session,mode==='full'?'Back on flat ground, ready to climb uphill again!':'You can visit the pool at any completed level.'))return;
+        session.complete=await demoSay(session,'Your turn! Tap anywhere to go back to your game.');
       }finally{
-        if(demoSession===session)finishDemo();
+        if(demoSession===session&&!session.complete)finishDemo();
       }
     }
 
@@ -1009,6 +1014,12 @@ window.SaNaMonkeyClimb = {
       void runDemo(button.dataset.monkeyDemo);
     });
 
+    document.addEventListener('click',event=>{
+      if(!demoSession||!event.isTrusted)return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      finishDemo();
+    },true);
     document.addEventListener('keydown',event=>{
       if(!active||event.key!=='Escape')return;
       if(demoSession||(phase==='forest'&&demoButton.getAttribute('aria-pressed')==='true')){
@@ -1960,7 +1971,7 @@ window.SaNaMonkeyClimb = {
     function loop(now) {
       const dt=Math.min(.05,(now-lastTime)/1000);
       lastTime=now;
-      if(active&&!demoMenu.open&&!isBlocked()&&!document.hidden&&room.dataset.monkeyArt==='ready'){
+      if(active&&!demoSession?.complete&&!demoMenu.open&&!isBlocked()&&!document.hidden&&room.dataset.monkeyArt==='ready'){
         if(phase==='canopy'){
           update(dt);
           tickScenery(dt);

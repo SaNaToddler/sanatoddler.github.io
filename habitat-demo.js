@@ -3,7 +3,7 @@
 
   const hand = new Path2D('M 0 0 C 2 -2 6 -1 6 3 L 6 13 L 9 12 Q 12 11 13 14 Q 17 13 18 17 Q 22 16 23 21 L 23 26 Q 23 30 19 35 L 9 35 L 1 25 Q -4 19 -1 17 Q 1 15 6 20 L 0 5 Q -1 2 0 0 Z');
 
-  function mount({room,ctx,speak,onState,ready,capture,practice,restore}) {
+  function mount({room,ctx,speak,stopSpeaking,onState,ready,capture,practice,restore}) {
     const canvas = ctx.canvas;
     const caption = document.createElement('div');
     caption.className = 'habitat-demo-caption';
@@ -16,7 +16,7 @@
       const step = current.steps[current.index];
       step.start?.();
       caption.textContent = step.text;
-      speak?.(step.text);
+      current.captionEnds=performance.now()+(speak?.(step.text)??0)+160;
     }
 
     function stop() {
@@ -26,7 +26,7 @@
       restore(snapshot);
       caption.hidden = true;
       onState?.(false);
-      window.speechSynthesis?.cancel();
+      stopSpeaking?.();
       return true;
     }
 
@@ -40,26 +40,33 @@
       beginStep();
     }
 
-    function tick(dt,world) {
+    function tick(dt,world,elapsed=dt) {
       if (!current) {
         world(dt);
         return;
       }
+      if(current.complete)return;
       const step = current.steps[current.index];
-      current.age += dt;
+      const frameTime=Math.min(elapsed,.18);
+      current.age += frameTime;
       step.move?.(Math.min(1,current.age/(step.length??2)));
-      for (let i=0;i<3;i++) world(dt*(step.speed??2.61)/3);
+      const demoTime=frameTime*(step.speed??2.61);
+      const slices=Math.max(3,Math.ceil(demoTime/.027));
+      for (let i=0;i<slices;i++) world(demoTime/slices);
       const minimum = current.age>=(step.length??2);
-      if (minimum && (!step.after || step.after() || current.age>=(step.limit??10))) {
+      if (minimum && performance.now()>=current.captionEnds && (!step.after || step.after() || current.age>=(step.limit??10))) {
         current.index++;
         current.age = 0;
-        if (current.index>=current.steps.length) stop();
-        else beginStep();
+        if (current.index>=current.steps.length) {
+          current.complete=true;
+          caption.textContent='Your turn! Tap anywhere to go back to your game.';
+          speak?.(caption.textContent);
+        } else beginStep();
       }
     }
 
     function draw() {
-      const spot = current?.steps[current.index].point?.();
+      const spot = current?.steps[current.index]?.point?.();
       if (!spot) return;
       // Keep the pointing finger in view near an edge.
       const {a,d} = ctx.getTransform(), width = canvas.width/a, height = canvas.height/d;
@@ -92,6 +99,8 @@
     }
 
     canvas.addEventListener('pointerdown',handOff,true);
+    document.addEventListener('click',event=>{if(event.isTrusted)handOff(event);},true);
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')handOff(event);},true);
     canvas.addEventListener('keydown',event => {
       if (!['Tab','Shift','Control','Alt','Meta'].includes(event.key)) handOff(event);
     },true);

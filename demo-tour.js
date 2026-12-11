@@ -127,8 +127,14 @@
 
   window.SaNaTour = {
     isSample, launch, previewExport,
+    get active(){return Boolean(session);},
     connect(api) { game = api; },
-    narrate(sample, text) { if (session?.sample === sample) game?.narrate(text); },
+    narrate(sample, text) { return session?.sample === sample ? game?.narrate(text) : 0; },
+    completed(sample) {
+      if(session?.sample!==sample)return;
+      session.layer.setAttribute('data-tour-complete','');
+      session.trigger.setAttribute('aria-pressed','true');
+    },
     ready(sample) {
       if (session?.sample!==sample) return false;
       clearTimeout(session.startTimer);
@@ -156,14 +162,19 @@
     const center = window.SaNaDemoMotion.center;
     let hand = null;
     let focused;
-    let index = 0;
+    let index = 0, narrationEnds = 0;
     const pause = ms => motion.pause(ms);
-    function caption(text) {
+    const waitNarration = () => pause(Math.max(0,narrationEnds-performance.now()));
+    async function caption(text) {
+      if(!await waitNarration())return false;
       index++;
       notice.dataset.step = String(index);
       notice.textContent = text;
-      // Speak from the page where the player tapped Demo.
-      window.parent.SaNaTour?.narrate(frame, text);
+      game.demoHint(text);
+      // Use the same clip duration even when Game Sound is off.
+      const length=window.parent.SaNaTour?.narrate(frame,text) ?? 0;
+      narrationEnds = performance.now()+length+160;
+      return true;
     }
     function mark(node) {
       focused?.removeAttribute('data-tour-focus');
@@ -194,7 +205,7 @@
       if (!visible(node)) return null;
       mark(node);
       if (!await move(()=>center(node)) || !node.isConnected) return null;
-      caption(text);
+      if (text && !await caption(text)) return null;
       if (!await pause(hold)) return null;
       return node.isConnected ? node : null;
     }
@@ -213,14 +224,14 @@
       if (!select?.options?.length || ![...select.options].some(o=>o.value===value)) return false;
       const proxy = document.getElementById(select.id+'-menu')?.querySelector('summary');
       if (visible(proxy) && !proxy.parentElement.open) {
-        await tap(proxy,text,{after:280,hold:380});
+        await tap(proxy,null,{after:280,hold:380});
         const list = proxy.parentElement.querySelectorAll('button');
         const option = [...list].find(button => button.textContent.trim() === select.options[select.selectedIndex]?.textContent.trim() && select.value === value)
           || [...list].find(button=>button.textContent.trim() === [...select.options].find(o=>o.value===value)?.textContent.trim());
         if (option && visible(option)) return tap(option,text,options);
       }
       if (select.id==='white-board-guide' && visible($('#white-board-guide-trigger'))) {
-        await tap('#white-board-guide-trigger',text,{after:220,hold:380});
+        await tap('#white-board-guide-trigger',null,{after:220,hold:380});
         const option = $('#white-board-guide-menu [data-category="'+value+'"]');
         if (visible(option)) return tap(option,text,options);
       }
@@ -258,7 +269,7 @@
       from ??= center(source);
       owner ??= source;
       mark(source);
-      caption(text);
+      if (!await caption(text)) return false;
       if (!await move(from) || !await pause(360)) return false;
       send(source,'down',from);
       for (const end of points) {
@@ -276,7 +287,7 @@
     async function touch(target,point,text) {
       const source = $(target);
       if (!visible(source)) return false;
-      caption(text);
+      if (!await caption(text)) return false;
       if (!await move(point)||!await pause(280)||!source.isConnected) return false;
       motion.press(point);
       send(source,'down',point);
@@ -286,7 +297,7 @@
     async function tapMoving(target,body,text) {
       const at=()=>center(body);
       if (!await move(at,510)||!target.isConnected||target.dataset.onstage!=='true') return false;
-      caption(text);
+      if (!await caption(text) || !target.isConnected || target.dataset.onstage!=='true') return false;
       const contact=at();
       motion.press(contact);
       send(target,'down',contact);
@@ -315,7 +326,7 @@
       motion.point({x:-80,y:-80});
       hand=null;
     }
-    return {tap,choose,show,drag,touch,tapMoving,waitFor,pause,caption,point,svgPoint,center,release,signal:motion.signal};
+    return {tap,choose,show,drag,touch,tapMoving,waitFor,pause,caption,waitNarration,point,svgPoint,center,release,signal:motion.signal};
   }
 
   async function run(activity,params) {
@@ -328,6 +339,7 @@
     const motion = window.SaNaDemoMotion.start('tour');
     window.addEventListener('pagehide',motion.stop,{once:true});
     const player = makePlayer(motion,title);
+    let completed=false;
     try {
       game.open(activity,params);
       if (!await player.waitFor(game.ready,12500)) return;
@@ -336,15 +348,16 @@
       await tours[activity](player,params);
       if (!player.signal.aborted) await shared(player);
       player.release();
-      player.caption('Your turn! Try it in your game.');
-      await player.pause(1800);
+      if(!await player.caption('Your turn! Tap anywhere to go back to your game.'))return;
+      completed=true;
+      window.parent.SaNaTour?.completed(frame);
     } catch (error) {
       console.warn('Full demo:',error);
-      player.caption('Your game is ready to play.');
-      await player.pause(900);
+      await player.caption('Your game is ready to play.');
+      await player.waitNarration();
     } finally {
       motion.stop();
-      window.parent.SaNaTour?.finished(frame);
+      if(!completed)window.parent.SaNaTour?.finished(frame);
     }
   }
 
@@ -376,8 +389,8 @@
       await p.tap('#game-front','Front moves to the next game or mode.');
     }
     await p.tap('#game-home','Games goes back to the picture chooser.');
-    await p.tap('#more-games','More games opens Glossy Blocks and Kids Assemble Exploring.');
-    await p.tap('#first-games','Return to the first six games.');
+    await p.tap('#more-games','More games shows the rest of the books.');
+    await p.tap('#first-games','Return to the first page of games.');
     await p.tap('.brand','SaNa opens the welcome screen for families.',{explain:true});
     await p.tap('#update-app','Grown-ups use Update to check for a new version.',{explain:true});
   }
@@ -404,6 +417,7 @@
 
   async function demonstrateBubblePops(p,limit) {
     for(let i=0,misses=0;i<limit&&misses<4&&!p.signal.aborted;){
+      if(!await p.waitNarration())return;
       const bubble=await p.waitFor(()=>all('[data-bubble][data-onstage="true"]')
         .filter(game.bubbleReady).sort((a,b)=>p.center(b).y-p.center(a).y)[0],5000);
       if(!bubble) return;
@@ -556,7 +570,7 @@
     }});
     for (const chip of all('[data-paint]')) {
       if(p.signal.aborted)return;
-      await p.tap(chip,'Pick '+chip.getAttribute('aria-label')+'.',{hold:240,after:190});
+      await p.tap(chip,'Pick a color from the paint row.',{hold:240,after:190});
     }
     const scene=$('#scene');
     if (painting) {
@@ -636,7 +650,7 @@
     const own = await p.waitFor(()=>frame.contentDocument?.querySelector('#studio-demo-topic'),6500);
     if (!own) return;
     p.release();
-    p.caption('Creative Studio · Draw, erase, add a photo, cut and turn it, then watch the Light Beam.');
+    if(!await p.caption('Creative Studio · Draw, erase, add a photo, cut and turn it, then watch the Light Beam.'))return;
     own.value='all';
     frame.contentWindow.SaNaStudioDemo.toggle();
     await p.waitFor(()=>!frame.contentDocument.querySelector('#studio-demo-frame'),100000);
@@ -778,7 +792,7 @@
       used.add(id);
       const artwork=source.querySelector('img')||source;
       const end=game.robotLanding(id)||p.point('#robot-board',.37+i*.14,.50);
-      await p.drag(artwork,[end],'Pick up '+source.getAttribute('aria-label')+' in Stores and slide it into Assemble.',{owner:source});
+      await p.drag(artwork,[end],'Pick up a part in Stores and slide it into Assemble.',{owner:source});
     }
   }
 

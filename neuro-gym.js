@@ -573,7 +573,6 @@
     function hint(words) {
       showHint(words);
       companion.removeAttribute('data-neuro-praise');
-      if (demo && words.startsWith('Demo: ')) speak(words.slice(6));
     }
 
     function praise(words, completed = false) {
@@ -1705,7 +1704,7 @@
         if (game.done) praise(mode === 'ladder' ? 'Hooray! You climbed the whole Color Ladder!' : 'Hooray! You matched every '+pairWord()+'!',true);
         else {
           feedback();
-          praise(mode === 'ladder' ? 'You matched both colors. Try the next rung!' : 'You found the '+game.names[left].toLowerCase()+' pair!');
+          praise(mode === 'ladder' ? 'You matched both colors. Try the next rung!' : 'You found the matching pair!');
         }
       } else if (left && right) hint('Try the matching '+pairWord()+' on the other side.');
       renderPairs();
@@ -1753,11 +1752,21 @@
     });
     $('redo').addEventListener('click',() => changeFreeHistory(lanes,true));
 
+    let narrationEnds=0;
+    async function demoHint(words){
+      const motion=demo;
+      if(!motion||!await motion.pause(Math.max(0,narrationEnds-performance.now())))return false;
+      hint(words);
+      narrationEnds=performance.now()+speak(words)+160;
+      return true;
+    }
+
     function stopDemo(restoreHint = true) {
       if (!demo) return;
       demo.stop();
       stopSpeaking?.();
       demo = null;
+      narrationEnds=0;
       room.removeAttribute('data-demonstrating');
       for (const lane of lanes) {
         clearCanvas(lane.sample);
@@ -1782,8 +1791,8 @@
       };
       const brushes = lanes.map(lane => ({...makeBrush(lane),tool:'writing',writingSize}));
       const hands = [motion.point,motion.addPointer(screen(lanes[1],strokes[0][0]))];
-      hint(selectedGuide ? 'Demo: follow the numbered strokes on both boards. Lift between strokes.' :
-        'Demo: write on both blank boards. Choose a category and thumbnail to see a tracing guide.');
+      if(!await demoHint(selectedGuide ? 'follow the numbered strokes on both boards. Lift between strokes.' :
+        'write on both blank boards. Choose a category and thumbnail to see a tracing guide.'))return false;
       for (const stroke of strokes) {
         lanes.forEach((lane,i) => hands[i](screen(lane,stroke[0])));
         motion.press(screen(lanes[0],stroke[0]));
@@ -1833,10 +1842,10 @@
         }
       };
       highlightTools(false);
-      hint('Demo: tap Brush for a glow or Paint for a solid stroke. Slide Brush for size or tap Pen for a fine line.');
+      if(!await demoHint('tap Brush for a glow or Paint for a solid stroke. Slide Brush for size or tap Pen for a fine line.'))return false;
       if(!await motion.pause(950)||!await draw(false))return false;
       highlightTools(true);
-      hint('Demo: tap Erase and rub over a mark. Undo can bring it back.');
+      if(!await demoHint('tap Erase and rub over a mark. Undo can bring it back.'))return false;
       if(!await motion.pause(750)||!await draw(true))return false;
       for(const lane of lanes)for(const button of lane.freeToolButtons)button.removeAttribute('data-demo-target');
       return motion.pause(400);
@@ -1854,7 +1863,7 @@
         const key = pairGame.keys.find(key => !pairGame.complete.has(key)) ?? pairGame.keys[0];
         const shown = mode === 'ladder' ? pairGame.rows[Math.min(pairGame.row,pairGame.rows.length-1)] : [key,key];
         const buttons = lanes.map((lane,index) => [...lane.targets.children].find(button => button.dataset.target === shown[index]));
-        hint(mode === 'ladder' ? 'Demo: tap the two colors on the highlighted rung.' : 'Demo: tap two matching '+pairWord()+'s.');
+        if(!await demoHint(mode === 'ladder' ? 'tap the two colors on the highlighted rung.' : 'tap two matching '+pairWord()+'s.'))return;
         const rightHand = motion.addPointer(screenCenter(buttons[1]));
         motion.press(screenCenter(buttons[0]));
         if (!await motion.pause(650)) return;
@@ -1884,7 +1893,7 @@
             reference:lane.index ? [{x:anchor.x/lane.sample.clientWidth,y:anchor.y/lane.sample.clientHeight}] : null
           };
         });
-        hint(guided ? 'Demo: start at both dots and follow the trails.' : 'Demo: scan a glow on the left and fan light from a dot on the right.');
+        if(!await demoHint(guided ? 'start at both dots and follow the trails.' : 'scan a glow on the left and fan light from a dot on the right.'))return;
         motion.press(screenPoint(lanes[0],position(lanes[0],0)));
         if (!await motion.pause(500)) return;
         const drawn = [0,0];
@@ -1902,22 +1911,22 @@
         })) return;
         if (!guided) {
           if (!await showFreePaintDemo(motion,hands)) return;
-          hint('Demo: Set Left and Set Right freeze each board for turning.');
+          if(!await demoHint('Set Left and Set Right freeze each board for turning.'))return;
           lanes.forEach((lane,i) => {
             lane.set.setAttribute('data-demo-target','');
             hands[i](screenCenter(lane.set));
           });
           if (!await motion.pause(650)) return;
-          hint('Demo: drag to turn, or use Spin and Tilt on each side.');
+          if(!await demoHint('drag to turn, or use Spin and Tilt on each side.'))return;
           if (!await motion.animate(850,progress => lanes.forEach((lane,i) => {
             const x = i ? -1 : 1, p = progress*25;
             lane.sample.style.transform = 'perspective(660px) rotateY('+p*x+'deg) rotateX('+p+'deg)';
             const c = screenCenter(lane.board);
             hands[i]({x:c.x+p*x,y:c.y+p});
           }))) return;
-        } else hint('Demo: both fingers reached their stars. Now try it!');
+        } else if(!await demoHint('both fingers reached their stars. Now try it!'))return;
       }
-      if (await motion.pause(1300)) stopDemo();
+      await demoHint('Your turn! Tap anywhere to go back to your game.');
     }
 
     document.addEventListener('click',event => {

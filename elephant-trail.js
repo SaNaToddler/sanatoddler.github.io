@@ -56,7 +56,7 @@
   const between = (a,b,t) => a+(b-a)*t;
   const random = (a,b) => between(a,b,Math.random());
 
-  function mount({room,app,hint:showHint,speak,praise,feedback,isBlocked,defaultHint,demoState}) {
+  function mount({room,app,hint:showHint,speak,stopSpeaking,praise,feedback,isBlocked,defaultHint,demoState}) {
     const canvas = room.querySelector('canvas');
     const ctx = canvas.getContext('2d',{alpha:false});
     const wildlife = window.SaNaDuckPondWildlife?.mount({ctx,habitat:wildlifeHabitat});
@@ -69,7 +69,7 @@
     let ripples = [], drops = [], prints = [];
     let branches = [], fallsRocks = [], frogRocks = [], monkeys = [], frog = null;
     let visitorSpots = [], visitors = [], disturbedAt = -Infinity;
-    const demo = window.SaNaHabitatDemo.mount({room,ctx,speak,onState:demoState,
+    const demo = window.SaNaHabitatDemo.mount({room,ctx,speak,stopSpeaking,onState:demoState,
       ready:()=>active&&Boolean(art)&&!isBlocked(),
       capture:()=>({animals,ball,stock,herd,activity,selected,logShift,logAngle,clock,
         ripples,drops,prints,monkeys,frog,visitors,disturbedAt,wildlifeState:wildlife?.snapshot()}),
@@ -1089,10 +1089,11 @@
 
     function tick(now) {
       frame = 0;
-      const dt = last ? clamp((now-last)/1000,0,.047) : 0;
+      const elapsed = last ? Math.max(0,(now-last)/1000) : 0;
+      const dt = Math.min(elapsed,.047);
       last = now;
       if (isBlocked()) demo.stop();
-      else demo.tick(dt,update);
+      else demo.tick(dt,update,elapsed);
       draw();
       demo.draw();
       schedule();
