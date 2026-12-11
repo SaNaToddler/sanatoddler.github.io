@@ -397,7 +397,7 @@
     activeBeam:null, frozen:false, spin:0, tilt:0
   });
 
-  function mount({scene, hint:showHint, feedback, speak, celebrate, demoState, practiceGroups}) {
+  function mount({scene, hint:showHint, feedback, speak, praise:playPraise, stopSpeaking, celebrate, demoState, practiceGroups}) {
     const room = document.createElement('section');
     room.id = 'neuro-room';
     room.hidden = true;
@@ -573,12 +573,13 @@
     function hint(words) {
       showHint(words);
       companion.removeAttribute('data-neuro-praise');
+      if (demo && words.startsWith('Demo: ')) speak(words.slice(6));
     }
 
     function praise(words, completed = false) {
       hint(words);
       companion.setAttribute('data-neuro-praise','');
-      speak(words);
+      playPraise?.(words,completed);
       if (completed) celebrate();
     }
 
@@ -1755,6 +1756,7 @@
     function stopDemo(restoreHint = true) {
       if (!demo) return;
       demo.stop();
+      stopSpeaking?.();
       demo = null;
       room.removeAttribute('data-demonstrating');
       for (const lane of lanes) {

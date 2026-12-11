@@ -18,7 +18,7 @@
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  function mount({room,app,isBlocked,speak,demoState}) {
+  function mount({room,app,isBlocked,speak,praise,demoState}) {
     const canvas = room.querySelector('canvas');
     const ctx = canvas.getContext('2d', {alpha:false});
     const wildlife = window.SaNaDuckPondWildlife?.mount({ctx});
@@ -291,6 +291,7 @@
         if (i === joined && distance(chick,target) < 6) {
           joined++;
           joinDelay = .16;
+          if (joined === chicks.length && !demo.active) praise?.('The ducklings are following!');
         }
         if (!chick.moving) {
           const leader = chicks[i-1] || mother;

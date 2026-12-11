@@ -86,6 +86,7 @@
     sample.addEventListener('error',()=>{
       if (session?.sample===sample) close();
     });
+    game?.stopSpeaking();
     app.inert = true;
     trigger.setAttribute('aria-pressed','true');
     document.body.append(layer);
@@ -97,6 +98,7 @@
     const {layer,trigger,inert,startTimer} = session;
     clearTimeout(startTimer);
     session = null;
+    game?.stopSpeaking();
     layer.remove();
     $('#app').inert = inert;
     trigger.setAttribute('aria-pressed','false');
@@ -125,7 +127,8 @@
 
   window.SaNaTour = {
     isSample, launch, previewExport,
-    connect(api) { if (isSample) game = api; },
+    connect(api) { game = api; },
+    narrate(sample, text) { if (session?.sample === sample) game?.narrate(text); },
     ready(sample) {
       if (session?.sample!==sample) return false;
       clearTimeout(session.startTimer);
@@ -159,6 +162,8 @@
       index++;
       notice.dataset.step = String(index);
       notice.textContent = text;
+      // Speak from the page where the player tapped Demo.
+      window.parent.SaNaTour?.narrate(frame, text);
     }
     function mark(node) {
       focused?.removeAttribute('data-tour-focus');

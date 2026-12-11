@@ -56,7 +56,7 @@
   const between = (a,b,t) => a+(b-a)*t;
   const random = (a,b) => between(a,b,Math.random());
 
-  function mount({room,app,hint:showHint,speak,feedback,isBlocked,defaultHint,demoState}) {
+  function mount({room,app,hint:showHint,speak,praise,feedback,isBlocked,defaultHint,demoState}) {
     const canvas = room.querySelector('canvas');
     const ctx = canvas.getContext('2d',{alpha:false});
     const wildlife = window.SaNaDuckPondWildlife?.mount({ctx,habitat:wildlifeHabitat});
@@ -426,10 +426,11 @@
       feedback(kind);
     }
 
-    function finish(message) {
+    function finish(message,voice) {
       stopActivity();
       releaseHerd();
       hint(message);
+      if (voice && !demo.active) praise?.(voice);
     }
 
     function beginHarvest(kind) {
@@ -495,7 +496,7 @@
           calf.tilt = -.12*lift;
         }
       }
-      if (group.picks.every(pick=>pick.phase==='done')) finish('Each calf had a snack. The fruit grows back for next time.');
+      if (group.picks.every(pick=>pick.phase==='done')) finish('Each calf had a snack. The fruit grows back for next time.','Every calf had a snack!');
     }
 
     function logPlace(index) {
@@ -524,7 +525,7 @@
         const target = inside({x:start.x+p.w*.76*t,y:start.y-p.h*.24*crest},size(calf)*.48);
         Object.assign(calf,target,{face:1,walking:t>0&&t<1,lift:-crest*baseSize*.29,tilt:crest*.39,stride:t});
       });
-      if (group.time>2.48) finish('All three calves made it over the log!');
+      if (group.time>2.48) finish('All three calves made it over the log!','The calves crossed the log!');
     }
 
     function updateActivity(dt) {
@@ -548,7 +549,7 @@
           const target = back ? pointAt(.40+i*.13,.65+(i%2)*.10) : spreadAt(kind,i);
           return walk(a,target,travelSpeed(),dt);
         }).every(Boolean);
-        if (arrived && back) finish('Clean calves are back in the clearing.');
+        if (arrived && back) finish('Clean calves are back in the clearing.','The calves are clean!');
         else if (arrived) {
           Object.assign(group,{stage:'play',time:0,next:0});
           for (const a of actors) a.walking = false;
@@ -571,7 +572,7 @@
           burst(actors[Math.min(2,Math.round(group.next/.34))],true);
           group.next += .34;
         }
-        if (group.time>1.72) finish('Muddy calves! Tap the waterfall to wash them.');
+        if (group.time>1.72) finish('Muddy calves! Tap the waterfall to wash them.','The calves got muddy!');
       } else if (kind==='falls') {
         if (group.time>=group.next) {
           for (const a of actors) burst(a);
@@ -589,7 +590,7 @@
           for (const a of actors) spray(a);
           feedback('pond');
         }
-        if (group.time>1.82) finish(defaultHint);
+        if (group.time>1.82) finish(defaultHint,'The calves splashed!');
       }
     }
 

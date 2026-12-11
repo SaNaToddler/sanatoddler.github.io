@@ -107,7 +107,7 @@
   }
   const core={create,addPart,movePart,remove,transform,designBounds,shapeOf,partBounds,localPoint,lock};
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function mount({scene,hint,feedback,complete,onReset}){
+  function mount({scene,hint,feedback,complete,onReset,praise}){
     const room=document.createElement('section');room.id='robot-machines-room';room.hidden=true;
     room.setAttribute('aria-label','Machine assembly');
     const paintPresets=window.SaNaPaint.picker();
@@ -1353,6 +1353,7 @@
       if(!canFinish()||!lock(state))return;
       stopGesture();deselect();if(look)setLook(false);else render();
       hint('Frozen posture. Save now, or tap Edit to change it.');
+      praise?.('Your machine is ready!',true);
     });
     async function preparePicture(){
       const finishedDesign=state,revision=editRevision;

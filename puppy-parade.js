@@ -67,7 +67,7 @@
   const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
   const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 
-  function mount({room,app,hint:showHint,speak:voice,isBlocked,defaultHint,demoState}) {
+  function mount({room,app,hint:showHint,speak:voice,praise,isBlocked,defaultHint,demoState}) {
     const canvas = room.querySelector('canvas');
     const ctx = canvas.getContext('2d',{alpha:false});
     const status = room.querySelector('[role="status"]');
@@ -88,7 +88,7 @@
       }
     });
     const hint = words => { if (!demo.active) showHint(words); };
-    const speak = words => { if (!demo.active) voice(words); };
+    const speak = words => { if (!demo.active) praise?.(words); };
 
     async function loadSprite(name) {
       const source = './puppy-parade-art/'+name+'.webp';
@@ -585,7 +585,10 @@
           }
         }
       }
-      if (passages.every(stage=>stage.phase==='done')) finishVisit('Everyone came out the other side!');
+      if (passages.every(stage=>stage.phase==='done')) {
+        finishVisit('Everyone came out the other side!');
+        speak('The puppies made it through!');
+      }
     }
 
     function toKennels(dt) {

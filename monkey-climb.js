@@ -1,7 +1,7 @@
 'use strict';
 
 window.SaNaMonkeyClimb = {
-  mount({room,demoButton,hint,speak,stopSpeaking,demoState,soundEnabled,touchFeedback,isBlocked}) {
+  mount({room,demoButton,hint,speak,praise,stopSpeaking,demoState,soundEnabled,touchFeedback,isBlocked}) {
     const app=room.closest('#app');
     const canvas=room.querySelector('canvas');
     const levelClear=room.querySelector('.monkey-level-clear');
@@ -679,6 +679,7 @@ window.SaNaMonkeyClimb = {
       setPhase('clear');
       playTreeCrossedFanfare();
       if(!demoSession){
+        praise?.(levelTitle.textContent,true);
         const next=goal===finalGoal?'start again':goal===summitGoal?'go downhill':'keep climbing';
         say(levelPraise.textContent+' '+levelTitle.textContent+' Tap outside the card to '+next+'.');
         poolNext.focus({preventScroll:true});

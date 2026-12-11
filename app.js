@@ -223,7 +223,7 @@
   const brushSize = window.SaNaBrushSize;
   const {interpolate, presets, penWidth} = brushSize;
   Object.assign(state,{brushSize:presets[profile().brushSize],erase:false,coverage:[],bubbleMode:profile().bubbleMode,bubbleSet:initial.bubbleSet==='full'||state.age===null?'full':'starter',bubbleHits:new Map(),bubblePops:0,bubbleRecent:[],bubbleEffects:[],bubbleSerial:0,bubbleWidth:1000});
-  const picturePuzzle=window.SaNaPicturePuzzle.mount({app,scene,strip:$('item-progress-strip'),hint:words=>hint(words),complete:words=>{celebrate(words);applause();clearTimeout(rewardTimer);rewardTimer=setTimeout(()=>{$('celebrate').hidden=true;$('art-reward').hidden=true;},1500);},onReset:()=>{clearEffects();state.done=false;},status:words=>{$('game-results').hidden=false;$('result-score').hidden=false;$('result-score').textContent=words;$('progress').hidden=true;},readyChanged:()=>{if(state.activity==='puzzle')$('show-me').disabled=!gameReady();}});
+  const picturePuzzle=window.SaNaPicturePuzzle.mount({app,scene,strip:$('item-progress-strip'),hint:words=>hint(words),complete:words=>{celebrate(words,'You finished the picture!');applause();clearTimeout(rewardTimer);rewardTimer=setTimeout(()=>{$('celebrate').hidden=true;$('art-reward').hidden=true;},1500);},onReset:()=>{clearEffects();state.done=false;},status:words=>{$('game-results').hidden=false;$('result-score').hidden=false;$('result-score').textContent=words;$('progress').hidden=true;},readyChanged:()=>{if(state.activity==='puzzle')$('show-me').disabled=!gameReady();}});
   const countRoomPicker=$('count-room-picker'),cookieRoom=$('cookie-room');
   countRoomPicker.value='abacus';
   const onCookies=()=>state.activity==='abacus'&&state.age===5&&countRoomPicker.value==='cookies';
@@ -232,7 +232,8 @@
       progress(done,12);
       $('cookie-score').textContent=done+' / 12';
     },
-    feedback:()=>{tone(580);haptic(25,95);}
+    feedback:()=>{tone(580);haptic(25,95);},
+    praise:sanaPraise
   });
   function updateCountRooms(){
     const active=onCookies();
@@ -263,10 +264,10 @@
       abacusHint();
     }
   });
-  const glossy=window.SaNaGlossyBlocks.mount({app,scene,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();scheduleNextRound();},onReset:()=>{clearEffects();state.done=false;}});
-  const robots=window.SaNaRobotMachines.mount({scene,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();},onReset:()=>{clearEffects();state.done=false;}});
+  const glossy=window.SaNaGlossyBlocks.mount({app,scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();scheduleNextRound();},onReset:()=>{clearEffects();state.done=false;}});
+  const robots=window.SaNaRobotMachines.mount({scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();},onReset:()=>{clearEffects();state.done=false;}});
   const neuroGym=window.SaNaNeuroGym.mount({
-    scene,hint:words=>hint(words),speak:sanaSay,feedback:()=>{tone(530);haptic(18,0);},
+    scene,hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,stopSpeaking,feedback:()=>{tone(530);haptic(18,0);},
     celebrate:()=>{tone(523,true);haptic(35,0);applause();showCelebration(false);},
     demoState:active=>$('show-me').setAttribute('aria-pressed',String(active)),
     practiceGroups:age=>[...guideSelect.options].filter(option=>option.value).map(option=>({
@@ -282,22 +283,22 @@
     button.querySelector('.button-label').textContent=active?'Stop':'Demo';
   }
   const duckRoom=$('duck-pond-room');
-  const duckPond=duckRoom&&window.SaNaDuckPond?.mount({room:duckRoom,app,speak:sanaSay,demoState:habitatDemoState,isBlocked:()=>playSettings.open||playIsBlocked()});
+  const duckPond=duckRoom&&window.SaNaDuckPond?.mount({room:duckRoom,app,speak:sanaSay,praise:sanaPraise,demoState:habitatDemoState,isBlocked:()=>playSettings.open||playIsBlocked()});
   const puppyRoom=$('puppy-parade-room');
   const puppyParade=puppyRoom&&window.SaNaPuppyParade?.mount({
-    room:puppyRoom,app,hint:words=>hint(words),speak:sanaSay,demoState:habitatDemoState,defaultHint:activities.puppies.hint,
+    room:puppyRoom,app,hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,demoState:habitatDemoState,defaultHint:activities.puppies.hint,
     isBlocked:()=>playSettings.open||playIsBlocked()
   });
   const elephantRoom=$('elephant-trail-room');
   const elephantTrail=elephantRoom&&window.SaNaElephantTrail?.mount({
-    room:elephantRoom,app,hint:words=>hint(words),speak:sanaSay,demoState:habitatDemoState,defaultHint:activities.elephants.hint,
+    room:elephantRoom,app,hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,demoState:habitatDemoState,defaultHint:activities.elephants.hint,
     isBlocked:()=>playSettings.open||playIsBlocked(),
     feedback:kind=>{tone(({mud:158,log:215,falls:390,pond:435,shade:290,wave:475,fruit:530,step:148,mudStep:112,waterStep:318})[kind]||400);haptic(kind==='mud'||kind==='mudStep'?32:21);}
   });
   const habitatRooms={ducks:duckPond,puppies:puppyParade,elephants:elephantTrail};
   const monkeyClimb=window.SaNaMonkeyClimb.mount({
-    room:$('jump-and-move-room'),demoButton:$('show-me'),hint:words=>hint(words),speak:sanaSay,
-    stopSpeaking:()=>{try{speechSynthesis.cancel();}catch{}},
+    room:$('jump-and-move-room'),demoButton:$('show-me'),hint:words=>hint(words),speak:sanaSay,praise:sanaPraise,
+    stopSpeaking,
     demoState:active=>{
       const button=$('show-me');
       button.setAttribute('aria-pressed',String(active));
@@ -360,7 +361,7 @@
     return interpolate(state.brushSize,[penWidth/(scale||1),...widths]);
   }
   const activeSounds=new Set();
-  let audio=null,lastTone=0,rewardTimer=null,guideTimer=null,bubbleFrame=null,lastBubbleTime=0,roundSerial=0,nextRoundTimer=null;
+  let audio=null,lastTone=0,lastPraise=-Infinity,rewardTimer=null,guideTimer=null,bubbleFrame=null,lastBubbleTime=0,roundSerial=0,nextRoundTimer=null;
   // One cancellable transition for every completed round or picture batch.
   // Again, navigation and age/mode changes invalidate the previous board's work.
   const PLAY_PAUSE_MS=1500;
@@ -474,8 +475,9 @@
     $('progress').setAttribute('aria-label',`${done} of ${total} complete`);
     $('progress').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<done?'done':''}"></i>`).join('');
   }
-  function celebrate(text){
+  function celebrate(text,voice){
     state.done=true;hint(text);tone(523,true);showCelebration();
+    if(voice)sanaPraise(voice,true);
   }
   function showCelebration(showReward=true){
     clearTimeout(rewardTimer);
@@ -1262,7 +1264,7 @@
     if(current){const x=current.offsetLeft-strip.offsetLeft; if(x<strip.scrollLeft||x+current.offsetWidth>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,x-strip.clientWidth/3);}
   }
   $('brush-thumbnails').addEventListener('click',event=>{const button=event.target.closest('[data-brush-index]');if(!button||state.activity!=='brush')return;const index=Number(button.dataset.brushIndex);if(!Number.isInteger(index)||index<0||index>=brushCount())return;brushIndex=index;resetRound();});
-  function brushComplete(message){if(state.done)return;popObject(scene.querySelector('[data-art-picture]'),'art');brushFinished.add(brushIndex);updateBrushThumbnails();celebrate(message);applause();scheduleNextRound(()=>{brushIndex=(brushIndex+1)%brushCount();if(brushIndex===0)brushFinished.clear();});}
+  function brushComplete(message){if(state.done)return;popObject(scene.querySelector('[data-art-picture]'),'art');brushFinished.add(brushIndex);updateBrushThumbnails();celebrate(message,state.paintMode?'Picture complete!':'All clean!');applause();scheduleNextRound(()=>{brushIndex=(brushIndex+1)%brushCount();if(brushIndex===0)brushFinished.clear();});}
   const artPicture=()=>state.activity==='brush'?brushPicture():({...artPictures[profile().picture],target:profile().paintTarget});
   const paintHint=()=>`Paint inside the ${artPicture().name}.`;
   function pictureArt(outline=false){
@@ -1397,12 +1399,13 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;comingPage.hidden=true;whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;stopSpeaking();comingPage.hidden=true;whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function startActivity(id,paintMode=false,showWhiteBoard=false){
     id=activityForAge(id);
     if(!activityAvailable(id))return;
+    stopSpeaking();lastPraise=-Infinity;
     whiteBoardSelected=showWhiteBoard;setChooserPage(pageForBook(id));closeAgeMenu();playSettings.open=false;$('play-settings-panel').append($('sound'),$('music-toggle'),$('vibration-toggle'));state.activity=id;state.paintMode=paintMode;app.dataset.view=id;placeGameTools();syncBookTitle();$('home-view').hidden=true;$('activity-view').hidden=false;$('again').hidden=false;$('show-me').hidden=false;$('activity-name').textContent=activities[id].title;$('step-note').textContent=activities[id].note;resetRound();}
   function resetRound({nextPairSet=false}={}){
     roundSerial++;
@@ -1641,7 +1644,10 @@
       if(countPlaced===countStage+1){
         countHolding=true;$('show-me').disabled=true;
         const serial=roundSerial,age=state.age,stage=countStage;
-        renderCountAdventure();sanaSay('Well done! Wait for the next count.');
+        renderCountAdventure();
+        const number=countPlaced===1?'One':String(countPlaced),plural=countPlaced===1?'':'s';
+        const counted=age===2?number+' apple'+plural+' in the basket!':number+' carrot'+plural+' for the rabbit!';
+        sanaPraise(counted,countPlaced===countMax());
         countTimer=setTimeout(()=>{
           countTimer=null;
           if(!countHolding||serial!==roundSerial||state.activity!=='abacus'||state.age!==age||countStage!==stage)return;
@@ -1658,6 +1664,7 @@
     if(!choice||objectFeedback?.after)return;
     if(Number(choice.dataset.countChoice)!==countStage+1){popObject(choice.querySelector('text'),'train');hint(`Try number ${countStage+1}!`);return;}
     haptic(45,0);tone(700);popObject(choice.querySelector('text'),'train',()=>{countStage++;countPlaced=0;
+    sanaPraise('Number '+countStage+'!',countStage===countMax());
     if(countStage>=countMax()){
       progress(countStage,countMax());updateGameItemStrip();celebrate(`Wonderful counting! You completed ${countTitle()}!`);applause();
       scheduleNextRound();
@@ -1735,6 +1742,7 @@
     restoreAbacusRow(row);popObject(state.abacusElements[row].beads[Math.min(9,Math.max(0,10-count))],'bead');updateAbacusProgress();updateAbacusFeedback(row,count,!previous&&!!count);tone(520+count*20);
     // The rainbow and circle monitor the freely movable beads; they do not end a game.
     abacusHint();
+    sanaPraise(count===1?'One bead.':count+' beads.');
   }
   function finishAbacusBead(row,index,toRight=true){const count=abacusCount(row);setAbacusCount(row,toRight?Math.max(count,10-index):Math.min(count,9-index));}
   function beginAbacusSlide(point,id){
@@ -1897,13 +1905,17 @@
       const total=shapeLevelLimits[state.age]||4;
       shapeCompleted+=state.shapes.length;
       if(shapeCompleted>=total){
-        celebrate(`Wonderful! You matched all ${total} shapes. Let's play again!`);scheduleNextRound();
+        celebrate(`Wonderful! You matched all ${total} shapes. Let's play again!`,'You matched all the shapes!');scheduleNextRound();
         shapeRound=0;shapeCompleted=0;
       }else{
         hint('Great matching! Here come four new shapes.');
+        sanaPraise('Great matching!');
         scheduleNextRound(()=>{shapeRound++;});
       }
-    }else hint('A perfect fit! Find another little shape.');
+    }else{
+      hint('A perfect fit! Find another little shape.');
+      sanaPraise('The '+id+' fits!');
+    }
   }
   const activeBubble=()=>state.bubbles.find(bubble=>!bubble.popping&&bubble.element?.dataset.onstage==='true');
   function stopBubbles(){
@@ -2066,11 +2078,11 @@
     if(focused)activeBubble()?.element.focus();
     if(state.bubbleMode==='plain'){
       if(state.bubblePops>=plainGoal()&&!state.done){
-        celebrate(`SaNa says hooray! You popped all ${plainGoal()} bubbles!`);
+        celebrate(`SaNa says hooray! You popped all ${plainGoal()} bubbles!`,'You popped all the bubbles!');
         scheduleNextRound();
       }else if(!state.done)hint(`Splash, pop! ${state.bubblePops} of ${plainGoal()} bubbles popped. Keep going!`);
     }else if(state.bubbleHits.size===bubbleItems().length&&!state.done){
-      celebrate(`SaNa says hooray! You found all the ${state.bubbleMode==='numbers'?'numbers':state.bubbleMode==='letters'?'letters':'shapes'}. Keep popping!`);scheduleNextRound();
+      celebrate(`SaNa says hooray! You found all the ${state.bubbleMode==='numbers'?'numbers':state.bubbleMode==='letters'?'letters':'shapes'}. Keep popping!`,'You found the whole set!');scheduleNextRound();
     }else if(!state.done)hint(`Splash! ${bubble.token} is now the same color above. Keep looking!`);
   }
 
@@ -2132,6 +2144,7 @@
       if(!open)state.slideIndex=(state.slideIndex+1)%slideTotal();
       if(open)popObject(scene.querySelector('[data-cave-object]'),'cave');
       renderSlide();tone(open?660:480,true);
+      if(open)sanaPraise('Peek-a-boo! '+slideObjects[state.slideIndex][0]+'!');
     },380);
   }
   function revealSlide(){moveCaveDoor(true);}
@@ -2445,6 +2458,7 @@
     guideTimer=setTimeout(()=>{demoResume=null;resolve(token===demoGeneration);},ms);
   });
   function stopDemo(){
+    const wasPlaying=demoActive;
     for(const room of Object.values(habitatRooms))room?.stopDemo();
     neuroGym.stopDemo();
     monkeyClimb.stopDemo();
@@ -2464,11 +2478,24 @@
     if(demoStatus){demoStatus.forEach(({node,text})=>{node.textContent=text;});demoStatus=null;}
     if(restoreCountHint)hint(harvestInstruction(Math.min(countStage+1,countMax())));
     $('show-me').setAttribute('aria-pressed','false');
-    try{speechSynthesis.cancel();}catch{}
+    if(wasPlaying)stopSpeaking();
+  }
+  function stopSpeaking(){
+    try{window.speechSynthesis?.cancel();}catch{/* Speech is optional. */}
   }
   function sanaSay(words){
-    if(!state.sound||!('speechSynthesis' in window))return;
-    try{speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(words);utterance.lang='en-US';utterance.rate=.82;utterance.pitch=1.1;utterance.volume=.85;speechSynthesis.speak(utterance);}catch{}
+    if(!words||!state.sound||document.hidden)return false;
+    try{
+      const utterance=new SpeechSynthesisUtterance(words);
+      utterance.lang='en-US';utterance.rate=.82;utterance.pitch=1.1;utterance.volume=.85;
+      speechSynthesis.cancel();speechSynthesis.speak(utterance);
+      return true;
+    }catch{return false;}
+  }
+  function sanaPraise(words,completed=false){
+    if(demoActive||window.SaNaTour?.isSample)return;
+    const now=performance.now();
+    if((completed||now-lastPraise>=1200)&&sanaSay(words))lastPraise=now;
   }
   function demoSpeak(words,token){
     return new Promise(resolve=>{
@@ -2681,6 +2708,7 @@
 
   $('home').addEventListener('click',home);
   $('again').addEventListener('click',()=>{
+    stopSpeaking();
     if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.newBoard?.();
     else if(onWhiteBoard())boardClear.click();
     else resetRound({nextPairSet:true});
@@ -2718,7 +2746,7 @@
     if(!enabled){
       stopAppSounds();
       demoVoiceCancel?.();
-      try{window.speechSynthesis?.cancel();}catch{/* Some browsers disable speech. */}
+      stopSpeaking();
     }
     soundButton();
   }
@@ -2822,7 +2850,7 @@
   window.addEventListener('resize',scheduleFrameFit);window.visualViewport?.addEventListener('resize',scheduleFrameFit);window.addEventListener('orientationchange',scheduleFrameFit);
   window.addEventListener('pageshow',scheduleFrameFit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFrameFit();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBubbles();cancelGesture();stopAppSounds();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
-  window.addEventListener('pagehide',()=>{monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();});
+  window.addEventListener('pagehide',()=>{monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
   app.addEventListener('sana-guide-open',()=>{
     stopDemo();
     monkeyClimb.pause();
@@ -2883,6 +2911,7 @@
   }
   window.SaNaTour?.connect({
     open:openTourRoom,
+    narrate:sanaSay,stopSpeaking,
     ready:()=>gameReady()&&(!app.hasAttribute('data-creative-studio')||!!studioFrame.contentWindow?.SaNaStudioDemo),
     done:()=>state.done,
     age:()=>state.age,

@@ -79,7 +79,7 @@
     return result;
   }
 
-  function mount(root,shapeStrip,{progress,feedback}){
+  function mount(root,shapeStrip,{progress,feedback,praise}){
     const tray=root.querySelector('[data-cookie-tray]');
     const spots=root.querySelector('[data-cookie-spots]');
     const message=root.querySelector('[data-cookie-status]');
@@ -161,6 +161,7 @@
         const last=batch===batches.length-1;
         next.textContent=last?'Play again':'Next batch';
         report(last?'You matched all twelve cookies!':'All four matched! Here comes the next board.');
+        praise?.(last?'You matched all the cookies!':'You matched the batch!',true);
         queueNext();
       }else{
         report(number+' matched! Pick another cookie.');
