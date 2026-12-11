@@ -1346,7 +1346,7 @@
     const placeholders=cardGrid.querySelectorAll('.upcoming-book');
     if(placeholders.length!==spareSlots){
       placeholders.forEach(card=>card.remove());
-      cardGrid.insertAdjacentHTML('beforeend', '<div class="activity-card upcoming-book"><span>New Game<br>Coming Soon</span></div>'.repeat(spareSlots));
+      cardGrid.insertAdjacentHTML('beforeend', '<div class="activity-card upcoming-book"><img class="card-art" src="./game-book-art/coming-soon-v2.webp" alt="New Game Coming Soon" draggable="false"></div>'.repeat(spareSlots));
     }
     cardGrid.setAttribute('aria-label',chooserPage?'Choose from '+visible.size+' more games':'Choose from '+visible.size+' games');
     moreGamesButton.hidden=chooserPage===1||!hasMore;

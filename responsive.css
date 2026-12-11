@@ -25,13 +25,11 @@
 #app #activity-grid .card-art{width:100%;height:100%;min-height:0;max-height:none;object-fit:contain;object-position:center bottom}
 #app #activity-grid .activity-card small{font-size:16px;font-weight:800;line-height:1.15;margin:0;text-align:center;text-transform:capitalize}
 #app #activity-grid .upcoming-book{
-  display:grid;grid-template-rows:auto;place-content:end start;text-align:center;cursor:default;
-  font-size:clamp(16px,2vw,22px);font-weight:900;line-height:1.15;color:#362a20;
-  background:#f2ebf8 url("./game-book-art/coming-soon.webp") center / cover no-repeat;
+  overflow:hidden;cursor:default;background:#f2ebf8;
   border-color:#b1a0bf;border-style:dashed;box-shadow:none;
 }
-#app #activity-grid .upcoming-book > span{
-  justify-self:start;margin-bottom:4px;padding:4px 7px;border-radius:8px;background:#fff6e3;
+#app #activity-grid .upcoming-book .card-art{
+  position:absolute;inset:0;object-fit:cover;object-position:center;
 }
 #app #activity-grid .upcoming-book:active{transform:none;box-shadow:none}
 #app.compact #activity-grid{gap:8px}
