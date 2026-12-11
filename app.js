@@ -29,6 +29,9 @@
     const mat=root.querySelector('.play-mat'),room=root.querySelector('#activity-view'),companion=root.querySelector('.companion-bar');
     const fit=root.classList.contains('playroom-fit');
     const view=root.dataset.view;
+    const gameHome=$('game-home');
+    const homeHost=fit&&view===ageFivePreview?$('playroom-fit-actions'):$('game-mid-controls');
+    if(gameHome.parentElement!==homeHost)homeHost.prepend(gameHome);
     const demoButton=$('show-me'),inFit=fit&&habitatViews.includes(view);
     const host=inFit?$('playroom-fit-actions'):$('game-session-actions');
     const before=inFit?host.querySelector('#fit-playroom'):$('again');
@@ -139,7 +142,7 @@
     scene.dataset.artState=value;scene.parentElement.setAttribute('aria-busy',String(value==='loading'));
     const status=$('game-art-status');status.hidden=value==='ready';
     status.querySelector('span').textContent=value==='error'?'The pictures could not load. Try again.':'Getting your game ready…';
-    $('game-art-retry').hidden=value!=='error';$('show-me').disabled=value!=='ready'||countHolding||!!objectFeedback||(state.activity==='puzzle'&&!picturePuzzle.ready())||(state.activity==='bubbles'&&state.bubbles.some(b=>b.popping));
+    $('game-art-retry').hidden=value!=='error';$('show-me').disabled=value!=='ready'||state.activity===ageFivePreview||countHolding||!!objectFeedback||(state.activity==='puzzle'&&!picturePuzzle.ready())||(state.activity==='bubbles'&&state.bubbles.some(b=>b.popping));
   }
   function decodeArt(url){
     if(decodedArt.has(url))return decodedArt.get(url);
@@ -175,6 +178,8 @@
   // Age is a parent-selected starting level, never a locked progression.
   const shapeBatchSize=4;
   const comingSoon='New game coming soon';
+  const ageFivePreview='age-five-preview';
+  const previewTitle='New Game Coming Soon';
   const activities={
     drag:{title:'Shape picnic',label:'Drag shapes',word:'Drag',caption:'match a little shape',note:'A place for every little shape',hint:'Drag a shape to its shadow. Or tap a shape, then its shadow.'},
     bubbles:{title:'Bubble garden',label:'Pop bubbles',word:'Tap',caption:'pop a happy bubble',note:'A pop of color. A little smile.',hint:'Tap a bubble. Pop, pop, pop! You can brush across them too.'},
@@ -186,6 +191,7 @@
     machines:{title:'Kids Assemble Exploring',label:'Kids Assemble Exploring',word:'Machines',caption:'assemble and explore machines',note:'Choose a machine, then build it part by part.',hint:'Pick a machine part from Stores and place it in Assemble.'},
     neuro:{title:'Little Hands Neuro Gym',label:'Little Hands Neuro Gym',word:'Trace',caption:'trace glowing paths with both hands',note:'',hint:'Start at each dot. Follow the track to its star.'},
     jump:{title:'Jump and Move',label:'Jump and Move',word:'Jump',caption:'climb banana trees with SaNa',note:'',hint:'Tap a tree, or use the arrows. Up jumps.'},
+    [ageFivePreview]:{title:previewTitle,caption:'Age 5',note:'',hint:''},
     coming:{title:comingSoon,label:comingSoon,word:comingSoon,caption:comingSoon,note:'',hint:''},
     ducks:{title:'Follow Mother Duck',label:'Follow Mother Duck',word:'Follow',caption:'lead the ducklings around the pond',note:'',hint:'Drag Mother Duck. Tap to hop or fly.'},
     puppies:{title:'Puppy Parade',label:'Puppy Parade',word:'Puppies',caption:'lead the Shih Tzu puppies around the farm',note:'',hint:'Drag Mama or a ball. Tap a play spot.'},
@@ -209,7 +215,7 @@
     return state.age===4&&elephantTrail?'elephants':'coming';
   }
   function activityAvailable(id){
-    return Object.hasOwn(activities,id)&&activityForAge(id)===id;
+    return Object.hasOwn(activities,id)&&activityForAge(id)===id&&(id!==ageFivePreview||state.age===5);
   }
   let saved={};try{const stored=JSON.parse(localStorage.getItem('sanaLittleHandsV1')||'{}');saved=stored&&typeof stored==='object'?stored:{};}catch{/* Settings are optional. */}
   const hasAgeSettings=saved.ageSettings&&typeof saved.ageSettings==='object'&&!Array.isArray(saved.ageSettings);
@@ -1317,7 +1323,7 @@
     bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
     abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
     glossy:'v210/glossy-blocks.jpg',machines:'v217/kids-assemble-exploring.png',
-    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp'
+    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp',[ageFivePreview]:'coming-soon-v2.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1334,7 +1340,12 @@
   const playableBooks=()=>bookCards.filter(card=>activityAvailable(activityForAge(card.dataset.activity)));
   const preferredSlots=6;
   let chooserPage=0,shelfSlots=preferredSlots;
-  const booksPerPage=()=>Math.max(shelfSlots,Math.ceil(playableBooks().length/2));
+  function booksPerPage(){
+    const hasPreview=activityAvailable(ageFivePreview);
+    const gameCount=playableBooks().length-Number(hasPreview);
+    const capacity=Math.max(shelfSlots,Math.ceil(gameCount/2));
+    return hasPreview?Math.min(capacity,gameCount):capacity;
+  }
   function pageForBook(activity){
     return playableBooks().findIndex(card=>activityForAge(card.dataset.activity)===activity)>=booksPerPage()?1:0;
   }
@@ -1342,8 +1353,7 @@
     const available=playableBooks(),pageSize=booksPerPage();
     const hasMore=available.length>pageSize;
     if(!hasMore)chooserPage=0;
-    const first=chooserPage*pageSize;
-    const visible=new Set(available.slice(first,first+pageSize));
+    const visible=new Set(chooserPage?available.slice(pageSize):available.slice(0,pageSize));
     for(const card of bookCards)card.hidden=!visible.has(card);
     const spareSlots=chooserPage===1?Math.max(0,shelfSlots-visible.size):0;
     const placeholders=cardGrid.querySelectorAll('.upcoming-book');
@@ -1418,6 +1428,7 @@
     const welcome=app.querySelector('a.brand');if(welcome)welcome.href=ageProfiles.navigation('index.html');
   }
   function chooseParentAge(value){
+    if(state.activity===ageFivePreview)return;
     if(String(state.age??'')===String(value))return;
     const activity=state.activity,paintMode=state.paintMode,showWhiteBoard=onWhiteBoard();
     save();ageProfiles.select(value);state.age=ageProfiles.getAge();const selected=preferences();
@@ -1434,13 +1445,15 @@
     option.addEventListener('click',()=>chooseParentAge(option.dataset.ageOption));
     option.addEventListener('keydown',event=>{
       if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
-      event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?ageOptions.length-1:(index+(event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1)+ageOptions.length)%ageOptions.length;
+      event.preventDefault();
+      if(state.activity===ageFivePreview)return;
+      const next=event.key==='Home'?0:event.key==='End'?ageOptions.length-1:(index+(event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1)+ageOptions.length)%ageOptions.length;
       chooseParentAge(ageOptions[next].dataset.ageOption);ageOptions[next].focus({preventScroll:true});
     });
   });
   function syncBookTitle(){
     const heading=$('book-title');
-    const title=state.activity==='coming'?'':activities[state.activity]?.title??'';
+    const title=state.activity==='coming'||state.activity===ageFivePreview?'':activities[state.activity]?.title??'';
     heading.textContent=title;
     heading.hidden=!title;
   }
@@ -1480,12 +1493,15 @@
     updateBrushThumbnails();
     $('clean-mode').setAttribute('aria-pressed',String(!state.paintMode));$('paint-mode').setAttribute('aria-pressed',String(state.paintMode));
     scene.style.background='transparent';
-    comingPage.hidden=state.activity!=='coming';
-    if(state.activity==='coming'){
+    const preview=state.activity===ageFivePreview;
+    $('again').disabled=preview;
+    comingPage.hidden=state.activity!=='coming'&&!preview;
+    if(!comingPage.hidden){
+      comingTitle.textContent=preview?previewTitle:comingSoon;
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
-      $('again').hidden=true;
-      $('show-me').hidden=true;
+      $('again').hidden=!preview;
+      $('show-me').hidden=!preview;
       hint('');
       progress(0,0);
       artGeneration++;
@@ -2845,7 +2861,7 @@
   fitPlayroomButton.addEventListener('click',()=>fitPlayroom(!app.classList.contains('playroom-fit')));
   const gameSteps=()=>Object.keys(activities).filter(activityAvailable).flatMap(activity=>[1].flatMap(level=>(activity==='bubbles'?['plain','numbers','letters','shapes']:activity==='brush'?['clean','paint']:['']).map(mode=>({activity,level,mode}))));
   function currentStep(){return gameSteps().findIndex(step=>step.activity===state.activity&&((state.activity==='abacus'&&state.age===null)||step.level===state.level)&&step.mode===(state.activity==='bubbles'?state.bubbleMode:state.activity==='brush'?(state.paintMode?'paint':'clean'):''));}
-  function stepLabel(step){if(step?.activity==='coming')return comingSoon;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
+  function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===ageFivePreview)return previewTitle;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
   function updateGameNavigation(){const index=currentStep(),steps=gameSteps();for(const [id,direction] of [['game-back',-1],['game-front',1]]){$(id).title=stepLabel(steps[index+direction]);$(id).setAttribute('aria-description',$(id).title);}}
   function gameMenu(){fitPlayroom(false);home();$('home').focus({preventScroll:true});}
   function stepGame(direction){const next=gameSteps()[currentStep()+direction];if(!next){void gameMenu();return;}setLevel(next.level,false);if(next.activity==='bubbles')state.bubbleMode=next.mode;startActivity(next.activity,next.mode==='paint');}

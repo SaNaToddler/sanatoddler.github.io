@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v468-neuro-gym-caption">
+<meta name="sana-release" content="sana-toddler-public-v469-age-five-preview">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1041,9 +1041,19 @@ body .sana-touch-wave {
 }
 #app[data-view="coming"]:not(.playroom-fit) { grid-template-rows:auto minmax(0,1fr) }
 #app[data-view="coming"]:not(.immersive):not(.playroom-fit)>.topbar { padding-block-end:3px }
-#app[data-view="coming"] #activity-view { grid-template-rows:minmax(0,1fr); grid-template-areas:"board"; gap:0 }
+#app:is([data-view="coming"],[data-view="age-five-preview"]) #activity-view {
+  grid-template-rows:minmax(0,1fr); grid-template-areas:"board"; gap:0;
+}
 #app[data-view="coming"] > .companion-bar,
-#app[data-view="coming"] :is(#scene,.game-status-top) { display:none!important }
+#app:is([data-view="coming"],[data-view="age-five-preview"]) :is(#scene,.game-status-top),
+#app[data-view="age-five-preview"] :is(#hint,.age-radio:not([data-age-option="5"])) { display:none!important }
+#app[data-view="age-five-preview"] .parent-age>span { display:inline }
+#app.short-play[data-view="age-five-preview"]:not(.playroom-fit) {grid-template-rows:auto auto minmax(0,1fr)}
+#app.short-play[data-view="age-five-preview"]>.companion-bar {position:relative;inset:auto;height:auto}
+#app[data-view="age-five-preview"] #game-session-actions {margin-inline-start:auto}
+#app[data-view="age-five-preview"] #game-session-actions button:disabled {
+  opacity:.75;cursor:default;box-shadow:none;
+}
 #coming-soon-room:not([hidden]) {
   display:grid;
   place-items:center;
@@ -1055,6 +1065,26 @@ body .sana-touch-wave {
   text-align:center;
 }
 #coming-soon-room h2 { margin:0; font-size:clamp(24px,4vw,40px); line-height:1.2 }
+#app[data-view="age-five-preview"] #coming-soon-room {
+  position:relative;isolation:isolate;overflow:hidden;background:#3e5335;color:#fff8e6;
+}
+#app[data-view="age-five-preview"] #coming-soon-room::before,
+#app[data-view="age-five-preview"] #coming-soon-room::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+}
+#app[data-view="age-five-preview"] #coming-soon-room::before {
+  background:linear-gradient(#273b2980,#25342280),url("./game-book-art/coming-soon.webp") center / cover;
+  filter:blur(16px);transform:scale(1.08);
+}
+#app[data-view="age-five-preview"] #coming-soon-room::after {
+  background:url("./game-book-art/coming-soon.webp") center / contain no-repeat;
+}
+#app[data-view="age-five-preview"] #coming-soon-room h2 {
+  padding:.28em .55em;translate:0 -55%;border-radius:12px;background:#193829eb;
+}
+@media (max-width:440px) {
+  #app.playroom-fit[data-view="age-five-preview"] #playroom-fit-actions :is(#game-home,#fit-playroom) span { display:none }
+}
 #app:is([data-view="ducks"],[data-view="puppies"],[data-view="elephants"]) #activity-view { grid-template-rows:minmax(0,1fr); grid-template-areas:"board"; gap:0 }
 #app:is([data-view="ducks"],[data-view="puppies"],[data-view="elephants"]) :is(#scene,.game-status-top) { display:none!important }
 #app.short-play:is([data-view="ducks"],[data-view="puppies"],[data-view="elephants"]):not(.immersive) { grid-template-rows:auto auto minmax(0,1fr) }
@@ -1496,8 +1526,8 @@ body .sana-touch-wave {
 <script src="elephant-trail.js?v464"></script>
 <script src="voice-audio/sana-cues-v2.js"></script>
 <script src="sana-voice.js?v464"></script>
-<script src="app.js?v468"></script>
-<script src="parent-guide.js?v453"></script>
+<script src="app.js?v469"></script>
+<script src="parent-guide.js?v469"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

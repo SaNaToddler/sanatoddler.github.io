@@ -38,6 +38,12 @@
   ];
 
   const rooms = {
+    'age-five-preview': {
+      title: 'New Game Coming Soon',
+      intro: 'A new game for Age 5 will open here. Use Games to return to the books.',
+      play: [],
+      tools: []
+    },
     home: {
       title: 'Choose a game',
       intro: 'Pick a game picture. Open How to Play again in the game you choose.',
@@ -680,6 +686,7 @@
     if (app) {
       let gameButtons = shared;
       if (key === 'home') gameButtons = shared.slice(5);
+      if (key === 'age-five-preview') gameButtons = shared.slice(3);
       fill(tabs[2].page,gameButtons,document,{onlyVisible:true});
     }
     activate('play');
