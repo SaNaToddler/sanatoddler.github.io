@@ -12,6 +12,12 @@
 #app[data-view="home"] #home-view :is(#more-games,#first-games){
   width:min(100%,12.5rem)!important;margin-inline:0;font-size:16px;
 }
+#app[data-view="home"] #home-view .welcome:has(#age-five-preview-shortcut:not([hidden])) #first-games{
+  width:auto!important;
+}
+#app #age-five-preview-shortcut{
+  flex:none;min-height:40px;padding:4px 10px;font-size:16px;white-space:nowrap;
+}
 #app #activity-grid{
   --book-size:112px;--book-columns:2;
   display:grid;grid-template-columns:repeat(var(--book-columns),var(--book-size));grid-auto-rows:var(--book-size);

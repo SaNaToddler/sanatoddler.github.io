@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v470-waiting-bear-landscape">
+<meta name="sana-release" content="sana-toddler-public-v471-age-five-shortcut">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1025,7 +1025,7 @@ body .sana-touch-wave {
 }
 </style>
 <link rel="stylesheet" href="parent-guide.css?v453">
-<link rel="stylesheet" href="responsive.css?v468">
+<link rel="stylesheet" href="responsive.css?v471">
 <link rel="stylesheet" href="glossy-blocks.css?v462">
 <link rel="stylesheet" href="robot-machines.css?v405">
 <link rel="stylesheet" href="compact-controls.css?v403">
@@ -1271,7 +1271,10 @@ body .sana-touch-wave {
   <button id="more-games" type="button" aria-controls="activity-grid" aria-describedby="card-page" title="Slide the game row to find more games"><span id="more-games-label">Go for new games</span><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#back-icon" transform="translate(32 0) scale(-1 1)"/></svg></button>
 </aside>
 <main id="home-view">
-  <div class="welcome"><h1>Come, let’s play.</h1><p>Curious fingers. Wonderful little discoveries.</p></div>
+  <div class="welcome">
+    <h1>Come, let’s play.</h1><p>Curious fingers. Wonderful little discoveries.</p>
+    <button class="soft-button secondary" id="age-five-preview-shortcut" type="button" hidden>Age 5 preview</button>
+  </div>
   <div id="activity-grid" role="region" aria-label="Choose from six games" tabindex="0"></div>
 </main>
 <main id="activity-view" hidden>
@@ -1535,7 +1538,7 @@ body .sana-touch-wave {
 <script src="elephant-trail.js?v464"></script>
 <script src="voice-audio/sana-cues-v2.js"></script>
 <script src="sana-voice.js?v464"></script>
-<script src="app.js?v469"></script>
+<script src="app.js?v471"></script>
 <script src="parent-guide.js?v469"></script>
 <script src="pwa.js?v450"></script>
 <script>

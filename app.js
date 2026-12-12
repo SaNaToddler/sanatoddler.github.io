@@ -1335,6 +1335,7 @@
   }
   const cardGrid=$('activity-grid');
   const firstGamesButton=$('first-games'),moreGamesButton=$('more-games');
+  const ageFiveShortcut=$('age-five-preview-shortcut');
   cardGrid.innerHTML=Object.entries(activities).filter(([id])=>Object.hasOwn(bookCovers,id)).map(([id,activity])=>bookCard(id,activity)).join('');
   const bookCards=[...cardGrid.querySelectorAll('[data-activity]')];
   const playableBooks=()=>bookCards.filter(card=>activityAvailable(activityForAge(card.dataset.activity)));
@@ -1364,6 +1365,7 @@
     cardGrid.setAttribute('aria-label',chooserPage?'Choose from '+visible.size+' more games':'Choose from '+visible.size+' games');
     moreGamesButton.hidden=chooserPage===1||!hasMore;
     firstGamesButton.hidden=chooserPage===0;
+    ageFiveShortcut.hidden=state.age===5||(chooserPage===0&&hasMore);
     $('card-page').textContent=chooserPage?'More games':'First games';
   }
   function fitBookShelf(){
@@ -1388,7 +1390,7 @@
     renderBookShelf();
   }
   const welcomeRow=app.querySelector('#home-view .welcome');
-  welcomeRow.append(firstGamesButton,moreGamesButton);
+  welcomeRow.append(firstGamesButton,moreGamesButton,ageFiveShortcut);
   moreGamesButton.disabled=false;moreGamesButton.title='Open more games';$('more-games-label').textContent='More games';
   firstGamesButton.disabled=false;firstGamesButton.title='Back to first games';
   function setChooserPage(page){
@@ -1402,6 +1404,11 @@
   }
   moreGamesButton.addEventListener('click',()=>goToShelf(1));
   firstGamesButton.addEventListener('click',()=>goToShelf(0));
+  ageFiveShortcut.addEventListener('click',()=>{
+    chooseParentAge(5);
+    startActivity(ageFivePreview);
+    $('home').focus({preventScroll:true});
+  });
   if('ResizeObserver' in window)new ResizeObserver(fitBookShelf).observe(cardGrid);
   else window.addEventListener('resize',fitBookShelf);
   setChooserPage(0);
