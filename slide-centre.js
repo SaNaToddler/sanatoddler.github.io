@@ -1,6 +1,57 @@
 (() => {
   'use strict';
 
+  // Complete practice games, alternating turns from Player 1.
+  // Each pair names the starting and ending squares, with a1 at the top left.
+  const demoRoutes = {
+    5: {
+      0: `
+        b4c4 d4c4 b2c2 d2c2 a4b4 e2d2 a2b2 e4d4 b5c5 d5c5 b1c1 e3e4
+        a1b1 e1e2 a3a2 e5d5 a5b5 d1c1 b3c3 d3c3 b1c1 d2d1 c1d1 d4d3
+        b4c4 d3d2 c4c3 e4d4 b5c5 d4d3 b2c2 d5d4 c2d2 d4e4 d2e2 e4d4
+        d1d2 d4d5 c5d5 d3c3 d5d4 c3c4 d4c4
+      `.trim().split(/\s+/),
+      1: `
+        b3c3 d2c2 b5c5 d4c4 b2c2 e2d2 a2b2 e3e2 b4c4 d5c5 a4b4 d1c1
+        b1c1 e4d4 a1b1 e1d1 a5b5 e5e4 a3a2 d3c3 b4b3 d4c4 a2a1 c3b3
+        b5b4 c4b4 c2c3 b3b2 c3d3 d1c1 d3e3 e4e3 b1c1 d2c2 c1d1 b4b3
+        a1b1 b3c3 b1c1 b2b1 d1e1 e2e1 c1d1 e1d1
+      `.trim().split(/\s+/),
+      draw: `
+        b2c2 d2c2 a2b2 d4c4 b4c4 e4d4 a3a2 e2d2 b1c1 d5c5 a4b4 e5d5
+        b5c5 d3c3 a1b1 e1e2 b3c3 e3e4 a5a4 d1c1 c3c2 c1b1 c5d5 b1b2
+        c4d4 e4d4 c2b2 d4d5 b4b3 d5c5 b3c3 d2c2 a4b4 c2b2 b4b3 e2d2
+        a2b2 d2d3 b2c2 c5b5 c3d3 b5b4 c2c3 b4b3
+      `.trim().split(/\s+/),
+    },
+    7: {
+      0: `
+        b2c2 f3e3 b5c5 f5e5 a5b5 g5f5 b7c7 f1e1 b4c4 g3f3 a2b2 f6e6
+        a6a5 g2g3 a3a2 g6f6 a4b4 f4e4 a7b7 f7e7 b1c1 g1f1 b6c6 g4f4
+        a1b1 g7f7 b3c3 f2e2 c2d2 e2d2 c6d6 e6d6 b2c2 d2c2 c1c2 e7d7
+        c7d7 d6d7 c3d3 d7c7 d3e3 f6e6 e3f3 f1f2 b7c7 e1d1 f3f2 e5d5
+        c5d5 e4d4 c4d4 g3f3 f2f3 d1c1 b1c1 f5e5 d5e5 f7e7 e5e6 f4e4
+        e6e7 e4e3 f3e3
+      `.trim().split(/\s+/),
+      1: `
+        b2c2 f6e6 a2b2 f3e3 b4c4 g6f6 a4b4 g3f3 b6c6 g5g6 a6b6 f2e2
+        b5c5 g4g5 b7c7 g2f2 a3a2 f1e1 b1c1 f7e7 a5b5 f5e5 a1b1 g1f1
+        a7a6 g7f7 b3c3 f4e4 c5d5 e5d5 c6d6 e6d6 c7c6 d6c6 b6c6 e1d1
+        c1d1 d5d4 c4d4 e4d4 c6d6 e7d7 d6d7 e2d2 d1e1 d2c2 a6b6 c2b2
+        c3c4 b2a2 b6b7 d4c4 d7e7 f7e7 b5c5 f1e1 b1b2 c4c5 b7c7 a2b2
+        c7d7 e7d7 b4c4 c5c4
+      `.trim().split(/\s+/),
+      draw: `
+        b4c4 f3e3 b6c6 g3f3 b3c3 f6e6 a3b3 g6f6 a6b6 f2e2 a5a6 f5e5
+        b2c2 g4g3 a2b2 g2f2 a1a2 g7g6 b7c7 g1g2 a7b7 g5f5 a4b4 f1e1
+        b5c5 f4e4 b1c1 f7e7 c2d2 e2d2 c3d3 e3d3 b3c3 e1d1 c3d3 d1c1
+        d3d2 f2e2 d2e2 e4d4 c4d4 e7d7 c7d7 g2f2 c6d6 e6d6 e2f2 d6d7
+        f2f3 g3f3 b7c7 d7c7 b6b7 c7b7 a6a7 b7a7 d4e4 f5f4 e4f4 f3f4
+        c5d5 c1b1 d5e5
+      `.trim().split(/\s+/),
+    },
+  };
+
   function mount({room, demoButton, hint, demoState, feedback}) {
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Soldier'];
     const king = 6;
@@ -128,6 +179,12 @@
       }
       if (game.drawOffer !== null) {
         return 'Player ' + (2 - game.drawOffer) + ', accept the draw or keep playing.';
+      }
+      if (demo) {
+        const guardsRemain = game.pieces.some(piece => piece.team !== demo.winner && piece.art !== king);
+        const tip = !guardsRemain ? 'The King’s guards are gone.'
+          : demo.played < size * 4 ? 'Bring out your pieces.' : 'Watch for captures.';
+        return 'Move ' + Math.min(demo.played + 1, demo.moves.length) + ' of ' + demo.moves.length + ' · Player ' + (game.turn + 1) + '’s turn. ' + tip;
       }
       if (playing()) {
         return 'Player ' + (game.turn + 1) + '’s turn. Slide one square. Catch the other King to win.';
@@ -393,16 +450,18 @@
       session.animation.cancel();
       origin.classList.remove('moving');
       ghost.hidden = true;
+      session.played++;
       return move(piece, square);
     }
 
-    const pause = () => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 10 : 310));
+    const pause = (milliseconds = 310) => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 10 : milliseconds));
+    const demoSquare = (file, rank) => squareAt(Number(rank) - 1, file.charCodeAt(0) - 97);
 
     async function playDemo(result) {
       clearDrag();
       cancelDemo();
       demoMenu.hidden = true;
-      const session = {result};
+      const session = {result, moves: demoRoutes[size][result], winner: result === 'draw' ? null : Number(result), played: 0};
       demo = session;
       game = newGame(0, game.swapped);
       game.setup = [true, true];
@@ -414,36 +473,25 @@
           game.pieces.push({team, art: soldier, slot: formation.length + row, square: squareAt(row, soldierColumn(team))});
         }
       }
-      const lead = [0, 1].map(team => at(squareAt(mid(), soldierColumn(team))));
-      const scouts = [at(squareAt(0, soldierColumn(0))), at(squareAt(size - 1, soldierColumn(1)))];
       refresh();
-      const draw = result === 'draw';
-      const winner = Number(result);
-      for (let turn = 0; turn < size * 4 && demo === session && !game.outcome; turn++) {
+      board.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      for (const [fromFile, fromRank, toFile, toRank] of session.moves) {
         await pause();
         if (demo !== session) return;
-        if (draw && turn === 6) {
-          game.drawOffer = game.turn;
-          refresh();
-          await pause();
-          if (demo !== session) return;
-          game.drawOffer = null;
-          game.outcome = {winner: null};
-          refresh();
+        const piece = at(demoSquare(fromFile, fromRank));
+        if (!await demoSlide(session, piece, demoSquare(toFile, toRank))) {
+          if (demo === session) stopDemo();
           return;
         }
-        const team = game.turn;
-        const advances = !draw && team === winner;
-        const piece = advances ? lead[team] : scouts[team];
-        const row = rowOf(piece.square);
-        const col = colOf(piece.square);
-        const farRow = team === 0 ? 0 : size - 1;
-        const nearRow = farRow + direction(team);
-        const target = advances || col !== mid()
-          ? squareAt(row, col + direction(team))
-          : squareAt(row === farRow ? nearRow : farRow, col);
-        if (!await demoSlide(session, piece, target)) return;
       }
+      if (demo !== session || session.winner !== null) return;
+      game.drawOffer = game.turn;
+      refresh();
+      await pause(1000);
+      if (demo !== session) return;
+      game.drawOffer = null;
+      game.outcome = {winner: null};
+      refresh();
     }
 
     for (const button of demoMenu.querySelectorAll('[data-result]')) {
