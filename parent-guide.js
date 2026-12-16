@@ -86,7 +86,7 @@
       ],
       tools: [
         ['SaNa eye tab', art('[data-slide-peek]'), 'Tap the eye to open or close the door.'],
-        ['Picture row', sample('#item-progress-strip .item-chip'), 'See the friends in this set and which ones you’ve found.']
+        ['Picture row', sample('#item-progress-strip .item-chip'), 'See which friends you’ve found. Swipe the picture row to see more if it extends past the screen.']
       ]
     },
     clean: {

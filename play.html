@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v477-peek-a-boo-art">
+<meta name="sana-release" content="sana-toddler-public-v478-more-peek-friends">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -591,6 +591,18 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #app .item-chip:has(.item-index){flex-direction:column;gap:0!important}
 #app .item-chip .item-index{position:static;background:transparent;padding:0;line-height:1}
 #app .item-chip svg.peek-friend-art{width:min(36px,100%)!important;height:34px!important;overflow:hidden!important}
+#app[data-view="slide"] :is(#item-progress-strip,[data-demo-progress]):not([hidden]){
+  display:flex!important;justify-content:safe center!important;min-width:0;
+  overflow:auto hidden!important;touch-action:pan-x!important;overscroll-behavior-inline:contain;
+}
+#app[data-view="slide"] :is(#item-progress-strip,[data-demo-progress])>.item-chip{
+  flex:0 0 38px!important;min-width:38px!important;max-width:38px!important;
+}
+#app[data-view="slide"]>.companion-bar>:is(#item-progress-strip,[data-demo-progress]):not([hidden]){
+  max-width:calc(100% - 17rem)!important;
+}
+#app[data-view="slide"] .progress{gap:3px}
+#app[data-view="slide"] .progress i{width:8px;height:8px}
 .scene-caption{paint-order:stroke fill;stroke:#fffbed;stroke-width:2;stroke-linejoin:round}
 </style>
 <style>/* v1.45: crisp lettering on small, fitted yellow tabs. */
@@ -1527,8 +1539,8 @@ body .sana-touch-wave {
 <script src="voice-audio/sana-cues-v2.js"></script>
 <script src="sana-voice.js?v464"></script>
 <script src="parent-check.js?v473"></script>
-<script src="app.js?v477"></script>
-<script src="parent-guide.js?v476"></script>
+<script src="app.js?v478"></script>
+<script src="parent-guide.js?v478"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

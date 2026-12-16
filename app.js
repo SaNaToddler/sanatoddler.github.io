@@ -55,6 +55,7 @@
     const wideProgress=window.innerWidth>=1000&&['drag','slide'].includes(view);
     const stripHost=pack&&(view==='puzzle'||wideProgress)?companion:mat;
     if(strip.parentElement!==stripHost)stripHost.append(strip);
+    if(view==='slide')followPeekThumbnail(strip);
     syncStudioBrush();
   }
   function captionTint(node){
@@ -161,7 +162,9 @@
     refreshSceneTextTabs();
     restoreObjectFeedback();
     const generation=++artGeneration,serial=roundSerial,activity=state.activity;
-    const urls=new Set([...scene.querySelectorAll('image')].map(el=>new URL(el.getAttribute('href'),document.baseURI).href));
+    const picturesInUse=[...scene.querySelectorAll('image')];
+    if(activity==='slide')picturesInUse.push(...$('item-progress-strip').querySelectorAll('image'));
+    const urls=new Set(picturesInUse.map(el=>new URL(el.getAttribute('href'),document.baseURI).href));
     const background=getComputedStyle(scene.parentElement).backgroundImage;
     for(const match of background.matchAll(/url\(["']?([^"')]+)["']?\)/g))urls.add(new URL(match[1],document.baseURI).href);
     const pictures=[...urls].map(decodeArt);
@@ -1949,6 +1952,8 @@
   // Shared progress strip for each game.
   function showItemStrip(items){
     const strip=$('item-progress-strip');if(!strip)return;
+    const previousScroll=strip.scrollLeft;
+    if(state.activity!=='slide')strip.removeAttribute('tabindex');
     delete strip.dataset.boardChoices;
     strip.removeAttribute('data-board-blank');
     strip.setAttribute('aria-label','Available items and completion status');
@@ -1966,8 +1971,8 @@
       return `<span${bubbleMark}${bubbleColor} class="item-chip ${current?'is-current':''} ${done?'is-done':''} ${later?'is-later':''}" role="listitem" aria-label="${safe} ${done?'completed':current?'current':later?'later level':'available'}" title="${safe}">${icon||safe}</span>`;
     }).join('');
     glossThumbnails(strip);
-    strip.scrollLeft=0;
-
+    strip.scrollLeft=state.activity==='slide'?previousScroll:0;
+    if(state.activity==='slide')followPeekThumbnail(strip);
   }
   // The shared visible strip replaces the hidden legacy brush thumbnail row.
   // Handle manual choice in both Brush Clean and Finger Paint modes.
@@ -2247,15 +2252,28 @@
   // Slide Cave: one full-size door at a time; the age is a parent-selected level, not a restriction.
   const slideObjects=[
     'Apple','Star','Car','Puppy','Fox','Sun','Heart','Tree',
-    'Butterfly','Moon','Strawberry','Elephant','Panda','Pizza','Rocket','Flower'
+    'Butterfly','Moon','Strawberry','Elephant','Panda','Pizza','Rocket','Flower',
+    'Bunny','Kitten','Duckling','Turtle','Ice Cream','Ball','Toy Train','Teddy Bear'
   ];
   function peekFriendArt(index,placement=''){
-    const x=index%4*100,y=Math.floor(index/4)*100;
-    return `<svg class="peek-friend-art" ${placement} viewBox="${x} ${y} 100 100" aria-hidden="true"><image href="./game-book-art/peek-a-boo-friends-art-v477.png" width="400" height="400"/></svg>`;
+    const original=index<16;
+    const tile=original?index:index-16;
+    const x=tile%4*100,y=Math.floor(tile/4)*100;
+    const art=original?'peek-a-boo-friends-art-v477.png':'peek-a-boo-friends-extra-v478.png';
+    return `<svg class="peek-friend-art" ${placement} viewBox="${x} ${y} 100 100" aria-hidden="true"><image href="./game-book-art/${art}" width="400" height="${original?400:200}"/></svg>`;
   }
-  const slideLimits={2:4,3:8,4:12,5:16};
+  function followPeekThumbnail(strip){
+    if(strip.scrollWidth<=strip.clientWidth){strip.removeAttribute('tabindex');return;}
+    strip.tabIndex=0;
+    const current=strip.querySelector('.is-current');
+    if(!current)return;
+    const viewport=strip.getBoundingClientRect(),tile=current.getBoundingClientRect();
+    if(tile.left<viewport.left)strip.scrollLeft+=tile.left-viewport.left;
+    else if(tile.right>viewport.right)strip.scrollLeft+=tile.right-viewport.right;
+  }
+  const slideLimits={2:4,3:8,4:12};
   let slideAdvanceTimer=0;
-  const slideTotal=()=>slideLimits[state.age]||16;
+  const slideTotal=()=>slideLimits[state.age]??slideObjects.length;
   let slideDoorAnimating=false;
   const slideActionText=open=>open?'SLIDE TO CLOSE':'SLIDE TO OPEN';
   const slidePeekText=open=>open?'🐵 SaNa':'🙈 SaNa';
