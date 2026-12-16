@@ -254,7 +254,10 @@
         const inventory = store.querySelector('.centre-inventory');
         inventory.hidden = active;
         const used = usedSlots(team);
-        inventory.textContent = (slots.length - used.size) + ' in store';
+        const remaining = slots.length - used.size;
+        inventory.textContent = remaining + ' in store';
+        const tray = trays[team];
+        tray.hidden = remaining === 0;
         const readyButton = store.querySelector('.ready');
         readyButton.hidden = active || Boolean(demo);
         readyButton.setAttribute('aria-pressed', String(game.setup[team]));
@@ -267,12 +270,12 @@
           icon.setAttribute('aria-label', 'Captured ' + names[piece.art]);
           return icon;
         }));
-        for (const button of store.querySelectorAll('.pawn-choice')) {
+        for (const button of tray.querySelectorAll('.pawn-choice')) {
           const art = Number(button.dataset.pawn);
           const slot = Number(button.dataset.slot);
           const placed = used.has(slot);
           paintPawn(button.firstChild, team, art);
-          button.classList.toggle('placed', placed);
+          button.hidden = placed;
           button.setAttribute('aria-pressed', String(game.pending?.team === team && game.pending.slot === slot));
           button.disabled = active || Boolean(demo) || game.setup[team] || placed;
         }
