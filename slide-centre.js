@@ -120,9 +120,30 @@
       return icon;
     }
 
-    function canReady(team) {
-      return game.pieces.some(piece => piece.team === team && piece.art === king)
-        && game.pieces.some(piece => piece.team === team && piece.art !== king);
+    function startingFormation(team) {
+      const back = backPieces().filter(art => art !== king);
+      back.splice(mid(), 0, king);
+      return back.flatMap((art, row) => [
+        {team, art, slot: slots.indexOf(art), square: squareAt(row, backColumn(team))},
+        {team, art: soldier, slot: back.length + row, square: squareAt(row, soldierColumn(team))}
+      ]);
+    }
+
+    function placeRemaining(team) {
+      const used = usedSlots(team);
+      const formation = startingFormation(team);
+      const displaced = [];
+      for (const piece of formation) {
+        if (used.has(piece.slot)) continue;
+        if (at(piece.square)) displaced.push(piece);
+        else game.pieces.push(piece);
+      }
+      // Keep hand-placed pieces and fill any gaps they left in the same line.
+      for (const piece of displaced) {
+        const column = colOf(piece.square);
+        const {square} = formation.find(start => colOf(start.square) === column && !at(start.square));
+        game.pieces.push({...piece, square});
+      }
     }
 
     function canPlace(square) {
@@ -189,7 +210,7 @@
         return 'Move ' + Math.min(demo.played + 1, demo.moves.length) + ' of ' + demo.moves.length + ' · Player ' + (game.turn + 1) + '’s turn. ' + tip;
       }
       if (playing()) {
-        return 'Player ' + (game.turn + 1) + '’s turn. Slide one square. Catch the other King to win.';
+        return 'Player ' + (game.turn + 1) + '’s turn. Pick a piece and move it one square.';
       }
       if (game.pending) {
         const {team, art} = game.pending;
@@ -197,9 +218,9 @@
         return 'Player ' + (team + 1) + ', tap a lit square in your ' + rank + ' for your ' + names[art] + '.';
       }
       if (game.setup.includes(true)) {
-        return 'Player ' + (game.setup.indexOf(false) + 1) + ', finish placing your pieces, then tap Ready.';
+        return 'Player ' + (game.setup.indexOf(false) + 1) + ', tap Ready to place your remaining pieces.';
       }
-      return 'Place your King and at least one other piece, then tap Ready. Soldiers go in the second line.';
+      return 'Tap Ready to place your pieces, or choose their squares first. Soldiers go in the second line.';
     }
 
     function refresh() {
@@ -232,7 +253,6 @@
         inventory.textContent = (slots.length - used.size) + ' in store';
         const readyButton = store.querySelector('.ready');
         readyButton.hidden = active || Boolean(demo);
-        readyButton.disabled = !canReady(team);
         readyButton.textContent = game.setup[team] ? 'Keep arranging' : 'Ready';
         const captures = game.captured[team];
         store.querySelector('.store-count').textContent = captures.length;
@@ -351,8 +371,10 @@
     for (const [team, store] of stores.entries()) {
       store.querySelector('.ready').addEventListener('click', () => {
         game.setup[team] = !game.setup[team];
+        if (game.setup[team]) placeRemaining(team);
         if (game.pending?.team === team) game.pending = null;
         refresh();
+        if (playing()) board.scrollIntoView({block: 'nearest', inline: 'nearest'});
       });
       store.addEventListener('click', event => {
         const button = event.target.closest('.pawn-choice');
@@ -472,14 +494,7 @@
       demo = session;
       game = newGame(0, game.swapped);
       game.setup = [true, true];
-      const formation = backPieces().filter(art => art !== king);
-      formation.splice(mid(), 0, king);
-      for (const team of [0, 1]) {
-        for (const [row, art] of formation.entries()) {
-          game.pieces.push({team, art, slot: slots.indexOf(art), square: squareAt(row, backColumn(team))});
-          game.pieces.push({team, art: soldier, slot: formation.length + row, square: squareAt(row, soldierColumn(team))});
-        }
-      }
+      game.pieces = [...startingFormation(0), ...startingFormation(1)];
       refresh();
       board.scrollIntoView({block: 'nearest', inline: 'nearest'});
       for (const [fromFile, fromRank, toFile, toRank] of session.moves) {
