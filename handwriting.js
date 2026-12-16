@@ -192,8 +192,10 @@
       for(let distance=12;distance<length*.65&&positions.some(p=>Math.hypot(p.x-x-start.x,p.y-start.y)<11);distance+=6){
         start=node.getPointAtLength(distance);
       }
-      positions.push({x:x+start.x,y:start.y});
-      markers.push(guideStepMarker(x+start.x,start.y,step));
+      const marker={x:x+start.x,y:start.y};
+      strokes[i].marker=marker;
+      positions.push(marker);
+      markers.push(guideStepMarker(marker.x,marker.y,step));
       const arrow=length*(earlyArrow?.18:.87);
       const tip=node.getPointAtLength(arrow);
       const tail=node.getPointAtLength(Math.max(0,arrow-3));

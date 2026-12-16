@@ -109,7 +109,7 @@
         ['Uppercase and Lowercase', [boardCategory('upper'),boardCategory('lower'),'#white-board-example-image','#white-board-example[data-kind="letter"] figcaption'], 'Choose a letter tab. For example, uppercase A and lowercase a have their own tracing pages. The example picture gives a word for the letter.'],
         ['Numbers and apple examples', [boardCategory('numbers'),'#white-board-example[data-kind="quantity"] figcaption',sample('#white-board-quantity span',6)], 'Choose Numbers and a number tab. The apples beside the number show how many it stands for. Count them before tracing the number.'],
         ['Signs, Dot and Division', [boardCategory('signs'),sample('[data-board-guide]:is([data-board-guide="●"],[data-board-guide="÷"],[data-board-guide="+"])',3),'#white-board-sign-name,#white-board-sign-example'], 'Choose Signs for the current age. Read the name and example on the left. Trace the sign on the right. Tap inside Dot. For Division, trace the bar and tap once above and once below it.'],
-        ['Direction marks', [required('#white-board-directions'),art('#white-board-order')], 'Turn numbered start marks and arrows on or off where they appear. Follow the directions to trace letters, numbers and signs with strokes.'],
+        ['Direction marks', [required('#white-board-directions'),art('#white-board-order')], 'Turn numbered start marks and arrows on or off where they appear. Tap a numbered start to fill its stroke, or trace along the guide to draw the stroke as you move.'],
         ['Eraser on a guide', '#erase-paint', 'Rub over your ink to remove it. The gray outline stays ready for tracing. Tap a color or Rainbow to draw again.'],
         ['Undo and Redo', '#white-board-undo,#white-board-redo', 'Undo removes your last mark, erasure or clear action. Redo reapplies it. Each practice page has its own ink and history while you play.'],
         ['Clear board', '#white-board-clear', 'Clear the current page’s ink. The guide and its example stay. Use Undo to bring the ink back.'],
@@ -355,7 +355,7 @@
   };
 
   const brushTools = [
-    ['Brush size', '#brush-size,[data-brush-size]', 'Slide Brush to choose the thickness. Tap Pen to jump to the thinnest setting.'],
+    ['Brush size', '#brush-size,[data-brush-size]', 'Slide Brush from 1 to 50 to choose the thickness. Tap Pen for the thinnest setting.'],
     ['Colors and Rainbow', '[data-paint],#white-board-rainbow', 'Choose a color for your brush. Rainbow changes the colors along a White Board stroke.'],
     ['Eraser', '#erase-paint', 'Erase ink or paint by rubbing over it. Select a color to start painting again.']
   ];

@@ -424,7 +424,7 @@
           '<div class="neuro-writing-brushes" role="group" aria-label="Writing brush">' +
             '<div class="brush-size-control">' +
               '<label for="neuro-writing-size">Brush</label>' +
-              '<input id="neuro-writing-size" type="range" min="1" max="40" value="19" aria-label="Writing brush size">' +
+              '<input id="neuro-writing-size" type="range" min="1" max="50" value="19" aria-label="Writing brush size">' +
               '<output for="neuro-writing-size" aria-hidden="true">19</output>' +
               '<button type="button" data-writing-width="pen" data-pen aria-label="Pen (ultra-thin)" title="Ultra-thin pen" aria-pressed="false">Pen</button>' +
             '</div>' +
@@ -487,7 +487,7 @@
             '<select class="neuro-beams" aria-label="' + side + ' beam tool"></select>' +
             '<div class="neuro-free-sizes brush-size-control" role="group" aria-label="' + side + ' brush size">' +
               '<label class="neuro-size-label" for="neuro-free-size-' + index + '">Brush</label>' +
-              '<input id="neuro-free-size-' + index + '" type="range" min="1" max="40" value="40" aria-label="' + side + ' brush size">' +
+              '<input id="neuro-free-size-' + index + '" type="range" min="1" max="50" value="40" aria-label="' + side + ' brush size">' +
               '<output aria-hidden="true" for="neuro-free-size-' + index + '">40</output>' +
               '<button type="button" data-free-size="pen" data-pen aria-label="Pen (ultra-thin)" title="Ultra-thin pen" aria-pressed="false">Pen</button>' +
             '</div></div>' +

@@ -639,6 +639,7 @@
   });
   const boardsByAge=new Map();
   let boardStroke=null,activeBoard=null,boardMaskId=0;
+  let tracingTracks=[];
   let selectedGuide='',previousBrushPaintMode=false,rainbowBrush=false;
   const rainbowButton=$('white-board-rainbow');
   const studioButton=$('white-board-studio-toggle'),boardDemoButton=$('show-me');
@@ -768,7 +769,7 @@
           connectStudioFeedback(frame);
           if(frame===studioFrame)syncStudioTools();
         });
-        frame.src='whiteboard-creative-studio.html?v465';
+        frame.src='whiteboard-creative-studio.html?v476';
         studiosByAge.set(state.age,frame);
       }
       if(frame!==studioFrame){
@@ -933,6 +934,17 @@
     showGuideExample(value);
     showSignLesson(value);
     const strokes=window.SaNaWriting.renderGuide(value,guideArt,guideOrder);
+    const shapes=guideArt.querySelectorAll('.guide-interior,circle');
+    tracingTracks=strokes.map(({x,stroke,marker},index)=>{
+      if(typeof stroke!=='string')return {points:[{x:x+stroke[0],y:stroke[1]}],length:0};
+      const shape=shapes[index],length=shape.getTotalLength();
+      const segments=Math.max(1,Math.ceil(length/.5));
+      const points=Array.from({length:segments+1},(_,i)=>{
+        const point=shape.getPointAtLength(i*length/segments);
+        return {x:x+point.x,y:point.y};
+      });
+      return {d:stroke,x,marker,length,points};
+    });
     updateTracingBoundary(strokes);
     updateDirections();
     boardSurface.setAttribute('aria-label',value?'White Board tracing guide: '+(guideSigns[value]||value):'Draw or write on the white board');
@@ -975,8 +987,8 @@
   }
   function boardGuideHint(value){
     if(value==='●')return 'Tap inside the circle to draw a dot.';
-    if(value==='÷')return 'Draw a flat line, then tap a dot above it and a dot below it.';
-    return value?'Trace the gray guide.':'Write or draw anywhere on the White Board.';
+    if(value==='÷')return 'Tap the line’s start or trace it, then tap the two dots.';
+    return value?'Tap a number or trace the gray guide.':'Write or draw anywhere on the White Board.';
   }
 
   function stopBoardDemo(){
@@ -1235,6 +1247,48 @@
     rainbow.gradient.setAttribute('x2',rainbow.x+20*dx/distance);
     rainbow.gradient.setAttribute('y2',rainbow.y+20*dy/distance);
   }
+  function nearestTracePoint(points,point,from=0,to=points.length-1){
+    let index=from,distance=Infinity;
+    for(let i=from;i<=to;i++){
+      const dx=points[i].x-point.x,dy=points[i].y-point.y;
+      const squared=dx*dx+dy*dy;
+      if(squared<distance){index=i;distance=squared;}
+    }
+    return {index,distance};
+  }
+  function pickTrace(point){
+    if(showDirections){
+      const marked=tracingTracks.find(({marker})=>marker&&Math.hypot(point.x-marker.x,point.y-marker.y)<5.5);
+      if(marked)return {track:marked,index:0,tap:true};
+    }
+    let pick=null,distance=8*8;
+    for(const track of tracingTracks){
+      const nearest=nearestTracePoint(track.points,point);
+      if(nearest.distance>=distance)continue;
+      distance=nearest.distance;
+      pick={track,index:nearest.index,tap:track.length>0&&nearest.index<=10};
+    }
+    return pick;
+  }
+  function showTracedInk(stroke){
+    const {track,first,last}=stroke.trace;
+    const step=track.length/(track.points.length-1);
+    // Reveal a continuous section of the original SVG curve.
+    stroke.path.setAttribute('stroke-dasharray',Math.max(.02,(last-first)*step)+' '+track.length*2);
+    stroke.path.setAttribute('stroke-dashoffset',String(-first*step));
+  }
+  function extendTracedInk(stroke,point){
+    const trace=stroke.trace,{track,index}=trace;
+    if(!track.length)return;
+    const previous=track.points[index];
+    const reach=Math.ceil(Math.max(12,Math.hypot(point.x-previous.x,point.y-previous.y)*2));
+    const next=nearestTracePoint(track.points,point,Math.max(0,index-reach),Math.min(track.points.length-1,index+reach));
+    if(next.distance>10*10)return;
+    trace.index=next.index;
+    trace.first=Math.min(trace.first,next.index);
+    trace.last=Math.max(trace.last,next.index);
+    if(stroke.rainbow)orientTracingRainbow(stroke.rainbow,track.points[next.index].x-track.x,track.points[next.index].y);
+  }
   const boardResize=new ResizeObserver(()=>{
     stopBoardDemo();
     finishBoardStroke();
@@ -1246,40 +1300,58 @@
     if(boardStroke||event.button!==0)return;
     stopBoardDemo();
     if(!boardSurface.hasAttribute('viewBox'))fitWhiteBoard();
-    const {x,y}=boardPoint(event);
+    const point=boardPoint(event);
     const tracing=Boolean(activeBoard.guide);
-    if(tracing&&!insideTracingBoundary(x,y))return;
+    const trace=tracing&&!state.erase?pickTrace(point):null;
+    if(tracing&&(state.erase?!insideTracingBoundary(point.x,point.y):!trace))return;
+    const {x,y}=trace?trace.track.points[trace.index]:point;
     const width=svgBrushWidth(tracing?tracingBrushWidths:boardBrushWidths,activeBoard.layer);
     const color=rainbowBrush?'url(#white-board-rainbow-ink)':state.paintColor;
     const path=strokePath(state.erase?'black':color,width);
     const d=`M${x.toFixed(1)} ${y.toFixed(1)}l.1 .1`;
-    path.setAttribute('d',d);
+    const traceX=trace?.track.x??0;
+    path.setAttribute('d',trace?.track.d??d);
+    if(trace?.track.length)path.setAttribute('transform','translate('+traceX+' 0)');
     const {layer}=activeBoard;
-    const rainbow=tracing&&rainbowBrush&&!state.erase?createTracingRainbow(path,x,y):null;
+    const rainbow=tracing&&rainbowBrush&&!state.erase?createTracingRainbow(path,x-traceX,y):null;
     const drawing=rainbow?.drawing||path;
     const action=state.erase
       ?startBoardErase(layer,path)
       :{undo:()=>drawing.remove(),redo:()=>layer.append(drawing)};
     if(!action)return;
     action.redo();
-    boardStroke={id:event.pointerId,path,d,rainbow};
+    if(trace)Object.assign(trace,{first:trace.index,last:trace.index,downX:event.clientX,downY:event.clientY});
+    boardStroke={id:event.pointerId,path,d,rainbow,trace};
+    if(trace?.track.length)showTracedInk(boardStroke);
     recordBoardAction(action);
     if(event.isTrusted)boardSurface.setPointerCapture(event.pointerId);
   });
   function extendBoardStroke(event){
     if(boardStroke?.id!==event.pointerId)return;
+    const {trace}=boardStroke;
+    if(trace&&!trace.track.length)return;
     const samples=event.getCoalescedEvents?.();
     for(const sample of samples?.length?samples:[event]){
-      const {x,y}=boardPoint(sample);
-      if(boardStroke.rainbow)orientTracingRainbow(boardStroke.rainbow,x,y);
-      boardStroke.d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;
+      const point=boardPoint(sample);
+      if(trace){
+        if(Math.hypot(sample.clientX-trace.downX,sample.clientY-trace.downY)>5)trace.tap=false;
+        extendTracedInk(boardStroke,point);
+      }else boardStroke.d+=`L${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
     }
-    boardStroke.path.setAttribute('d',boardStroke.d);
+    if(trace)showTracedInk(boardStroke);
+    else boardStroke.path.setAttribute('d',boardStroke.d);
   }
   boardSurface.addEventListener('pointermove',extendBoardStroke);
   boardSurface.addEventListener('pointerup',event=>{
     if(boardStroke?.id!==event.pointerId)return;
     extendBoardStroke(event);
+    const {trace,rainbow,path}=boardStroke;
+    if(trace?.tap){
+      path.removeAttribute('stroke-dasharray');
+      path.removeAttribute('stroke-dashoffset');
+      const {track}=trace,tip=track.points.at(Math.floor((track.points.length-1)*.5));
+      if(rainbow)orientTracingRainbow(rainbow,tip.x-track.x,tip.y);
+    }
     finishBoardStroke();
   });
   for(const type of ['pointercancel','lostpointercapture']){
