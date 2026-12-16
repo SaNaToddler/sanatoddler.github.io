@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v479-slide-to-the-centre">
+<meta name="sana-release" content="sana-toddler-public-v480-chess-board">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1238,7 +1238,7 @@ body .sana-touch-wave {
 <main id="home-view">
   <div class="welcome">
     <h1>Come, let’s play.</h1><p>Curious fingers. Wonderful little discoveries.</p>
-    <button class="soft-button secondary" id="age-five-preview-shortcut" type="button" hidden>Slide to the Centre · Age 5</button>
+    <button class="soft-button secondary" id="age-five-preview-shortcut" type="button" hidden>Chess Board · Age 5</button>
   </div>
   <div id="activity-grid" role="region" aria-label="Choose from six games" tabindex="0"></div>
 </main>
@@ -1446,7 +1446,7 @@ body .sana-touch-wave {
   <canvas id="puppy-parade-field" tabindex="0" aria-label="Puppy Parade. Drag a ball to lead the puppies. Drag Mama or use the arrow keys to move her. Press Space to gather. Use F to feed, B for a ball, T for a tunnel, K for the puppy home, S for the bed, W for the pool, or E for a treat.">Drag Mama or a ball. Tap a play spot.</canvas>
   <div class="puppy-parade-load"><span role="status" hidden></span><button type="button" class="soft-button" hidden>Try again</button></div>
 </section>
-<section id="slide-centre-room" aria-label="Slide to the Centre · two players" hidden>
+<section id="slide-centre-room" aria-label="Chess Board · two players" hidden>
   <div id="slide-centre-toolbar"></div>
   <div class="centre-field">
   <aside class="store" aria-labelledby="centre-p1">
@@ -1539,9 +1539,9 @@ body .sana-touch-wave {
 <script src="voice-audio/sana-cues-v2.js"></script>
 <script src="sana-voice.js?v464"></script>
 <script src="parent-check.js?v473"></script>
-<script src="slide-centre.js?v479"></script>
-<script src="app.js?v479"></script>
-<script src="parent-guide.js?v479"></script>
+<script src="slide-centre.js?v480"></script>
+<script src="app.js?v480"></script>
+<script src="parent-guide.js?v480"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

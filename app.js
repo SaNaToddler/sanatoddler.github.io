@@ -200,7 +200,7 @@
   const shapeBatchSize=4;
   const comingSoon='New game coming soon';
   const slideCentre='slide-centre';
-  const slideCentreTitle='Slide to the Centre';
+  const slideCentreTitle='Chess Board';
   const activities={
     drag:{title:'Shape picnic',label:'Drag shapes',word:'Drag',caption:'match a little shape',note:'A place for every little shape',hint:'Drag a shape to its shadow. Or tap a shape, then its shadow.'},
     bubbles:{title:'Bubble garden',label:'Pop bubbles',word:'Tap',caption:'pop a happy bubble',note:'A pop of color. A little smile.',hint:'Tap a bubble. Pop, pop, pop! You can brush across them too.'},
@@ -212,7 +212,7 @@
     machines:{title:'Kids Assemble Exploring',label:'Kids Assemble Exploring',word:'Machines',caption:'assemble and explore machines',note:'Choose a machine, then build it part by part.',hint:'Pick a machine part from Stores and place it in Assemble.'},
     neuro:{title:'Little Hands Neuro Gym',label:'Little Hands Neuro Gym',word:'Trace',caption:'trace glowing paths with both hands',note:'',hint:'Start at each dot. Follow the track to its star.'},
     jump:{title:'Jump and Move',label:'Jump and Move',word:'Jump',caption:'climb banana trees with SaNa',note:'',hint:'Tap a tree, or use the arrows. Up jumps.'},
-    [slideCentre]:{title:slideCentreTitle,caption:'Slide to the Centre',note:'',hint:''},
+    [slideCentre]:{title:slideCentreTitle,caption:'Chess Board',note:'',hint:''},
     coming:{title:comingSoon,label:comingSoon,word:comingSoon,caption:comingSoon,note:'',hint:''},
     ducks:{title:'Follow Mother Duck',label:'Follow Mother Duck',word:'Follow',caption:'lead the ducklings around the pond',note:'',hint:'Drag Mother Duck. Tap to hop or fly.'},
     puppies:{title:'Puppy Parade',label:'Puppy Parade',word:'Puppies',caption:'lead the Shih Tzu puppies around the farm',note:'',hint:'Drag Mama or a ball. Tap a play spot.'},

@@ -121,7 +121,7 @@
         return 'Player ' + (2 - game.drawOffer) + ', accept the draw or keep playing.';
       }
       if (playing()) {
-        return 'Player ' + (game.turn + 1) + '’s turn. Slide one square and protect your King.';
+        return 'Player ' + (game.turn + 1) + '’s turn. Slide one square. Catch the other King to win.';
       }
       if (game.pending) {
         const {team, art} = game.pending;
