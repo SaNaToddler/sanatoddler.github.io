@@ -42,7 +42,7 @@
       title: 'Chess Board',
       intro: 'Two players share a board and take turns. Age 4 uses 5 × 5 and Age 5 uses 7 × 7.',
       play: [
-        ['Place your pieces', '#slide-centre-room .store', 'Tap a piece in your store and place it in your back line. Tap Soldiers to fill the line in front. Place your King and at least one other piece, then tap Ready.'],
+        ['Place your pieces', '#slide-centre-room .store', 'Tap a piece in your store and place it in your back line. Tap a soldier in your store, then tap a highlighted square in the line in front. Place your King and at least one other piece, then tap Ready.'],
         ['Take turns', '#slide-centre-room .board', 'Pick any of your pieces and slide it one square up, down, left or right. Land on the other player’s piece to capture it. Keep your own King safe and capture the other King to win.'],
         ['Watch a practice game', '#show-me', 'Open Demo and choose Player 1 wins, Player 2 wins or Draw. Your own round stays available when you return.']
       ],

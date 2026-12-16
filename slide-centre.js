@@ -22,6 +22,7 @@
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const games = new Map();
     let cells = [];
+    let slots = [];
     let age;
     let size;
     let game;
@@ -46,8 +47,10 @@
     const direction = team => team === 0 ? 1 : -1;
     const soldierColumn = team => backColumn(team) + direction(team);
     const backPieces = () => age === 4 ? [king, 0, 2, 3, 4] : [king, 0, 1, 2, 3, 4, 5];
-    const remaining = (team, art) => (art === soldier ? size : 1)
-      - game.pieces.filter(piece => piece.team === team && piece.art === art).length;
+    function usedSlots(team) {
+      const deployed = game.pieces.filter(piece => piece.team === team);
+      return new Set([...deployed, ...game.captured[1 - team]].map(piece => piece.slot));
+    }
     const colour = team => (game.swapped ? 1 - team : team);
 
     function paintPawn(element, team, art) {
@@ -79,10 +82,16 @@
       const piece = at(square);
       if (piece && !game.setup[piece.team]) {
         game.pieces.splice(game.pieces.indexOf(piece), 1);
-        game.pending = {team: piece.team, art: piece.art};
+        game.pending = {team: piece.team, art: piece.art, slot: piece.slot};
       } else if (canPlace(square)) {
+        const {team, art} = game.pending;
         game.pieces.push({...game.pending, square});
-        if (!remaining(game.pending.team, game.pending.art)) game.pending = null;
+        game.pending = null;
+        if (art === soldier) {
+          const used = usedSlots(team);
+          const next = slots.findIndex((choice, slot) => choice === soldier && !used.has(slot));
+          if (next !== -1) game.pending = {team, art, slot: next};
+        }
         feedback('place');
       }
       refresh();
@@ -156,7 +165,8 @@
         label.replaceChildren(dot, coral ? 'Coral' : 'Blue');
         const inventory = store.querySelector('.centre-inventory');
         inventory.hidden = active;
-        inventory.textContent = String(backPieces().reduce((sum, art) => sum + remaining(team, art), remaining(team, soldier))) + ' in store';
+        const used = usedSlots(team);
+        inventory.textContent = (slots.length - used.size) + ' in store';
         const readyButton = store.querySelector('.ready');
         readyButton.hidden = active || Boolean(demo);
         readyButton.disabled = !canReady(team);
@@ -172,18 +182,12 @@
         }));
         for (const button of store.querySelectorAll('.pawn-choice')) {
           const art = Number(button.dataset.pawn);
-          const stock = remaining(team, art);
+          const slot = Number(button.dataset.slot);
+          const placed = used.has(slot);
           paintPawn(button.firstChild, team, art);
-          button.classList.toggle('placed', stock === 0);
-          button.setAttribute('aria-pressed', String(game.pending?.team === team && game.pending.art === art));
-          button.disabled = active || Boolean(demo) || game.setup[team] || stock === 0;
-          if (art === soldier) {
-            const count = button.lastElementChild;
-            count.hidden = active;
-            count.textContent = '×' + stock;
-            button.setAttribute('aria-label', active ? 'Player ' + (team + 1) + ' soldiers'
-              : 'Player ' + (team + 1) + ' soldiers, ' + stock + ' available');
-          }
+          button.classList.toggle('placed', placed);
+          button.setAttribute('aria-pressed', String(game.pending?.team === team && game.pending.slot === slot));
+          button.disabled = active || Boolean(demo) || game.setup[team] || placed;
         }
       }
 
@@ -232,20 +236,19 @@
         return cell;
       });
       board.replaceChildren(...cells);
-      const options = [...backPieces(), soldier];
+      const back = backPieces();
+      slots = [...back, ...Array(size).fill(soldier)];
       for (const [team, tray] of trays.entries()) {
-        tray.replaceChildren(...options.map(art => {
+        tray.replaceChildren(...slots.map((art, slot) => {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'pawn-choice';
           button.dataset.pawn = art;
-          button.title = names[art];
-          button.setAttribute('aria-label', 'Player ' + (team + 1) + ' ' + names[art]);
+          button.dataset.slot = slot;
+          const label = art === soldier ? 'Soldier ' + (slot - back.length + 1) : names[art];
+          button.title = label;
+          button.setAttribute('aria-label', 'Player ' + (team + 1) + ' ' + label);
           button.append(pawnIcon({team, art}));
-          if (art === soldier) {
-            button.classList.add('soldier-choice');
-            button.append(document.createElement('span'));
-          }
           return button;
         }));
       }
@@ -291,7 +294,9 @@
         const button = event.target.closest('.pawn-choice');
         if (!button || button.disabled) return;
         const art = Number(button.dataset.pawn);
-        game.pending = game.pending?.team === team && game.pending.art === art ? null : {team, art};
+        const slot = Number(button.dataset.slot);
+        const picked = game.pending?.team === team && game.pending.slot === slot;
+        game.pending = picked && art !== soldier ? null : {team, art, slot};
         refresh();
       });
     }
@@ -405,8 +410,8 @@
       formation.splice(mid(), 0, king);
       for (const team of [0, 1]) {
         for (const [row, art] of formation.entries()) {
-          game.pieces.push({team, art, square: squareAt(row, backColumn(team))});
-          game.pieces.push({team, art: soldier, square: squareAt(row, soldierColumn(team))});
+          game.pieces.push({team, art, slot: slots.indexOf(art), square: squareAt(row, backColumn(team))});
+          game.pieces.push({team, art: soldier, slot: formation.length + row, square: squareAt(row, soldierColumn(team))});
         }
       }
       const lead = [0, 1].map(team => at(squareAt(mid(), soldierColumn(team))));
