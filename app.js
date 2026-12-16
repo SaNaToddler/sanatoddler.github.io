@@ -2018,7 +2018,7 @@
       items.splice(items.length/2,0,{label:'White Board',current:onWhiteBoard(),brushChoice:'white-board'});
       showItemStrip(items);
     }else if(state.activity==='slide'){
-      showItemStrip(slideObjects.slice(0,slideTotal()).map(([name,emoji],i)=>({label:`Room ${i+1}: ${name}`,icon:`<span class="item-emoji">${emoji}</span><small class="item-index">${i+1}</small>`,current:i===state.slideIndex,done:i<state.slideIndex||(i===state.slideIndex&&state.slideRevealed)})));
+      showItemStrip(slideObjects.slice(0,slideTotal()).map((name,i)=>({label:`Room ${i+1}: ${name}`,icon:`${peekFriendArt(i)}<small class="item-index">${i+1}</small>`,current:i===state.slideIndex,done:i<state.slideIndex||(i===state.slideIndex&&state.slideRevealed)})));
     }else if(state.activity==='abacus'&&state.age!==5){
       showItemStrip(Array.from({length:countMax()},(_,i)=>({label:`Count ${i+1}`,icon:String(i+1),done:i<countStage,current:i===countStage,later:state.age<4&&i>countStage})));
     }else if(state.activity==='abacus'){
@@ -2246,11 +2246,13 @@
 
   // Slide Cave: one full-size door at a time; the age is a parent-selected level, not a restriction.
   const slideObjects=[
-    ['Apple','🍎'],['Star','⭐'],['Car','🚙'],['Puppy','🐶'],
-    ['Fox','🦊'],['Sun','☀️'],['Heart','❤️'],['Tree','🌳'],
-    ['Butterfly','🦋'],['Moon','🌙'],['Strawberry','🍓'],['Elephant','🐘'],
-    ['Panda','🐼'],['Pizza','🍕'],['Rocket','🚀'],['Flower','🌸']
+    'Apple','Star','Car','Puppy','Fox','Sun','Heart','Tree',
+    'Butterfly','Moon','Strawberry','Elephant','Panda','Pizza','Rocket','Flower'
   ];
+  function peekFriendArt(index,placement=''){
+    const x=index%4*100,y=Math.floor(index/4)*100;
+    return `<svg class="peek-friend-art" ${placement} viewBox="${x} ${y} 100 100" aria-hidden="true"><image href="./game-book-art/peek-a-boo-friends-art-v477.png" width="400" height="400"/></svg>`;
+  }
   const slideLimits={2:4,3:8,4:12,5:16};
   let slideAdvanceTimer=0;
   const slideTotal=()=>slideLimits[state.age]||16;
@@ -2265,24 +2267,24 @@
     if(state.activity!=='slide')return;
     const item=slideObjects[state.slideIndex],opened=state.slideRevealed;
     scene.setAttribute('viewBox','0 0 1000 480');
-    scene.setAttribute('aria-label',`Cave door ${state.slideIndex+1} of ${slideTotal()}: ${item[0]}`);
+    scene.setAttribute('aria-label',`Cave door ${state.slideIndex+1} of ${slideTotal()}: ${item}`);
     scene.innerHTML=`<defs><linearGradient id="caveDoor" x2="1" y2="1"><stop stop-color="#e7a94c"/><stop offset=".5" stop-color="#a85a24"/><stop offset="1" stop-color="#75421f"/></linearGradient><radialGradient id="glassKnob" cx=".25" cy=".2" r=".8"><stop stop-color="#fff"/><stop offset=".3" stop-color="#9de9ff"/><stop offset=".7" stop-color="#478cda"/><stop offset="1" stop-color="#284777"/></radialGradient></defs>
       <rect x="205" y="22" width="590" height="386" rx="165" fill="#35203c" stroke="#f4cf77" stroke-width="14"/>
       <rect x="232" y="42" width="536" height="344" rx="145" fill="#050505" stroke="#d7a657" stroke-width="7"/>
-      <g data-cave-object="" aria-label="${item[0]}" role="img"><text x="500" y="238" font-size="145" text-anchor="middle">${item[1]}</text><text x="500" y="330" font-size="46" font-weight="900" text-anchor="middle" fill="#ffffff" stroke="#101010" stroke-width="1">${item[0]}</text></g>
+      <g data-cave-object="" aria-label="${item}" role="img">${peekFriendArt(state.slideIndex,'x="400" y="76" width="200" height="200"')}<text x="500" y="330" font-size="46" font-weight="900" text-anchor="middle" fill="#ffffff" stroke="#101010" stroke-width="1">${item}</text></g>
       <g data-cave-door="1" transform="translate(${opened?720:0} 0) scale(${opened?.34:1} 1)" >
         <rect x="205" y="22" width="590" height="386" rx="165" fill="url(#caveDoor)" stroke="#f8d38c" stroke-width="13"/>
         ${Array.from({length:6},(_,i)=>`<path d="M${250+i*90} 75V375" stroke="#7a401d" stroke-width="9" opacity=".55"/>`).join('')}
         <circle cx="715" cy="345" r="24" fill="url(#glassKnob)" stroke="#f5d992" stroke-width="6"/>
       </g>
       <text class="scene-caption" data-slide-door-action="" data-label-for="slide-door-action" x="${opened?890:500}" y="162" font-size="${opened?23:38}" font-weight="900" text-anchor="middle" fill="#173e35" pointer-events="none">${slideActionText(opened)}</text>
-      <rect data-slide-swipe="1" x="150" y="16" width="840" height="395" fill="transparent" role="button" tabindex="0" aria-label="${opened?'Slide door closed to continue':'Slide door open to reveal '+item[0]}"/>
+      <rect data-slide-swipe="1" x="150" y="16" width="840" height="395" fill="transparent" role="button" tabindex="0" aria-label="${opened?'Slide door closed to continue':'Slide door open to reveal '+item}"/>
       <rect data-text-panel="slide-caption" x="250" y="365" width="500" height="62" rx="26" fill="none" stroke="#9c7140" stroke-width="3" pointer-events="none"/>
       <text class="scene-caption" data-label-for="slide-caption" data-slide-caption="" x="500" y="382" text-anchor="middle" dominant-baseline="central" font-size="27" font-weight="900" fill="#214b3e" pointer-events="none">${opened?'Door OPEN · Slide left to close ←':'Door CLOSED · Slide right to open →'}</text>
       <g data-slide-peek="" role="button" tabindex="0" aria-pressed="${opened}" aria-label="SaNa peek-a-boo: ${opened?'close':'open'} the door" style="cursor:pointer"><text class="scene-caption" data-label-for="slide-peek" x="500" y="444" text-anchor="middle" dominant-baseline="central" font-size="48" fill="#173e35">${slidePeekText(opened)}</text></g>`;
     progress(state.slideIndex+(opened?1:0),slideTotal());updateGameItemStrip();
     $('activity-name').textContent=`Cave Maze · Room ${state.slideIndex+1}/${slideTotal()}`;
-    if(opened)hint(`SaNa says: ${item[0].toUpperCase()}! Slide the door closed for the next picture.`);
+    if(opened)hint(`SaNa says: ${item.toUpperCase()}! Slide the door closed for the next picture.`);
     else hint(`Room ${state.slideIndex+1} of ${slideTotal()}. Slide the big door to discover a picture!`);
     prepareSceneArt();
   }
@@ -2302,7 +2304,7 @@
       if(!open)state.slideIndex=(state.slideIndex+1)%slideTotal();
       if(open)popObject(scene.querySelector('[data-cave-object]'),'cave');
       renderSlide();tone(open?660:480,true);
-      if(open)sanaPraise('Peek-a-boo! '+slideObjects[state.slideIndex][0]+'!');
+      if(open)sanaPraise('Peek-a-boo! '+slideObjects[state.slideIndex]+'!');
     },380);
   }
   function revealSlide(){moveCaveDoor(true);}
@@ -2783,7 +2785,7 @@
         if(door){door.setAttribute('transform','translate(0 0) scale(1 1)');const knob=door.querySelector('circle');
           if(await touch(knob,'Touch the door handle.')){
             if(await move(720+715*.34,345,'Slide to open.',850,48*.34,knob,()=>{door.style.transition=reduced?'none':'transform 850ms ease-in-out';door.setAttribute('transform','translate(720 0) scale(.34 1)');})){
-              const caption=backing.querySelector('[data-slide-caption]');if(caption)caption.textContent='Door OPEN · You found '+slideObjects[state.slideIndex][0]+'!';
+              const caption=backing.querySelector('[data-slide-caption]');if(caption)caption.textContent='Door OPEN · You found '+slideObjects[state.slideIndex]+'!';
               setSlideCue(backing,true);
               refreshSceneTextTabs();
               overlay.dataset.demoDoorState='open';
