@@ -1336,7 +1336,7 @@
     const label=detail?`${description}. ${detail}`:description;
     return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" alt="" draggable="false"><small>${caption}</small></button>`;
   }
-  const cardGrid=$('activity-grid');
+  const cardGrid=$('activity-grid'),homeButton=$('home'),gameHomeButton=$('game-home');
   const firstGamesButton=$('first-games'),moreGamesButton=$('more-games');
   const ageFiveShortcut=$('age-five-preview-shortcut');
   cardGrid.innerHTML=Object.entries(activities).filter(([id])=>Object.hasOwn(bookCovers,id)).map(([id,activity])=>bookCard(id,activity)).join('');
@@ -1370,6 +1370,8 @@
     firstGamesButton.hidden=chooserPage===0;
     ageFiveShortcut.hidden=state.age===5||(chooserPage===0&&hasMore);
     $('card-page').textContent=chooserPage?'More games':'First games';
+    const homeDestination=hasMore?(chooserPage?'Back to first game':'More games'):'Back to games';
+    homeButton.title=gameHomeButton.title=homeDestination;
   }
   function fitBookShelf(){
     const style=getComputedStyle(cardGrid);
@@ -2777,7 +2779,6 @@
     finally{if(valid()){stopDemo();if(!(activity==='abacus'&&(age===2||age===3)))hint('Your turn! Play the game.');}}
   }
 
-  $('home').addEventListener('click',home);
   $('again').addEventListener('click',()=>{
     stopSpeaking();
     if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.newBoard?.();
@@ -2897,7 +2898,17 @@
   function currentStep(){return gameSteps().findIndex(step=>step.activity===state.activity&&((state.activity==='abacus'&&state.age===null)||step.level===state.level)&&step.mode===(state.activity==='bubbles'?state.bubbleMode:state.activity==='brush'?(state.paintMode?'paint':'clean'):''));}
   function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===ageFivePreview)return previewTitle;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
   function updateGameNavigation(){const index=currentStep(),steps=gameSteps();for(const [id,direction] of [['game-back',-1],['game-front',1]]){$(id).title=stepLabel(steps[index+direction]);$(id).setAttribute('aria-description',$(id).title);}}
-  function gameMenu(){fitPlayroom(false);home();$('home').focus({preventScroll:true});}
+  function gameMenu(){fitPlayroom(false);home();homeButton.focus({preventScroll:true});}
+  function toggleGameShelf(event){
+    // A double-click still switches shelves just once.
+    const isTouch=event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents;
+    if(event.detail>1&&!isTouch)return;
+    const nextPage=1-chooserPage;
+    if(state.activity)gameMenu();
+    setChooserPage(nextPage);
+  }
+  homeButton.addEventListener('click',toggleGameShelf);
+  gameHomeButton.addEventListener('click',toggleGameShelf);
   function stepGame(direction){
     const next=gameSteps()[currentStep()+direction];
     if(!next){gameMenu();return;}
@@ -2907,7 +2918,7 @@
       startActivity(next.activity,next.mode==='paint');
     });
   }
-  $('game-back').addEventListener('click',()=>stepGame(-1));$('game-front').addEventListener('click',()=>stepGame(1));$('game-home').addEventListener('click',gameMenu);
+  $('game-back').addEventListener('click',()=>stepGame(-1));$('game-front').addEventListener('click',()=>stepGame(1));
   const bookSwipeAreas=app.querySelectorAll('.play-navigation');
   let bookSwipe=null,suppressBookClick=false;
   bookSwipeAreas.forEach(area=>area.addEventListener('pointerdown',event=>{

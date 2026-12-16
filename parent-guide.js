@@ -26,13 +26,13 @@
     ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose the age in the header. Changing age starts a fresh round with that age’s pictures and challenges.'],
     ['Demo', required('#show-me'), 'Watch a full practice round and see the hand use the game’s controls. Tap anywhere to stop and return to your own game.'],
     ['New', required('#again'), 'Start a fresh round in the current game or mode.'],
-    ['Back, Games and Front', required('#game-back,#game-home,#game-front'), 'Back and Front move through the games and modes. Games returns to the game chooser.'],
+    ['Back, Games and Front', required('#game-back,#game-home,#game-front'), 'Back and Front move through the games and modes. Games opens the other shelf of books.'],
     ['Play settings', required('#play-settings > summary'), 'Open Sound & vibration for the separate sound, background music and touch feedback controls.'],
     ['Game sound', required('#sound'), 'Turn game sounds and the Demo voice on or off.'],
     ['Background music', required('#music-toggle'), 'Use Music to turn the background track on or off. It can play while game sounds are off.'],
     ['Touch feedback', required('#vibration-toggle'), 'Turn touch vibration on or off where the device supports it.'],
     ['Fit playroom and Normal view', '#fit-playroom', 'Tap Fit playroom for more space to play. Tap Normal view in the bottom-right corner or press Escape to return.'],
-    ['Home and SaNa', required('#home,.brand'), 'Return to the SaNa welcome screen.'],
+    ['Home and SaNa', required('#home,.brand'), 'Home switches between First Games and More Games. The SaNa logo opens the welcome screen.'],
     ['Update app', required('#update-app'), 'Check for an app update. The number shows the release running on this device.'],
     ['Print / Save', '.screen-export-trigger', 'Tap the printer to preview the playroom. Choose JPEG, PNG, SVG or PDF, enter a name, then tap Download. To print, edit the name and tap Print.']
   ];
@@ -49,7 +49,7 @@
       intro: 'Pick a game picture. Open How to Play again in the game you choose.',
       play: [
         ['Choose a game picture', '[data-activity]', 'Tap one of these pictures to open its game.'],
-        ['See more games', '#first-games,#more-games', 'More games shows the next page. Back to first game returns to the first six games.']
+        ['See more games', '#first-games,#more-games', 'More games shows the next page. Back to first game returns to the first page.']
       ],
       tools: [
         ['Page arrows', '#previous-games,#next-games', 'Use the arrows, swipe the game row, or tap More games to browse.'],
