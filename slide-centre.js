@@ -6,56 +6,55 @@
   const demoRoutes = {
     5: {
       0: `
-        b4c4 d4c4 b2c2 d2c2 a4b4 e2d2 a2b2 e4d4 b5c5 d5c5 b1c1 e3e4
-        a1b1 e1e2 a3a2 e5d5 a5b5 d1c1 b3c3 d3c3 b1c1 d2d1 c1d1 d4d3
-        b4c4 d3d2 c4c3 e4d4 b5c5 d4d3 b2c2 d5d4 c2d2 d4e4 d2e2 e4d4
-        d1d2 d4d5 c5d5 d3c3 d5d4 c3c4 d4c4
+        b5c5 d4c5 b4c4 d5c4 b3c4 d3c4 b1c1 d2c1 b2c2 d1c2 a2c1 e2c1
+        a4c2 e4c2 a5c5 e5c5 a3b3 e3e2 a1b1 e1d1 b3c4 c1d3 c4d3 c2b3
+        d3d4 c5a5 b1c1 a5a2 d4c3 a2a1 c3b3 a1a3 b3a3 e2d2 a3b2 d2e3
+        b2c2 e3e4 c2d1 e4d3 d1e2 d3d2 c1d2
       `.trim().split(/\s+/),
       1: `
-        b3c3 d2c2 b5c5 d4c4 b2c2 e2d2 a2b2 e3e2 b4c4 d5c5 a4b4 d1c1
-        b1c1 e4d4 a1b1 e1d1 a5b5 e5e4 a3a2 d3c3 b4b3 d4c4 a2a1 c3b3
-        b5b4 c4b4 c2c3 b3b2 c3d3 d1c1 d3e3 e4e3 b1c1 d2c2 c1d1 b4b3
-        a1b1 b3c3 b1c1 b2b1 d1e1 e2e1 c1d1 e1d1
+        b2c2 d3c2 b3c2 d1c2 b1c2 e4c2 b4c4 d5c4 b5c4 e5b5 a5b5 e1d1
+        a4c2 e2c1 a2c1 d2c1 a3b2 e3d3 a1b1 d3c4 b2c1 c4b3 c2d1 d4c4
+        b5c5 b3a2 d1e2 a2b1 c1c2 b1c1 c2d3 c1d2 c5a5 d2e2 a5e5 c4b4
+        e5c5 e2e3 d3e2 e3d4 c5c3 d4c3 e2d2 c3d2
       `.trim().split(/\s+/),
       draw: `
-        b2c2 d2c2 a2b2 d4c4 b4c4 e4d4 a3a2 e2d2 b1c1 d5c5 a4b4 e5d5
-        b5c5 d3c3 a1b1 e1e2 b3c3 e3e4 a5a4 d1c1 c3c2 c1b1 c5d5 b1b2
-        c4d4 e4d4 c2b2 d4d5 b4b3 d5c5 b3c3 d2c2 a4b4 c2b2 b4b3 e2d2
-        a2b2 d2d3 b2c2 c5b5 c3d3 b5b4 c2c3 b4b3
+        b2c2 d1c2 b3c2 d3c2 b1c2 d4c4 b5c4 d5c4 a5b5 e5b5 a4b5 e4c2
+        a2c3 d2c3 b4c3 e2c3 a3b3 e3d3 a1b1 e1d1 b5c4 c3a2 b3c2 d1c1
+        c4a2 d3d4 a2b3 d4c4 c2d2 c4c3 b3d1 c3b2 d1c2 b2a2 c2d1 a2b2
+        d2c1 b2a1 d1b3 a1b1 b3a2 b1a2 c1b2 a2a1
       `.trim().split(/\s+/),
     },
     7: {
       0: `
-        b2c2 f3e3 b5c5 f5e5 a5b5 g5f5 b7c7 f1e1 b4c4 g3f3 a2b2 f6e6
-        a6a5 g2g3 a3a2 g6f6 a4b4 f4e4 a7b7 f7e7 b1c1 g1f1 b6c6 g4f4
-        a1b1 g7f7 b3c3 f2e2 c2d2 e2d2 c6d6 e6d6 b2c2 d2c2 c1c2 e7d7
-        c7d7 d6d7 c3d3 d7c7 d3e3 f6e6 e3f3 f1f2 b7c7 e1d1 f3f2 e5d5
-        c5d5 e4d4 c4d4 g3f3 f2f3 d1c1 b1c1 f5e5 d5e5 f7e7 e5e6 f4e4
-        e6e7 e4e3 f3e3
+        b1d1 f4e4 b6d6 f3d3 b7c7 f5d5 b4d4 f6e6 b5c5 g7d4 b3c3 f2e2
+        b2c2 f7e7 a3c4 f1e1 a1b1 g3f5 a4a3 g5c1 a2b2 g4f3 a7b6 g2f2
+        a6a7 g6g3 a5b4 g1f1 c5d4 f5d4 b6d4 d5c4 d1e2 f3e2 d4f2 g3g1
+        f2f1 e1d1 c2d1 g1g4 b2c1 e7d7 f1f4 g4g5 f4g5 e2d2 g5e7 e4d4
+        e7e6 d2e1 e6c4 e1e2 c3d4 e2f1 c4d3 f1g2 d3f5 g2g3 f5d7 g3f4
+        b4d2 f4e5 d4e5
       `.trim().split(/\s+/),
       1: `
-        b2c2 f6e6 a2b2 f3e3 b4c4 g6f6 a4b4 g3f3 b6c6 g5g6 a6b6 f2e2
-        b5c5 g4g5 b7c7 g2f2 a3a2 f1e1 b1c1 f7e7 a5b5 f5e5 a1b1 g1f1
-        a7a6 g7f7 b3c3 f4e4 c5d5 e5d5 c6d6 e6d6 c7c6 d6c6 b6c6 e1d1
-        c1d1 d5d4 c4d4 e4d4 c6d6 e7d7 d6d7 e2d2 d1e1 d2c2 a6b6 c2b2
-        c3c4 b2a2 b6b7 d4c4 d7e7 f7e7 b5c5 f1e1 b1b2 c4c5 b7c7 a2b2
-        c7d7 e7d7 b4c4 c5c4
+        b3d3 f1d1 b6d6 f4e4 b1c1 f3e3 b2c2 f7e7 b4d4 f5d5 b7c7 f2e2
+        b5c5 f6e6 a6c6 g2f3 a3c4 g7d4 a5e1 g3f5 a4b4 g4f4 a7a6 g1f1
+        a2b2 g6g7 a1b1 g5f6 c5d4 f6d4 d3e2 f5d6 c6d6 d1c2 c4e3 f1e2
+        e1g3 g7g3 a6c4 d4b2 c7d7 f4e3 c4c3 c2b1 c3g7 g3g7 d6b6 e6d7
+        b6f6 b2c1 f6e6 c1a3 e6c6 d7c6 b4c3 a3b2 c3b3 e3d4 b3c2 f3e3
+        c2d2 e3d2
       `.trim().split(/\s+/),
       draw: `
-        b4c4 f3e3 b6c6 g3f3 b3c3 f6e6 a3b3 g6f6 a6b6 f2e2 a5a6 f5e5
-        b2c2 g4g3 a2b2 g2f2 a1a2 g7g6 b7c7 g1g2 a7b7 g5f5 a4b4 f1e1
-        b5c5 f4e4 b1c1 f7e7 c2d2 e2d2 c3d3 e3d3 b3c3 e1d1 c3d3 d1c1
-        d3d2 f2e2 d2e2 e4d4 c4d4 e7d7 c7d7 g2f2 c6d6 e6d6 e2f2 d6d7
-        f2f3 g3f3 b7c7 d7c7 b6b7 c7b7 a6a7 b7a7 d4e4 f5f4 e4f4 f3f4
-        c5d5 c1b1 d5e5
+        b5d5 f6e6 b3d3 f2e2 b7c7 f5e5 b6c6 f1e1 b4d4 f7e7 b2d2 f4e4
+        b1c1 g5d2 a5d2 f3e3 a2b3 g2f3 a6a5 g3f5 a4b4 g1f1 a3b5 g7f6
+        a7c5 g6g5 a1b1 g4f4 c5e7 f5d4 b5d4 e2d3 d4e6 f6e6 e7g5 e6c6
+        g5e5 c6c7 e5e4 c7a5 e4d3 a5d5 d3e3 e1d2 e3f3 d5b3 f3b3 d2c1
+        b3d1 f1e1 b4b3 f4e3 d1d2 e3d2 b3b2 e1d1 b2c1 d2c2 c1d1 c2b1
+        d1c2 b1b2
       `.trim().split(/\s+/),
     },
   };
 
   function mount({room, demoButton, hint, demoState, feedback}) {
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Soldier'];
-    const king = 6;
-    const soldier = 7;
+    const {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt} = window.SaNaChessRules;
     const stores = [...room.querySelectorAll('.store')];
     const trays = stores.map(store => store.querySelector('.tray'));
     const board = room.querySelector('.board');
@@ -68,7 +67,7 @@
     const swapButton = room.querySelector('.centre-swap');
     const swapPawns = [...swapButton.querySelectorAll('.centre-pawn')];
     const swapNextLabel = swapButton.querySelector('.centre-swap-next');
-    const startButton = room.querySelector('.centre-start');
+    const promotionOptions = room.querySelector('.centre-promotion');
     const offerButton = room.querySelector('.centre-offer-draw');
     const drawReply = room.querySelector('.centre-draw-reply');
     const acceptButton = room.querySelector('.centre-accept-draw');
@@ -87,7 +86,7 @@
       return {
         starter, turn: starter, swapped, swapNext: false, setup: [false, false], started: false,
         pending: null, pieces: [], captured: [[], []], selected: null, drawOffer: null,
-        outcome: null
+        outcome: null, lastMove: null, promotion: null
       };
     }
 
@@ -101,7 +100,8 @@
     const backColumn = team => team === 0 ? 0 : size - 1;
     const direction = team => team === 0 ? 1 : -1;
     const soldierColumn = team => backColumn(team) + direction(team);
-    const backPieces = () => age === 4 ? [king, 0, 2, 3, 4] : [king, 0, 1, 2, 3, 4, 5];
+    const backPieces = () => age === 4 ? [king, PAWN, KNIGHT, BISHOP, ROOK]
+      : [king, PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN];
     function usedSlots(team) {
       const deployed = game.pieces.filter(piece => piece.team === team);
       return new Set([...deployed, ...game.captured[1 - team]].map(piece => piece.slot));
@@ -175,30 +175,44 @@
 
     function legal(piece, square) {
       if (!piece || !cells[square] || !playing() || game.outcome
-        || game.drawOffer !== null || piece.team !== game.turn) return false;
-      const steps = Math.abs(rowOf(piece.square) - rowOf(square))
-        + Math.abs(colOf(piece.square) - colOf(square));
-      return steps === 1 && at(square)?.team !== piece.team;
+        || game.drawOffer !== null || game.promotion || piece.team !== game.turn) return null;
+      return moveAt(size, game.pieces, game.lastMove, piece, square);
+    }
+
+    function endTurn() {
+      game.turn = 1 - game.turn;
+      const canMove = game.pieces.some(piece => piece.team === game.turn
+        && cells.some((_, square) => moveAt(size, game.pieces, game.lastMove, piece, square)));
+      if (!canMove) game.outcome = {winner: null, stalled: true};
     }
 
     function move(piece, square) {
-      if (!legal(piece, square)) return false;
-      const captured = at(square);
+      const action = legal(piece, square);
+      if (!action) return false;
+      const {captured, promotion, doublePawn} = action;
       if (captured) {
         game.pieces.splice(game.pieces.indexOf(captured), 1);
         game.captured[piece.team].push(captured);
       }
       piece.square = square;
+      piece.moved = true;
+      game.lastMove = {piece, doublePawn: Boolean(doublePawn)};
       game.selected = null;
       if (captured?.art === king) game.outcome = {winner: piece.team};
-      else game.turn = 1 - piece.team;
+      else if (promotion && !demo) game.promotion = piece;
+      else {
+        if (promotion) piece.art = QUEEN;
+        endTurn();
+      }
       feedback(captured?.art === king ? 'win' : captured ? 'capture' : 'slide');
       refresh();
+      if (game.promotion) promotionOptions.querySelector('button').focus();
       return true;
     }
 
     function instruction() {
       if (game.outcome) {
+        if (game.outcome.stalled) return 'No legal moves. The game is a draw.';
         return game.outcome.winner === null ? 'Draw agreed. No player wins.'
           : 'Player ' + (game.outcome.winner + 1) + ' captured the king and wins!';
       }
@@ -211,10 +225,15 @@
           : demo.played < size * 4 ? 'Bring out your pieces.' : 'Watch for captures.';
         return 'Move ' + Math.min(demo.played + 1, demo.moves.length) + ' of ' + demo.moves.length + ' · Player ' + (game.turn + 1) + '’s turn. ' + tip;
       }
+      if (game.promotion) return 'Your pawn reached the other side. Choose its new piece.';
       if (playing()) {
-        return 'Player ' + (game.turn + 1) + '’s turn. Pick a piece and move it one square.';
+        const tip = game.selected
+          ? cells.some((_, square) => legal(game.selected, square))
+            ? 'Tap or drag to a highlighted square.' : 'Choose another piece. This one has no open moves.'
+          : 'Tap or hold one of your pieces to see where it can move.';
+        return 'Player ' + (game.turn + 1) + '’s turn. ' + tip;
       }
-      if (bothReady()) return 'Both sides are ready. Tap Start to take turns moving your pieces.';
+      if (bothReady()) return 'Both sides are ready. Tap Play to take turns moving your pieces.';
       if (game.pending) {
         const {team, art} = game.pending;
         const rank = art === soldier ? 'soldier line' : 'back line';
@@ -237,9 +256,9 @@
       swapButton.setAttribute('aria-label', 'Pawn Colors. ' + (game.swapNext ? 'Next round. ' : '') + placement);
       swapNextLabel.hidden = !game.swapNext;
       swapPawns.forEach((icon, team) => paintPawn(icon, team, soldier, shownSwapped));
-      startButton.hidden = active || Boolean(demo) || !bothReady();
+      promotionOptions.hidden = !game.promotion;
       offerButton.disabled = !active || Boolean(game.outcome) || Boolean(demo);
-      offerButton.hidden = !active || Boolean(demo) || game.drawOffer !== null;
+      offerButton.hidden = !active || Boolean(demo) || game.drawOffer !== null || Boolean(game.promotion);
       drawReply.hidden = game.drawOffer === null || Boolean(demo);
 
       for (const [team, store] of stores.entries()) {
@@ -260,7 +279,11 @@
         tray.hidden = remaining === 0;
         const readyButton = store.querySelector('.ready');
         readyButton.hidden = active || Boolean(demo);
-        readyButton.setAttribute('aria-pressed', String(game.setup[team]));
+        const canPlay = bothReady() && !active;
+        readyButton.textContent = canPlay ? 'Play' : 'Ready';
+        readyButton.classList.toggle('centre-play', canPlay);
+        if (canPlay) readyButton.removeAttribute('aria-pressed');
+        else readyButton.setAttribute('aria-pressed', String(game.setup[team]));
         const captures = game.captured[team];
         store.querySelector('.store-count').textContent = captures.length;
         store.querySelector('.captured').replaceChildren(...captures.map(piece => {
@@ -283,14 +306,17 @@
 
       for (const [square, cell] of cells.entries()) {
         const piece = at(square);
-        const movable = Boolean(piece && active && !game.outcome && game.drawOffer === null && piece.team === game.turn);
-        const target = active ? legal(game.selected, square) : Boolean(canPlace(square));
+        const movable = Boolean(piece && active && !game.outcome && game.drawOffer === null
+          && !game.promotion && piece.team === game.turn);
+        const action = active ? legal(game.selected, square) : null;
+        const target = active ? Boolean(action) : canPlace(square);
         cell.classList.toggle('can-slide', movable);
         cell.classList.toggle('target', target);
         cell.classList.toggle('selected', Boolean(piece && game.selected === piece));
         cell.disabled = Boolean(demo) || !(movable || target || (!active && piece && !game.setup[piece.team]));
         cell.setAttribute('aria-label', 'Row ' + (rowOf(square) + 1) + ', square ' + (colOf(square) + 1)
-          + (piece ? ', Player ' + (piece.team + 1) + ' ' + names[piece.art] : ''));
+          + (piece ? ', Player ' + (piece.team + 1) + ' ' + names[piece.art] : '')
+          + (action?.captured ? ', capture' : ''));
         if (piece) {
           cell.dataset.colour = colour(piece.team) ? 'coral' : 'blue';
           if (!cell.firstChild) cell.append(pawnIcon(piece));
@@ -357,12 +383,29 @@
       games.set(age, game);
       refresh();
     }
-    startButton.addEventListener('click', () => {
+    function startRound() {
       if (playing() || !bothReady() || demo) return;
       game.started = true;
       refresh();
       board.scrollIntoView({block: 'nearest', inline: 'nearest'});
-    });
+      cells.find(cell => !cell.disabled)?.focus({preventScroll: true});
+    }
+    for (const art of [QUEEN, ROOK, BISHOP, KNIGHT]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'soft-button';
+      button.textContent = names[art];
+      promotionOptions.append(button);
+      button.addEventListener('click', () => {
+        const piece = game.promotion;
+        if (!piece) return;
+        piece.art = art;
+        game.promotion = null;
+        endTurn();
+        refresh();
+        cells.find(cell => !cell.disabled)?.focus({preventScroll: true});
+      });
+    }
     offerButton.addEventListener('click', () => {
       game.selected = null;
       game.drawOffer = game.turn;
@@ -382,13 +425,18 @@
     });
 
     for (const [team, store] of stores.entries()) {
-      store.querySelector('.ready').addEventListener('click', () => {
+      const readyButton = store.querySelector('.ready');
+      readyButton.addEventListener('click', () => {
+        if (bothReady()) {
+          startRound();
+          return;
+        }
         game.setup[team] = !game.setup[team];
         if (game.setup[team]) placeRemaining(team);
         else game.pieces = game.pieces.filter(piece => piece.team !== team || !piece.automatic);
         if (game.pending?.team === team) game.pending = null;
         refresh();
-        if (bothReady()) startButton.scrollIntoView({block: 'nearest', inline: 'nearest'});
+        if (bothReady()) readyButton.scrollIntoView({block: 'nearest', inline: 'nearest'});
       });
       store.addEventListener('click', event => {
         const button = event.target.closest('.pawn-choice');
