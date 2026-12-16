@@ -47,7 +47,7 @@
         ['Watch a practice game', '#show-me', 'Open Demo and choose Player 1 wins, Player 2 wins or Draw. Both sides move their pieces and trade captures. In a winning demo, the King is captured after its guards are gone. Your own round stays available when you return.']
       ],
       tools: [
-        ['Swap colours', '#slide-centre-room .centre-swap', 'Queue a blue and coral swap. Use New to start the round with those colours.'],
+        ['Pawn Colors', '#slide-centre-room .centre-swap', 'Tap to swap the blue and coral pieces during setup. Once play starts, the colour choice applies when you tap New.'],
         ['Offer draw', '#slide-centre-room .centre-offer-draw', 'The other player can accept the draw or keep playing.']
       ]
     },

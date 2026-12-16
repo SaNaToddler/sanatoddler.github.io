@@ -113,6 +113,11 @@
   background-color: #fff6e2;
 }
 
+#slide-centre-room .centre-swap-text { display: grid; gap: 1px; line-height: 1.1; }
+#slide-centre-room .centre-swap-next { color: #69461f; font-weight: 750; }
+#slide-centre-room .centre-colour-pair { display: flex; gap: 1px; }
+#slide-centre-room .centre-colour-pair .centre-pawn { width: 25px; flex: 0 0 25px; }
+
 #slide-centre-room .centre-swap[aria-pressed="true"] {
   background-color: #ffe17a;
   border-color: #8f692b;

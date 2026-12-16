@@ -66,6 +66,8 @@
     ghost.setAttribute('aria-hidden', 'true');
     document.body.append(ghost);
     const swapButton = room.querySelector('.centre-swap');
+    const swapPawns = [...swapButton.querySelectorAll('.centre-pawn')];
+    const swapNextLabel = swapButton.querySelector('.centre-swap-next');
     const offerButton = room.querySelector('.centre-offer-draw');
     const drawReply = room.querySelector('.centre-draw-reply');
     const acceptButton = room.querySelector('.centre-accept-draw');
@@ -102,10 +104,10 @@
       const deployed = game.pieces.filter(piece => piece.team === team);
       return new Set([...deployed, ...game.captured[1 - team]].map(piece => piece.slot));
     }
-    const colour = team => (game.swapped ? 1 - team : team);
+    const colour = (team, swapped = game.swapped) => (swapped ? 1 - team : team);
 
-    function paintPawn(element, team, art) {
-      const tile = colour(team) * 8 + (art === soldier ? 0 : art);
+    function paintPawn(element, team, art, swapped) {
+      const tile = colour(team, swapped) * 8 + (art === soldier ? 0 : art);
       element.style.backgroundPosition =
         (tile % 4 * 100 / 3) + '% ' + (Math.floor(tile / 4) * 100 / 3) + '%';
     }
@@ -204,9 +206,13 @@
       const active = playing();
       hint((demo ? 'Demo · ' : '') + instruction());
       demoState(demo ? (game.outcome ? 'result' : 'playing') : demoMenu.hidden ? '' : 'menu');
+      const shownSwapped = game.swapped !== game.swapNext;
+      const placement = shownSwapped ? 'Coral on the left, blue on the right.' : 'Blue on the left, coral on the right.';
       swapButton.disabled = Boolean(demo);
-      swapButton.setAttribute('aria-pressed', String(game.swapNext));
-      swapButton.textContent = game.swapNext ? 'Next round · Colours will swap' : 'Swap colours next round';
+      swapButton.setAttribute('aria-pressed', String(shownSwapped));
+      swapButton.setAttribute('aria-label', 'Pawn Colors. ' + (game.swapNext ? 'Next round. ' : '') + placement);
+      swapNextLabel.hidden = !game.swapNext;
+      swapPawns.forEach((icon, team) => paintPawn(icon, team, soldier, shownSwapped));
       offerButton.disabled = !active || Boolean(game.outcome) || Boolean(demo);
       offerButton.hidden = !active || Boolean(demo) || game.drawOffer !== null;
       drawReply.hidden = game.drawOffer === null || Boolean(demo);
@@ -313,7 +319,8 @@
     }
 
     swapButton.addEventListener('click', () => {
-      game.swapNext = !game.swapNext;
+      if (playing()) game.swapNext = !game.swapNext;
+      else game.swapped = !game.swapped;
       refresh();
     });
     function newRound() {
