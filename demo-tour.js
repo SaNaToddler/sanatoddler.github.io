@@ -380,16 +380,10 @@
     await p.tap('#again','New starts a fresh practice round.');
     const age=game.age();
     const other=age===2?3:2;
-    const originalMode=$('#app').dataset.view;
     await p.tap('[data-age-option="'+other+'"]','The age buttons change which pictures and challenges you see.');
     await p.tap('[data-age-option="'+age+'"]','Tap your age to choose its level again.');
-    if (originalMode==='drag') {
-      await p.tap('#game-front','Front goes to the next game or mode.');
-      await p.tap('#game-back','Back returns to the previous game or mode.');
-    } else {
-      await p.tap('#game-back','Back goes to the previous game or mode.');
-      await p.tap('#game-front','Front moves to the next game or mode.');
-    }
+    await p.tap('#game-back','Back goes to the previous book or mode.',{explain:true});
+    await p.tap('#game-front','Front goes to the next book or mode. A grown-up answers a sum to open another book.',{explain:true});
     await p.tap('#game-home','Games goes back to the picture chooser.');
     await p.tap('#more-games','More games shows the rest of the books.');
     await p.tap('#first-games','Return to the first page of games.');

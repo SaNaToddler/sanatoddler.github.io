@@ -2,6 +2,9 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const app=$('app'),scene=$('scene');
+  const parentCheck=window.SaNaParentCheck;
+  let firstBookPass=parentCheck.takeWelcomePass();
+  window.addEventListener('pagehide',()=>{firstBookPass=false;});
   const touchFeedbackLayer=document.createElement('div');touchFeedbackLayer.className='sana-touch-feedback-layer';touchFeedbackLayer.setAttribute('aria-hidden','true');document.body.append(touchFeedbackLayer);
   // Keep art settings together rather than taking a second row from the board.
   $('art-tools').append($('brush-modes'));
@@ -1405,9 +1408,11 @@
   moreGamesButton.addEventListener('click',()=>goToShelf(1));
   firstGamesButton.addEventListener('click',()=>goToShelf(0));
   ageFiveShortcut.addEventListener('click',()=>{
-    chooseParentAge(5);
-    startActivity(ageFivePreview);
-    $('home').focus({preventScroll:true});
+    requestBookEntry(ageFivePreview,()=>{
+      chooseParentAge(5);
+      startActivity(ageFivePreview);
+      $('game-home').focus({preventScroll:true});
+    });
   });
   if('ResizeObserver' in window)new ResizeObserver(fitBookShelf).observe(cardGrid);
   else window.addEventListener('resize',fitBookShelf);
@@ -1467,6 +1472,20 @@
   function home(){const previousActivity=state.activity;stopSpeaking();comingPage.hidden=true;whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
+  function requestBookEntry(id,enter){
+    const bookId=activity=>bookTenRooms.includes(activity)?'jump':activity;
+    if(bookId(id)===bookId(state.activity)){
+      enter();
+      return;
+    }
+    if(firstBookPass){
+      firstBookPass=false;
+      enter();
+      return;
+    }
+    const title=bookTenRooms.includes(id)?bookTenTitle:id===ageFivePreview?'the Age 5 preview':activities[id].title;
+    parentCheck.ask('Answer the sum to open '+title+'.',enter);
+  }
   function startActivity(id,paintMode=false,showWhiteBoard=false){
     id=activityForAge(id);
     if(!activityAvailable(id))return;
@@ -2777,7 +2796,15 @@
     else if(window.SaNaTour?.isSample)void showMe();
     else window.SaNaTour?.launch(event.currentTarget);
   });
-  document.querySelectorAll('[data-activity]').forEach(button=>button.addEventListener('click',()=>{tone(500);startActivity(button.dataset.activity);}));
+  bookCards.forEach(button=>button.addEventListener('click',()=>{
+    const id=button.dataset.activity;
+    if(!activityAvailable(activityForAge(id)))return;
+    requestBookEntry(id,()=>{
+      tone(500);
+      startActivity(id);
+      $('game-home').focus({preventScroll:true});
+    });
+  }));
   document.querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>setLevel(Number(button.dataset.level))));
   // Share one settings area so normal phone play has height for several readable rows.
   $('bubble-settings').prepend($('bubble-modes'));
@@ -2871,7 +2898,15 @@
   function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===ageFivePreview)return previewTitle;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
   function updateGameNavigation(){const index=currentStep(),steps=gameSteps();for(const [id,direction] of [['game-back',-1],['game-front',1]]){$(id).title=stepLabel(steps[index+direction]);$(id).setAttribute('aria-description',$(id).title);}}
   function gameMenu(){fitPlayroom(false);home();$('home').focus({preventScroll:true});}
-  function stepGame(direction){const next=gameSteps()[currentStep()+direction];if(!next){void gameMenu();return;}setLevel(next.level,false);if(next.activity==='bubbles')state.bubbleMode=next.mode;startActivity(next.activity,next.mode==='paint');}
+  function stepGame(direction){
+    const next=gameSteps()[currentStep()+direction];
+    if(!next){gameMenu();return;}
+    requestBookEntry(next.activity,()=>{
+      setLevel(next.level,false);
+      if(next.activity==='bubbles')state.bubbleMode=next.mode;
+      startActivity(next.activity,next.mode==='paint');
+    });
+  }
   $('game-back').addEventListener('click',()=>stepGame(-1));$('game-front').addEventListener('click',()=>stepGame(1));$('game-home').addEventListener('click',gameMenu);
   const bookSwipeAreas=app.querySelectorAll('.play-navigation');
   let bookSwipe=null,suppressBookClick=false;
@@ -2920,7 +2955,10 @@
   try{screen.orientation?.unlock?.();}catch{/* Native rotation remains device controlled. */}
   function openTourRoom(activity,params){
     activity=activityForAge(activity);
-    if(!activityAvailable(activity))return;
+    if(!activityAvailable(activity)||!window.SaNaTour?.isSample)return;
+    // A demo continues the authorized book in its own practice frame.
+    const host=window.parent;
+    if(!host.SaNaTour?.active||host.document.getElementById('sana-tour-frame')!==window.frameElement||host.document.getElementById('app')?.dataset.view!==activity)return;
     const room=params.get('room');
     if(activity==='bubbles'){
       const mode=params.get('mode'),speed=params.get('speed'),size=params.get('size');

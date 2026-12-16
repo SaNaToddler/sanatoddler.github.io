@@ -1,0 +1,103 @@
+(() => {
+  'use strict';
+
+  const passKey = 'sana-welcome-book-pass';
+  let dialog, question, input, error, proceed, total, lastSum;
+
+  function finish(accepted) {
+    const action = proceed;
+    proceed = null;
+    dialog.close();
+    if (accepted) action();
+  }
+
+  function createDialog() {
+    dialog = document.createElement('dialog');
+    dialog.className = 'sana-parent-check';
+    dialog.setAttribute('aria-labelledby', 'parent-check-title');
+    dialog.setAttribute('aria-describedby', 'parent-check-instruction');
+    dialog.innerHTML = [
+      '<form>',
+      '<h2 id="parent-check-title">Grown-up check</h2>',
+      '<p id="parent-check-instruction"></p>',
+      '<label for="parent-check-answer"></label>',
+      '<input id="parent-check-answer" type="text" inputmode="numeric" maxlength="3" autocomplete="off" autofocus aria-describedby="parent-check-error">',
+      '<p id="parent-check-error" role="status"></p>',
+      '<div class="parent-check-actions">',
+      '<button type="button">Cancel</button>',
+      '<button type="submit">Continue</button>',
+      '</div></form>'
+    ].join('');
+    document.body.append(dialog);
+    question = dialog.querySelector('label');
+    input = dialog.querySelector('input');
+    error = dialog.querySelector('#parent-check-error');
+    dialog.querySelector('button[type="button"]').addEventListener('click', () => finish(false));
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      finish(false);
+    });
+    dialog.addEventListener('submit', event => {
+      event.preventDefault();
+      const answer = input.value.trim();
+      if (/^\d{1,3}$/.test(answer) && Number(answer) === total) {
+        finish(true);
+        return;
+      }
+      error.textContent = 'That answer didn’t match. Please try again.';
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+      input.select();
+    });
+    input.addEventListener('input', () => {
+      error.textContent = '';
+      input.removeAttribute('aria-invalid');
+    });
+  }
+
+  function ask(instruction, onSuccess) {
+    if (dialog?.open) return;
+    if (!dialog) createDialog();
+    const operand = () => 12 + Math.floor(Math.random() * 48);
+    const left = operand();
+    let right = operand();
+    if (left + right === lastSum) right = right === 59 ? 12 : right + 1;
+    total = left + right;
+    lastSum = total;
+    question.textContent = 'What is ' + left + ' + ' + right + '?';
+    dialog.querySelector('#parent-check-instruction').textContent = instruction;
+    input.value = '';
+    input.removeAttribute('aria-invalid');
+    error.textContent = '';
+    proceed = onSuccess;
+    dialog.showModal();
+  }
+
+  function goToShelf(href) {
+    const url = new URL(href);
+    try {
+      const nonce = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+      sessionStorage.setItem(passKey, JSON.stringify({nonce, expires: Date.now() + 120000}));
+      url.hash = 'sana-welcome=' + nonce;
+    } catch {
+      // The shelf still opens when session storage is unavailable.
+    }
+    location.assign(url.href);
+  }
+
+  function takeWelcomePass() {
+    const prefix = '#sana-welcome=';
+    if (!location.hash.startsWith(prefix)) return false;
+    const nonce = location.hash.slice(prefix.length);
+    try {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      const pass = JSON.parse(sessionStorage.getItem(passKey));
+      sessionStorage.removeItem(passKey);
+      return pass?.nonce === nonce && Date.now() < pass.expires;
+    } catch {
+      return false;
+    }
+  }
+
+  window.SaNaParentCheck = {ask, goToShelf, takeWelcomePass};
+})();

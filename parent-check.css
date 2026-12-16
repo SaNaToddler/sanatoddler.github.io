@@ -1,0 +1,88 @@
+.sana-parent-check {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: min(28rem, calc(100% - 1.5rem));
+  max-block-size: calc(100% - 1.5rem);
+  padding: clamp(1rem, 4vw, 1.75rem);
+  overflow: auto;
+  border: 2px solid #e3c381;
+  border-radius: 1rem;
+  background: #fff8e7;
+  color: #302213;
+  box-shadow: 0 14px 50px #2d1e4266;
+  font: 1rem/1.4 system-ui, sans-serif;
+  text-align: start;
+}
+
+.sana-parent-check::backdrop {
+  background: #24203ac7;
+}
+
+.sana-parent-check h2 {
+  margin: 0;
+  color: inherit;
+  font: 750 1.5rem/1.2 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+
+.sana-parent-check p {
+  margin: .55rem 0 .8rem;
+}
+
+.sana-parent-check label {
+  display: block;
+  margin-block-end: .3rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.sana-parent-check input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .4rem .65rem;
+  border: 1px solid #8d6b42;
+  border-radius: .5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.sana-parent-check #parent-check-error {
+  min-block-size: 1.4em;
+  margin-block: .35rem .5rem;
+  color: #9f2932;
+}
+
+.parent-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: .5rem;
+}
+
+.sana-parent-check button {
+  min-block-size: 2.75rem;
+  min-inline-size: 6rem;
+  padding: .3rem .85rem;
+  border: 1px solid #8d6b42;
+  border-radius: .5rem;
+  background: #fff;
+  color: #302213;
+  font: 700 1rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sana-parent-check button[type="submit"] {
+  border-color: #4e3d89;
+  background: #4e3d89;
+  color: #fff;
+}
+
+.sana-parent-check :is(button, input):focus-visible {
+  outline: 3px solid #6953b5;
+  outline-offset: 2px;
+}

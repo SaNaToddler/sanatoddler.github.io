@@ -210,8 +210,9 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v471-age-five-shortcut">
+<meta name="sana-release" content="sana-toddler-public-v472-parent-check">
 <link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="parent-check.css?v472">
 <link rel="stylesheet" href="screen-export.css?v404">
 </head>
 <body>
@@ -240,9 +241,9 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     <div class="copy">
       <h1 id="welcome-title"><span>SaNa</span> Little Hands</h1>
       <img class="welcome-books" src="game-book-art/welcome-book-collection-v455.webp" width="1983" height="793" alt="Ten illustrated SaNa game books">
-      <aside class="parent-note" aria-label="Before you play, health first"><strong>🛡️ Before you play — health first</strong><ol><li>Keep <b>brightness low</b>. Use Night Mode after dark.</li><li><b>Take short breaks</b> often.</li><li><b>Play with a parent or guardian</b> nearby.</li></ol></aside>
+      <aside class="parent-note" aria-label="Before you play, health first"><strong>🛡️ Before you play — health first</strong><ol><li>Keep <b>brightness low</b>. Use Night Mode after dark.</li><li><b>Take short breaks</b> often.</li><li id="parent-play-note"><b>Play with a parent or guardian.</b> A grown-up answers a sum before the first book and a new sum at every book entry after that.</li></ol></aside>
       <div class="actions">
-        <a class="play-button" id="play" href="play.html?v160"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12L5 21Z"/></svg>Tap to play</a>
+        <a class="play-button" id="play" aria-describedby="parent-play-note" href="play.html?v160"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12L5 21Z"/></svg>Tap to play</a>
         <button class="install-button" id="install" type="button"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3V18M8 12L14 18L20 12M4 19V24H24V19"/></svg><span data-install-label>Install app</span></button>
       </div>
     </div>
@@ -255,12 +256,17 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   </div>
 </main>
 <script src="age-profiles.js"></script>
+<script src="parent-check.js?v472"></script>
 <script>
 (() => {
   const frame=document.getElementById('frame');
   const ageProfiles=window.SaNaProfiles;
   const play=document.getElementById('play');
   play.href=ageProfiles.navigation(play.getAttribute('href'));
+  play.addEventListener('click',event=>{
+    event.preventDefault();
+    window.SaNaParentCheck.ask('Answer the sum to open the first book.',()=>window.SaNaParentCheck.goToShelf(play.href));
+  });
   try{screen.orientation?.unlock?.();}catch{}
   function fit(){
     const viewport=window.visualViewport;
