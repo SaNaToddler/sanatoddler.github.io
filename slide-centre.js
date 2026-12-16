@@ -178,8 +178,9 @@
           button.setAttribute('aria-pressed', String(game.pending?.team === team && game.pending.art === art));
           button.disabled = active || Boolean(demo) || game.setup[team] || stock === 0;
           if (art === soldier) {
-            const count = active ? 'Soldiers' : 'Soldiers ×' + stock;
-            button.lastChild.textContent = count;
+            const count = button.lastElementChild;
+            count.hidden = active;
+            count.textContent = '×' + stock;
             button.setAttribute('aria-label', active ? 'Player ' + (team + 1) + ' soldiers'
               : 'Player ' + (team + 1) + ' soldiers, ' + stock + ' available');
           }
@@ -231,7 +232,7 @@
         return cell;
       });
       board.replaceChildren(...cells);
-      const options = backPieces();
+      const options = [...backPieces(), soldier];
       for (const [team, tray] of trays.entries()) {
         tray.replaceChildren(...options.map(art => {
           const button = document.createElement('button');
@@ -241,10 +242,12 @@
           button.title = names[art];
           button.setAttribute('aria-label', 'Player ' + (team + 1) + ' ' + names[art]);
           button.append(pawnIcon({team, art}));
+          if (art === soldier) {
+            button.classList.add('soldier-choice');
+            button.append(document.createElement('span'));
+          }
           return button;
         }));
-        const soldierButton = stores[team].querySelector('.soldier-choice');
-        soldierButton.replaceChildren(pawnIcon({team, art: soldier}), document.createElement('span'));
       }
       refresh();
     }

@@ -76,8 +76,9 @@
 }
 
 #slide-centre-room .centre-field {
-  --store-width: clamp(112px, 13vw, 206px);
+  --store-min: clamp(112px, 13vw, 206px);
   --field-gap: clamp(5px, .9vw, 14px);
+  --store-width: clamp(var(--store-min), calc((100cqi - 100cqb) / 2 - var(--field-gap)), 266px);
   display: grid;
   grid-template: "left table right" minmax(0, 1fr) / var(--store-width) minmax(0, 1fr) var(--store-width);
   align-items: center;
@@ -201,16 +202,14 @@
 #slide-centre-room .pawn-choice.placed .centre-pawn { opacity: .34; }
 
 #slide-centre-room .soldier-choice {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 4px;
-  padding: 3px;
-  aspect-ratio: auto;
-  font-weight: 700;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 50px;
+  padding: 2px;
+  font-weight: 750;
+  line-height: 1;
 }
 
-#slide-centre-room .soldier-choice .centre-pawn { width: 30px; }
+#slide-centre-room .soldier-choice .centre-pawn { width: auto; height: 100%; max-width: 100%; }
 #slide-centre-room .ready:disabled { background: #e6ece3; border-color: #aab9ac; color: #536960; box-shadow: none; cursor: default; }
 #slide-centre-room .capture-line { border-top: 1px solid #cfc2aa; padding-top: 3px; font-weight: 650; }
 #slide-centre-room .captured:empty { display: none; }
@@ -321,7 +320,7 @@
 
 @media (max-height: 500px) and (orientation: landscape) {
   #slide-centre-room .centre-field {
-    --store-width: clamp(116px, 18vw, 185px);
+    --store-min: clamp(116px, 18vw, 185px);
   }
   #slide-centre-toolbar #hint { flex-basis: 170px; }
   #slide-centre-room .store { gap: 3px; }
