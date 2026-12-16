@@ -133,6 +133,8 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 /* Fit the welcome composition without cropping the collage or scrolling the page. */
 #frame{transform:translate(-50%,-50%) scale(var(--welcome-scale,1));overflow:clip!important}
 #frame .welcome-books{display:block;width:auto;height:auto;max-width:100%;max-height:min(29vh,290px);object-fit:contain;min-width:0;justify-self:center;border:2px solid #fff2d3;border-radius:11px}
+.welcome-collage{display:grid;justify-items:center;gap:4px;min-width:0;margin:0}
+.welcome-collage figcaption{padding:2px 12px;border-radius:20px;background:#fff2d3;color:#402250;font-size:16px;font-weight:900;line-height:1.25;text-align:center}
 .copy{display:grid;gap:12px;justify-items:stretch}
 .copy .parent-note,.copy .actions{width:100%;max-width:none;margin:0}
 .copy .parent-note{padding:10px 15px}
@@ -161,7 +163,8 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   #frame .copy{padding:5px 0;gap:7px;align-items:center;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"title title" "collage health" "actions actions"}
   #frame .copy h1{grid-area:title;font-size:clamp(27px,4.5vw,42px)}
   #frame .copy h1 span{display:inline;font-size:inherit}
-  #frame .welcome-books{grid-area:collage;max-height:clamp(66px,33vh,136px)}
+  #frame .welcome-collage{grid-area:collage}
+  #frame .welcome-books{max-height:clamp(66px,30vh,124px)}
   #frame .copy .parent-note{grid-area:health;margin:0;padding:5px 9px;font-size:11px;line-height:1.2}
   #frame .copy .actions{grid-area:actions}
   #frame .copy .parent-note strong{font-size:12px;margin-bottom:4px}
@@ -210,7 +213,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v472-parent-check">
+<meta name="sana-release" content="sana-toddler-public-v473-easier-sums">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v472">
 <link rel="stylesheet" href="screen-export.css?v404">
@@ -240,7 +243,10 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     </div>
     <div class="copy">
       <h1 id="welcome-title"><span>SaNa</span> Little Hands</h1>
-      <img class="welcome-books" src="game-book-art/welcome-book-collection-v455.webp" width="1983" height="793" alt="Ten illustrated SaNa game books">
+      <figure class="welcome-collage">
+        <img class="welcome-books" src="game-book-art/welcome-book-collection-v455.webp" width="1983" height="793" alt="Ten illustrated SaNa game books">
+        <figcaption>Password Protected</figcaption>
+      </figure>
       <aside class="parent-note" aria-label="Before you play, health first"><strong>🛡️ Before you play — health first</strong><ol><li>Keep <b>brightness low</b>. Use Night Mode after dark.</li><li><b>Take short breaks</b> often.</li><li id="parent-play-note"><b>Play with a parent or guardian.</b> A grown-up answers a sum before the first book and a new sum at every book entry after that.</li></ol></aside>
       <div class="actions">
         <a class="play-button" id="play" aria-describedby="parent-play-note" href="play.html?v160"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12L5 21Z"/></svg>Tap to play</a>
@@ -256,7 +262,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   </div>
 </main>
 <script src="age-profiles.js"></script>
-<script src="parent-check.js?v472"></script>
+<script src="parent-check.js?v473"></script>
 <script>
 (() => {
   const frame=document.getElementById('frame');

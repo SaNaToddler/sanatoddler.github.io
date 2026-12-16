@@ -2,7 +2,9 @@
   'use strict';
 
   const passKey = 'sana-welcome-book-pass';
-  let dialog, question, input, error, proceed, total, lastSum;
+  const orderKey = 'sana-next-addition-order';
+  let dialog, question, input, error, proceed, total;
+  let twoDigitsFirst = true;
 
   function finish(accepted) {
     const action = proceed;
@@ -21,7 +23,7 @@
       '<h2 id="parent-check-title">Grown-up check</h2>',
       '<p id="parent-check-instruction"></p>',
       '<label for="parent-check-answer"></label>',
-      '<input id="parent-check-answer" type="text" inputmode="numeric" maxlength="3" autocomplete="off" autofocus aria-describedby="parent-check-error">',
+      '<input id="parent-check-answer" type="text" inputmode="numeric" maxlength="2" autocomplete="off" autofocus aria-describedby="parent-check-error">',
       '<p id="parent-check-error" role="status"></p>',
       '<div class="parent-check-actions">',
       '<button type="button">Cancel</button>',
@@ -40,7 +42,7 @@
     dialog.addEventListener('submit', event => {
       event.preventDefault();
       const answer = input.value.trim();
-      if (/^\d{1,3}$/.test(answer) && Number(answer) === total) {
+      if (/^\d{1,2}$/.test(answer) && Number(answer) === total) {
         finish(true);
         return;
       }
@@ -58,12 +60,21 @@
   function ask(instruction, onSuccess) {
     if (dialog?.open) return;
     if (!dialog) createDialog();
-    const operand = () => 12 + Math.floor(Math.random() * 48);
-    const left = operand();
-    let right = operand();
-    if (left + right === lastSum) right = right === 59 ? 12 : right + 1;
-    total = left + right;
-    lastSum = total;
+    let sum = 11 + Math.floor(Math.random() * 40);
+    if (sum === total) sum = sum === 50 ? 11 : sum + 1;
+    total = sum;
+    const singleDigit = 1 + Math.floor(Math.random() * Math.min(9, total - 10));
+    const twoDigits = total - singleDigit;
+    try {
+      const savedOrder = sessionStorage.getItem(orderKey);
+      if (savedOrder !== null) twoDigitsFirst = savedOrder === 'two-first';
+      sessionStorage.setItem(orderKey, twoDigitsFirst ? 'one-first' : 'two-first');
+    } catch {
+      // Keep alternating within this page if storage is unavailable.
+    }
+    const paddedDigit = String(singleDigit).padStart(2, '0');
+    const [left, right] = twoDigitsFirst ? [twoDigits, paddedDigit] : [paddedDigit, twoDigits];
+    twoDigitsFirst = !twoDigitsFirst;
     question.textContent = 'What is ' + left + ' + ' + right + '?';
     dialog.querySelector('#parent-check-instruction').textContent = instruction;
     input.value = '';
