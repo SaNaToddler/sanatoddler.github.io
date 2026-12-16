@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v482-black-and-white-chess-board">
+<meta name="sana-release" content="sana-toddler-public-v483-square-chess-board">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1190,7 +1190,7 @@ body .sana-touch-wave {
 <link rel="preload" href="cookie-baked-texture.png" as="image">
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
-<link rel="stylesheet" href="slide-centre.css?v482">
+<link rel="stylesheet" href="slide-centre.css?v483">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -1448,6 +1448,7 @@ body .sana-touch-wave {
 </section>
 <section id="slide-centre-room" aria-label="Chess Board · two players" hidden>
   <div id="slide-centre-toolbar"></div>
+  <div class="centre-stage">
   <div class="centre-field">
   <aside class="store" aria-labelledby="centre-p1">
     <h2 id="centre-p1">Player 1 store</h2>
@@ -1467,7 +1468,7 @@ body .sana-touch-wave {
           <button class="soft-button centre-decline-draw" type="button">Keep playing</button>
         </div>
       </div>
-      <div class="board" role="group"></div>
+      <div class="centre-board-slot"><div class="board" role="group"></div></div>
     </div>
   <aside class="store" aria-labelledby="centre-p2">
     <h2 id="centre-p2">Player 2 store</h2>
@@ -1478,6 +1479,7 @@ body .sana-touch-wave {
     <div class="capture-line">Captured <span class="store-count">0</span></div>
     <div class="captured" aria-label="Player 2 captures"></div>
   </aside>
+  </div>
   </div>
   <div class="centre-demo-menu" role="group" aria-label="Choose a demo result" hidden>
     <button class="soft-button secondary" type="button" data-result="0">Player 1 wins</button>
