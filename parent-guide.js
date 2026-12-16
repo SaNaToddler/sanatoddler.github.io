@@ -114,7 +114,6 @@
         ['Undo and Redo', '#white-board-undo,#white-board-redo', 'Undo removes your last mark, erasure or clear action. Redo reapplies it. Each practice page has its own ink and history while you play.'],
         ['Clear board', '#white-board-clear', 'Clear the current page’s ink. The guide and its example stay. Use Undo to bring the ink back.'],
         ['Board color and grid', '#white-board-background button', 'Choose pure White or Black. Toggle Grid separately for either background. Demo shows how Grid stays on when you change the board color.'],
-        ['Touch feedback', '#white-board-haptics', 'Turn touch feedback on or off for supported devices.'],
         ['New on White Board', '#again', 'New clears the ink from the active page. The selected guide stays, and Undo can restore the ink.'],
         ['White Board Demo', '#show-me', 'The tour shows free drawing, erasing, board controls and the letter, number and sign practice pages. Your marks and history stay ready to continue.'],
         ['Creative Studio', required('#white-board-studio-toggle'), 'Open Creative Studio to draw, add a photo, make a cutout or inspect it in 2.5D. Tap Creative Studio again to return to White Board.']

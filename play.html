@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v474-home-shelf">
+<meta name="sana-release" content="sana-toddler-public-v475-white-board-feedback">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -815,26 +815,25 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
   display:grid; place-items:center; cursor:pointer;
 }
 #white-board-clear svg { width:55%; height:55% }
-#white-board-history, #white-board-actions { display:flex; align-items:end; gap:5px }
+#white-board-history { display:flex; align-items:end; gap:5px }
 #app.compact[data-white-board] .play-mat>.play-toolbar { display:none!important }
 #app.compact #white-board-clear { width:44px }
 #app.short-play #white-board-controls { inset:4px 4px 4px auto; gap:3px }
 #app.short-play #white-board-controls .soft-button { min-height:28px; padding-block:2px }
 #app.short-play #white-board-clear { width:36px }
 #white-board :is(button:disabled) { opacity:.5; cursor:default }
-#app :is(#vibration-toggle,#white-board-haptics),
+#app #vibration-toggle,
 #app.immersive .play-mat #vibration-toggle {
   display:inline-flex; gap:4px; justify-content:center; align-items:center;
   width:84px!important; min-width:84px!important; padding-inline:4px!important;
   font-size:11px!important; font-weight:800; line-height:1; white-space:normal; text-align:center;
 }
-#app :is(#vibration-toggle,#white-board-haptics)[aria-pressed="true"] {
+#app #vibration-toggle[aria-pressed="true"] {
   background:#c8ecd3!important; color:#173e2b!important; border-color:#398150!important;
 }
-#app :is(#vibration-toggle,#white-board-haptics)[aria-pressed="false"] {
+#app #vibration-toggle[aria-pressed="false"] {
   background:#f5dddd!important; color:#512424!important; border-color:#a94b4b!important;
 }
-.touch-feedback-icon { flex:none; font-size:17px; line-height:1 }
 body .sana-touch-wave {
   border-color:#fff;
   box-shadow:0 0 0 2px #267b87, inset 0 0 0 1px #267b87;
@@ -898,15 +897,11 @@ body .sana-touch-wave {
 #app[data-white-board] .white-board-strip-right #white-board-clear {
   width:32px; height:32px; padding:1px; margin:0; border-width:2px;
 }
-#app[data-white-board] .white-board-strip-right #white-board-haptics {
-  width:70px!important; min-width:70px!important; min-height:32px;
-}
 #app[data-white-board] .white-board-strip-right #white-board-fullscreen {
   min-width:32px; min-height:32px; padding:2px;
 }
 #app[data-white-board] .white-board-strip-right #white-board-fullscreen svg { width:20px;height:20px }
-#app.narrow[data-white-board] .white-board-strip-left #white-board-history,
-#app.narrow[data-white-board] .white-board-strip-right #white-board-actions { flex-wrap:wrap;gap:3px }
+#app.narrow[data-white-board] .white-board-strip-left #white-board-history { flex-wrap:wrap;gap:3px }
 
 :is(#white-board-guide,#white-board-guide-trigger) {
   appearance:none; min-height:36px; width:142px; flex:0 0 142px; max-width:100%;
@@ -1015,11 +1010,6 @@ body .sana-touch-wave {
   padding:3px 6px; min-height:32px; white-space:nowrap;
 }
 #app:not(.immersive) .play-mat>.play-navigation { z-index:10 }
-#app:not(.immersive)[data-white-board] #game-mid-controls #white-board-actions { gap:3px }
-#app:not(.immersive)[data-white-board] #game-mid-controls #white-board-haptics {
-  width:70px!important; min-width:70px!important; min-height:30px; padding:2px 4px;
-  border-color:#8aa67a;
-}
 #app:not(.immersive)[data-white-board] #game-mid-controls #white-board-fullscreen {
   min-width:32px; min-height:30px; padding:2px 4px; background:#b3def0;
 }
@@ -1029,7 +1019,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="parent-check.css?v472">
 <link rel="stylesheet" href="glossy-blocks.css?v462">
 <link rel="stylesheet" href="robot-machines.css?v405">
-<link rel="stylesheet" href="compact-controls.css?v403">
+<link rel="stylesheet" href="compact-controls.css?v475">
 <link rel="stylesheet" href="neuro-gym.css?v461">
 <link rel="stylesheet" href="brush-size.css?v438">
 <link rel="stylesheet" href="monkey-climb.css?v461">
@@ -1311,10 +1301,6 @@ body .sana-touch-wave {
         <button class="soft-button" type="button" id="white-board-redo" aria-label="Redo white board action" disabled>↷ Redo</button>
         <button class="soft-button" type="button" id="white-board-undo" aria-label="Undo last white board action" disabled>↶ Undo</button>
       </div>
-      <div id="white-board-actions" role="group" aria-label="White Board touch feedback">
-        <button class="soft-button" type="button" id="white-board-haptics" aria-label="Touch feedback" aria-pressed="true"><span class="touch-feedback-icon" aria-hidden="true">◉</span><span>Touch feedback</span></button>
-
-      </div>
     </div>
   </div>
   <figure id="white-board-example" hidden><div id="white-board-example-image" role="img"></div><div id="white-board-quantity" aria-hidden="true" hidden></div><figcaption></figcaption></figure>
@@ -1514,7 +1500,7 @@ body .sana-touch-wave {
   <button type="button" data-studio-tour="cut">Photo, cut &amp; turn</button>
   <button type="button" data-studio-tour="beam">Light Beam</button>
 </div>
-<script src="demo-tour.js?v472"></script>
+<script src="demo-tour.js?v475"></script>
 <script src="age-profiles.js?v322"></script>
 <script src="paint-palette.js?v359"></script>
 <script src="picture-puzzle.js?v403"></script>
@@ -1540,8 +1526,8 @@ body .sana-touch-wave {
 <script src="voice-audio/sana-cues-v2.js"></script>
 <script src="sana-voice.js?v464"></script>
 <script src="parent-check.js?v473"></script>
-<script src="app.js?v474"></script>
-<script src="parent-guide.js?v474"></script>
+<script src="app.js?v475"></script>
+<script src="parent-guide.js?v475"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
@@ -1599,7 +1585,7 @@ sync();
 })();
 </script>
 <script src="screen-renderer.js?v371"></script>
-<script src="screen-export.js?v450"></script>
+<script src="screen-export.js?v475"></script>
 </body>
 </html>
 

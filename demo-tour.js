@@ -636,7 +636,6 @@
       p.release();
       await p.waitFor(()=>!$('[data-board-demo]'),15000);
     }
-    await p.tap('#white-board-haptics','Touch feedback changes the response to finger taps.',{explain:true});
   }
 
   async function studio(p) {

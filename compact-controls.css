@@ -337,11 +337,6 @@
   #app[data-packed-controls] > .companion-bar :is(#art-tools,#bubble-settings) { font-size: 12px; }
 }
 @media (max-width: 440px) {
-  #app.portrait[data-white-board] #game-mid-controls #white-board-haptics {
-    width: 30px !important;
-    min-width: 30px !important;
-  }
-  #app.portrait .play-navigation #white-board-haptics > span:last-child { display: none; }
   #app.portrait .play-navigation #game-mid-controls {
     min-width: 0;
     flex: 0 1 auto;
@@ -351,7 +346,6 @@
 
 @media (max-width: 360px) {
   #app[data-packed-controls] > .companion-bar #hint { flex-basis: min(100%, 95px); }
-  #app.portrait .play-navigation #white-board-haptics { display: none !important; }
 }
 
 /* Keep the words children use to play readable across all books. */
@@ -447,7 +441,6 @@
 #app #glossy-room :is(#glossy-category-toggle, #glossy-inventory, #glossy-colour-toggle),
 #app[data-view="brush"] #art-tools :is(#brush-modes button, .art-tool, .white-board-choice, #white-board-studio-tools),
 #app[data-view="brush"] #art-tools .brush-sizes > .paint-label,
-#app[data-view="brush"] #white-board-actions :is(#white-board-undo, #white-board-redo),
 #app.immersive #game-session-actions button {
   font-size: var(--child-label-size);
   line-height: 1.15;

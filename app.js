@@ -595,7 +595,6 @@
   let whiteBoardSelected=false;
   const whiteBoard=$('white-board'),boardSurface=$('white-board-surface'),boardInk=$('white-board-ink');
   const boardClear=$('white-board-clear'),boardUndo=$('white-board-undo'),boardRedo=$('white-board-redo');
-  const boardHaptics=$('white-board-haptics');
   const boardBackground=$('white-board-background'),boardStyleKey='sanaWhiteBoardStyleV1';
   const boardStyle=window.SaNaWriting.surfaceControls(boardBackground,whiteBoard,'white',style=>{
     try{if(!window.SaNaTour?.isSample)localStorage.setItem(boardStyleKey,JSON.stringify(style));}catch{}
@@ -796,7 +795,7 @@
     toggleCreativeStudio(open);
     hint(open?'Draw or add a picture.':'Write or draw anywhere on the White Board.');
   });
-  const boardControls=$('white-board-controls'),boardHistory=$('white-board-history'),boardActions=$('white-board-actions');
+  const boardControls=$('white-board-controls'),boardHistory=$('white-board-history');
   rainbowButton.addEventListener('click',()=>{
     finishBoardStroke();
     rainbowBrush=!rainbowBrush||state.erase;
@@ -818,7 +817,7 @@
   function returnBoardControls(){
     const toggle=boardToolbar.querySelector('.white-board-choice');
     if(toggle)boardStrip.insertBefore(toggle,boardStrip.lastElementChild);
-    for(const control of [boardClear,boardHistory,boardActions]){
+    for(const control of [boardClear,boardHistory]){
       if(control.parentElement!==boardControls)boardControls.append(control);
     }
   }
@@ -833,8 +832,6 @@
     if(blank){
       if(boardClear.parentElement!==boardControls)boardControls.append(boardClear,boardHistory);
     }
-    const actionsTarget=$('game-mid-controls');
-    if(boardActions.parentElement!==actionsTarget)actionsTarget.insertBefore(boardActions,playSettings);
   }
   function showBoardChoices(){
     const strip=$('item-progress-strip');
@@ -855,7 +852,7 @@
       }else{
         strip.innerHTML='<div class="white-board-strip-left"></div>'+toggle+'<div class="white-board-strip-right"></div>';
         strip.querySelector('.white-board-strip-left').append(boardHistory);
-        strip.querySelector('.white-board-strip-right').append(boardClear,boardActions);
+        strip.querySelector('.white-board-strip-right').append(boardClear);
       }
     }
     placeBoardControls();
@@ -1298,7 +1295,6 @@
   });
   boardUndo.addEventListener('click',()=>stepBoardHistory('undo'));
   boardRedo.addEventListener('click',()=>stepBoardHistory('redo'));
-  boardHaptics.addEventListener('click',()=>$('vibration-toggle').click());
   const brushCount=()=>brushLimits[state.age]||16;
   const brushPicture=()=>{const [name,region]=brushPictures[brushIndex%brushCount()];return {name,region,target:.97,dirt:[[420,155],[520,155],[600,185],[390,245],[500,240],[600,275],[450,320],[560,330]]};};
   const brushThumbColors={apple:'#ee5651',flower:'#55bdf4',star:'#ffcd43',car:'#6ad765',butterfly:'#bd83ef',fish:'#ffac54',sun:'#ffc94e',tree:'#60b66c',house:'#f09c6b',heart:'#f06e90',balloon:'#8e9ff2',bird:'#71b9e4',cat:'#d9aa77',dog:'#d8aa79',rainbow:'#e8a2d9',boat:'#75b4ee'};
@@ -2437,23 +2433,22 @@
     wave.addEventListener('animationend',()=>wave.remove(),{once:true});
     while(touchFeedbackLayer.childElementCount>4)touchFeedbackLayer.firstElementChild?.remove();
   }
-  function updateHapticButtons(){
-    for(const button of [$('vibration-toggle'),boardHaptics]){
-      button.setAttribute('aria-pressed',String(state.haptics));
-      button.title='Touch feedback '+(state.haptics?'on':'off');
-    }
+  const vibrationButton=$('vibration-toggle');
+  function updateHapticButton(){
+    vibrationButton.setAttribute('aria-pressed',String(state.haptics));
+    vibrationButton.title='Touch feedback '+(state.haptics?'on':'off');
   }
-  $('vibration-toggle').addEventListener('click',()=>{
+  vibrationButton.addEventListener('click',()=>{
     state.haptics=!state.haptics;
     try{if(!window.SaNaTour?.isSample)localStorage.setItem(feedbackKey,String(state.haptics));}catch{}
-    updateHapticButtons();
+    updateHapticButton();
     if(state.haptics)haptic(30,90);
     else{
       touchFeedbackLayer.replaceChildren();
       if(hasVibration)try{navigator.vibrate(0);}catch{}
     }
   });
-  updateHapticButtons();
+  updateHapticButton();
   function touchFeedbackPoint(event,frame){
     if(!frame)return {x:event.clientX,y:event.clientY};
     const box=frame.getBoundingClientRect();
