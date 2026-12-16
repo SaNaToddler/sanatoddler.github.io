@@ -68,6 +68,7 @@
     const swapButton = room.querySelector('.centre-swap');
     const swapPawns = [...swapButton.querySelectorAll('.centre-pawn')];
     const swapNextLabel = swapButton.querySelector('.centre-swap-next');
+    const startButton = room.querySelector('.centre-start');
     const offerButton = room.querySelector('.centre-offer-draw');
     const drawReply = room.querySelector('.centre-draw-reply');
     const acceptButton = room.querySelector('.centre-accept-draw');
@@ -84,13 +85,14 @@
 
     function newGame(starter = 0, swapped = false) {
       return {
-        starter, turn: starter, swapped, swapNext: false, setup: [false, false],
+        starter, turn: starter, swapped, swapNext: false, setup: [false, false], started: false,
         pending: null, pieces: [], captured: [[], []], selected: null, drawOffer: null,
         outcome: null
       };
     }
 
-    const playing = () => game.setup.every(Boolean);
+    const bothReady = () => game.setup.every(Boolean);
+    const playing = () => game.started;
     const at = square => game.pieces.find(piece => piece.square === square);
     const rowOf = square => Math.floor(square / size);
     const colOf = square => square % size;
@@ -136,13 +138,13 @@
       for (const piece of formation) {
         if (used.has(piece.slot)) continue;
         if (at(piece.square)) displaced.push(piece);
-        else game.pieces.push(piece);
+        else game.pieces.push({...piece, automatic: true});
       }
       // Keep hand-placed pieces and fill any gaps they left in the same line.
       for (const piece of displaced) {
         const column = colOf(piece.square);
         const {square} = formation.find(start => colOf(start.square) === column && !at(start.square));
-        game.pieces.push({...piece, square});
+        game.pieces.push({...piece, square, automatic: true});
       }
     }
 
@@ -212,6 +214,7 @@
       if (playing()) {
         return 'Player ' + (game.turn + 1) + '’s turn. Pick a piece and move it one square.';
       }
+      if (bothReady()) return 'Both sides are ready. Tap Start to take turns moving your pieces.';
       if (game.pending) {
         const {team, art} = game.pending;
         const rank = art === soldier ? 'soldier line' : 'back line';
@@ -234,6 +237,7 @@
       swapButton.setAttribute('aria-label', 'Pawn Colors. ' + (game.swapNext ? 'Next round. ' : '') + placement);
       swapNextLabel.hidden = !game.swapNext;
       swapPawns.forEach((icon, team) => paintPawn(icon, team, soldier, shownSwapped));
+      startButton.hidden = active || Boolean(demo) || !bothReady();
       offerButton.disabled = !active || Boolean(game.outcome) || Boolean(demo);
       offerButton.hidden = !active || Boolean(demo) || game.drawOffer !== null;
       drawReply.hidden = game.drawOffer === null || Boolean(demo);
@@ -253,7 +257,7 @@
         inventory.textContent = (slots.length - used.size) + ' in store';
         const readyButton = store.querySelector('.ready');
         readyButton.hidden = active || Boolean(demo);
-        readyButton.textContent = game.setup[team] ? 'Keep arranging' : 'Ready';
+        readyButton.setAttribute('aria-pressed', String(game.setup[team]));
         const captures = game.captured[team];
         store.querySelector('.store-count').textContent = captures.length;
         store.querySelector('.captured').replaceChildren(...captures.map(piece => {
@@ -350,6 +354,12 @@
       games.set(age, game);
       refresh();
     }
+    startButton.addEventListener('click', () => {
+      if (playing() || !bothReady() || demo) return;
+      game.started = true;
+      refresh();
+      board.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    });
     offerButton.addEventListener('click', () => {
       game.selected = null;
       game.drawOffer = game.turn;
@@ -372,9 +382,10 @@
       store.querySelector('.ready').addEventListener('click', () => {
         game.setup[team] = !game.setup[team];
         if (game.setup[team]) placeRemaining(team);
+        else game.pieces = game.pieces.filter(piece => piece.team !== team || !piece.automatic);
         if (game.pending?.team === team) game.pending = null;
         refresh();
-        if (playing()) board.scrollIntoView({block: 'nearest', inline: 'nearest'});
+        if (bothReady()) startButton.scrollIntoView({block: 'nearest', inline: 'nearest'});
       });
       store.addEventListener('click', event => {
         const button = event.target.closest('.pawn-choice');
@@ -494,6 +505,7 @@
       demo = session;
       game = newGame(0, game.swapped);
       game.setup = [true, true];
+      game.started = true;
       game.pieces = [...startingFormation(0), ...startingFormation(1)];
       refresh();
       board.scrollIntoView({block: 'nearest', inline: 'nearest'});

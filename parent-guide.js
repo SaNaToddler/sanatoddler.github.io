@@ -42,8 +42,8 @@
       title: 'Chess Board',
       intro: 'Two players share a board and take turns. Age 4 uses 5 × 5 and Age 5 uses 7 × 7.',
       play: [
-        ['Place your pieces', '#slide-centre-room .store', 'Tap Ready to place every piece still in your store. You can also tap a piece and choose a highlighted square first. The main pieces go in the back line and the soldiers go one line in front.'],
-        ['Take turns', '#slide-centre-room .board', 'Play starts when both players are ready. Tap one of your pieces, then tap a highlighted square, or drag the piece there. Move one square up, down, left or right. Land on an opponent’s piece to capture it. Capture the other King to win.'],
+        ['Place your pieces', '#slide-centre-room .store', 'Tap Ready to fill your two starting lines. The main pieces go behind the soldiers. Tap Ready again to return the pieces that were placed for you. You can also choose your own starting squares before you are ready.'],
+        ['Take turns', '#slide-centre-room .board', 'When both players are ready, tap Start. Tap one of your pieces, then tap a highlighted square, or drag the piece there. Move one square up, down, left or right. Land on an opponent’s piece to capture it. Capture the other King to win.'],
         ['Watch a practice game', '#show-me', 'Open Demo and choose Player 1 wins, Player 2 wins or Draw. Both sides move their pieces and trade captures. In a winning demo, the King is captured after its guards are gone. Your own round stays available when you return.']
       ],
       tools: [
