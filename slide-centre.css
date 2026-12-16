@@ -17,7 +17,7 @@
 }
 
 #slide-centre-room:not([hidden]) {
-  --chess-wood: url("./game-book-art/chess-board-wood-v481.webp");
+  --chess-wood: url("./game-book-art/chess-board-black-white-v482.webp");
   display: grid;
   flex: 1 1 0;
   grid-template-rows: auto minmax(0, 1fr);
@@ -221,10 +221,10 @@
   grid-template-columns: repeat(var(--size), minmax(0, 1fr));
   grid-template-rows: repeat(var(--size), minmax(0, 1fr));
   padding: clamp(4px, .65vw, 11px);
-  border: 2px solid #4e311e;
+  border: 2px solid #202020;
   border-radius: 3px;
-  background: #93613c var(--chess-wood) left bottom / 230% 230% no-repeat;
-  box-shadow: inset 0 2px 2px #fff0c794, inset 0 -3px 3px #2d190d9c, 0 5px 13px #2114088c;
+  background: #242424 var(--chess-wood) left bottom / 230% 230% no-repeat;
+  box-shadow: inset 0 1px 1px #ffffff75, inset 0 -2px 2px #0009, 0 4px 12px #0008;
 }
 
 #slide-centre-room .centre-cell {
@@ -237,16 +237,16 @@
   border: 1px solid #8d8e8860;
   border-radius: 0;
   opacity: 1;
-  background: #ece1c8 var(--chess-wood) right top / 230% 230% no-repeat;
-  box-shadow: inset 0 0 0 1px #fff9eb2e;
+  background: #f9f9f9 var(--chess-wood) right top / 230% 230% no-repeat;
+  box-shadow: inset 0 0 0 1px #ffffff33;
   touch-action: manipulation;
 }
 
 #slide-centre-room .centre-cell:not(.dark):nth-child(4n+2) { background-position: right bottom; }
 #slide-centre-room .centre-cell.dark {
-  background-color: #28231f;
+  background-color: #171717;
   background-position: left top;
-  box-shadow: inset 0 0 0 1px #f8dbc21b;
+  box-shadow: inset 0 0 0 1px #ffffff17;
 }
 #slide-centre-room .centre-cell.can-slide { touch-action: none; }
 #slide-centre-room .centre-cell .centre-pawn {
@@ -257,7 +257,11 @@
   max-width: 94%;
   max-height: 100px;
   pointer-events: none;
-  filter: drop-shadow(0 2px 2px #0008);
+  filter: drop-shadow(0 1px 0 #151515) drop-shadow(0 0 .7px #191919b0);
+}
+
+#slide-centre-room .centre-cell.dark .centre-pawn {
+  filter: drop-shadow(0 0 .8px #ffffffdf);
 }
 
 #slide-centre-room .centre-cell[data-colour]::before {
