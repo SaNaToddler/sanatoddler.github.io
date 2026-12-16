@@ -38,11 +38,18 @@
   ];
 
   const rooms = {
-    'age-five-preview': {
-      title: 'New Game Coming Soon',
-      intro: 'A new game for Age 5 will open here. Use Games to return to the books.',
-      play: [],
-      tools: []
+    'slide-centre': {
+      title: 'Slide to the Centre',
+      intro: 'Two players share a board. Age 4 uses 5 × 5 and Age 5 uses 7 × 7.',
+      play: [
+        ['Place your pieces', '#slide-centre-room .store', 'Tap a piece in your store and place it in your back line. Tap Soldiers to fill the line in front. Place your King and at least one other piece, then tap Ready.'],
+        ['Take turns', '#slide-centre-room .board', 'Slide one square up, down, left or right. Land on the other player’s piece to capture it. Capture the King to win.'],
+        ['Watch a practice game', '#show-me', 'Open Demo and choose Player 1 wins, Player 2 wins or Draw. Your own round stays available when you return.']
+      ],
+      tools: [
+        ['Swap colours', '#slide-centre-room .centre-swap', 'Queue a blue and coral swap. Use New to start the round with those colours.'],
+        ['Offer draw', '#slide-centre-room .centre-offer-draw', 'The other player can accept the draw or keep playing.']
+      ]
     },
     home: {
       title: 'Choose a game',
@@ -685,7 +692,6 @@
     if (app) {
       let gameButtons = shared;
       if (key === 'home') gameButtons = shared.slice(5);
-      if (key === 'age-five-preview') gameButtons = shared.slice(3);
       fill(tabs[2].page,gameButtons,document,{onlyVisible:true});
     }
     activate('play');

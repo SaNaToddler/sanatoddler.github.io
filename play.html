@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v478-more-peek-friends">
+<meta name="sana-release" content="sana-toddler-public-v479-slide-to-the-centre">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1045,19 +1045,8 @@ body .sana-touch-wave {
 }
 #app[data-view="coming"]:not(.playroom-fit) { grid-template-rows:auto minmax(0,1fr) }
 #app[data-view="coming"]:not(.immersive):not(.playroom-fit)>.topbar { padding-block-end:3px }
-#app:is([data-view="coming"],[data-view="age-five-preview"]) #activity-view {
-  grid-template-rows:minmax(0,1fr); grid-template-areas:"board"; gap:0;
-}
-#app[data-view="coming"] > .companion-bar,
-#app:is([data-view="coming"],[data-view="age-five-preview"]) :is(#scene,.game-status-top),
-#app[data-view="age-five-preview"] :is(#hint,.age-radio:not([data-age-option="5"])) { display:none!important }
-#app[data-view="age-five-preview"] .parent-age>span { display:inline }
-#app.short-play[data-view="age-five-preview"]:not(.playroom-fit) {grid-template-rows:auto auto minmax(0,1fr)}
-#app.short-play[data-view="age-five-preview"]>.companion-bar {position:relative;inset:auto;height:auto}
-#app[data-view="age-five-preview"] #game-session-actions {margin-inline-start:auto}
-#app[data-view="age-five-preview"] #game-session-actions button:disabled {
-  opacity:.75;cursor:default;box-shadow:none;
-}
+#app[data-view="coming"] #activity-view { grid-template-rows:minmax(0,1fr); grid-template-areas:"board"; gap:0 }
+#app[data-view="coming"] :is(.companion-bar,#scene,.game-status-top) { display:none!important }
 #coming-soon-room:not([hidden]) {
   display:grid;
   place-items:center;
@@ -1069,35 +1058,6 @@ body .sana-touch-wave {
   text-align:center;
 }
 #coming-soon-room h2 { margin:0; font-size:clamp(24px,4vw,40px); line-height:1.2 }
-#app[data-view="age-five-preview"] #coming-soon-room {
-  position:relative;isolation:isolate;overflow:hidden;background:#3e5335;color:#fff8e6;
-}
-#app[data-view="age-five-preview"] #coming-soon-room::before,
-#app[data-view="age-five-preview"] #coming-soon-room::after {
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-}
-#app[data-view="age-five-preview"] #coming-soon-room::before {
-  background:linear-gradient(#273b2980,#25342280),url("./game-book-art/coming-soon.webp") center / cover;
-  filter:blur(16px);transform:scale(1.08);
-}
-#app[data-view="age-five-preview"] #coming-soon-room::after {
-  background:url("./game-book-art/coming-soon.webp") center / contain no-repeat;
-}
-#app:not(.portrait)[data-view="age-five-preview"] #coming-soon-room::before {content:none}
-#app:not(.portrait)[data-view="age-five-preview"] #coming-soon-room::after {
-  background:url("./game-book-art/waiting-bear-landscape.webp") center 77% / cover no-repeat;
-}
-#app[data-view="age-five-preview"] #coming-soon-room h2 {
-  padding:.28em .55em;translate:0 -55%;border-radius:12px;background:#193829eb;
-}
-@media (max-height:480px) {
-  #app:not(.portrait)[data-view="age-five-preview"] #coming-soon-room h2 {
-    align-self:start;margin-top:9px;translate:none;
-  }
-}
-@media (max-width:440px) {
-  #app.playroom-fit[data-view="age-five-preview"] #playroom-fit-actions :is(#game-home,#fit-playroom) span { display:none }
-}
 #app:is([data-view="ducks"],[data-view="puppies"],[data-view="elephants"]) #activity-view { grid-template-rows:minmax(0,1fr); grid-template-areas:"board"; gap:0 }
 #app:is([data-view="ducks"],[data-view="puppies"],[data-view="elephants"]) :is(#scene,.game-status-top) { display:none!important }
 #app.short-play:is([data-view="ducks"],[data-view="puppies"],[data-view="elephants"]):not(.immersive) { grid-template-rows:auto auto minmax(0,1fr) }
@@ -1230,6 +1190,7 @@ body .sana-touch-wave {
 <link rel="preload" href="cookie-baked-texture.png" as="image">
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
+<link rel="stylesheet" href="slide-centre.css?v479">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -1277,7 +1238,7 @@ body .sana-touch-wave {
 <main id="home-view">
   <div class="welcome">
     <h1>Come, let’s play.</h1><p>Curious fingers. Wonderful little discoveries.</p>
-    <button class="soft-button secondary" id="age-five-preview-shortcut" type="button" hidden>Age 5 preview</button>
+    <button class="soft-button secondary" id="age-five-preview-shortcut" type="button" hidden>Slide to the Centre · Age 5</button>
   </div>
   <div id="activity-grid" role="region" aria-label="Choose from six games" tabindex="0"></div>
 </main>
@@ -1485,6 +1446,45 @@ body .sana-touch-wave {
   <canvas id="puppy-parade-field" tabindex="0" aria-label="Puppy Parade. Drag a ball to lead the puppies. Drag Mama or use the arrow keys to move her. Press Space to gather. Use F to feed, B for a ball, T for a tunnel, K for the puppy home, S for the bed, W for the pool, or E for a treat.">Drag Mama or a ball. Tap a play spot.</canvas>
   <div class="puppy-parade-load"><span role="status" hidden></span><button type="button" class="soft-button" hidden>Try again</button></div>
 </section>
+<section id="slide-centre-room" aria-label="Slide to the Centre · two players" hidden>
+  <div id="slide-centre-toolbar"></div>
+  <div class="centre-field">
+  <aside class="store" aria-labelledby="centre-p1">
+    <h2 id="centre-p1">Player 1 store</h2>
+    <div class="centre-store-line"><span class="team-colour"></span><span class="centre-inventory"></span></div>
+    <div class="tray" role="group" aria-label="Player 1 back-line pieces"></div>
+    <button class="pawn-choice soldier-choice" type="button" data-pawn="7" title="Place soldiers just inside your back line"></button>
+    <button class="soft-button ready" type="button" disabled>Ready</button>
+    <div class="capture-line">Captured <span class="store-count">0</span></div>
+    <div class="captured" aria-label="Player 1 captures"></div>
+  </aside>
+    <div class="centre-table" id="slide-centre-table">
+      <div class="centre-actions" id="slide-centre-actions">
+        <button class="soft-button centre-swap" type="button" aria-pressed="false">Swap colours next round</button>
+        <button class="soft-button centre-offer-draw" type="button" disabled>Offer draw</button>
+        <div class="centre-draw-reply" role="group" aria-label="Reply to draw" hidden>
+          <button class="soft-button centre-accept-draw" type="button">Accept draw</button>
+          <button class="soft-button centre-decline-draw" type="button">Keep playing</button>
+        </div>
+      </div>
+      <div class="board" role="group"></div>
+    </div>
+  <aside class="store" aria-labelledby="centre-p2">
+    <h2 id="centre-p2">Player 2 store</h2>
+    <div class="centre-store-line"><span class="team-colour"></span><span class="centre-inventory"></span></div>
+    <div class="tray" role="group" aria-label="Player 2 back-line pieces"></div>
+    <button class="pawn-choice soldier-choice" type="button" data-pawn="7" title="Place soldiers just inside your back line"></button>
+    <button class="soft-button ready" type="button" disabled>Ready</button>
+    <div class="capture-line">Captured <span class="store-count">0</span></div>
+    <div class="captured" aria-label="Player 2 captures"></div>
+  </aside>
+  </div>
+  <div class="centre-demo-menu" role="group" aria-label="Choose a demo result" hidden>
+    <button class="soft-button secondary" type="button" data-result="0">Player 1 wins</button>
+    <button class="soft-button secondary" type="button" data-result="1">Player 2 wins</button>
+    <button class="soft-button secondary" type="button" data-result="draw">Draw</button>
+  </div>
+</section>
 <svg id="scene" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Play area"></svg><div id="game-art-status" role="status" aria-live="polite" hidden><span>Getting your game ready…</span><button type="button" id="game-art-retry" hidden>Try again</button></div><nav class="play-navigation" aria-label="Game and sub-level navigation" aria-description="Swipe left for Front or right for Back."><button class="soft-button" id="game-back" type="button" aria-label="Back"><svg aria-hidden="true"><use href="#back-icon"/></svg><span>Back</span></button><div id="game-mid-controls"><button class="soft-button" id="game-home" type="button" aria-label="Games" aria-controls="activity-grid"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>Games</span></button><button class="soft-button" id="fit-playroom" type="button" aria-label="Fit playroom" title="Fit playroom"><svg aria-hidden="true"><use href="#playroom-fit-icon"/></svg><span>Fit playroom</span></button></div><div id="playroom-fit-actions" role="group" aria-label="Fit playroom controls"></div><button class="soft-button" id="game-front" type="button" aria-label="Front"><span>Front</span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#back-icon" transform="translate(32 0) scale(-1 1)"/></svg></button></nav><div id="celebrate" hidden aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div><div id="art-reward" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#monkey"/></svg> 👏<b>Congratulations!</b>Love from SaNa</div></div>
 </main>
 
@@ -1539,8 +1539,9 @@ body .sana-touch-wave {
 <script src="voice-audio/sana-cues-v2.js"></script>
 <script src="sana-voice.js?v464"></script>
 <script src="parent-check.js?v473"></script>
-<script src="app.js?v478"></script>
-<script src="parent-guide.js?v478"></script>
+<script src="slide-centre.js?v479"></script>
+<script src="app.js?v479"></script>
+<script src="parent-guide.js?v479"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

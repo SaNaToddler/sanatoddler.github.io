@@ -33,10 +33,25 @@
     const fit=root.classList.contains('playroom-fit');
     const view=root.dataset.view;
     const gameHome=$('game-home');
-    const homeHost=fit&&view===ageFivePreview?$('playroom-fit-actions'):$('game-mid-controls');
+    const homeHost=fit&&view===slideCentre?$('playroom-fit-actions'):$('game-mid-controls');
     if(gameHome.parentElement!==homeHost)homeHost.prepend(gameHome);
     const demoButton=$('show-me'),inFit=fit&&habitatViews.includes(view);
-    const host=inFit?$('playroom-fit-actions'):$('game-session-actions');
+    const sessionActions=$('game-session-actions'),hintBox=$('hint'),boardTools=$('slide-centre-toolbar');
+    const bookRoom=view===slideCentre;
+    if(bookRoom){
+      if(hintBox.parentElement!==boardTools)boardTools.prepend(hintBox);
+      if(sessionActions.parentElement!==boardTools)boardTools.append(sessionActions);
+      const gameActions=$('slide-centre-actions'),table=$('slide-centre-table');
+      const actionsHost=app.classList.contains('compact')&&!app.classList.contains('portrait')?boardTools:table;
+      if(gameActions.parentElement!==actionsHost){
+        if(actionsHost===boardTools)sessionActions.before(gameActions);
+        else table.prepend(gameActions);
+      }
+    }else{
+      if(hintBox.parentElement!==companion)companion.insertBefore(hintBox,$('studio-header-brush'));
+      if(sessionActions.parentElement!==companion)companion.append(sessionActions);
+    }
+    const host=inFit?$('playroom-fit-actions'):sessionActions;
     const before=inFit?host.querySelector('#fit-playroom'):$('again');
     if(demoButton.parentElement!==host)host.insertBefore(demoButton,before);
     const pack=!fit&&!root.classList.contains('short-play')&&['abacus','drag','slide','brush','bubbles','puzzle'].includes(view);
@@ -146,7 +161,7 @@
     scene.dataset.artState=value;scene.parentElement.setAttribute('aria-busy',String(value==='loading'));
     const status=$('game-art-status');status.hidden=value==='ready';
     status.querySelector('span').textContent=value==='error'?'The pictures could not load. Try again.':'Getting your game ready…';
-    $('game-art-retry').hidden=value!=='error';$('show-me').disabled=value!=='ready'||state.activity===ageFivePreview||countHolding||!!objectFeedback||(state.activity==='puzzle'&&!picturePuzzle.ready())||(state.activity==='bubbles'&&state.bubbles.some(b=>b.popping));
+    $('game-art-retry').hidden=value!=='error';$('show-me').disabled=value!=='ready'||countHolding||!!objectFeedback||(state.activity==='puzzle'&&!picturePuzzle.ready())||(state.activity==='bubbles'&&state.bubbles.some(b=>b.popping));
   }
   function decodeArt(url){
     if(decodedArt.has(url))return decodedArt.get(url);
@@ -184,8 +199,8 @@
   // Age is a parent-selected starting level, never a locked progression.
   const shapeBatchSize=4;
   const comingSoon='New game coming soon';
-  const ageFivePreview='age-five-preview';
-  const previewTitle='New Game Coming Soon';
+  const slideCentre='slide-centre';
+  const slideCentreTitle='Slide to the Centre';
   const activities={
     drag:{title:'Shape picnic',label:'Drag shapes',word:'Drag',caption:'match a little shape',note:'A place for every little shape',hint:'Drag a shape to its shadow. Or tap a shape, then its shadow.'},
     bubbles:{title:'Bubble garden',label:'Pop bubbles',word:'Tap',caption:'pop a happy bubble',note:'A pop of color. A little smile.',hint:'Tap a bubble. Pop, pop, pop! You can brush across them too.'},
@@ -197,7 +212,7 @@
     machines:{title:'Kids Assemble Exploring',label:'Kids Assemble Exploring',word:'Machines',caption:'assemble and explore machines',note:'Choose a machine, then build it part by part.',hint:'Pick a machine part from Stores and place it in Assemble.'},
     neuro:{title:'Little Hands Neuro Gym',label:'Little Hands Neuro Gym',word:'Trace',caption:'trace glowing paths with both hands',note:'',hint:'Start at each dot. Follow the track to its star.'},
     jump:{title:'Jump and Move',label:'Jump and Move',word:'Jump',caption:'climb banana trees with SaNa',note:'',hint:'Tap a tree, or use the arrows. Up jumps.'},
-    [ageFivePreview]:{title:previewTitle,caption:'Age 5',note:'',hint:''},
+    [slideCentre]:{title:slideCentreTitle,caption:'Slide to the Centre',note:'',hint:''},
     coming:{title:comingSoon,label:comingSoon,word:comingSoon,caption:comingSoon,note:'',hint:''},
     ducks:{title:'Follow Mother Duck',label:'Follow Mother Duck',word:'Follow',caption:'lead the ducklings around the pond',note:'',hint:'Drag Mother Duck. Tap to hop or fly.'},
     puppies:{title:'Puppy Parade',label:'Puppy Parade',word:'Puppies',caption:'lead the Shih Tzu puppies around the farm',note:'',hint:'Drag Mama or a ball. Tap a play spot.'},
@@ -221,7 +236,7 @@
     return state.age===4&&elephantTrail?'elephants':'coming';
   }
   function activityAvailable(id){
-    return Object.hasOwn(activities,id)&&activityForAge(id)===id&&(id!==ageFivePreview||state.age===5);
+    return Object.hasOwn(activities,id)&&activityForAge(id)===id&&(id!==slideCentre||state.age>=4);
   }
   let saved={};try{const stored=JSON.parse(localStorage.getItem('sanaLittleHandsV1')||'{}');saved=stored&&typeof stored==='object'?stored:{};}catch{/* Settings are optional. */}
   const hasAgeSettings=saved.ageSettings&&typeof saved.ageSettings==='object'&&!Array.isArray(saved.ageSettings);
@@ -295,6 +310,20 @@
     button.setAttribute('aria-label',active?'Stop Demo':'Demo');
     button.querySelector('.button-label').textContent=active?'Stop':'Demo';
   }
+  const slideCentreRoom=window.SaNaSlideCentre.mount({
+    room:$('slide-centre-room'),demoButton:$('show-me'),hint,
+    demoState(mode){
+      const button=$('show-me');
+      const label=mode==='playing'?'Stop Demo':mode==='result'?'Back to game':'Demo';
+      button.setAttribute('aria-label',label);
+      button.setAttribute('aria-pressed',String(Boolean(mode)));
+      button.querySelector('.button-label').textContent=label;
+    },
+    feedback(kind){
+      tone(kind==='capture'?440:kind==='win'?523:580,kind==='win');
+      haptic(kind==='win'?35:20,0);
+    }
+  });
   const duckRoom=$('duck-pond-room');
   const duckPond=duckRoom&&window.SaNaDuckPond?.mount({room:duckRoom,app,speak:words=>narrate(words,false),stopSpeaking,praise:sanaPraise,demoState:habitatDemoState,isBlocked:()=>playSettings.open||playIsBlocked()});
   const puppyRoom=$('puppy-parade-room');
@@ -1397,7 +1426,7 @@
     bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
     abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
     glossy:'v210/glossy-blocks.jpg',machines:'v217/kids-assemble-exploring.png',
-    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp',[ageFivePreview]:'coming-soon-v2.webp'
+    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp',[slideCentre]:'slide-centre-cover.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1416,10 +1445,10 @@
   const preferredSlots=6;
   let chooserPage=0,shelfSlots=preferredSlots;
   function booksPerPage(){
-    const hasPreview=activityAvailable(ageFivePreview);
-    const gameCount=playableBooks().length-Number(hasPreview);
+    const hasSlideCentre=activityAvailable(slideCentre);
+    const gameCount=playableBooks().length-Number(hasSlideCentre);
     const capacity=Math.max(shelfSlots,Math.ceil(gameCount/2));
-    return hasPreview?Math.min(capacity,gameCount):capacity;
+    return hasSlideCentre?Math.min(capacity,gameCount):capacity;
   }
   function pageForBook(activity){
     return playableBooks().findIndex(card=>activityForAge(card.dataset.activity)===activity)>=booksPerPage()?1:0;
@@ -1439,7 +1468,7 @@
     cardGrid.setAttribute('aria-label',chooserPage?'Choose from '+visible.size+' more games':'Choose from '+visible.size+' games');
     moreGamesButton.hidden=chooserPage===1||!hasMore;
     firstGamesButton.hidden=chooserPage===0;
-    ageFiveShortcut.hidden=state.age===5||(chooserPage===0&&hasMore);
+    ageFiveShortcut.hidden=state.age>=4||(chooserPage===0&&hasMore);
     $('card-page').textContent=chooserPage?'More games':'First games';
     const homeDestination=hasMore?(chooserPage?'Back to first game':'More games'):'Back to games';
     homeButton.title=gameHomeButton.title=homeDestination;
@@ -1481,9 +1510,9 @@
   moreGamesButton.addEventListener('click',()=>goToShelf(1));
   firstGamesButton.addEventListener('click',()=>goToShelf(0));
   ageFiveShortcut.addEventListener('click',()=>{
-    requestBookEntry(ageFivePreview,()=>{
+    requestBookEntry(slideCentre,()=>{
       chooseParentAge(5);
-      startActivity(ageFivePreview);
+      startActivity(slideCentre);
       $('game-home').focus({preventScroll:true});
     });
   });
@@ -1494,6 +1523,7 @@
   $('erase-paint').insertAdjacentHTML('beforebegin',artPalette.map(([name,color])=>`<button class="paint-color" type="button" data-paint="${color}" data-paint-name="${name}" style="--paint:${color}" aria-label="${name} paint" aria-pressed="${color===state.paintColor}"></button>`).join(''));
   function clearEffects(){glossy.cancel();robots.cancel();clearObjectFeedback();stopDemo();clearTimeout(nextRoundTimer);nextRoundTimer=null;clearTimeout(rewardTimer);clearTimeout(guideTimer);$('celebrate').hidden=true;$('art-reward').hidden=true;scene.querySelector('[data-guide]')?.remove();}
   function cancelGesture(){
+    slideCentreRoom.cancelDrag();
     glossy.cancel();
     releaseHeldObject();
     const pointer=state.pointer;state.pointer=null;
@@ -1513,7 +1543,6 @@
     const welcome=app.querySelector('a.brand');if(welcome)welcome.href=ageProfiles.navigation('index.html');
   }
   function chooseParentAge(value){
-    if(state.activity===ageFivePreview)return;
     if(String(state.age??'')===String(value))return;
     const activity=state.activity,paintMode=state.paintMode,showWhiteBoard=onWhiteBoard();
     save();ageProfiles.select(value);state.age=ageProfiles.getAge();const selected=preferences();
@@ -1531,18 +1560,17 @@
     option.addEventListener('keydown',event=>{
       if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
       event.preventDefault();
-      if(state.activity===ageFivePreview)return;
       const next=event.key==='Home'?0:event.key==='End'?ageOptions.length-1:(index+(event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1)+ageOptions.length)%ageOptions.length;
       chooseParentAge(ageOptions[next].dataset.ageOption);ageOptions[next].focus({preventScroll:true});
     });
   });
   function syncBookTitle(){
     const heading=$('book-title');
-    const title=state.activity==='coming'||state.activity===ageFivePreview?'':activities[state.activity]?.title??'';
+    const title=state.activity==='coming'?'':activities[state.activity]?.title??'';
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;stopSpeaking();comingPage.hidden=true;whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;stopSpeaking();comingPage.hidden=true;slideCentreRoom.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
@@ -1556,7 +1584,7 @@
       enter();
       return;
     }
-    const title=bookTenRooms.includes(id)?bookTenTitle:id===ageFivePreview?'the Age 5 preview':activities[id].title;
+    const title=bookTenRooms.includes(id)?bookTenTitle:activities[id].title;
     parentCheck.ask('Answer the sum to open '+title+'.',enter);
   }
   function startActivity(id,paintMode=false,showWhiteBoard=false){
@@ -1577,6 +1605,7 @@
     $('art-tools').hidden=state.activity!=='brush';
     if(state.activity!=='glossy')glossy.leave();if(state.activity!=='machines')robots.leave();
     if(state.activity!=='neuro')neuroGym.leave();
+    if(state.activity!==slideCentre)slideCentreRoom.leave();
     if(state.activity!=='jump')monkeyClimb.leave();
     if(state.activity!=='ducks')duckPond?.leave();
     if(state.activity!=='puppies')puppyParade?.leave();
@@ -1592,19 +1621,26 @@
     updateBrushThumbnails();
     $('clean-mode').setAttribute('aria-pressed',String(!state.paintMode));$('paint-mode').setAttribute('aria-pressed',String(state.paintMode));
     scene.style.background='transparent';
-    const preview=state.activity===ageFivePreview;
-    $('again').disabled=preview;
-    comingPage.hidden=state.activity!=='coming'&&!preview;
+    comingPage.hidden=state.activity!=='coming';
     if(!comingPage.hidden){
-      comingTitle.textContent=preview?previewTitle:comingSoon;
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
-      $('again').hidden=!preview;
-      $('show-me').hidden=!preview;
+      $('again').hidden=true;
+      $('show-me').hidden=true;
       hint('');
       progress(0,0);
       artGeneration++;
       artState('ready');
+      updateGameNavigation();
+      return;
+    }
+    if(state.activity===slideCentre){
+      scene.replaceChildren();
+      $('item-progress-strip').hidden=true;
+      progress(0,0);
+      artGeneration++;
+      artState('ready');
+      slideCentreRoom.open(state.age);
       updateGameNavigation();
       return;
     }
@@ -2637,6 +2673,7 @@
   function stopDemo(){
     const wasPlaying=demoActive;
     for(const room of Object.values(habitatRooms))room?.stopDemo();
+    slideCentreRoom.stopDemo();
     neuroGym.stopDemo();
     monkeyClimb.stopDemo();
     closeStudioTours();
@@ -2868,11 +2905,13 @@
 
   $('again').addEventListener('click',()=>{
     stopSpeaking();
-    if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.newBoard?.();
+    if(state.activity===slideCentre)slideCentreRoom.newRound();
+    else if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.newBoard?.();
     else if(onWhiteBoard())boardClear.click();
     else resetRound({nextPairSet:true});
   });
   $('show-me').addEventListener('click',event=>{
+    if(state.activity===slideCentre){slideCentreRoom.toggleDemo();return;}
     if(!window.SaNaTour?.isSample){
       if(state.activity==='brush')voice.prime('studio');
       if(!app.hasAttribute('data-creative-studio'))voice.prime(state.activity==='abacus'?'counting':'tour');
@@ -2983,7 +3022,7 @@
   fitPlayroomButton.addEventListener('click',()=>fitPlayroom(!app.classList.contains('playroom-fit')));
   const gameSteps=()=>Object.keys(activities).filter(activityAvailable).flatMap(activity=>[1].flatMap(level=>(activity==='bubbles'?['plain','numbers','letters','shapes']:activity==='brush'?['clean','paint']:['']).map(mode=>({activity,level,mode}))));
   function currentStep(){return gameSteps().findIndex(step=>step.activity===state.activity&&((state.activity==='abacus'&&state.age===null)||step.level===state.level)&&step.mode===(state.activity==='bubbles'?state.bubbleMode:state.activity==='brush'?(state.paintMode?'paint':'clean'):''));}
-  function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===ageFivePreview)return previewTitle;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
+  function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===slideCentre)return slideCentreTitle;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
   function updateGameNavigation(){const index=currentStep(),steps=gameSteps();for(const [id,direction] of [['game-back',-1],['game-front',1]]){$(id).title=stepLabel(steps[index+direction]);$(id).setAttribute('aria-description',$(id).title);}}
   function gameMenu(){fitPlayroom(false);home();homeButton.focus({preventScroll:true});}
   function toggleGameShelf(event){
@@ -3030,14 +3069,19 @@
   },true));
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||event.defaultPrevented||document.querySelector('dialog[open]'))return;
+    if(state.activity===slideCentre&&slideCentreRoom.stopDemo()){
+      event.preventDefault();
+      $('show-me').focus({preventScroll:true});
+      return;
+    }
     if(habitatRooms[state.activity]?.stopDemo()){event.preventDefault();return;}
     if(app.classList.contains('playroom-fit'))fitPlayroom(false);
     else if(playSettings.open){playSettings.open=false;playSettings.querySelector('summary').focus({preventScroll:true});}
   });
   window.addEventListener('resize',scheduleFrameFit);window.visualViewport?.addEventListener('resize',scheduleFrameFit);window.addEventListener('orientationchange',scheduleFrameFit);
   window.addEventListener('pageshow',scheduleFrameFit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFrameFit();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBubbles();cancelGesture();stopAppSounds();stopSpeaking();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
-  window.addEventListener('pagehide',()=>{monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){slideCentreRoom.stopDemo();stopBubbles();cancelGesture();stopAppSounds();stopSpeaking();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
+  window.addEventListener('pagehide',()=>{slideCentreRoom.stopDemo();monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
   app.addEventListener('sana-guide-open',()=>{
     stopDemo();
     monkeyClimb.pause();
