@@ -1424,10 +1424,10 @@
     return `<g stroke="#5c6555" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g fill="${outline?'none':picture.color}">${picture.region}</g><g fill="${outline?'none':'#f6d789'}">${picture.details}</g></g>`;
   }
   const bookCovers={
-    bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
-    abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
-    glossy:'v210/glossy-blocks.jpg',machines:'kids-assemble-exploring-cover-v504.webp',
-    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp',[slideCentre]:'chess-game-cover-v503.webp'
+    drag:'v505/shape-picnic.webp',bubbles:'v505/bubble-garden.webp',slide:'v505/peek-a-boo-friends.webp',
+    brush:'v505/little-art-studio.webp',abacus:'v505/counting-adventures.webp',puzzle:'v505/picture-puzzle.webp',
+    glossy:'v505/glossy-blocks.webp',machines:'v505/kids-assemble-exploring.webp',neuro:'v505/neuro-gym.webp',
+    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1435,7 +1435,7 @@
     const detail=id==='neuro'?'Bilateral integration':'';
     const caption=detail?`${description}<br><strong>${detail}</strong>`:description;
     const label=detail?`${description}. ${detail}`:description;
-    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" alt="" draggable="false"><small>${caption}</small></button>`;
+    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" width="1024" height="1024" alt="" draggable="false"><small>${caption}</small></button>`;
   }
   const cardGrid=$('activity-grid'),homeButton=$('home'),gameHomeButton=$('game-home');
   const firstGamesButton=$('first-games'),moreGamesButton=$('more-games');
@@ -1480,14 +1480,16 @@
     if(width<=0||height<=0)return;
     const gap=parseFloat(style.columnGap);
     const minimumCardSize=112;
+    const maximumColumns=4;
+    const captionHeight=parseFloat(style.getPropertyValue('--book-caption-height'))||0;
     let fittedSize=0;
-    for(let columns=1;columns<=preferredSlots;columns++){
+    for(let columns=1;columns<=maximumColumns;columns++){
       const rows=Math.ceil(preferredSlots/columns);
-      fittedSize=Math.max(fittedSize,Math.min((width+gap)/columns-gap,(height+gap)/rows-gap));
+      fittedSize=Math.max(fittedSize,Math.min((width+gap)/columns-gap,(height+gap)/rows-gap-captionHeight));
     }
     const size=Math.min(width,Math.max(minimumCardSize,Math.floor(fittedSize)));
-    const columns=Math.max(1,Math.min(preferredSlots,Math.floor((width+gap)/(size+gap))));
-    const rows=Math.floor((height+gap)/(size+gap));
+    const columns=Math.max(1,Math.min(maximumColumns,Math.floor((width+gap)/(size+gap))));
+    const rows=Math.max(1,Math.floor((height+gap)/(size+captionHeight+gap)));
     cardGrid.style.setProperty('--book-size',size+'px');
     cardGrid.style.setProperty('--book-columns',columns);
     const slots=columns*rows;
