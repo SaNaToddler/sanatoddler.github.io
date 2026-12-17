@@ -100,6 +100,13 @@
     const boardSizes = {2: 4, 3: 5, 4: 7, 5: 8};
     const stores = [...room.querySelectorAll('.store')];
     const nameInputs = stores.map(store => store.querySelector('.centre-player-name'));
+    const shuffleButtons = stores.map(store => {
+      // A cached Play page may still show the previous release's choice menu.
+      store.querySelector('.centre-shuffle-options')?.remove();
+      const button = store.querySelector('.ready');
+      for (const attribute of ['aria-pressed', 'aria-expanded', 'aria-controls']) button.removeAttribute(attribute);
+      return button;
+    });
     const trays = stores.map(store => store.querySelector('.tray'));
     const board = room.querySelector('.board');
     const stage = room.querySelector('.centre-stage');
@@ -133,12 +140,12 @@
     function newGame(starter = 0, swapped = false) {
       return {
         starter, turn: starter, swapped, swapNext: false, setup: [false, false], started: false,
-        pending: null, shuffleMenu: null, pieces: [], captured: [[], []], selected: null, drawOffer: null,
+        pending: null, missedPlacement: false, pieces: [], captured: [[], []], selected: null, drawOffer: null,
         outcome: null, lastMove: null, promotion: null
       };
     }
 
-    const playerName = team => (!demo && nameInputs[team].value.trim()) || 'Player ' + (team + 1);
+    const playerName = team => (!demo && nameInputs[team]?.value.trim()) || 'Player ' + (team + 1);
     const bothReady = () => game.setup.every(Boolean);
     const playing = () => game.started;
     const at = square => game.pieces.find(piece => piece.square === square);
@@ -209,7 +216,6 @@
 
     function finishSetup(team) {
       game.setup[team] = true;
-      if (game.shuffleMenu === team) game.shuffleMenu = null;
       if (game.pending?.team === team) game.pending = null;
     }
 
@@ -229,6 +235,7 @@
     function setupClick(square, chainPawns = true) {
       let completedTeam = null;
       const piece = at(square);
+      game.missedPlacement = false;
       if (piece && !game.setup[piece.team]) {
         game.pieces.splice(game.pieces.indexOf(piece), 1);
         game.pending = {team: piece.team, art: piece.art, slot: piece.slot};
@@ -319,8 +326,9 @@
       if (bothReady()) return 'Both sides are ready. Tap Play to take turns moving your pieces.';
       if (game.pending) {
         const {team, art} = game.pending;
-        const rank = art === soldier ? 'soldier line' : 'back line';
-        return playerName(team) + ', tap a lit square in your ' + rank + ' for your ' + names[art] + '.';
+        const piece = names[art];
+        if (game.missedPlacement) return 'Your ' + piece + ' is still in the store. Drop it on a lit square, or tap that square.';
+        return playerName(team) + ', drop your ' + piece + ' on a lit square, or tap that square.';
       }
       if (game.setup.includes(true)) {
         return playerName(game.setup.indexOf(false)) + ', shuffle or place your remaining pieces.';
@@ -351,7 +359,7 @@
       drawReply.hidden = game.drawOffer === null || Boolean(demo);
 
       for (const [team, store] of stores.entries()) {
-        nameInputs[team].readOnly = active || Boolean(demo);
+        if (nameInputs[team]) nameInputs[team].readOnly = active || Boolean(demo);
         const coral = colour(team) === 1;
         store.classList.toggle('coral', coral);
         store.classList.toggle('is-turn', turnTeam === team);
@@ -367,16 +375,12 @@
         inventory.textContent = remaining + ' in store';
         const tray = trays[team];
         tray.hidden = remaining === 0;
-        const readyButton = store.querySelector('.ready');
-        const options = store.querySelector('.centre-shuffle-options');
+        const readyButton = shuffleButtons[team];
         const complete = game.setup[team];
         readyButton.hidden = active || Boolean(demo);
         readyButton.disabled = complete && !bothReady();
         readyButton.textContent = complete ? 'Play' : 'Shuffle';
         readyButton.classList.toggle('centre-play', complete);
-        options.hidden = active || Boolean(demo) || complete || game.shuffleMenu !== team;
-        if (complete) readyButton.removeAttribute('aria-expanded');
-        else readyButton.setAttribute('aria-expanded', String(!options.hidden));
         const captures = game.captured[team];
         store.querySelector('.store-count').textContent = captures.length;
         store.querySelector('.captured').replaceChildren(...captures.map(piece => {
@@ -557,9 +561,7 @@
     }
 
     for (const [team, store] of stores.entries()) {
-      const readyButton = store.querySelector('.ready');
-      const autoButton = store.querySelector('.centre-auto-shuffle');
-      const manualButton = store.querySelector('.centre-manual-shuffle');
+      const readyButton = shuffleButtons[team];
       const choice = button => ({team, art: Number(button.dataset.pawn), slot: Number(button.dataset.slot)});
 
       onStoreAction(readyButton, () => {
@@ -567,22 +569,10 @@
           startRound();
           return;
         }
-        game.shuffleMenu = game.shuffleMenu === team ? null : team;
-        refresh();
-        if (game.shuffleMenu === team) autoButton.focus();
-      });
-      onStoreAction(autoButton, () => {
         placeRemaining(team);
         finishSetup(team);
         refresh();
         focusSetupAction(team);
-      });
-      onStoreAction(manualButton, () => {
-        game.shuffleMenu = null;
-        const firstPiece = trays[team].querySelector('.pawn-choice:not([hidden])');
-        if (firstPiece) game.pending = choice(firstPiece);
-        refresh();
-        firstPiece?.focus();
       });
       store.addEventListener('click', event => {
         const button = event.target.closest('.pawn-choice');
@@ -591,10 +581,8 @@
           ignoreStoreClick = null;
           return;
         }
-        const piece = choice(button);
-        const picked = game.pending?.team === team && game.pending.slot === piece.slot;
-        game.pending = picked && piece.art !== soldier ? null : piece;
-        game.shuffleMenu = null;
+        game.pending = choice(button);
+        game.missedPlacement = false;
         refresh();
       });
       store.addEventListener('pointerdown', event => {
@@ -646,10 +634,25 @@
       refresh();
     }
 
+    function dropSquare(x, y) {
+      const hit = document.elementFromPoint(x, y);
+      const cell = hit?.closest('.centre-cell');
+      if (cell && board.contains(cell)) return Number(cell.dataset.square);
+      if (!hit || !stage.contains(hit)) return null;
+
+      // Use the rendered squares if the browser reports the board or its inset as the hit.
+      const {left, top} = cells[squareAt(0, size - 1)].getBoundingClientRect();
+      const {right, bottom} = cells[squareAt(size - 1, 0)].getBoundingClientRect();
+      if (x < left || x >= right || y < top || y >= bottom) return null;
+      const file = Math.floor((x - left) * size / (right - left));
+      const rank = size - 1 - Math.floor((y - top) * size / (bottom - top));
+      return squareAt(file, rank);
+    }
+
     function highlightDrop(x, y) {
       board.querySelector('.hovered')?.classList.remove('hovered');
-      const cell = document.elementFromPoint(x, y)?.closest('.centre-cell.target');
-      if (cell && board.contains(cell)) cell.classList.add('hovered');
+      const cell = cells[dropSquare(x, y)];
+      if (cell?.classList.contains('target')) cell.classList.add('hovered');
     }
 
     function scrollToDrop() {
@@ -696,6 +699,7 @@
         drag.moving = true;
         if (drag.setup) {
           game.pending = drag.piece;
+          game.missedPlacement = false;
           refresh();
         }
         drag.origin.classList.add('moving');
@@ -711,15 +715,15 @@
 
     room.addEventListener('pointerup', event => {
       if (!drag || drag.pointer !== event.pointerId) return;
-      const {piece, moving, setup, origin, previousPending} = clearDrag();
-      if (!moving) return;
-      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.centre-cell');
-      const square = target && board.contains(target) ? Number(target.dataset.square) : null;
+      const {piece, moving, setup, origin, startX, startY} = clearDrag();
+      if (!moving && Math.hypot(event.clientX - startX, event.clientY - startY) < 5) return;
+      const square = dropSquare(event.clientX, event.clientY);
       if (setup) {
         ignoreStoreClick = origin;
+        game.pending = piece;
         if (square !== null && canPlace(square)) setupClick(square, false);
         else {
-          game.pending = previousPending;
+          game.missedPlacement = true;
           refresh();
         }
       } else if (square !== null) move(piece, square);

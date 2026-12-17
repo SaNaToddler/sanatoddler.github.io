@@ -310,7 +310,8 @@
     button.setAttribute('aria-label',active?'Stop Demo':'Demo');
     button.querySelector('.button-label').textContent=active?'Stop':'Demo';
   }
-  const slideCentreRoom=window.SaNaSlideCentre.mount({
+  let slideCentreRoom;
+  const mountSlideCentre=()=>window.SaNaSlideCentre?.mount({
     room:$('slide-centre-room'),demoButton:$('show-me'),hint,
     demoState(mode){
       const button=$('show-me');
@@ -1523,7 +1524,7 @@
   $('erase-paint').insertAdjacentHTML('beforebegin',artPalette.map(([name,color])=>`<button class="paint-color" type="button" data-paint="${color}" data-paint-name="${name}" style="--paint:${color}" aria-label="${name} paint" aria-pressed="${color===state.paintColor}"></button>`).join(''));
   function clearEffects(){glossy.cancel();robots.cancel();clearObjectFeedback();stopDemo();clearTimeout(nextRoundTimer);nextRoundTimer=null;clearTimeout(rewardTimer);clearTimeout(guideTimer);$('celebrate').hidden=true;$('art-reward').hidden=true;scene.querySelector('[data-guide]')?.remove();}
   function cancelGesture(){
-    slideCentreRoom.cancelDrag();
+    slideCentreRoom?.cancelDrag();
     glossy.cancel();
     releaseHeldObject();
     const pointer=state.pointer;state.pointer=null;
@@ -1570,7 +1571,7 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;stopSpeaking();comingPage.hidden=true;slideCentreRoom.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;stopSpeaking();comingPage.hidden=true;slideCentreRoom?.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
@@ -1605,7 +1606,7 @@
     $('art-tools').hidden=state.activity!=='brush';
     if(state.activity!=='glossy')glossy.leave();if(state.activity!=='machines')robots.leave();
     if(state.activity!=='neuro')neuroGym.leave();
-    if(state.activity!==slideCentre)slideCentreRoom.leave();
+    if(state.activity!==slideCentre)slideCentreRoom?.leave();
     if(state.activity!=='jump')monkeyClimb.leave();
     if(state.activity!=='ducks')duckPond?.leave();
     if(state.activity!=='puppies')puppyParade?.leave();
@@ -1639,8 +1640,20 @@
       $('item-progress-strip').hidden=true;
       progress(0,0);
       artGeneration++;
-      artState('ready');
-      slideCentreRoom.open(state.age);
+      try {
+        slideCentreRoom??=mountSlideCentre();
+        if(!slideCentreRoom)throw new Error('Chess Board script did not load');
+        slideCentreRoom.open(state.age);
+        artState('ready');
+      }catch(error){
+        console.error('Chess Board could not open',error);
+        $('slide-centre-room').hidden=true;
+        $('again').hidden=true;
+        $('show-me').hidden=true;
+        artState('error');
+        $('game-art-status').querySelector('span').textContent='Chess Board could not open. Return to Games or select Update.';
+        $('game-art-retry').hidden=true;
+      }
       updateGameNavigation();
       return;
     }
@@ -2673,7 +2686,7 @@
   function stopDemo(){
     const wasPlaying=demoActive;
     for(const room of Object.values(habitatRooms))room?.stopDemo();
-    slideCentreRoom.stopDemo();
+    slideCentreRoom?.stopDemo();
     neuroGym.stopDemo();
     monkeyClimb.stopDemo();
     closeStudioTours();
@@ -2905,13 +2918,13 @@
 
   $('again').addEventListener('click',()=>{
     stopSpeaking();
-    if(state.activity===slideCentre)slideCentreRoom.newRound();
+    if(state.activity===slideCentre)slideCentreRoom?.newRound();
     else if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.newBoard?.();
     else if(onWhiteBoard())boardClear.click();
     else resetRound({nextPairSet:true});
   });
   $('show-me').addEventListener('click',event=>{
-    if(state.activity===slideCentre){slideCentreRoom.toggleDemo();return;}
+    if(state.activity===slideCentre){slideCentreRoom?.toggleDemo();return;}
     if(!window.SaNaTour?.isSample){
       if(state.activity==='brush')voice.prime('studio');
       if(!app.hasAttribute('data-creative-studio'))voice.prime(state.activity==='abacus'?'counting':'tour');
@@ -3069,7 +3082,7 @@
   },true));
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||event.defaultPrevented||document.querySelector('dialog[open]'))return;
-    if(state.activity===slideCentre&&slideCentreRoom.stopDemo()){
+    if(state.activity===slideCentre&&slideCentreRoom?.stopDemo()){
       event.preventDefault();
       $('show-me').focus({preventScroll:true});
       return;
@@ -3080,8 +3093,8 @@
   });
   window.addEventListener('resize',scheduleFrameFit);window.visualViewport?.addEventListener('resize',scheduleFrameFit);window.addEventListener('orientationchange',scheduleFrameFit);
   window.addEventListener('pageshow',scheduleFrameFit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFrameFit();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){slideCentreRoom.stopDemo();stopBubbles();cancelGesture();stopAppSounds();stopSpeaking();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
-  window.addEventListener('pagehide',()=>{slideCentreRoom.stopDemo();monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){slideCentreRoom?.stopDemo();stopBubbles();cancelGesture();stopAppSounds();stopSpeaking();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
+  window.addEventListener('pagehide',()=>{slideCentreRoom?.stopDemo();monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
   app.addEventListener('sana-guide-open',()=>{
     stopDemo();
     monkeyClimb.pause();

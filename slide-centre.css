@@ -220,13 +220,6 @@
 
 #slide-centre-room .store.is-turn .centre-player-name::placeholder { color: #fff; }
 
-#slide-centre-room .centre-shuffle-options:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-#slide-centre-room .centre-shuffle-options .soft-button { flex: 1 1 auto; }
 #slide-centre-room .centre-store-line { display: flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
 
 #slide-centre-room .team-colour {
