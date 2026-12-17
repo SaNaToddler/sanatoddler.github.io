@@ -40,13 +40,13 @@
   const rooms = {
     'slide-centre': {
       title: 'Chess Board',
-      intro: 'Two players share a board and take turns. Age 4 uses 5 × 5 and Age 5 uses 7 × 7.',
+      intro: 'Two players share a board. Age 2 plays 4 × 4, Age 3 plays 5 × 5, Age 4 plays 7 × 7, and Age 5 plays 8 × 8.',
       play: [
-        ['Place your pieces', '#slide-centre-room .store', 'Enter a name on each side if you like. Tap Ready to fill your two starting lines. You can choose your own starting squares first. The main pieces go behind the soldiers. After both sides are ready, either player can tap Play.'],
+        ['Place your pieces', '#slide-centre-room .store', 'Enter a name on each side if you like. Tap Ready to fill your two starting lines. You can choose your own starting squares first. The main pieces go behind the pawns. Player 1 starts at the bottom. After both sides are ready, either player can tap Play.'],
         ['Take turns', '#slide-centre-room .board', 'Tap one of your pieces, then tap a highlighted square, or drag the piece there. Capture an opponent’s piece by moving onto it using your piece’s move. It goes to your store. The other King is the final target.'],
-        ['Pawn and Soldier', '#slide-centre-room .board', 'Move one square straight toward the other player. On 7 × 7, you may move two from the soldier line on your first move if both squares are clear. Capture one square diagonally forward. Reach the far edge to choose a Queen, Rook, Bishop or Knight.'],
-        ['Other pieces', '#slide-centre-room .board', 'The Knight (horse) jumps in an L. The Bishop moves diagonally, the Rook in straight lines, and the Queen both ways. Their paths must be clear. The King and Book 11’s Guard move one square in any direction.'],
-        ['A special pawn capture on 7 × 7', '#slide-centre-room .board', 'If a pawn’s first two-square move lands next to yours, you can capture it by moving diagonally into the square it passed over. This move is called en passant and must be played immediately.'],
+        ['Pawn (Soldier)', '#slide-centre-room .board', 'Move one square forward or capture one square diagonally forward. On 4 × 4, a pawn can capture on the opening move. On 7 × 7 and 8 × 8, a pawn can move two from its starting square if both squares are clear. Reach the far edge to choose a Queen, Rook, Bishop or Knight.'],
+        ['Other pieces', '#slide-centre-room .board', 'The Knight (Horse) jumps in an L. The Bishop (Elephant) moves diagonally. The Rook (Castle) moves straight, and the Queen can do both. The King moves one square in any direction.'],
+        ['A special pawn capture on 7 × 7 and 8 × 8', '#slide-centre-room .board', 'If a pawn’s first two-square move lands next to yours, you can capture it by moving diagonally into the square it passed over. This move is called en passant and must be played immediately.'],
         ['Watch a practice game', '#show-me', 'Open Demo and choose Player 1 wins, Player 2 wins or Draw. Both sides move their pieces and trade captures. In a winning demo, the King is captured after its guards are gone. Your own round stays available when you return.']
       ],
       tools: [

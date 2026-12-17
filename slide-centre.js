@@ -2,59 +2,102 @@
   'use strict';
 
   // Complete practice games, alternating turns from Player 1.
-  // Each pair names the starting and ending squares, with a1 at the top left.
+  // Each pair gives a starting and ending square in chess coordinates.
   const demoRoutes = {
-    5: {
+    4: {
       0: `
-        b5c5 d4c5 b4c4 d5c4 b3c4 d3c4 b1c1 d2c1 b2c2 d1c2 a2c1 e2c1
-        a4c2 e4c2 a5c5 e5c5 a3b3 e3e2 a1b1 e1d1 b3c4 c1d3 c4d3 c2b3
-        d3d4 c5a5 b1c1 a5a2 d4c3 a2a1 c3b3 a1a3 b3a3 e2d2 a3b2 d2e3
-        b2c2 e3e4 c2d1 e4d3 d1e2 d3d2 c1d2
+        b2c3 b3c2 b1c2 c4b3 c3d4 b4c3 d4d3 c3d2 d1d2 a4b4 d3c4 b3c2
+        c4c3 c2c3 c1b2 b4b3 a2b3 c3c4 b3b4 c4b4 b2a3 b4b3 a3b3
       `.trim().split(/\s+/),
       1: `
-        b2c2 d3c2 b3c2 d1c2 b1c2 e4c2 b4c4 d5c4 b5c4 e5b5 a5b5 e1d1
-        a4c2 e2c1 a2c1 d2c1 a3b2 e3d3 a1b1 d3c4 b2c1 c4b3 c2d1 d4c4
-        b5c5 b3a2 d1e2 a2b1 c1c2 b1c1 c2d3 c1d2 c5a5 d2e2 a5e5 c4b4
-        e5c5 e2e3 d3e2 e3d4 c5c3 d4c3 e2d2 c3d2
+        c2b3 c3d2 d1d2 b4b3 b1c2 b3b2 c1b2 c4c3 d2d3 c3d3 c2b1 d3c2
+        b2a3 d4b4 b1b4 a4b4 a3b4 c2b3 a1c1 b3a2 b4c4 a2b3 c4b4 b3a2
+        c1c3 a2a3 b4c4 a3a2 c3d3 a2a3 c4d4 a3b3 d3d1 b3b4 d1d2 b4b3
+        d2d3 b3a4 d3d2 a4a3 d2c2 a3b4 c2c1 b4c3 c1a1 c3b4 a1c1 b4a3
+        c1c3 a3a2 d4c4 a2a1 c3a3 a1b1 a3b3 b1c2 c4d4 c2b3 d4c4 b3c4
       `.trim().split(/\s+/),
       draw: `
-        b2c2 d1c2 b3c2 d3c2 b1c2 d4c4 b5c4 d5c4 a5b5 e5b5 a4b5 e4c2
-        a2c3 d2c3 b4c3 e2c3 a3b3 e3d3 a1b1 e1d1 b5c4 c3a2 b3c2 d1c1
-        c4a2 d3d4 a2b3 d4c4 c2d2 c4c3 b3d1 c3b2 d1c2 b2a2 c2d1 a2b2
-        d2c1 b2a1 d1b3 a1b1 b3a2 b1a2 c1b2 a2a1
+        b2a3 d3c2 a3b4 b3a2 b1c2 c3d2 c1d2 c4b4 c2c1 a4a3 a1a2 a3a2
+        c1b1 a2a1 b1a1 b4a4
+      `.trim().split(/\s+/),
+    },
+    5: {
+      0: `
+        e2e3 b5a3 d1e2 a3c2 e2d1 d4e3 d1c2 d5d3 c2b3 d3d2 e1d2 c4b3
+        b1c3 b3a2 a1a2 b4c3 a2a4 c3b2 a4e4 b2c1 e4e3 e5d5 d2d1 a5a1
+        d1c1 d5d4 e3e2 c5a3 c1d2 d4d3 d2d1 a3c1 d1c1 d3e2 c1b2 e2d1
+        b2a1 d1d2 a1b1 d2c3 b1b2 c3b3 b2b3
+      `.trim().split(/\s+/),
+      1: `
+        b2b3 a4b3 e2e3 a5a3 e1e2 b3a2 b1a3 b5a3 c1a3 b4a3 a1a2 d4e3
+        d2e3 d5d1 e2d1 c5b4 d1e1 b4a5 a2a3 e5d5 e1d2 c4c3 d2c3 d5c4
+        a3a1 a5b4 c3b4 c4d5 b4b3 d5e5 a1b1 e5d5 b3a2 d5d4 b1c1 d4e3
+        a2b1 e3e2 b1a2 e2e3 a2b1 e3d3 c1e1 d3c2 e1e4 c2d3 e4e2 d3e2
+        b1b2 e2d1 b2c2 d1c2
+      `.trim().split(/\s+/),
+      draw: `
+        b1a3 c4c3 a1b1 d5a2 e2e3 a2b2 a3b5 d4e3 d2c3 b2c1 d1d4 c1c2
+        b1b2 e5d5 d4c5 b4c3 c5e3 c2b2 e3d3 d5e5
       `.trim().split(/\s+/),
     },
     7: {
       0: `
-        b1d1 f4e4 b6d6 f3d3 b7c7 f5d5 b4d4 f6e6 b5c5 g7d4 b3c3 f2e2
-        b2c2 f7e7 a3c4 f1e1 a1b1 g3f5 a4a3 g5c1 a2b2 g4f3 a7b6 g2f2
-        a6a7 g6g3 a5b4 g1f1 c5d4 f5d4 b6d4 d5c4 d1e2 f3e2 d4f2 g3g1
-        f2f1 e1d1 c2d1 g1g4 b2c1 e7d7 f1f4 g4g5 f4g5 e2d2 g5e7 e4d4
-        e7e6 d2e1 e6c4 e1e2 c3d4 e2f1 c4d3 f1g2 d3f5 g2g3 f5d7 g3f4
-        b4d2 f4e5 d4e5
+        b1c3 a6a5 b2b3 b6b5 a1b1 c6c5 d2d3 a7a6 c1g5 a6a7 b1b2 f6g5
+        d1a1 e6e5 c3b5 f7b3 b5a7 d7c6 f2f3 c6b6 g2g3 e7f7 b2b3 b6a7
+        a1e5 d6e5 d3d4 g7e6 b3b7 c5d4 b7c7 f7e7 c7a7 e6c5 f3f4 d4d3
+        e2e3 g5f4 e3f4 e5f4 g3f4 c5e4 e1d1 a5a4 a7a4 e7f6 c2d3 g6g5
+        d1c1 e4f2 f4g5 f6e5 c1d2 e5f4 d2c1 f2d3 c1d2 d3f2 f1a6 f4e4
+        a4c4 e4d5 g1f3 f2d1 d2d1 d5c4 a6c4
       `.trim().split(/\s+/),
       1: `
-        b3d3 f1d1 b6d6 f4e4 b1c1 f3e3 b2c2 f7e7 b4d4 f5d5 b7c7 f2e2
-        b5c5 f6e6 a6c6 g2f3 a3c4 g7d4 a5e1 g3f5 a4b4 g4f4 a7a6 g1f1
-        a2b2 g6g7 a1b1 g5f6 c5d4 f6d4 d3e2 f5d6 c6d6 d1c2 c4e3 f1e2
-        e1g3 g7g3 a6c4 d4b2 c7d7 f4e3 c4c3 c2b1 c3g7 g3g7 d6b6 e6d7
-        b6f6 b2c1 f6e6 c1a3 e6c6 d7c6 b4c3 a3b2 c3b3 e3d4 b3c2 f3e3
-        c2d2 e3d2
+        a2a3 d6d5 d2d3 d7d6 b1d2 b6b5 a1a2 b7a5 b2b3 a5b3 c2b3 d6e5
+        c1b2 c7a5 d1b1 e7d7 b2e5 d7e7 e5f6 e7f6 f2f4 a5d2 b1d1 d2f4
+        g2g4 f6f5 e1d2 d5d4 d1a1 f4e5 a1b1 f5g4 a2b2 b5b4 f1g2 b4a3
+        g1f3 g4f3 b1g1 a6a4 g1d4 a7a6 d4e5 a3b2 e5e6 g6g4 b3a4 g7e6
+        a4a5 f3e2 g2c6 a6a5 c6b7 e2d3 b7f3 g4f3 d2c2 d3c2
       `.trim().split(/\s+/),
       draw: `
-        b5d5 f6e6 b3d3 f2e2 b7c7 f5e5 b6c6 f1e1 b4d4 f7e7 b2d2 f4e4
-        b1c1 g5d2 a5d2 f3e3 a2b3 g2f3 a6a5 g3f5 a4b4 g1f1 a3b5 g7f6
-        a7c5 g6g5 a1b1 g4f4 c5e7 f5d4 b5d4 e2d3 d4e6 f6e6 e7g5 e6c6
-        g5e5 c6c7 e5e4 c7a5 e4d3 a5d5 d3e3 e1d2 e3f3 d5b3 f3b3 d2c1
-        b3d1 f1e1 b4b3 f4e3 d1d2 e3d2 b3b2 e1d1 b2c1 d2c2 c1d1 c2b1
-        d1c2 b1b2
+        c2c4 d6d5 d1c2 d5d4 c2g6 b7a5 g6f7 e7f7 b1c3 d4d3 b2b4 d3e2
+        c1a3 c7g3 e1e2 e6e5 b4a5 g3f4 a1e1 d7d2 e2d2 f4g5 e1d1 a7b7
+        d1e1 b6a5 e1e5 b7b5
+      `.trim().split(/\s+/),
+    },
+    8: {
+      0: `
+        b2b4 h7h5 e2e4 a7a5 f1b5 a8a6 b1c3 d7d5 f2f3 c8d7 g2g4 a5b4
+        c3d5 d7g4 b5a6 e8d7 d5c7 g4h3 e1f2 d8c7 g1h3 b7b6 a2a3 b8a6
+        h1e1 a6c5 a3b4 c5e4 e1e4 c7c2 d1e1 c2a2 e4e7 g8h6 e7f7 a2a1
+        f2e3 h6f5 f7f8 a1a2 f8h8 a2d2 e3d2 f5e3 e1e3 g7g5 e3g5 d7d8
+        h3f4 d8c8 h8h5 c8b8 b4b5 b8a8 g5h6 a8b8 h5f5 b8c7 h6b6 c7b6
+        f4d5 b6c5 d2c3 c5c6 b5c6
+      `.trim().split(/\s+/),
+      1: `
+        f2f4 b8c6 b1c3 b7b5 b2b4 d7d5 e2e3 c8h3 f1e2 h3g2 h2h3 c6b4
+        a2a3 d8b8 a3a4 b4c2 d1c2 b5a4 g1f3 g2h1 e1f1 g7g6 e2a6 h1f3
+        c2g6 f7g6 f1f2 b8b1 c3d5 e8f7 a1a4 a8e8 a4c4 b1c1 e3e4 f3e4
+        f2f3 c1c4 d5e7 f8g7 e7g6 e4g6 a6b5 c4f4 b5e8 f7e8 f3g2 f4d2
+        g2f1 g7h6 h3h4 g6f5 f1g1 e8e7 h4h5 h6g5 g1g2 e7e6 g2h2 g8f6
+        h2g3 f5b1 g3f3 e6f7 h5h6 b1a2 f3g2 g5h6 g2h2 d2h2
+      `.trim().split(/\s+/),
+      draw: `
+        g1h3 g8f6 e2e4 c7c5 f1b5 f6g4 h3g5 b8c6 g5f7 g7g5 b5e2 e7e6
+        e2a6 g4h2 b2b4 c5b4 d1f3 d8f6 a6b7 h8g8 f3g4 h7h5 f7g5 f8g7
+        e1e2 c8b7 h1h2 h5h4 e2e3 d7d5 h2h4 f6d8
       `.trim().split(/\s+/),
     },
   };
 
   function mount({room, demoButton, hint, demoState, feedback}) {
-    const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Soldier'];
-    const {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt} = window.SaNaChessRules;
+    const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Pawn'];
+    const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt} = window.SaNaChessRules;
+    const commonNames = {[KNIGHT]: 'Horse', [BISHOP]: 'Elephant', [ROOK]: 'Castle', [soldier]: 'Soldier'};
+    const backRanks = {
+      4: [ROOK, QUEEN, king, ROOK],
+      5: [ROOK, KNIGHT, BISHOP, QUEEN, king],
+      7: [ROOK, KNIGHT, BISHOP, QUEEN, king, BISHOP, KNIGHT],
+      8: [ROOK, KNIGHT, BISHOP, QUEEN, king, BISHOP, KNIGHT, ROOK],
+    };
+    const boardSizes = {2: 4, 3: 5, 4: 7, 5: 8};
     const stores = [...room.querySelectorAll('.store')];
     const nameInputs = stores.map(store => store.querySelector('.centre-player-name'));
     const trays = stores.map(store => store.querySelector('.tray'));
@@ -95,15 +138,14 @@
     const bothReady = () => game.setup.every(Boolean);
     const playing = () => game.started;
     const at = square => game.pieces.find(piece => piece.square === square);
-    const rowOf = square => Math.floor(square / size);
-    const colOf = square => square % size;
-    const mid = () => Math.floor(size / 2);
-    const squareAt = (row, column) => row * size + column;
-    const backColumn = team => team === 0 ? 0 : size - 1;
-    const direction = team => team === 0 ? 1 : -1;
-    const soldierColumn = team => backColumn(team) + direction(team);
-    const backPieces = () => age === 4 ? [king, PAWN, KNIGHT, BISHOP, ROOK]
-      : [king, PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN];
+    // The rules store squares by file, with rank one at offset zero in each file.
+    const fileOf = square => Math.floor(square / size);
+    const rankOf = square => square % size;
+    const squareAt = (file, rank) => file * size + rank;
+    const coordinate = square => String.fromCharCode(97 + fileOf(square)) + (rankOf(square) + 1);
+    const backRank = team => team === 0 ? 0 : size - 1;
+    const pawnRank = team => team === 0 ? 1 : size - 2;
+    const pieceName = art => names[art] + (commonNames[art] ? ' (' + commonNames[art] + ')' : '');
     function usedSlots(team) {
       const deployed = game.pieces.filter(piece => piece.team === team);
       return new Set([...deployed, ...game.captured[1 - team]].map(piece => piece.slot));
@@ -124,12 +166,25 @@
       return icon;
     }
 
+    function pieceCaption(art) {
+      const caption = document.createElement('span');
+      caption.className = 'centre-piece-caption';
+      caption.setAttribute('aria-hidden', 'true');
+      const chessName = document.createElement('span');
+      chessName.textContent = names[art];
+      caption.append(chessName);
+      if (commonNames[art]) {
+        const commonName = document.createElement('span');
+        commonName.textContent = commonNames[art];
+        caption.append(commonName);
+      }
+      return caption;
+    }
+
     function startingFormation(team) {
-      const back = backPieces().filter(art => art !== king);
-      back.splice(mid(), 0, king);
-      return back.flatMap((art, row) => [
-        {team, art, slot: slots.indexOf(art), square: squareAt(row, backColumn(team))},
-        {team, art: soldier, slot: back.length + row, square: squareAt(row, soldierColumn(team))}
+      return backRanks[size].flatMap((art, file) => [
+        {team, art, slot: file, square: squareAt(file, backRank(team))},
+        {team, art: soldier, slot: size + file, square: squareAt(file, pawnRank(team))}
       ]);
     }
 
@@ -144,8 +199,8 @@
       }
       // Keep hand-placed pieces and fill any gaps they left in the same line.
       for (const piece of displaced) {
-        const column = colOf(piece.square);
-        const {square} = formation.find(start => colOf(start.square) === column && !at(start.square));
+        const column = rankOf(piece.square);
+        const {square} = formation.find(start => rankOf(start.square) === column && !at(start.square));
         game.pieces.push({...piece, square, automatic: true});
       }
     }
@@ -153,7 +208,7 @@
     function canPlace(square) {
       if (!game.pending || at(square)) return false;
       const {team, art} = game.pending;
-      return colOf(square) === (art === soldier ? soldierColumn(team) : backColumn(team));
+      return rankOf(square) === (art === soldier ? pawnRank(team) : backRank(team));
     }
 
     function setupClick(square) {
@@ -232,7 +287,7 @@
         const turn = playerName(game.turn) + '’s turn.';
         if (game.selected) {
           const canMove = cells.some((_, square) => legal(game.selected, square));
-          return turn + (canMove ? ' Tap or drag to a highlighted square.' : ' Choose another piece.');
+          return turn + (canMove ? ' Move the ' + pieceName(game.selected.art) + ' to a lit square.' : ' Choose another piece.');
         }
         if (!game.lastMove) return turn + ' Tap a piece to see its moves.';
         const {piece, art, captured} = game.lastMove;
@@ -258,7 +313,7 @@
       hint((demo ? 'Demo · ' : '') + instruction());
       demoState(demo ? (game.outcome ? 'result' : 'playing') : demoMenu.hidden ? '' : 'menu');
       const shownSwapped = game.swapped !== game.swapNext;
-      const placement = shownSwapped ? 'Coral on the left, blue on the right.' : 'Blue on the left, coral on the right.';
+      const placement = shownSwapped ? 'Coral at the bottom, blue at the top.' : 'Blue at the bottom, coral at the top.';
       swapButton.disabled = Boolean(demo);
       swapButton.setAttribute('aria-pressed', String(shownSwapped));
       swapButton.setAttribute('aria-label', 'Pawn Colors. ' + (game.swapNext ? 'Next round. ' : '') + placement);
@@ -296,11 +351,12 @@
         const captures = game.captured[team];
         store.querySelector('.store-count').textContent = captures.length;
         store.querySelector('.captured').replaceChildren(...captures.map(piece => {
-          const icon = pawnIcon(piece);
-          icon.removeAttribute('aria-hidden');
-          icon.setAttribute('role', 'img');
-          icon.setAttribute('aria-label', 'Captured ' + names[piece.art]);
-          return icon;
+          const tile = document.createElement('span');
+          tile.className = 'centre-captured-piece';
+          tile.setAttribute('role', 'img');
+          tile.setAttribute('aria-label', 'Captured ' + pieceName(piece.art));
+          tile.append(pawnIcon(piece), pieceCaption(piece.art));
+          return tile;
         }));
         for (const button of tray.querySelectorAll('.pawn-choice')) {
           const art = Number(button.dataset.pawn);
@@ -323,15 +379,20 @@
         cell.classList.toggle('target', target);
         cell.classList.toggle('selected', Boolean(piece && game.selected === piece));
         cell.disabled = Boolean(demo) || !(movable || target || (!active && piece && !game.setup[piece.team]));
-        cell.setAttribute('aria-label', 'Row ' + (rowOf(square) + 1) + ', square ' + (colOf(square) + 1)
-          + (piece ? ', Player ' + (piece.team + 1) + ' ' + names[piece.art] : '')
+        cell.setAttribute('aria-label', coordinate(square)
+          + (piece ? ', Player ' + (piece.team + 1) + ' ' + pieceName(piece.art) : '')
           + (action?.captured ? ', capture' : ''));
         if (piece) {
           cell.dataset.colour = colour(piece.team) ? 'coral' : 'blue';
-          if (!cell.firstChild) cell.append(pawnIcon(piece));
-          else paintPawn(cell.firstChild, piece.team, piece.art);
+          if (cell.dataset.art !== String(piece.art)) {
+            cell.dataset.art = piece.art;
+            cell.replaceChildren(pawnIcon(piece), pieceCaption(piece.art));
+          } else {
+            paintPawn(cell.firstChild, piece.team, piece.art);
+          }
         } else {
           cell.removeAttribute('data-colour');
+          cell.removeAttribute('data-art');
           cell.replaceChildren();
         }
       }
@@ -346,7 +407,7 @@
         return;
       }
       age = value;
-      size = age === 4 ? 5 : 7;
+      size = boardSizes[age];
       if (!games.has(age)) games.set(age, newGame());
       game = games.get(age);
       board.style.setProperty('--size', size);
@@ -355,14 +416,15 @@
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'centre-cell';
-        cell.classList.toggle('dark', (rowOf(square) + colOf(square)) % 2 === 0);
-        cell.classList.toggle('neutral', colOf(square) === mid());
+        cell.classList.toggle('dark', (fileOf(square) + rankOf(square)) % 2 === 0);
         cell.dataset.square = square;
+        cell.dataset.coordinate = coordinate(square);
         return cell;
       });
-      board.replaceChildren(...cells);
-      const back = backPieces();
-      slots = [...back, ...Array(size).fill(soldier)];
+      // Draw the highest rank first. Keep cells indexed by the rules' square number.
+      board.replaceChildren(...Array.from({length: size * size}, (_, position) =>
+        cells[squareAt(position % size, size - 1 - Math.floor(position / size))]));
+      slots = [...backRanks[size], ...Array(size).fill(soldier)];
       for (const [team, tray] of trays.entries()) {
         tray.replaceChildren(...slots.map((art, slot) => {
           const button = document.createElement('button');
@@ -370,10 +432,9 @@
           button.className = 'pawn-choice';
           button.dataset.pawn = art;
           button.dataset.slot = slot;
-          const label = art === soldier ? 'Soldier ' + (slot - back.length + 1) : names[art];
-          button.title = label;
-          button.setAttribute('aria-label', 'Player ' + (team + 1) + ' ' + label);
-          button.append(pawnIcon({team, art}));
+          const label = pieceName(art);
+          button.setAttribute('aria-label', 'Player ' + (team + 1) + ' ' + label + ', file ' + String.fromCharCode(97 + slot % size));
+          button.append(pawnIcon({team, art}), pieceCaption(art));
           return button;
         }));
       }
@@ -555,7 +616,7 @@
     }
 
     const pause = (milliseconds = 310) => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 10 : milliseconds));
-    const demoSquare = (file, rank) => squareAt(Number(rank) - 1, file.charCodeAt(0) - 97);
+    const demoSquare = (file, rank) => squareAt(file.charCodeAt(0) - 97, Number(rank) - 1);
 
     async function playDemo(result) {
       clearDrag();

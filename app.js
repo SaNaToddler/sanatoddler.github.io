@@ -236,7 +236,7 @@
     return state.age===4&&elephantTrail?'elephants':'coming';
   }
   function activityAvailable(id){
-    return Object.hasOwn(activities,id)&&activityForAge(id)===id&&(id!==slideCentre||state.age>=4);
+    return Object.hasOwn(activities,id)&&activityForAge(id)===id&&(id!==slideCentre||state.age!==null);
   }
   let saved={};try{const stored=JSON.parse(localStorage.getItem('sanaLittleHandsV1')||'{}');saved=stored&&typeof stored==='object'?stored:{};}catch{/* Settings are optional. */}
   const hasAgeSettings=saved.ageSettings&&typeof saved.ageSettings==='object'&&!Array.isArray(saved.ageSettings);
@@ -1468,7 +1468,7 @@
     cardGrid.setAttribute('aria-label',chooserPage?'Choose from '+visible.size+' more games':'Choose from '+visible.size+' games');
     moreGamesButton.hidden=chooserPage===1||!hasMore;
     firstGamesButton.hidden=chooserPage===0;
-    ageFiveShortcut.hidden=state.age>=4||(chooserPage===0&&hasMore);
+    ageFiveShortcut.hidden=state.age!==null||(chooserPage===0&&hasMore);
     $('card-page').textContent=chooserPage?'More games':'First games';
     const homeDestination=hasMore?(chooserPage?'Back to first game':'More games'):'Back to games';
     homeButton.title=gameHomeButton.title=homeDestination;

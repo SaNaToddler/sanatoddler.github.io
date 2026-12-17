@@ -23,7 +23,7 @@
       let captured = occupant;
       if (rows === 0 && !occupant) {
         const one = columnStep === direction;
-        const two = size === 7 && !piece.moved && column === firstColumn
+        const two = size >= 7 && !piece.moved && column === firstColumn
           && columnStep === 2 * direction && !at(piece.square + direction);
         if (!one && !two) return null;
       } else if (rows === 1 && columnStep === direction) {
