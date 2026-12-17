@@ -1426,7 +1426,7 @@
   const bookCovers={
     bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
     abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
-    glossy:'v210/glossy-blocks.jpg',machines:'v217/kids-assemble-exploring.png',
+    glossy:'v210/glossy-blocks.jpg',machines:'kids-assemble-exploring-cover-v504.webp',
     neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp',[slideCentre]:'chess-game-cover-v503.webp'
   };
   function bookCard(id,activity){
