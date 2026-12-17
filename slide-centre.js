@@ -108,6 +108,7 @@
     ghost.hidden = true;
     ghost.setAttribute('aria-hidden', 'true');
     document.body.append(ghost);
+    const turnTags = [...room.querySelectorAll('[data-turn-colour]')];
     const swapButton = room.querySelector('.centre-swap');
     const swapPawns = [...swapButton.querySelectorAll('.centre-pawn')];
     const swapNextLabel = swapButton.querySelector('.centre-swap-next');
@@ -313,6 +314,12 @@
 
     function refresh() {
       const active = playing();
+      const turnTeam = (active || bothReady()) && !game.outcome && game.drawOffer === null ? game.turn : null;
+      const turnColour = turnTeam === null ? null : colour(turnTeam) === 1 ? 'coral' : 'blue';
+      for (const tag of turnTags) {
+        if (tag.dataset.turnColour === turnColour) tag.setAttribute('aria-current', 'true');
+        else tag.removeAttribute('aria-current');
+      }
       hint((demo ? 'Demo · ' : '') + instruction());
       demoState(demo ? (game.outcome ? 'result' : 'playing') : demoMenu.hidden ? '' : 'menu');
       const shownSwapped = game.swapped !== game.swapNext;
@@ -331,7 +338,7 @@
         nameInputs[team].readOnly = active || Boolean(demo);
         const coral = colour(team) === 1;
         store.classList.toggle('coral', coral);
-        store.classList.toggle('is-turn', active && !game.outcome && game.turn === team);
+        store.classList.toggle('is-turn', active && turnTeam === team);
         const label = store.querySelector('.team-colour');
         const dot = document.createElement('span');
         dot.className = coral ? 'dot coral' : 'dot';
