@@ -39,7 +39,7 @@
 
   const rooms = {
     'slide-centre': {
-      title: 'Chess Board',
+      title: 'Chess Game',
       intro: 'Two players share a board. Age 2 plays 4 × 4, Age 3 plays 5 × 5, Age 4 plays 7 × 7, and Age 5 plays 8 × 8.',
       play: [
         ['Place your pieces', '#slide-centre-room .store', 'Enter a name on each side if you like. Tap Shuffle to put all remaining pieces in their starting squares, or drag a piece directly from your store to a lit square. You can also tap the piece and then its square. Your button changes to Play when every piece is in place. Either player can start once both sides finish.'],

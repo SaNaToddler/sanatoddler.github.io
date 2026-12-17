@@ -200,7 +200,7 @@
   const shapeBatchSize=4;
   const comingSoon='New game coming soon';
   const slideCentre='slide-centre';
-  const slideCentreTitle='Chess Board';
+  const slideCentreTitle='Chess Game';
   const activities={
     drag:{title:'Shape picnic',label:'Drag shapes',word:'Drag',caption:'match a little shape',note:'A place for every little shape',hint:'Drag a shape to its shadow. Or tap a shape, then its shadow.'},
     bubbles:{title:'Bubble garden',label:'Pop bubbles',word:'Tap',caption:'pop a happy bubble',note:'A pop of color. A little smile.',hint:'Tap a bubble. Pop, pop, pop! You can brush across them too.'},
@@ -212,7 +212,7 @@
     machines:{title:'Kids Assemble Exploring',label:'Kids Assemble Exploring',word:'Machines',caption:'assemble and explore machines',note:'Choose a machine, then build it part by part.',hint:'Pick a machine part from Stores and place it in Assemble.'},
     neuro:{title:'Little Hands Neuro Gym',label:'Little Hands Neuro Gym',word:'Trace',caption:'trace glowing paths with both hands',note:'',hint:'Start at each dot. Follow the track to its star.'},
     jump:{title:'Jump and Move',label:'Jump and Move',word:'Jump',caption:'climb banana trees with SaNa',note:'',hint:'Tap a tree, or use the arrows. Up jumps.'},
-    [slideCentre]:{title:slideCentreTitle,caption:'Chess Board',note:'',hint:''},
+    [slideCentre]:{title:slideCentreTitle,caption:'Think Ahead, Play Smart',note:'',hint:''},
     coming:{title:comingSoon,label:comingSoon,word:comingSoon,caption:comingSoon,note:'',hint:''},
     ducks:{title:'Follow Mother Duck',label:'Follow Mother Duck',word:'Follow',caption:'lead the ducklings around the pond',note:'',hint:'Drag Mother Duck. Tap to hop or fly.'},
     puppies:{title:'Puppy Parade',label:'Puppy Parade',word:'Puppies',caption:'lead the Shih Tzu puppies around the farm',note:'',hint:'Drag Mama or a ball. Tap a play spot.'},
@@ -1427,7 +1427,7 @@
     bubbles:'v210/bubble-garden.jpg',slide:'v210/peek-a-boo-friends.jpg',brush:'v210/little-art-studio.jpg',
     abacus:'v210/counting-adventures.jpg',drag:'v210/shape-picnic.jpg',puzzle:'v210/picture-puzzle.jpg',
     glossy:'v210/glossy-blocks.jpg',machines:'v217/kids-assemble-exploring.png',
-    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp',[slideCentre]:'chess-board-cover-v482.webp'
+    neuro:'v447/neuro-gym.webp',jump:'v447/jump-and-go.webp',[slideCentre]:'chess-game-cover-v503.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1642,16 +1642,16 @@
       artGeneration++;
       try {
         slideCentreRoom??=mountSlideCentre();
-        if(!slideCentreRoom)throw new Error('Chess Board script did not load');
+        if(!slideCentreRoom)throw new Error('Chess Game script did not load');
         slideCentreRoom.open(state.age);
         artState('ready');
       }catch(error){
-        console.error('Chess Board could not open',error);
+        console.error('Chess Game could not open',error);
         $('slide-centre-room').hidden=true;
         $('again').hidden=true;
         $('show-me').hidden=true;
         artState('error');
-        $('game-art-status').querySelector('span').textContent='Chess Board could not open. Return to Games or select Update.';
+        $('game-art-status').querySelector('span').textContent='Chess Game could not open. Return to Games or select Update.';
         $('game-art-retry').hidden=true;
       }
       updateGameNavigation();
