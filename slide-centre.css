@@ -210,10 +210,23 @@
 #slide-centre-room .centre-player-name:read-only {
   min-height: 26px;
   padding-block: 0;
-  border-color: transparent;
-  background: transparent;
   text-overflow: ellipsis;
 }
+
+#slide-centre-room .store.is-turn .centre-player-name {
+  background: var(--team);
+  color: #fff;
+}
+
+#slide-centre-room .store.is-turn .centre-player-name::placeholder { color: #fff; }
+
+#slide-centre-room .centre-shuffle-options:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#slide-centre-room .centre-shuffle-options .soft-button { flex: 1 1 auto; }
 #slide-centre-room .centre-store-line { display: flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
 
 #slide-centre-room .team-colour {
@@ -247,6 +260,7 @@
   width: 100%;
   aspect-ratio: 1;
   container-type: inline-size;
+  touch-action: none;
   padding: 1px;
   border: 1px solid var(--team);
   border-radius: 8px;
@@ -256,7 +270,8 @@
 
 #slide-centre-room .pawn-choice[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #bd7c0c; background: #ffe4a0; }
 
-#slide-centre-room .ready[aria-pressed="true"] { background: #ffdf83; border-color: #9d752a; }
+#slide-centre-room .pawn-choice.moving .centre-pawn { opacity: .25; }
+#slide-centre-room .ready.centre-play:disabled { opacity: .7; }
 #slide-centre-room .capture-line { border-top: 1px solid #cfc2aa; padding-top: 3px; font-weight: 650; }
 #slide-centre-room .captured:empty { display: none; }
 #slide-centre-room .centre-captured-piece {
@@ -403,6 +418,7 @@
   }
   #slide-centre-toolbar #hint { flex-basis: 170px; }
   #slide-centre-room .store { gap: 3px; }
+  #slide-centre-room .pawn-choice { touch-action: pan-y; }
   #slide-centre-room .centre-table { gap: 3px; }
 }
 

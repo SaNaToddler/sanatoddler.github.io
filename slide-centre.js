@@ -102,6 +102,7 @@
     const nameInputs = stores.map(store => store.querySelector('.centre-player-name'));
     const trays = stores.map(store => store.querySelector('.tray'));
     const board = room.querySelector('.board');
+    const stage = room.querySelector('.centre-stage');
     const demoMenu = room.querySelector('.centre-demo-menu');
     const ghost = document.createElement('span');
     ghost.className = 'centre-pawn centre-drag-ghost';
@@ -125,12 +126,14 @@
     let size;
     let game;
     let drag = null;
+    let scrollFrame = 0;
+    let ignoreStoreClick = null;
     let demo = null;
 
     function newGame(starter = 0, swapped = false) {
       return {
         starter, turn: starter, swapped, swapNext: false, setup: [false, false], started: false,
-        pending: null, pieces: [], captured: [[], []], selected: null, drawOffer: null,
+        pending: null, shuffleMenu: null, pieces: [], captured: [[], []], selected: null, drawOffer: null,
         outcome: null, lastMove: null, promotion: null
       };
     }
@@ -195,27 +198,36 @@
     function placeRemaining(team) {
       const used = usedSlots(team);
       const formation = startingFormation(team);
-      const displaced = [];
-      for (const piece of formation) {
-        if (used.has(piece.slot)) continue;
-        if (at(piece.square)) displaced.push(piece);
-        else game.pieces.push({...piece, automatic: true});
+      const remaining = formation.filter(piece => !used.has(piece.slot));
+      for (const target of formation) {
+        if (at(target.square)) continue;
+        const index = remaining.findIndex(piece => piece.art === target.art);
+        const [piece] = remaining.splice(index, 1);
+        game.pieces.push({...piece, square: target.square});
       }
-      // Keep hand-placed pieces and fill any gaps they left in the same line.
-      for (const piece of displaced) {
-        const column = rankOf(piece.square);
-        const {square} = formation.find(start => rankOf(start.square) === column && !at(start.square));
-        game.pieces.push({...piece, square, automatic: true});
-      }
+    }
+
+    function finishSetup(team) {
+      game.setup[team] = true;
+      if (game.shuffleMenu === team) game.shuffleMenu = null;
+      if (game.pending?.team === team) game.pending = null;
+    }
+
+    function focusSetupAction(team) {
+      const control = stores[team].querySelector('.ready:not(:disabled)')
+        || stores[1 - team].querySelector('.ready:not(:disabled)');
+      control?.focus({preventScroll: true});
     }
 
     function canPlace(square) {
       if (!game.pending || at(square)) return false;
       const {team, art} = game.pending;
-      return rankOf(square) === (art === soldier ? pawnRank(team) : backRank(team));
+      if (art === soldier) return rankOf(square) === pawnRank(team);
+      return rankOf(square) === backRank(team) && backRanks[size][fileOf(square)] === art;
     }
 
-    function setupClick(square) {
+    function setupClick(square, chainPawns = true) {
+      let completedTeam = null;
       const piece = at(square);
       if (piece && !game.setup[piece.team]) {
         game.pieces.splice(game.pieces.indexOf(piece), 1);
@@ -224,14 +236,18 @@
         const {team, art} = game.pending;
         game.pieces.push({...game.pending, square});
         game.pending = null;
-        if (art === soldier) {
-          const used = usedSlots(team);
+        const used = usedSlots(team);
+        if (used.size === slots.length) {
+          finishSetup(team);
+          completedTeam = team;
+        } else if (chainPawns && art === soldier) {
           const next = slots.findIndex((choice, slot) => choice === soldier && !used.has(slot));
           if (next !== -1) game.pending = {team, art, slot: next};
         }
         feedback('place');
       }
       refresh();
+      if (completedTeam !== null) focusSetupAction(completedTeam);
     }
 
     function legal(piece, square) {
@@ -307,9 +323,9 @@
         return playerName(team) + ', tap a lit square in your ' + rank + ' for your ' + names[art] + '.';
       }
       if (game.setup.includes(true)) {
-        return playerName(game.setup.indexOf(false)) + ', tap Ready to place your remaining pieces.';
+        return playerName(game.setup.indexOf(false)) + ', shuffle or place your remaining pieces.';
       }
-      return 'Tap Ready to place your pieces, or choose their squares first. Soldiers go in the second line.';
+      return 'Tap Shuffle or drag a piece from your store to its starting square.';
     }
 
     function refresh() {
@@ -338,7 +354,7 @@
         nameInputs[team].readOnly = active || Boolean(demo);
         const coral = colour(team) === 1;
         store.classList.toggle('coral', coral);
-        store.classList.toggle('is-turn', active && turnTeam === team);
+        store.classList.toggle('is-turn', turnTeam === team);
         const label = store.querySelector('.team-colour');
         const dot = document.createElement('span');
         dot.className = coral ? 'dot coral' : 'dot';
@@ -352,12 +368,15 @@
         const tray = trays[team];
         tray.hidden = remaining === 0;
         const readyButton = store.querySelector('.ready');
+        const options = store.querySelector('.centre-shuffle-options');
+        const complete = game.setup[team];
         readyButton.hidden = active || Boolean(demo);
-        const canPlay = bothReady() && !active;
-        readyButton.textContent = canPlay ? 'Play' : 'Ready';
-        readyButton.classList.toggle('centre-play', canPlay);
-        if (canPlay) readyButton.removeAttribute('aria-pressed');
-        else readyButton.setAttribute('aria-pressed', String(game.setup[team]));
+        readyButton.disabled = complete && !bothReady();
+        readyButton.textContent = complete ? 'Play' : 'Shuffle';
+        readyButton.classList.toggle('centre-play', complete);
+        options.hidden = active || Boolean(demo) || complete || game.shuffleMenu !== team;
+        if (complete) readyButton.removeAttribute('aria-expanded');
+        else readyButton.setAttribute('aria-expanded', String(!options.hidden));
         const captures = game.captured[team];
         store.querySelector('.store-count').textContent = captures.length;
         store.querySelector('.captured').replaceChildren(...captures.map(piece => {
@@ -410,7 +429,7 @@
 
     function open(value) {
       stopDemo();
-      clearDrag();
+      cancelDrag();
       room.hidden = false;
       if (age === value) {
         refresh();
@@ -458,7 +477,7 @@
     });
     function newRound() {
       stopDemo();
-      clearDrag();
+      cancelDrag();
       game = newGame(1 - game.starter, game.swapNext ? !game.swapped : game.swapped);
       games.set(age, game);
       refresh();
@@ -504,28 +523,85 @@
       offerButton.focus({preventScroll:true});
     });
 
+    function onStoreAction(button, activate) {
+      let touch = null;
+      let fallback = 0;
+      let handled = false;
+      button.addEventListener('pointerdown', event => {
+        clearTimeout(fallback);
+        handled = false;
+        touch = event.isPrimary && event.pointerType === 'touch'
+          ? {id: event.pointerId, x: event.clientX, y: event.clientY} : null;
+      });
+      function moved(event) {
+        return Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > 8;
+      }
+      button.addEventListener('pointermove', event => {
+        if (touch?.id === event.pointerId && moved(event)) touch = null;
+      });
+      button.addEventListener('pointercancel', () => { touch = null; });
+      button.addEventListener('pointerup', event => {
+        if (touch?.id !== event.pointerId || moved(event)) return;
+        touch = null;
+        // A tap after a store drag can reach pointerup without a synthesized click.
+        fallback = setTimeout(() => {
+          if (button.disabled || !button.getClientRects().length) return;
+          handled = true;
+          activate();
+        }, 80);
+      });
+      button.addEventListener('click', event => {
+        clearTimeout(fallback);
+        if (!handled || event.detail === 0) activate();
+      });
+    }
+
     for (const [team, store] of stores.entries()) {
       const readyButton = store.querySelector('.ready');
-      readyButton.addEventListener('click', () => {
+      const autoButton = store.querySelector('.centre-auto-shuffle');
+      const manualButton = store.querySelector('.centre-manual-shuffle');
+      const choice = button => ({team, art: Number(button.dataset.pawn), slot: Number(button.dataset.slot)});
+
+      onStoreAction(readyButton, () => {
         if (bothReady()) {
           startRound();
           return;
         }
-        game.setup[team] = !game.setup[team];
-        if (game.setup[team]) placeRemaining(team);
-        else game.pieces = game.pieces.filter(piece => piece.team !== team || !piece.automatic);
-        if (game.pending?.team === team) game.pending = null;
+        game.shuffleMenu = game.shuffleMenu === team ? null : team;
         refresh();
-        if (bothReady()) readyButton.scrollIntoView({block: 'nearest', inline: 'nearest'});
+        if (game.shuffleMenu === team) autoButton.focus();
+      });
+      onStoreAction(autoButton, () => {
+        placeRemaining(team);
+        finishSetup(team);
+        refresh();
+        focusSetupAction(team);
+      });
+      onStoreAction(manualButton, () => {
+        game.shuffleMenu = null;
+        const firstPiece = trays[team].querySelector('.pawn-choice:not([hidden])');
+        if (firstPiece) game.pending = choice(firstPiece);
+        refresh();
+        firstPiece?.focus();
       });
       store.addEventListener('click', event => {
         const button = event.target.closest('.pawn-choice');
         if (!button || button.disabled) return;
-        const art = Number(button.dataset.pawn);
-        const slot = Number(button.dataset.slot);
-        const picked = game.pending?.team === team && game.pending.slot === slot;
-        game.pending = picked && art !== soldier ? null : {team, art, slot};
+        if (button === ignoreStoreClick && event.detail > 0) {
+          ignoreStoreClick = null;
+          return;
+        }
+        const piece = choice(button);
+        const picked = game.pending?.team === team && game.pending.slot === piece.slot;
+        game.pending = picked && piece.art !== soldier ? null : piece;
+        game.shuffleMenu = null;
         refresh();
+      });
+      store.addEventListener('pointerdown', event => {
+        const button = event.target.closest('.pawn-choice');
+        if (!button || button.disabled || !canDrag(event)) return;
+        ignoreStoreClick = null;
+        beginDrag(event, button, button, choice(button), true);
       });
     }
 
@@ -534,14 +610,61 @@
       paintPawn(ghost, piece.team, piece.art);
     }
 
+    function canDrag(event) {
+      return !drag && !demo && event.button === 0 && event.isPrimary;
+    }
+
+    function beginDrag(event, owner, origin, piece, setup = false) {
+      drag = {
+        owner, origin, piece, setup, pointer: event.pointerId, moving: false,
+        startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY,
+        previousPending: game.pending
+      };
+      positionGhost(piece, origin);
+      owner.setPointerCapture(event.pointerId);
+    }
+
     function clearDrag() {
       if (!drag) return;
-      const {pointer, origin} = drag;
+      const current = drag;
+      const {pointer, owner, origin} = current;
       drag = null;
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame = 0;
       ghost.hidden = true;
       origin.classList.remove('moving');
       board.querySelector('.hovered')?.classList.remove('hovered');
-      if (board.hasPointerCapture(pointer)) board.releasePointerCapture(pointer);
+      if (owner.hasPointerCapture(pointer)) owner.releasePointerCapture(pointer);
+      return current;
+    }
+
+    function cancelDrag() {
+      const current = clearDrag();
+      if (!current?.setup || !current.moving) return;
+      ignoreStoreClick = current.origin;
+      game.pending = current.previousPending;
+      refresh();
+    }
+
+    function highlightDrop(x, y) {
+      board.querySelector('.hovered')?.classList.remove('hovered');
+      const cell = document.elementFromPoint(x, y)?.closest('.centre-cell.target');
+      if (cell && board.contains(cell)) cell.classList.add('hovered');
+    }
+
+    function scrollToDrop() {
+      scrollFrame = 0;
+      if (!drag?.setup || !drag.moving) return;
+      const {top, bottom, left, right} = stage.getBoundingClientRect();
+      const {x, y} = drag;
+      if (x < left || x > right || y < top - 24 || y > bottom + 24) return;
+      const step = y < top + 40 ? -9 : y > bottom - 40 ? 9 : 0;
+      if (!step) return;
+      const previous = stage.scrollTop;
+      stage.scrollTop += step;
+      if (stage.scrollTop === previous) return;
+      highlightDrop(x, y);
+      scrollFrame = requestAnimationFrame(scrollToDrop);
     }
 
     board.addEventListener('click', event => {
@@ -557,35 +680,53 @@
 
     board.addEventListener('pointerdown', event => {
       const origin = event.target.closest('.can-slide');
-      if (!origin || drag || demo || event.button !== 0 || !event.isPrimary) return;
+      if (!origin || !canDrag(event)) return;
       const piece = at(Number(origin.dataset.square));
       game.selected = piece;
       refresh();
-      drag = {origin, piece, pointer: event.pointerId, x: event.clientX, y: event.clientY, moving: false};
-      positionGhost(piece, origin);
-      board.setPointerCapture(event.pointerId);
+      beginDrag(event, board, origin, piece);
     });
-    board.addEventListener('pointermove', event => {
+
+    room.addEventListener('pointermove', event => {
       if (!drag || drag.pointer !== event.pointerId) return;
-      if (!drag.moving && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
-      drag.moving = true;
-      drag.origin.classList.add('moving');
-      ghost.hidden = false;
-      ghost.style.left = event.clientX + 'px';
-      ghost.style.top = event.clientY + 'px';
-      board.querySelector('.hovered')?.classList.remove('hovered');
-      document.elementFromPoint(event.clientX, event.clientY)?.closest('.centre-cell.target')?.classList.add('hovered');
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      if (!drag.moving) {
+        if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 5) return;
+        drag.moving = true;
+        if (drag.setup) {
+          game.pending = drag.piece;
+          refresh();
+        }
+        drag.origin.classList.add('moving');
+        ghost.hidden = false;
+      }
+      ghost.style.left = drag.x + 'px';
+      ghost.style.top = drag.y + 'px';
+      highlightDrop(drag.x, drag.y);
+      if (drag.setup && !scrollFrame && stage.scrollHeight > stage.clientHeight) {
+        scrollFrame = requestAnimationFrame(scrollToDrop);
+      }
     });
-    board.addEventListener('pointerup', event => {
+
+    room.addEventListener('pointerup', event => {
       if (!drag || drag.pointer !== event.pointerId) return;
-      const {piece, moving} = drag;
-      const target = moving && document.elementFromPoint(event.clientX, event.clientY)?.closest('.centre-cell');
-      clearDrag();
-      if (target) move(piece, Number(target.dataset.square));
+      const {piece, moving, setup, origin, previousPending} = clearDrag();
+      if (!moving) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.centre-cell');
+      const square = target && board.contains(target) ? Number(target.dataset.square) : null;
+      if (setup) {
+        ignoreStoreClick = origin;
+        if (square !== null && canPlace(square)) setupClick(square, false);
+        else {
+          game.pending = previousPending;
+          refresh();
+        }
+      } else if (square !== null) move(piece, square);
     });
     for (const name of ['pointercancel', 'lostpointercapture']) {
-      board.addEventListener(name, event => {
-        if (drag?.pointer === event.pointerId) clearDrag();
+      room.addEventListener(name, event => {
+        if (drag?.pointer === event.pointerId) cancelDrag();
       });
     }
 
@@ -629,7 +770,7 @@
     const demoSquare = (file, rank) => squareAt(file.charCodeAt(0) - 97, Number(rank) - 1);
 
     async function playDemo(result) {
-      clearDrag();
+      cancelDrag();
       cancelDemo();
       demoMenu.hidden = true;
       const session = {result, moves: demoRoutes[size][result], winner: result === 'draw' ? null : Number(result), played: 0};
@@ -676,7 +817,7 @@
 
     function toggleDemo() {
       if (stopDemo()) return;
-      clearDrag();
+      cancelDrag();
       demoMenu.hidden = false;
       refresh();
       demoMenu.querySelector('button').focus({preventScroll: true});
@@ -684,11 +825,11 @@
 
     function leave() {
       stopDemo();
-      clearDrag();
+      cancelDrag();
       room.hidden = true;
     }
 
-    return {open, leave, newRound, toggleDemo, stopDemo, cancelDrag: clearDrag};
+    return {open, leave, newRound, toggleDemo, stopDemo, cancelDrag};
   }
 
   window.SaNaSlideCentre = {mount};

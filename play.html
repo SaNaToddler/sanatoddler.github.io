@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v497-chess-turn-indicators">
+<meta name="sana-release" content="sana-toddler-public-v498-chess-shuffle">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1190,7 +1190,7 @@ body .sana-touch-wave {
 <link rel="preload" href="cookie-baked-texture.png" as="image">
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
-<link rel="stylesheet" href="slide-centre.css?v497">
+<link rel="stylesheet" href="slide-centre.css?v498">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -1454,8 +1454,12 @@ body .sana-touch-wave {
     <h2 class="visually-hidden" id="centre-p1">Player 1 store</h2>
     <input class="centre-player-name" type="text" aria-label="Player 1 name" placeholder="Player 1" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false">
     <div class="centre-store-line"><span class="team-colour"></span><span class="centre-inventory"></span></div>
+    <button class="soft-button ready" type="button" aria-expanded="false" aria-controls="centre-shuffle-1">Shuffle</button>
+    <div id="centre-shuffle-1" class="centre-shuffle-options" role="group" aria-label="Player 1 shuffle options" hidden>
+      <button class="soft-button centre-auto-shuffle" type="button">Auto Shuffle</button>
+      <button class="soft-button secondary centre-manual-shuffle" type="button">Manual Shuffle</button>
+    </div>
     <div class="tray" role="group" aria-label="Player 1 pieces"></div>
-    <button class="soft-button ready" type="button" aria-pressed="false">Ready</button>
     <div class="capture-line">Captured <span class="store-count">0</span></div>
     <div class="captured" aria-label="Player 1 captures"></div>
   </aside>
@@ -1482,8 +1486,12 @@ body .sana-touch-wave {
     <h2 class="visually-hidden" id="centre-p2">Player 2 store</h2>
     <input class="centre-player-name" type="text" aria-label="Player 2 name" placeholder="Player 2" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false">
     <div class="centre-store-line"><span class="team-colour"></span><span class="centre-inventory"></span></div>
+    <button class="soft-button ready" type="button" aria-expanded="false" aria-controls="centre-shuffle-2">Shuffle</button>
+    <div id="centre-shuffle-2" class="centre-shuffle-options" role="group" aria-label="Player 2 shuffle options" hidden>
+      <button class="soft-button centre-auto-shuffle" type="button">Auto Shuffle</button>
+      <button class="soft-button secondary centre-manual-shuffle" type="button">Manual Shuffle</button>
+    </div>
     <div class="tray" role="group" aria-label="Player 2 pieces"></div>
-    <button class="soft-button ready" type="button" aria-pressed="false">Ready</button>
     <div class="capture-line">Captured <span class="store-count">0</span></div>
     <div class="captured" aria-label="Player 2 captures"></div>
   </aside>
@@ -1550,9 +1558,9 @@ body .sana-touch-wave {
 <script src="sana-voice.js?v464"></script>
 <script src="parent-check.js?v473"></script>
 <script src="chess-board-rules.js?v494"></script>
-<script src="slide-centre.js?v497"></script>
+<script src="slide-centre.js?v498"></script>
 <script src="app.js?v494"></script>
-<script src="parent-guide.js?v497"></script>
+<script src="parent-guide.js?v498"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
