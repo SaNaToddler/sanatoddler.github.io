@@ -150,7 +150,24 @@
 @media(max-width:420px){
  #app .topbar .brand{display:none}
 }
+/* On portrait shelves, the existing Welcome link is the visible Home control. */
+#app .topbar .brand-home-icon{display:none}
 @media(max-width:599px){
+ #app.portrait[data-view="home"] .topbar #home{display:none}
+ #app.portrait[data-view="home"] .topbar .brand{
+   display:grid;
+   place-items:center;
+   flex:none;
+   width:44px;
+   height:44px;
+   margin:0;
+   border:1px solid #a89a62;
+   border-radius:13px;
+   background:#ffe17a;
+   box-shadow:0 3px 0 #dfd3bb;
+ }
+ #app.portrait[data-view="home"] .topbar .brand :is(.brand-mark,.brand-copy){display:none}
+ #app.portrait[data-view="home"] .topbar .brand-home-icon{display:block}
  #app.portrait .play-navigation :is(#game-back,#game-front)>span{display:none}
  #app.portrait .play-navigation :is(#game-back,#game-front){min-width:44px;width:44px;padding:4px}
  #app.portrait #game-mid-controls{gap:3px}

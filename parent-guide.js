@@ -32,7 +32,7 @@
     ['Background music', required('#music-toggle'), 'Use Music to turn the background track on or off. It can play while game sounds are off.'],
     ['Touch feedback', required('#vibration-toggle'), 'Turn touch vibration on or off where the device supports it.'],
     ['Fit playroom and Normal view', '#fit-playroom', 'Tap Fit playroom for more space to play. Tap Normal view in the bottom-right corner or press Escape to return.'],
-    ['Home and SaNa', required('#home,.brand'), 'Home switches between First Games and More Games. The SaNa logo opens the welcome screen.'],
+    ['Return to Welcome', '.brand', 'Tap the house on a portrait phone shelf or the SaNa logo where it’s shown to return to Welcome. More games and Back to first game switch shelves.'],
     ['Update app', required('#update-app'), 'Check for an app update. The number shows the release running on this device.'],
     ['Print / Save', '.screen-export-trigger', 'Tap the printer to preview the playroom. Choose JPEG, PNG, SVG or PDF, enter a name, then tap Download. To print, edit the name and tap Print.']
   ];
@@ -485,7 +485,9 @@
 
   let pictureCount = 0;
   function artwork(source) {
-    const svg = source.matches('svg') ? source : source.querySelector('svg');
+    const svg = source.matches('a.brand')
+      ? [...source.querySelectorAll('svg')].find(icon => icon.getClientRects().length)
+      : source.matches('svg') ? source : source.querySelector('svg');
     const image = source.matches('img') ? source : source.querySelector('img');
     if (image && !svg) {
       const photo = element('img','guide-art');
@@ -550,7 +552,7 @@
     const chip = element('span','guide-chip');
     chip.dataset.guideSource = source.id ? '#' + source.id : spec.selector;
     copyStyle(chip,source);
-    const name = controlName(source);
+    const name = source.matches('a.brand') ? source.getAttribute('aria-label') : controlName(source);
     if (source.matches('.pawn-choice,.centre-swap')) {
       const pieceNames = Array.from(new Set(Array.from(source.querySelectorAll('.centre-piece-caption span'), label => label.textContent)));
       for (const original of source.querySelectorAll('.centre-pawn')) {
