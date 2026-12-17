@@ -90,7 +90,14 @@
   function mount({room, demoButton, hint, demoState, feedback}) {
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Pawn'];
     const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt} = window.SaNaChessRules;
-    const commonNames = {[KNIGHT]: 'Horse', [BISHOP]: 'Elephant', [ROOK]: 'Castle', [soldier]: 'Soldier'};
+    const traditionalNames = {
+      [king]: {name: 'Raja'},
+      [QUEEN]: {name: 'Rani'},
+      [ROOK]: {name: 'Hathi', meaning: 'Elephant'},
+      [BISHOP]: {name: 'Oont', meaning: 'Camel'},
+      [KNIGHT]: {name: 'Ghoda', meaning: 'Horse'},
+      [soldier]: {name: 'Sipahi', meaning: 'Soldier'},
+    };
     const backRanks = {
       4: [ROOK, QUEEN, king, ROOK],
       5: [ROOK, KNIGHT, BISHOP, QUEEN, king],
@@ -145,7 +152,11 @@
     const coordinate = square => String.fromCharCode(97 + fileOf(square)) + (rankOf(square) + 1);
     const backRank = team => team === 0 ? 0 : size - 1;
     const pawnRank = team => team === 0 ? 1 : size - 2;
-    const pieceName = art => names[art] + (commonNames[art] ? ' (' + commonNames[art] + ')' : '');
+    function pieceName(art) {
+      const traditional = traditionalNames[art];
+      if (!traditional) return names[art];
+      return names[art] + ' (' + [traditional.meaning, traditional.name].filter(Boolean).join(', ') + ')';
+    }
     function usedSlots(team) {
       const deployed = game.pieces.filter(piece => piece.team === team);
       return new Set([...deployed, ...game.captured[1 - team]].map(piece => piece.slot));
@@ -173,10 +184,17 @@
       const chessName = document.createElement('span');
       chessName.textContent = names[art];
       caption.append(chessName);
-      if (commonNames[art]) {
-        const commonName = document.createElement('span');
-        commonName.textContent = commonNames[art];
-        caption.append(commonName);
+      const traditional = traditionalNames[art];
+      if (traditional) {
+        if (traditional.meaning) {
+          const meaning = document.createElement('span');
+          meaning.className = 'centre-name-meaning';
+          meaning.textContent = traditional.meaning;
+          caption.append(meaning);
+        }
+        const indianName = document.createElement('span');
+        indianName.textContent = traditional.name;
+        caption.append(indianName);
       }
       return caption;
     }

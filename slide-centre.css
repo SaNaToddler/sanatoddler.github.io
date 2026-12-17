@@ -254,6 +254,12 @@
   pointer-events: none;
 }
 
+#slide-centre-room .centre-name-meaning { display: none; }
+
+@container (min-width: 54px) {
+  #slide-centre-room .centre-name-meaning { display: block; }
+}
+
 @container (max-width: 33px) {
   #slide-centre-room .centre-piece-caption > span {
     letter-spacing: -.02em;
