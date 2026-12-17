@@ -56,10 +56,10 @@ body>#parent-guide{position:fixed;font:14px system-ui,sans-serif}
 #guide-panel:focus{outline:none}
 .guide-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;background:#d9eff1;border-bottom:1px solid #a9c8be}
 .guide-header h2{margin:0;font-size:clamp(16px,2.8vmin,23px);line-height:1.2}
-#guide-close{flex:none;min-height:36px;padding:4px 9px;border:1px solid #92afa9;border-radius:9px;background:#f9ffff;color:#173e35;font-size:13px;font-weight:800}
+#guide-close{flex:none;min-height:36px;padding:4px 9px;border:1px solid #92afa9;border-radius:9px;background:#f9ffff;color:#173e35;font-size:16px;font-weight:800}
 #guide-close span{font-size:19px;vertical-align:middle}
-.guide-tabs{display:flex;gap:6px;padding:9px 18px 7px;border-bottom:1px solid #d1ddd2;background:#f2f7ed}
-#parent-guide .guide-tabs button{min-height:36px;padding:6px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#265446;font-size:14px;font-weight:800;white-space:nowrap}
+.guide-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:9px 18px 7px;border-bottom:1px solid #d1ddd2;background:#f2f7ed}
+#parent-guide .guide-tabs button{min-height:36px;padding:6px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#265446;font-size:16px;font-weight:800;white-space:nowrap}
 /* Keep this selection visible against the app's shared tab colors. */
 #parent-guide #guide-panel .guide-tabs button[aria-selected=true]{background-color:#245e4b!important;color:white!important;border-color:#245e4b}
 #guide-panel :is(button,.guide-page):focus-visible{outline:2px solid #216c9e;outline-offset:-2px}
@@ -78,6 +78,7 @@ body>#parent-guide{position:fixed;font:14px system-ui,sans-serif}
 .guide-chip.guide-photo .guide-art{width:57px;height:42px}
 .guide-chip.guide-photo{padding:4px 5px}
 .guide-chip.guide-photo span{max-width:92px}
+.guide-chess-piece{width:30px;height:30px;flex:none;background-repeat:no-repeat}
 .guide-menu-options{display:block;flex-basis:100%;padding:2px 0;font-size:10px}
 .guide-range{position:relative;display:block;width:45px;height:5px;margin:1px 4px;border-radius:5px;background:#adc8b9}
 .guide-range::after{position:absolute;left:var(--guide-value,50%);top:50%;width:10px;height:10px;border-radius:50%;background:#287558;content:'';transform:translate(-50%,-50%)}
@@ -85,6 +86,7 @@ body>#parent-guide{position:fixed;font:14px system-ui,sans-serif}
 @media(max-width:480px){
   .guide-header,.guide-tabs{padding-inline:10px}
   .guide-page{padding-inline:10px}
+  #parent-guide .guide-tabs button{padding-inline:8px}
   .guide-row{grid-template-columns:minmax(83px,34%) minmax(0,1fr);gap:8px;padding:8px 0;align-items:start}
   .guide-chip{font-size:10px;padding-inline:4px}
   .guide-chip.guide-photo .guide-art{width:42px;height:33px}

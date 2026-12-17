@@ -40,20 +40,32 @@
   const rooms = {
     'slide-centre': {
       title: 'Chess Game',
-      intro: 'Two players share a board. Age 2 plays 4 × 4, Age 3 plays 5 × 5, Age 4 plays 7 × 7, and Age 5 plays 8 × 8.',
+      intro: 'Two players share a board. Ages 2, 3, 4 and 5 use 4 × 4, 5 × 5, 7 × 7 and 8 × 8 boards.',
       play: [
-        ['Place your pieces', '#slide-centre-room .store', 'Enter a name on each side if you like. Tap Shuffle to put all remaining pieces in their starting squares, or drag a piece directly from your store to a lit square. You can also tap the piece and then its square. Your button changes to Play when every piece is in place. Either player can start once both sides finish.'],
-        ['Take turns', '#slide-centre-room .board', 'The filled color tab above the board and the filled player name show whose turn it is. Tap one of your pieces, then tap a highlighted square, or drag the piece there. Capture an opponent’s piece by moving onto it using your piece’s move. It goes to your store. Yellow rings mark a King in check. The lit squares show moves that keep your King safe. Red waves mark checkmate when no move can save the King.'],
-        ['Pawn (Soldier)', '#slide-centre-room .board', 'Move one square forward or capture one square diagonally forward. On 4 × 4, a pawn can capture on the opening move. On 7 × 7 and 8 × 8, a pawn can move two from its starting square if both squares are clear. Reach the far edge to choose a Queen, Rook, Bishop or Knight.'],
-        ['Piece names', '#slide-centre-room .board', 'The first line shows the chess name. The second line gives the English meaning of the traditional name. King and Queen keep the same name on both lines. Rook means Elephant, Bishop means Camel, Knight means Horse, and Pawn means Soldier.'],
-        ['Other pieces', '#slide-centre-room .board', 'The Knight (Horse) jumps in an L. The Bishop (Camel) moves diagonally. The Rook (Elephant) moves straight, and the Queen can do both. The King moves one square in any direction.'],
-        ['A special pawn capture on 7 × 7 and 8 × 8', '#slide-centre-room .board', 'If a pawn’s first two-square move lands next to yours, you can capture it by moving diagonally into the square it passed over. This move is called en passant and must be played immediately.'],
-        ['Watch a practice game', '#show-me', 'Open Demo and choose Player 1 wins, Player 2 wins or Draw. Both sides move their pieces and trade captures. In a winning demo, the King is captured after its guards are gone. Your own round stays available when you return.']
+        ['Set up and start', [preview('#slide-centre-room .ready', {hidden: true, limit: 1}), preview('.pawn-choice[data-pawn="7"]', {hidden: true, limit: 1})],
+          'Tap Shuffle to place your remaining pieces, or pick a piece from your store and drag or tap it onto a lit starting square. When both players finish, tap Play.'],
+        ['Take turns and capture', '[data-turn-colour]',
+          'The filled color tab and player name show who moves. Tap a piece and a lit square, or drag it there. Captured pieces appear under Captured on your side.'],
+        ['Move the pieces', [preview('.pawn-choice[data-pawn="4"]', {hidden: true, limit: 1}), preview('.pawn-choice[data-pawn="2"]', {hidden: true, limit: 1}), preview('.pawn-choice[data-pawn="3"]', {hidden: true, limit: 1})],
+          'The Rook (Elephant) moves straight, the Bishop (Camel) diagonally, and the Knight (Horse) jumps in an L. The Queen moves straight or diagonally. The King moves one square in any direction.'],
+        ['Move and promote a pawn', [preview('.pawn-choice[data-pawn="7"]', {hidden: true, limit: 1}), preview('.centre-promotion button', {hidden: true, limit: 1})],
+          'A Pawn (Soldier) moves forward and captures one square diagonally forward. On 7 × 7 and 8 × 8, its first move can be two squares if both are clear. Reach the far edge to choose a Queen, Rook, Bishop or Knight.'],
+        ['Check, checkmate and results', preview('.pawn-choice[data-pawn="6"]', {hidden: true, limit: 1}),
+          'Yellow rings mark check. Use a lit move to protect the King. Red waves mark checkmate, and the winner gets a trophy. Wins and draws appear below the player names.']
       ],
+      enPassant: ['Capture en passant', preview('.pawn-choice[data-pawn="7"]', {hidden: true, limit: 1}),
+        'When an opponent’s pawn moves two squares and lands beside yours, you can capture it on your next turn by moving diagonally into the square it passed over.'],
       tools: [
-        ['Pawn Colors', '#slide-centre-room .centre-swap', 'Tap to swap the blue and coral pieces during setup. Once play starts, the colour choice applies when you tap New.'],
-        ['Offer draw', '#slide-centre-room .centre-offer-draw', 'The other player can accept the draw or keep playing.'],
-        ['Next Game', '#again', 'After a win or draw, tap Next Game to clear the board. Wins and draws stay under each player’s name for this session.']
+        ['Pawn Colors', '#slide-centre-room .centre-swap', 'Switch sides before play. During a game the switch applies to the next round.'],
+        ['Offer or accept a draw', required('.centre-offer-draw,.centre-accept-draw,.centre-decline-draw'),
+          'The player whose turn it is can offer a draw. The other player chooses Accept draw or Keep playing.'],
+        ['Player names', sample('#slide-centre-room .centre-player-name', 2), 'Set a name in each player box before pressing Play.']
+      ],
+      roundButtons: [
+        ['Board sizes by age', required('[data-age-option]'), 'Use the age buttons to switch boards. Each age keeps its own round while the app is open.'],
+        ['Demo', [required('#show-me'), required('.centre-demo-menu button')],
+          'Choose Player 1 wins, Player 2 wins or Draw. Tap Stop Demo or Back to game to return to your own round.'],
+        ['New or Next Game', required('#again'), 'Clear the board for a fresh round. The wins and draws stay under each player’s name for this session.']
       ]
     },
     home: {
@@ -64,8 +76,8 @@
         ['See more games', '#first-games,#more-games', 'More games shows the next page. Back to first game returns to the first page.']
       ],
       tools: [
-        ['Page arrows', '#previous-games,#next-games', 'Use the arrows, swipe the game row, or tap More games to browse.'],
-        ['Choose age', '.brand', 'Choose an age on the welcome screen or in a game’s header. Book 10 opens a different game for each age.']
+        ['Book shelves', '#first-games,#more-games', 'Use More games and Back to first game to switch shelves. Scroll to see covers below.'],
+        ['Choose age', null, 'Open a book, then choose an age in the game header. Jump and Go opens a different activity for each age.']
       ]
     },
     drag: {
@@ -539,6 +551,24 @@
     chip.dataset.guideSource = source.id ? '#' + source.id : spec.selector;
     copyStyle(chip,source);
     const name = controlName(source);
+    if (source.matches('.pawn-choice,.centre-swap')) {
+      const pieceNames = Array.from(new Set(Array.from(source.querySelectorAll('.centre-piece-caption span'), label => label.textContent)));
+      for (const original of source.querySelectorAll('.centre-pawn')) {
+        const sprite = element('span','guide-chess-piece');
+        sprite.setAttribute('aria-hidden','true');
+        const style = getComputedStyle(original);
+        for (const property of ['background-image','background-position','background-size']) {
+          sprite.style.setProperty(property,style.getPropertyValue(property));
+        }
+        chip.append(sprite);
+      }
+      chip.append(element('span','',pieceNames.length ? pieceNames.join(' · ') : name));
+      return chip;
+    }
+    if (source.matches('.centre-player-name')) {
+      chip.append(element('span','',source.value || source.placeholder));
+      return chip;
+    }
     if (source.matches('.neuro-color-row button')) {
       const swatch = element('span','guide-neuro-swatch');
       swatch.setAttribute('aria-hidden','true');
@@ -611,7 +641,7 @@
     const [heading,sources,text] = row;
     const visuals = element('div','guide-visuals');
     const matches = new Set();
-    for (const target of [].concat(sources)) {
+    for (const target of sources ? [].concat(sources) : []) {
       const spec = typeof target === 'string' ? {selector:target} : target;
       const doc = spec.parent ? document : sourceDocument;
       const nodes = [...(doc?.querySelectorAll(spec.selector) || [])].filter(node =>
@@ -624,7 +654,7 @@
         if (example) visuals.append(example);
       }
     }
-    if (!visuals.childElementCount && onlyVisible) return;
+    if (sources && !visuals.childElementCount && onlyVisible) return;
     const item = element('li','guide-row');
     const words = element('div','guide-copy');
     words.append(element('h3','',heading),element('p','',text));
@@ -662,6 +692,11 @@
       ['Retry art','#game-art-retry','Load the current game picture again when it fails to open.']
     ]);
     let play = guide.play, intro = guide.intro;
+    if (key === 'slide-centre') {
+      const boardSize = Number(app.querySelector('#slide-centre-room .board').style.getPropertyValue('--size'));
+      if (boardSize) intro = `Two players share a ${boardSize} × ${boardSize} board at age ${app.dataset.age}. Use the age buttons to switch board sizes.`;
+      if (boardSize >= 7) play = [...play.slice(0,-1),guide.enPassant,play.at(-1)];
+    }
     if (key === 'neuro') {
       const mode = app.querySelector('#neuro-room').dataset.mode;
       if (mode === 'letters') {
@@ -695,7 +730,7 @@
     }
     fill(tabs[1].page,tools,source,{onlyVisible:key !== 'studio'});
     if (app) {
-      let gameButtons = shared;
+      let gameButtons = guide.roundButtons ? [...guide.roundButtons,...shared.slice(3)] : shared;
       if (key === 'home') gameButtons = shared.slice(5);
       fill(tabs[2].page,gameButtons,document,{onlyVisible:true});
     }

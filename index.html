@@ -72,7 +72,13 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 .about-card{background:#fff7e8;border-radius:22px;padding:18px 22px;margin-bottom:14px;text-align:center;box-shadow:0 4px 0 #c7b89b;font-size:17px;font-weight:800;line-height:1.5}
 .about-card h3{font-size:30px;line-height:1.2;margin:0 0 8px;color:#693210}.about-card p{font-size:17px;line-height:1.5;margin:8px 0}.about-card .about-quote{font-size:20px;font-style:italic;color:#a13912;font-weight:900}
 .about-card .about-mascot{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle;margin-inline-end:.18em}
-.about-card .about-dedication{color:#7c345d}
+.about-card .about-dedication{color:#7c345d}.about-dedication strong{font-weight:900}
+.about-library{text-align:start}
+.about-library h3{font-size:22px}
+.about-books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 18px;margin:14px 0;padding:0;list-style:none}
+.about-books li{padding:7px 0;border-top:1px solid #ded0b6;font-size:16px;font-weight:600;line-height:1.35}
+.about-books strong{display:block;color:#693210}
+#frame.portrait-welcome .about-library h3{font-size:21px}
 .about-card.safety{border-left:5px solid #a13912;color:#693210;font-weight:900}.about-card a{color:#11608a;text-decoration:underline}.about-version{display:block;font-size:14px;color:#67503a;margin-top:6px}.compact .about-card{padding:14px 18px;font-size:16px}.compact .about-card p{font-size:16px}.compact .about-card h3{font-size:26px}
 #frame{--welcome-safe-top:env(safe-area-inset-top,0px);--welcome-safe-right:env(safe-area-inset-right,0px);--welcome-safe-bottom:env(safe-area-inset-bottom,0px);--welcome-safe-left:env(safe-area-inset-left,0px)}
 #frame.portrait-rotated{transform:translate(-50%,-50%) rotate(var(--welcome-turn,-90deg)) scale(var(--welcome-scale,1));--welcome-safe-top:env(safe-area-inset-left,0px);--welcome-safe-right:env(safe-area-inset-top,0px);--welcome-safe-bottom:env(safe-area-inset-right,0px);--welcome-safe-left:env(safe-area-inset-bottom,0px)}
@@ -132,7 +138,19 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 
 /* Fit the welcome composition without cropping the collage or scrolling the page. */
 #frame{transform:translate(-50%,-50%) scale(var(--welcome-scale,1));overflow:clip!important}
-#frame .welcome-books{display:block;width:auto;height:auto;max-width:100%;max-height:min(29vh,290px);object-fit:contain;min-width:0;justify-self:center;border:2px solid #fff2d3;border-radius:11px}
+#frame .welcome-books{
+  --collage-height:min(29vh,290px);
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  width:min(100%,calc(3 * var(--collage-height)));
+  min-width:0;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  border:2px solid #fff2d3;
+  border-radius:11px;
+}
+.welcome-books img{display:block;width:100%;height:auto;aspect-ratio:1}
 .welcome-collage{display:grid;justify-items:center;gap:4px;min-width:0;margin:0}
 .welcome-collage figcaption{padding:2px 12px;border-radius:20px;background:#fff2d3;color:#402250;font-size:16px;font-weight:900;line-height:1.25;text-align:center}
 .copy{display:grid;gap:12px;justify-items:stretch}
@@ -145,7 +163,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 #frame.portrait-welcome .bottomline p{text-align:left;font-size:12px}
 #frame.portrait-welcome .footer-actions{width:auto;flex:none}
 #frame.portrait-welcome .footer-actions #about{width:auto;min-height:42px;font-size:14px}
-#frame.portrait-welcome .welcome-books{max-height:24vh}
+#frame.portrait-welcome .welcome-books{--collage-height:24vh}
 #frame.compact .copy{gap:7px}
 @media(max-height:700px) and (orientation:portrait){
   #frame.portrait-welcome .mascot-space{height:75px;max-height:75px}
@@ -164,7 +182,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   #frame .copy h1{grid-area:title;font-size:clamp(27px,4.5vw,42px)}
   #frame .copy h1 span{display:inline;font-size:inherit}
   #frame .welcome-collage{grid-area:collage}
-  #frame .welcome-books{max-height:clamp(66px,30vh,124px)}
+  #frame .welcome-books{--collage-height:clamp(66px,30vh,124px)}
   #frame .copy .parent-note{grid-area:health;margin:0;padding:5px 9px;font-size:11px;line-height:1.2}
   #frame .copy .actions{grid-area:actions}
   #frame .copy .parent-note strong{font-size:12px;margin-bottom:4px}
@@ -193,7 +211,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   #frame.portrait-welcome{gap:7px}
   #frame.portrait-welcome.short-welcome .mascot-space{height:70px;max-height:70px}
   #frame.portrait-welcome.short-welcome .parent-note{padding-block:7px}
-  #frame.portrait-welcome.short-welcome .welcome-books{max-height:25.5vh}
+  #frame.portrait-welcome.short-welcome .welcome-books{--collage-height:25.5vh}
   #frame.portrait-welcome .offline-tip{padding-block:4px}
   #frame .parent-note strong{margin-bottom:4px}
 }
@@ -213,7 +231,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v505-unified-book-covers">
+<meta name="sana-release" content="sana-toddler-public-v506-welcome-and-game-guide">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v472">
 <link rel="stylesheet" href="screen-export.css?v404">
@@ -244,7 +262,20 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     <div class="copy">
       <h1 id="welcome-title"><span>SaNa</span> Little Hands</h1>
       <figure class="welcome-collage">
-        <img class="welcome-books" src="game-book-art/welcome-book-collection-v455.webp" width="1983" height="793" alt="Ten illustrated SaNa game books">
+        <div class="welcome-books" role="group" aria-label="Eleven game books and one coming soon">
+          <img src="game-book-art/v505/shape-picnic.webp" width="1024" height="1024" alt="Shape Picnic">
+          <img src="game-book-art/v505/bubble-garden.webp" width="1024" height="1024" alt="Bubble Garden">
+          <img src="game-book-art/v505/peek-a-boo-friends.webp" width="1024" height="1024" alt="Peek-a-boo Friends">
+          <img src="game-book-art/v505/little-art-studio.webp" width="1024" height="1024" alt="Little Art Studio">
+          <img src="game-book-art/v505/counting-adventures.webp" width="1024" height="1024" alt="Counting Adventures">
+          <img src="game-book-art/v505/picture-puzzle.webp" width="1024" height="1024" alt="Picture Puzzle">
+          <img src="game-book-art/v505/glossy-blocks.webp" width="1024" height="1024" alt="Glossy Blocks">
+          <img src="game-book-art/v505/kids-assemble-exploring.webp" width="1024" height="1024" alt="Kids Assemble Exploring">
+          <img src="game-book-art/v505/neuro-gym.webp" width="1024" height="1024" alt="Neuro Gym">
+          <img src="game-book-art/v505/jump-and-go.webp" width="1024" height="1024" alt="Jump and Go">
+          <img src="game-book-art/v505/chess-game.webp" width="1024" height="1024" alt="Chess Game">
+          <img src="game-book-art/coming-soon-v2.webp" width="768" height="768" alt="New Game Coming Soon">
+        </div>
         <figcaption>Password Protected</figcaption>
       </figure>
       <aside class="parent-note" aria-label="Before you play, health first"><strong>🛡️ Before you play — health first</strong><ol><li>Keep <b>brightness low</b>. Use Night Mode after dark.</li><li><b>Take short breaks</b> often.</li><li id="parent-play-note"><b>Play with a parent or guardian.</b> A grown-up answers a sum before the first book and a new sum at every book entry after that.</li></ol></aside>
@@ -266,6 +297,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <script>
 (() => {
   const frame=document.getElementById('frame');
+  const footer=frame.querySelector('.bottomline');
   const ageProfiles=window.SaNaProfiles;
   const play=document.getElementById('play');
   play.href=ageProfiles.navigation(play.getAttribute('href'));
@@ -287,8 +319,9 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     frame.style.setProperty('--welcome-scale','1');
     // Fit short windows too. The collage and all controls stay inside the viewport.
     for(let pass=0;pass<4;pass++){
-      const overflow=Math.max(frame.scrollHeight/frame.clientHeight,frame.scrollWidth/frame.clientWidth);
-      if(overflow<=1.002)break;
+      const footerEnd=(footer.getBoundingClientRect().bottom-frame.getBoundingClientRect().top)/scale;
+      const overflow=Math.max(frame.scrollHeight/frame.clientHeight,(footerEnd+4)/frame.clientHeight,frame.scrollWidth/frame.clientWidth);
+      if(overflow<=1.0005)break;
       scale/=overflow;
       frame.style.setProperty('--w',w/scale+'px');
       frame.style.setProperty('--h',h/scale+'px');
@@ -298,12 +331,32 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   fit();window.addEventListener('load',fit,{once:true});window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.addEventListener('pageshow',event=>{if(event.persisted){fit();}});window.addEventListener('orientationchange',fit);
   const shade=document.getElementById('dialog-shade'),panel=document.getElementById('dialog-panel');
   let opener;
-  function show(title,copy,source){const about=source?.id==='about';panel.classList.toggle('about-dialog',about);const closeButton=document.getElementById('close-dialog');closeButton.textContent=about?'×':'Got it';closeButton.setAttribute('aria-label',about?'Close About':'Got it');opener=source;document.getElementById('dialog-title').textContent=title;document.getElementById('dialog-copy').innerHTML=copy;shade.hidden=false;panel.focus();}
+  function show(title,copy,source){const about=source?.id==='about';panel.classList.toggle('about-dialog',about);const closeButton=document.getElementById('close-dialog');closeButton.textContent=about?'×':'Got it';closeButton.setAttribute('aria-label',about?'Close About':'Got it');opener=source;document.getElementById('dialog-title').textContent=title;const content=document.getElementById('dialog-copy');content.innerHTML=copy;shade.hidden=false;content.scrollTop=0;panel.focus();}
   function close(){shade.hidden=true;opener?.focus();}
   const releaseVersion=document.querySelector('meta[name="sana-release"]')?.content.match(/-v(\d+)(\d{2})(?:-|$)/);
   const aboutVersion=releaseVersion?`v${releaseVersion[1]}.${releaseVersion[2]}`:'Unavailable';
   document.getElementById('about').addEventListener('click',event=>show('📜 About this project',`
-    <section class="about-card"><h3><img class="about-mascot" src="sana-puppy-welcome-circle-v199.png" alt="">SaNa Little Hands</h3><p>Kids Puzzle Library · starting sets for ages 2–5</p><p class="about-quote">“Little hands, happy discoveries.”</p><p class="about-dedication">Created with love for my grandchildren, <strong>SeYon and SeYilai</strong>, in Everett, WA 98203, USA.</p><p>Grown-ups can choose any age and any sub-level. These are starting settings, never ability grades. Jump and Go (Book 10) opens Follow Mother Duck at Age 2, Puppy Parade at Age 3, Elephant Splash Trail at Age 4, and Jump and Move at Age 5.</p><p>Drag and match shapes · Pop plain, number, letter and shape bubbles, with full 1–20 and A–Z sets always available · Slide to find friends · Brush clean and finger paint · Count abacus beads to colour a rainbow and circle · Make a Picture Puzzle with a picture from your device, with 2×2, 3×3, 4×4 and 5×5 grids</p><p>Easy · Medium · Challenge</p><p>No ads, accounts or trackers. Optional sound and offline play after the first online load.</p></section>
+    <section class="about-card"><h3><img class="about-mascot" src="sana-puppy-welcome-circle-v199.png" alt="">SaNa Little Hands</h3><p>Kids Puzzle Library · starting sets for ages 2–5</p><p class="about-quote">“Little hands, happy discoveries.”</p><p class="about-dedication"><strong>Created with love for my grandchildren, SeYon and SeYilai, in Everett, WA 98203, USA.</strong></p>
+      <p>Grown-ups can choose any age and select Easy, Medium or Challenge where available. These are starting settings, never ability grades.</p>
+      <p>No ads, accounts or trackers. Optional sound and offline play after the first online load.</p>
+    </section>
+    <section class="about-card about-library" aria-labelledby="about-library-title">
+      <h3 id="about-library-title">11 game books</h3>
+      <ul class="about-books">
+        <li><strong>Shape Picnic</strong>Match shapes to their places.</li>
+        <li><strong>Bubble Garden</strong>Pop plain, shape, number and letter bubbles. Numbers 1–20 and letters A–Z are available.</li>
+        <li><strong>Peek-a-boo Friends</strong>Slide the doors to find hidden friends.</li>
+        <li><strong>Little Art Studio</strong>Wash pictures, finger paint and draw on the White Board.</li>
+        <li><strong>Counting Adventures</strong>Count with apples, carrots, trains and cookies, or use the abacus to colour a rainbow or circle.</li>
+        <li><strong>Picture Puzzle</strong>Use a picture from your device on a 2×2 to 5×5 puzzle.</li>
+        <li><strong>Glossy Blocks</strong>Build with colourful blocks.</li>
+        <li><strong>Kids Assemble Exploring</strong>Pick parts from Stores and build a machine in Assemble.</li>
+        <li><strong>Neuro Gym</strong>Trace, draw and practise writing with both hands.</li>
+        <li><strong>Jump and Go</strong>Follow Mother Duck at age 2, Puppy Parade at age 3, Elephant Splash Trail at age 4, and Jump and Move at age 5.</li>
+        <li><strong>Chess Game</strong>Play together on a 4×4, 5×5, 7×7 or 8×8 board. A trophy celebrates a win, and both players can see their wins and draws.</li>
+      </ul>
+      <p>Open <strong>How to Play</strong> inside any game for its steps and controls.</p>
+    </section>
     <section class="about-card safety">🛡️ Low brightness · short breaks · play with a parent</section>
     <section class="about-card">Created by G.RajaPathamuthu · Kids Puzzle Library<br>Guided by : JNT<br>Code Coordinated by : AI-Assistances<br><i>(What we get is all we ask for.)</i><p>Found something odd? Send us your feedback.<br>Mail To : <a href="mailto:grajapm@gmail.com?subject=SaNa%20Little%20Hands%20Feedback%20%26%20Suggestion">✉️ Feedback &amp; Suggestion</a></p><span class="about-version">App version <span data-app-version>Live ${aboutVersion}</span></span></section>`,event.currentTarget));
   document.getElementById('close-dialog').addEventListener('click',close);
