@@ -89,7 +89,7 @@
 
   function mount({room, demoButton, hint, demoState, feedback}) {
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Pawn'];
-    const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt} = window.SaNaChessRules;
+    const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt, assessKingThreat} = window.SaNaChessRules;
     const englishMeanings = {[king]: 'King', [QUEEN]: 'Queen', [ROOK]: 'Elephant', [BISHOP]: 'Camel', [KNIGHT]: 'Horse', [soldier]: 'Soldier'};
     const backRanks = {
       4: [ROOK, QUEEN, king, ROOK],
@@ -141,7 +141,7 @@
       return {
         starter, turn: starter, swapped, swapNext: false, setup: [false, false], started: false,
         pending: null, missedPlacement: false, pieces: [], captured: [[], []], selected: null, drawOffer: null,
-        outcome: null, lastMove: null, promotion: null
+        outcome: null, checkedSquare: null, lastMove: null, promotion: null
       };
     }
 
@@ -265,6 +265,13 @@
 
     function endTurn() {
       game.turn = 1 - game.turn;
+      // Practice demos have scripted moves and their own result.
+      const threat = !demo && assessKingThreat?.(size, game.pieces, game.lastMove, game.turn);
+      game.checkedSquare = threat?.square ?? null;
+      if (threat?.mate) {
+        game.outcome = {winner: 1 - game.turn, mateSquare: threat.square};
+        return;
+      }
       const canMove = game.pieces.some(piece => piece.team === game.turn
         && cells.some((_, square) => moveAt(size, game.pieces, game.lastMove, piece, square)));
       if (!canMove) game.outcome = {winner: null, stalled: true};
@@ -282,13 +289,14 @@
       piece.moved = true;
       game.lastMove = {piece, art: piece.art, captured, doublePawn: Boolean(doublePawn)};
       game.selected = null;
+      game.checkedSquare = null;
       if (captured?.art === king) game.outcome = {winner: piece.team};
       else if (promotion && !demo) game.promotion = piece;
       else {
         if (promotion) piece.art = QUEEN;
         endTurn();
       }
-      feedback(captured?.art === king ? 'win' : captured ? 'capture' : 'slide');
+      feedback(game.outcome?.winner != null ? 'win' : captured ? 'capture' : 'slide');
       refresh();
       if (game.promotion) promotionOptions.querySelector('button').focus();
       return true;
@@ -297,6 +305,7 @@
     function instruction() {
       if (game.outcome) {
         if (game.outcome.stalled) return 'No legal moves. The game is a draw.';
+        if (game.outcome.mateSquare !== undefined) return 'Checkmate! ' + playerName(game.outcome.winner) + ' wins.';
         return game.outcome.winner === null ? 'Draw agreed. No player wins.'
           : playerName(game.outcome.winner) + ' captured the King and wins!';
       }
@@ -311,7 +320,8 @@
       }
       if (game.promotion) return playerName(game.turn) + ', choose a new piece for your pawn.';
       if (playing()) {
-        const turn = playerName(game.turn) + '’s turn.';
+        const check = game.checkedSquare === null ? '' : 'Check! ';
+        const turn = check + playerName(game.turn) + '’s turn.';
         if (game.selected) {
           const canMove = cells.some((_, square) => legal(game.selected, square));
           return turn + (canMove ? ' Move the ' + pieceName(game.selected.art) + ' to a lit square.' : ' Choose another piece.');
@@ -411,10 +421,14 @@
         cell.classList.toggle('can-slide', movable);
         cell.classList.toggle('target', target);
         cell.classList.toggle('selected', Boolean(piece && game.selected === piece));
+        const mated = square === game.outcome?.mateSquare;
+        const checked = !game.outcome && square === game.checkedSquare;
+        cell.classList.toggle('is-check', checked);
+        cell.classList.toggle('is-checkmate', mated);
         cell.disabled = Boolean(demo) || !(movable || target || (!active && piece && !game.setup[piece.team]));
         cell.setAttribute('aria-label', coordinate(square)
           + (piece ? ', Player ' + (piece.team + 1) + ' ' + pieceName(piece.art) : '')
-          + (action?.captured ? ', capture' : ''));
+          + (mated ? ', checkmated' : checked ? ', in check' : action?.captured ? ', capture' : ''));
         if (piece) {
           cell.dataset.colour = colour(piece.team) ? 'coral' : 'blue';
           if (cell.dataset.art !== String(piece.art)) {
@@ -505,6 +519,7 @@
         piece.art = art;
         game.promotion = null;
         endTurn();
+        if (game.outcome?.mateSquare !== undefined) feedback('win');
         refresh();
         cells.find(cell => !cell.disabled)?.focus({preventScroll: true});
       });

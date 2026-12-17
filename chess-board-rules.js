@@ -63,7 +63,32 @@
     return {captured: occupant};
   }
 
-  const rules = {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING, SOLDIER, moveAt};
+  function kingIsAttacked(size, pieces, king) {
+    return pieces.some(piece => piece.team !== king.team && moveAt(size, pieces, null, piece, king.square));
+  }
+
+  function assessKingThreat(size, pieces, lastMove, team) {
+    const king = pieces.find(piece => piece.team === team && piece.art === KING);
+    if (!king || !kingIsAttacked(size, pieces, king)) return null;
+    const check = {square: king.square, mate: false};
+    const opposingKing = pieces.find(piece => piece.team !== team && piece.art === KING);
+    if (!opposingKing || kingIsAttacked(size, pieces, opposingKing)) return check;
+
+    for (const defender of pieces) {
+      if (defender.team !== team) continue;
+      for (let square = 0; square < size * size; square++) {
+        const reply = moveAt(size, pieces, lastMove, defender, square);
+        if (!reply) continue;
+        const moved = {...defender, square};
+        const after = pieces.filter(piece => piece !== reply.captured)
+          .map(piece => piece === defender ? moved : piece);
+        if (!kingIsAttacked(size, after, defender === king ? moved : king)) return check;
+      }
+    }
+    return {square: king.square, mate: true};
+  }
+
+  const rules = {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING, SOLDIER, moveAt, assessKingThreat};
   if (typeof module === 'object' && module.exports) module.exports = rules;
   else window.SaNaChessRules = rules;
 })();
