@@ -312,7 +312,7 @@
   }
   let slideCentreRoom;
   const mountSlideCentre=()=>window.SaNaSlideCentre?.mount({
-    room:$('slide-centre-room'),demoButton:$('show-me'),hint,
+    room:$('slide-centre-room'),demoButton:$('show-me'),newButton:$('again'),hint,
     demoState(mode){
       const button=$('show-me');
       const label=mode==='playing'?'Stop Demo':mode==='result'?'Back to game':'Demo';

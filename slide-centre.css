@@ -221,6 +221,17 @@
 
 #slide-centre-room .store.is-turn .centre-player-name::placeholder { color: #fff; }
 
+#slide-centre-room .centre-score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 16px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+#slide-centre-room .centre-score strong { color: var(--team); }
+
 #slide-centre-room .centre-store-line { display: flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
 
 #slide-centre-room .team-colour {
@@ -324,9 +335,46 @@
 #slide-centre-room .centre-board-slot {
   container-type: size;
   display: grid;
+  position: relative;
   place-items: center;
   min-width: 0;
   min-height: 0;
+}
+
+#slide-centre-room .centre-award {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: min(17rem, 90cqi, 90cqb);
+  padding: clamp(5px, 2cqmin, 14px) clamp(8px, 3cqmin, 22px);
+  border: 2px solid #ab7425;
+  border-radius: 16px;
+  background: #fff4d2;
+  color: #593707;
+  box-shadow: 0 6px 20px #1c170c66;
+  text-align: center;
+  font-size: clamp(16px, 5cqmin, 24px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+#slide-centre-room .centre-award-cup {
+  display: block;
+  margin-bottom: .1em;
+  font-size: clamp(28px, 20cqmin, 72px);
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #slide-centre-room .centre-award:not([hidden]) { animation: chess-award-pop .3s ease-out; }
+}
+
+@keyframes chess-award-pop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.8); }
 }
 
 #slide-centre-room .board {

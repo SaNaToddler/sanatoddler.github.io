@@ -67,28 +67,37 @@
     return pieces.some(piece => piece.team !== king.team && moveAt(size, pieces, null, piece, king.square));
   }
 
+  function moveKeepingKingSafe(size, pieces, lastMove, piece, square, ownKing) {
+    const action = moveAt(size, pieces, lastMove, piece, square);
+    if (!action || action.captured?.art === KING) return null;
+
+    const king = ownKing ?? pieces.find(candidate => candidate.team === piece.team && candidate.art === KING);
+    if (!king) return null;
+    const moved = {...piece, square};
+    const after = pieces.filter(candidate => candidate !== action.captured)
+      .map(candidate => candidate === piece ? moved : candidate);
+    return kingIsAttacked(size, after, piece === king ? moved : king) ? null : action;
+  }
+
+  function hasLegalMove(size, pieces, lastMove, team) {
+    const king = pieces.find(piece => piece.team === team && piece.art === KING);
+    if (!king) return false;
+    for (const piece of pieces) {
+      if (piece.team !== team) continue;
+      for (let square = 0; square < size * size; square++) {
+        if (moveKeepingKingSafe(size, pieces, lastMove, piece, square, king)) return true;
+      }
+    }
+    return false;
+  }
+
   function assessKingThreat(size, pieces, lastMove, team) {
     const king = pieces.find(piece => piece.team === team && piece.art === KING);
     if (!king || !kingIsAttacked(size, pieces, king)) return null;
-    const check = {square: king.square, mate: false};
-    const opposingKing = pieces.find(piece => piece.team !== team && piece.art === KING);
-    if (!opposingKing || kingIsAttacked(size, pieces, opposingKing)) return check;
-
-    for (const defender of pieces) {
-      if (defender.team !== team) continue;
-      for (let square = 0; square < size * size; square++) {
-        const reply = moveAt(size, pieces, lastMove, defender, square);
-        if (!reply) continue;
-        const moved = {...defender, square};
-        const after = pieces.filter(piece => piece !== reply.captured)
-          .map(piece => piece === defender ? moved : piece);
-        if (!kingIsAttacked(size, after, defender === king ? moved : king)) return check;
-      }
-    }
-    return {square: king.square, mate: true};
+    return {square: king.square, mate: !hasLegalMove(size, pieces, lastMove, team)};
   }
 
-  const rules = {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING, SOLDIER, moveAt, assessKingThreat};
+  const rules = {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING, SOLDIER, moveAt, moveKeepingKingSafe, hasLegalMove, assessKingThreat};
   if (typeof module === 'object' && module.exports) module.exports = rules;
   else window.SaNaChessRules = rules;
 })();

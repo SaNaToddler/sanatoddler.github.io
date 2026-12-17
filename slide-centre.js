@@ -87,9 +87,9 @@
     },
   };
 
-  function mount({room, demoButton, hint, demoState, feedback}) {
+  function mount({room, demoButton, newButton, hint, demoState, feedback}) {
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Pawn'];
-    const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt, assessKingThreat} = window.SaNaChessRules;
+    const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt, moveKeepingKingSafe, hasLegalMove, assessKingThreat} = window.SaNaChessRules;
     const englishMeanings = {[king]: 'King', [QUEEN]: 'Queen', [ROOK]: 'Elephant', [BISHOP]: 'Camel', [KNIGHT]: 'Horse', [soldier]: 'Soldier'};
     const backRanks = {
       4: [ROOK, QUEEN, king, ROOK],
@@ -100,6 +100,18 @@
     const boardSizes = {2: 4, 3: 5, 4: 7, 5: 8};
     const stores = [...room.querySelectorAll('.store')];
     const nameInputs = stores.map(store => store.querySelector('.centre-player-name'));
+    const scores = stores.map(() => ({wins: 0, draws: 0}));
+    const scoreDisplays = stores.map((store, team) => {
+      const score = document.createElement('div');
+      score.className = 'centre-score';
+      score.setAttribute('role', 'group');
+      score.setAttribute('aria-label', 'Round tally');
+      score.innerHTML = '<span>Wins <strong>0</strong></span><span>Draws <strong>0</strong></span>';
+      const anchor = nameInputs[team];
+      if (anchor) anchor.after(score);
+      else store.querySelector('.centre-store-line').before(score);
+      return score.querySelectorAll('strong');
+    });
     const shuffleButtons = stores.map(store => {
       // A cached Play page may still show the previous release's choice menu.
       store.querySelector('.centre-shuffle-options')?.remove();
@@ -109,6 +121,13 @@
     });
     const trays = stores.map(store => store.querySelector('.tray'));
     const board = room.querySelector('.board');
+    const award = document.createElement('div');
+    award.className = 'centre-award';
+    award.hidden = true;
+    award.setAttribute('aria-hidden', 'true');
+    award.innerHTML = '<span class="centre-award-cup">&#x1F3C6;</span><strong></strong>';
+    board.parentElement.append(award);
+    let awardTimer;
     const stage = room.querySelector('.centre-stage');
     const demoMenu = room.querySelector('.centre-demo-menu');
     const ghost = document.createElement('span');
@@ -260,7 +279,33 @@
     function legal(piece, square) {
       if (!piece || !cells[square] || !playing() || game.outcome
         || game.drawOffer !== null || game.promotion || piece.team !== game.turn) return null;
-      return moveAt(size, game.pieces, game.lastMove, piece, square);
+      const testMove = demo ? moveAt : moveKeepingKingSafe ?? moveAt;
+      return testMove(size, game.pieces, game.lastMove, piece, square);
+    }
+
+    function hideAward() {
+      clearTimeout(awardTimer);
+      award.hidden = true;
+    }
+
+    function finishRound(outcome) {
+      if (game.outcome) return;
+      game.outcome = outcome;
+      if (demo) return;
+      if (outcome.winner === null) {
+        for (const score of scores) score.draws++;
+        return;
+      }
+      scores[outcome.winner].wins++;
+      award.lastElementChild.textContent = 'Well played, ' + playerName(outcome.winner) + '!';
+      award.hidden = false;
+      awardTimer = setTimeout(hideAward, 3000);
+    }
+
+    function setNewLabel(label) {
+      if (!newButton) return;
+      newButton.setAttribute('aria-label', label);
+      newButton.querySelector('.button-label').textContent = label;
     }
 
     function endTurn() {
@@ -269,17 +314,26 @@
       const threat = !demo && assessKingThreat?.(size, game.pieces, game.lastMove, game.turn);
       game.checkedSquare = threat?.square ?? null;
       if (threat?.mate) {
-        game.outcome = {winner: 1 - game.turn, mateSquare: threat.square};
+        finishRound({winner: 1 - game.turn, mateSquare: threat.square});
         return;
       }
-      const canMove = game.pieces.some(piece => piece.team === game.turn
-        && cells.some((_, square) => moveAt(size, game.pieces, game.lastMove, piece, square)));
-      if (!canMove) game.outcome = {winner: null, stalled: true};
+      if (threat) return;
+      const canMove = !demo && hasLegalMove
+        ? hasLegalMove(size, game.pieces, game.lastMove, game.turn)
+        : game.pieces.some(piece => piece.team === game.turn
+          && cells.some((_, square) => moveAt(size, game.pieces, game.lastMove, piece, square)));
+      if (!canMove) finishRound({winner: null, stalled: true});
     }
 
     function move(piece, square) {
       const action = legal(piece, square);
-      if (!action) return false;
+      if (!action) {
+        if (!demo && playing() && !game.outcome && !game.promotion && game.drawOffer === null
+          && piece?.team === game.turn && moveAt(size, game.pieces, game.lastMove, piece, square)) {
+          hint(playerName(game.turn) + ', choose a lit square that keeps your King safe.');
+        }
+        return false;
+      }
       const {captured, promotion, doublePawn} = action;
       if (captured) {
         game.pieces.splice(game.pieces.indexOf(captured), 1);
@@ -290,7 +344,7 @@
       game.lastMove = {piece, art: piece.art, captured, doublePawn: Boolean(doublePawn)};
       game.selected = null;
       game.checkedSquare = null;
-      if (captured?.art === king) game.outcome = {winner: piece.team};
+      if (captured?.art === king) finishRound({winner: piece.team});
       else if (promotion && !demo) game.promotion = piece;
       else {
         if (promotion) piece.art = QUEEN;
@@ -348,6 +402,7 @@
 
     function refresh() {
       const active = playing();
+      setNewLabel(game.outcome && !demo ? 'Next Game' : 'New');
       const turnTeam = (active || bothReady()) && !game.outcome && game.drawOffer === null ? game.turn : null;
       const turnColour = turnTeam === null ? null : colour(turnTeam) === 1 ? 'coral' : 'blue';
       for (const tag of turnTags) {
@@ -365,11 +420,14 @@
       swapPawns.forEach((icon, team) => paintPawn(icon, team, soldier, shownSwapped));
       promotionOptions.hidden = !game.promotion;
       offerButton.disabled = !active || Boolean(game.outcome) || Boolean(demo);
-      offerButton.hidden = !active || Boolean(demo) || game.drawOffer !== null || Boolean(game.promotion);
+      offerButton.hidden = offerButton.disabled || game.drawOffer !== null || Boolean(game.promotion);
       drawReply.hidden = game.drawOffer === null || Boolean(demo);
 
       for (const [team, store] of stores.entries()) {
         if (nameInputs[team]) nameInputs[team].readOnly = active || Boolean(demo);
+        const [wins, draws] = scoreDisplays[team];
+        wins.textContent = scores[team].wins;
+        draws.textContent = scores[team].draws;
         const coral = colour(team) === 1;
         store.classList.toggle('coral', coral);
         store.classList.toggle('is-turn', turnTeam === team);
@@ -446,6 +504,7 @@
     }
 
     function open(value) {
+      if (value !== age) hideAward();
       stopDemo();
       cancelDrag();
       room.hidden = false;
@@ -494,6 +553,7 @@
       refresh();
     });
     function newRound() {
+      hideAward();
       stopDemo();
       cancelDrag();
       game = newGame(1 - game.starter, game.swapNext ? !game.swapped : game.swapped);
@@ -531,10 +591,11 @@
       acceptButton.focus();
     });
     acceptButton.addEventListener('click', () => {
+      if (game.drawOffer === null) return;
       game.drawOffer = null;
-      game.outcome = {winner: null};
+      finishRound({winner: null});
       refresh();
-      offerButton.focus({preventScroll:true});
+      newButton?.focus({preventScroll: true});
     });
     declineButton.addEventListener('click', () => {
       game.drawOffer = null;
@@ -789,6 +850,7 @@
     const demoSquare = (file, rank) => squareAt(file.charCodeAt(0) - 97, Number(rank) - 1);
 
     async function playDemo(result) {
+      hideAward();
       cancelDrag();
       cancelDemo();
       demoMenu.hidden = true;
@@ -815,7 +877,7 @@
       await pause(1000);
       if (demo !== session) return;
       game.drawOffer = null;
-      game.outcome = {winner: null};
+      finishRound({winner: null});
       refresh();
     }
 
@@ -843,8 +905,10 @@
     }
 
     function leave() {
+      hideAward();
       stopDemo();
       cancelDrag();
+      setNewLabel('New');
       room.hidden = true;
     }
 
