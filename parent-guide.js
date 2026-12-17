@@ -42,7 +42,7 @@
       title: 'Chess Board',
       intro: 'Two players share a board and take turns. Age 4 uses 5 × 5 and Age 5 uses 7 × 7.',
       play: [
-        ['Place your pieces', '#slide-centre-room .store', 'Tap Ready to fill your two starting lines. You can choose your own starting squares first. The main pieces go behind the soldiers. After both sides are ready, either player can tap Play.'],
+        ['Place your pieces', '#slide-centre-room .store', 'Enter a name on each side if you like. Tap Ready to fill your two starting lines. You can choose your own starting squares first. The main pieces go behind the soldiers. After both sides are ready, either player can tap Play.'],
         ['Take turns', '#slide-centre-room .board', 'Tap one of your pieces, then tap a highlighted square, or drag the piece there. Capture an opponent’s piece by moving onto it using your piece’s move. It goes to your store. The other King is the final target.'],
         ['Pawn and Soldier', '#slide-centre-room .board', 'Move one square straight toward the other player. On 7 × 7, you may move two from the soldier line on your first move if both squares are clear. Capture one square diagonally forward. Reach the far edge to choose a Queen, Rook, Bishop or Knight.'],
         ['Other pieces', '#slide-centre-room .board', 'The Knight (horse) jumps in an L. The Bishop moves diagonally, the Rook in straight lines, and the Queen both ways. Their paths must be clear. The King and Book 11’s Guard move one square in any direction.'],

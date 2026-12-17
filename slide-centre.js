@@ -56,6 +56,7 @@
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Soldier'];
     const {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt} = window.SaNaChessRules;
     const stores = [...room.querySelectorAll('.store')];
+    const nameInputs = stores.map(store => store.querySelector('.centre-player-name'));
     const trays = stores.map(store => store.querySelector('.tray'));
     const board = room.querySelector('.board');
     const demoMenu = room.querySelector('.centre-demo-menu');
@@ -90,6 +91,7 @@
       };
     }
 
+    const playerName = team => (!demo && nameInputs[team].value.trim()) || 'Player ' + (team + 1);
     const bothReady = () => game.setup.every(Boolean);
     const playing = () => game.started;
     const at = square => game.pieces.find(piece => piece.square === square);
@@ -196,7 +198,7 @@
       }
       piece.square = square;
       piece.moved = true;
-      game.lastMove = {piece, doublePawn: Boolean(doublePawn)};
+      game.lastMove = {piece, art: piece.art, captured, doublePawn: Boolean(doublePawn)};
       game.selected = null;
       if (captured?.art === king) game.outcome = {winner: piece.team};
       else if (promotion && !demo) game.promotion = piece;
@@ -214,10 +216,10 @@
       if (game.outcome) {
         if (game.outcome.stalled) return 'No legal moves. The game is a draw.';
         return game.outcome.winner === null ? 'Draw agreed. No player wins.'
-          : 'Player ' + (game.outcome.winner + 1) + ' captured the king and wins!';
+          : playerName(game.outcome.winner) + ' captured the King and wins!';
       }
       if (game.drawOffer !== null) {
-        return 'Player ' + (2 - game.drawOffer) + ', accept the draw or keep playing.';
+        return playerName(1 - game.drawOffer) + ', accept the draw or keep playing.';
       }
       if (demo) {
         const guardsRemain = game.pieces.some(piece => piece.team !== demo.winner && piece.art !== king);
@@ -225,22 +227,28 @@
           : demo.played < size * 4 ? 'Bring out your pieces.' : 'Watch for captures.';
         return 'Move ' + Math.min(demo.played + 1, demo.moves.length) + ' of ' + demo.moves.length + ' · Player ' + (game.turn + 1) + '’s turn. ' + tip;
       }
-      if (game.promotion) return 'Your pawn reached the other side. Choose its new piece.';
+      if (game.promotion) return playerName(game.turn) + ', choose a new piece for your pawn.';
       if (playing()) {
-        const tip = game.selected
-          ? cells.some((_, square) => legal(game.selected, square))
-            ? 'Tap or drag to a highlighted square.' : 'Choose another piece. This one has no open moves.'
-          : 'Tap or hold one of your pieces to see where it can move.';
-        return 'Player ' + (game.turn + 1) + '’s turn. ' + tip;
+        const turn = playerName(game.turn) + '’s turn.';
+        if (game.selected) {
+          const canMove = cells.some((_, square) => legal(game.selected, square));
+          return turn + (canMove ? ' Tap or drag to a highlighted square.' : ' Choose another piece.');
+        }
+        if (!game.lastMove) return turn + ' Tap a piece to see its moves.';
+        const {piece, art, captured} = game.lastMove;
+        const mover = playerName(piece.team);
+        const status = captured ? 'Nice capture, ' + mover + '!'
+          : mover + ' moved a ' + names[art].toLowerCase() + '.';
+        return status + ' ' + turn;
       }
       if (bothReady()) return 'Both sides are ready. Tap Play to take turns moving your pieces.';
       if (game.pending) {
         const {team, art} = game.pending;
         const rank = art === soldier ? 'soldier line' : 'back line';
-        return 'Player ' + (team + 1) + ', tap a lit square in your ' + rank + ' for your ' + names[art] + '.';
+        return playerName(team) + ', tap a lit square in your ' + rank + ' for your ' + names[art] + '.';
       }
       if (game.setup.includes(true)) {
-        return 'Player ' + (game.setup.indexOf(false) + 1) + ', tap Ready to place your remaining pieces.';
+        return playerName(game.setup.indexOf(false)) + ', tap Ready to place your remaining pieces.';
       }
       return 'Tap Ready to place your pieces, or choose their squares first. Soldiers go in the second line.';
     }
@@ -262,6 +270,7 @@
       drawReply.hidden = game.drawOffer === null || Boolean(demo);
 
       for (const [team, store] of stores.entries()) {
+        nameInputs[team].readOnly = active || Boolean(demo);
         const coral = colour(team) === 1;
         store.classList.toggle('coral', coral);
         store.classList.toggle('is-turn', active && !game.outcome && game.turn === team);

@@ -167,7 +167,27 @@
 #slide-centre-room .store:last-child { grid-area: right; }
 #slide-centre-room .store.coral { --team: #a83d36; --tint: #fff0eb; }
 #slide-centre-room .store.is-turn { outline: 3px solid #ffdc77; outline-offset: -4px; }
-#slide-centre-room .store h2 { margin: 0; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.2; }
+#slide-centre-room .centre-player-name {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid var(--team);
+  border-radius: 7px;
+  background: #fff;
+  color: #17382e;
+  font: 800 16px/1.2 system-ui, sans-serif;
+}
+
+#slide-centre-room .centre-player-name::placeholder { color: #42584f; opacity: 1; }
+#slide-centre-room .centre-player-name:focus-visible { outline: 3px solid #285d84; outline-offset: -2px; }
+#slide-centre-room .centre-player-name:read-only {
+  min-height: 26px;
+  padding-block: 0;
+  border-color: transparent;
+  background: transparent;
+  text-overflow: ellipsis;
+}
 #slide-centre-room .centre-store-line { display: flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
 
 #slide-centre-room .team-colour {
