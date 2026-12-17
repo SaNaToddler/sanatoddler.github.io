@@ -140,17 +140,24 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 #frame{transform:translate(-50%,-50%) scale(var(--welcome-scale,1));overflow:clip!important}
 #frame .welcome-books{
   --collage-height:min(29vh,290px);
+  --cover-divider:#79c48a;
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:clamp(2px,.2vw,4px);
   width:min(100%,calc(3 * var(--collage-height)));
   min-width:0;
   margin:0;
   padding:0;
-  overflow:hidden;
-  border:2px solid #fff2d3;
-  border-radius:11px;
 }
-.welcome-books img{display:block;width:100%;height:auto;aspect-ratio:1}
+.welcome-books img{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  border:clamp(2px,.2vw,4px) solid var(--cover-divider);
+  border-radius:clamp(6px,.55vw,11px);
+}
 .welcome-collage{display:grid;justify-items:center;gap:4px;min-width:0;margin:0}
 .welcome-collage figcaption{padding:2px 12px;border-radius:20px;background:#fff2d3;color:#402250;font-size:16px;font-weight:900;line-height:1.25;text-align:center}
 .copy{display:grid;gap:12px;justify-items:stretch}
@@ -231,7 +238,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v506-welcome-and-game-guide">
+<meta name="sana-release" content="sana-toddler-public-v507-welcome-cover-dividers">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v472">
 <link rel="stylesheet" href="screen-export.css?v404">
