@@ -190,6 +190,7 @@
   box-shadow: 0 3px 12px #201a1840;
 }
 
+#slide-centre-room .store:has(.tray:not([hidden])) { scrollbar-gutter: stable; }
 #slide-centre-room .store:last-child { grid-area: right; }
 #slide-centre-room .store.coral { --team: #a83d36; --tint: #fff0eb; }
 #slide-centre-room .store.is-turn { outline: 3px solid #ffdc77; outline-offset: -4px; }
@@ -242,8 +243,15 @@
 #slide-centre-room .tray,
 #slide-centre-room .captured {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(clamp(40px, 3.9vw, 52px), 1fr));
   gap: 4px;
+}
+
+#slide-centre-room .tray {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(40px, 3.9vw, 52px), 1fr));
+}
+
+#slide-centre-room .captured {
+  grid-template-columns: repeat(auto-fit, minmax(clamp(40px, 3.9vw, 52px), 1fr));
 }
 
 #slide-centre-room .pawn-choice {
@@ -421,6 +429,7 @@
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
   }
+  #slide-centre-room .centre-stage:has(.tray:not([hidden])) { scrollbar-gutter: stable; }
   #slide-centre-room .centre-field {
     grid-template: "table table" auto "left right" auto / minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
