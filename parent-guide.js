@@ -40,8 +40,10 @@
   const rooms = {
     'slide-centre': {
       title: 'Chess Game',
-      intro: 'Two players share a board. Ages 2, 3, 4 and 5 use 4 × 4, 5 × 5, 7 × 7 and 8 × 8 boards.',
+      intro: 'Play against a person or the computer. Ages 2, 3, 4 and 5 use 4 × 4, 5 × 5, 7 × 7 and 8 × 8 boards.',
       play: [
+        ['Choose an opponent', required('.centre-opponents button'),
+          'In Player 2’s panel, choose Person for two players or Computer to play on your own. Set up your side and tap Play. The computer sets up its own pieces and moves on its turns.'],
         ['Set up and start', [preview('#slide-centre-room .ready', {hidden: true, limit: 1}), preview('.pawn-choice[data-pawn="7"]', {hidden: true, limit: 1})],
           'Tap Shuffle to place your remaining pieces, or pick a piece from your store and drag or tap it onto a lit starting square. When both players finish, tap Play.'],
         ['Take turns and capture', '[data-turn-colour]',
@@ -58,14 +60,14 @@
       tools: [
         ['Pawn Colors', '#slide-centre-room .centre-swap', 'Switch sides before play. During a game the switch applies to the next round.'],
         ['Offer or accept a draw', required('.centre-offer-draw,.centre-accept-draw,.centre-decline-draw'),
-          'The player whose turn it is can offer a draw. The other player chooses Accept draw or Keep playing.'],
+          'On your turn, tap Offer draw. A person can choose Accept draw or Keep playing. The computer accepts the offer automatically.'],
         ['Player names', sample('#slide-centre-room .centre-player-name', 2), 'Set a name in each player box before pressing Play.']
       ],
       roundButtons: [
         ['Board sizes by age', required('[data-age-option]'), 'Use the age buttons to switch boards. Each age keeps its own round while the app is open.'],
         ['Demo', [required('#show-me'), required('.centre-demo-menu button')],
           'Choose Player 1 wins, Player 2 wins or Draw. Tap Stop Demo or Back to game to return to your own round.'],
-        ['New or Next Game', required('#again'), 'Clear the board for a fresh round. The wins and draws stay under each player’s name for this session.']
+        ['New or Next Game', required('#again'), 'Clear the board for a fresh round or to change opponents. Person and Computer games keep their own win and draw tallies for this session.']
       ]
     },
     home: {
@@ -696,7 +698,7 @@
     let play = guide.play, intro = guide.intro;
     if (key === 'slide-centre') {
       const boardSize = Number(app.querySelector('#slide-centre-room .board').style.getPropertyValue('--size'));
-      if (boardSize) intro = `Two players share a ${boardSize} × ${boardSize} board at age ${app.dataset.age}. Use the age buttons to switch board sizes.`;
+      if (boardSize) intro = `Two players share a ${boardSize} × ${boardSize} board at age ${app.dataset.age}. Choose Person or Computer in Player 2’s panel before play.`;
       if (boardSize >= 7) play = [...play.slice(0,-1),guide.enPassant,play.at(-1)];
     }
     if (key === 'neuro') {

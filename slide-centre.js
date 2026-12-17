@@ -89,7 +89,7 @@
 
   function mount({room, demoButton, newButton, hint, demoState, feedback}) {
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Pawn'];
-    const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt, moveKeepingKingSafe, hasLegalMove, assessKingThreat} = window.SaNaChessRules;
+    const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt, moveKeepingKingSafe, hasLegalMove, assessKingThreat, chooseComputerMove} = window.SaNaChessRules;
     const englishMeanings = {[king]: 'King', [QUEEN]: 'Queen', [ROOK]: 'Elephant', [BISHOP]: 'Camel', [KNIGHT]: 'Horse', [soldier]: 'Soldier'};
     const backRanks = {
       4: [ROOK, QUEEN, king, ROOK],
@@ -100,7 +100,24 @@
     const boardSizes = {2: 4, 3: 5, 4: 7, 5: 8};
     const stores = [...room.querySelectorAll('.store')];
     const nameInputs = stores.map(store => store.querySelector('.centre-player-name'));
-    const scores = stores.map(() => ({wins: 0, draws: 0}));
+    const scores = [false, true].map(() => stores.map(() => ({wins: 0, draws: 0})));
+    const opponentChoices = document.createElement('div');
+    opponentChoices.className = 'centre-opponents';
+    opponentChoices.setAttribute('role', 'group');
+    opponentChoices.setAttribute('aria-label', 'Player 2 opponent');
+    const [personButton, computerButton] = ['Person', 'Computer'].map(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'soft-button';
+      button.textContent = label;
+      opponentChoices.append(button);
+      return button;
+    });
+    const computerName = document.createElement('div');
+    computerName.className = 'centre-player-name centre-computer-name';
+    computerName.textContent = 'Computer';
+    computerName.hidden = true;
+    stores[1].prepend(opponentChoices, computerName);
     const scoreDisplays = stores.map((store, team) => {
       const score = document.createElement('div');
       score.className = 'centre-score';
@@ -155,17 +172,21 @@
     let scrollFrame = 0;
     let ignoreStoreClick = null;
     let demo = null;
+    let computerTimer = null;
 
-    function newGame(starter = 0, swapped = false) {
+    function newGame(starter = 0, swapped = false, computer = false) {
       return {
-        starter, turn: starter, swapped, swapNext: false, setup: [false, false], started: false,
+        starter, turn: starter, swapped, computer, swapNext: false, setup: [false, false], started: false,
         pending: null, missedPlacement: false, pieces: [], captured: [[], []], selected: null, drawOffer: null,
         outcome: null, checkedSquare: null, lastMove: null, promotion: null
       };
     }
 
-    const playerName = team => (!demo && nameInputs[team]?.value.trim()) || 'Player ' + (team + 1);
-    const bothReady = () => game.setup.every(Boolean);
+    const computerSide = team => !demo && game.computer && team === 1;
+    const playerName = team => computerSide(team) ? 'Computer'
+      : (!demo && nameInputs[team]?.value.trim()) || 'Player ' + (team + 1);
+    const activeScores = () => scores[Number(game.computer)];
+    const bothReady = () => game.setup[0] && (game.setup[1] || computerSide(1));
     const playing = () => game.started;
     const at = square => game.pieces.find(piece => piece.square === square);
     // The rules store squares by file, with rank one at offset zero in each file.
@@ -245,7 +266,7 @@
     }
 
     function canPlace(square) {
-      if (!game.pending || at(square)) return false;
+      if (!game.pending || computerSide(game.pending.team) || at(square)) return false;
       const {team, art} = game.pending;
       if (art === soldier) return rankOf(square) === pawnRank(team);
       return rankOf(square) === backRank(team) && backRanks[size][fileOf(square)] === art;
@@ -255,7 +276,7 @@
       let completedTeam = null;
       const piece = at(square);
       game.missedPlacement = false;
-      if (piece && !game.setup[piece.team]) {
+      if (piece && !computerSide(piece.team) && !game.setup[piece.team]) {
         game.pieces.splice(game.pieces.indexOf(piece), 1);
         game.pending = {team: piece.team, art: piece.art, slot: piece.slot};
       } else if (canPlace(square)) {
@@ -293,10 +314,10 @@
       game.outcome = outcome;
       if (demo) return;
       if (outcome.winner === null) {
-        for (const score of scores) score.draws++;
+        for (const score of activeScores()) score.draws++;
         return;
       }
-      scores[outcome.winner].wins++;
+      activeScores()[outcome.winner].wins++;
       award.lastElementChild.textContent = 'Well played, ' + playerName(outcome.winner) + '!';
       award.hidden = false;
       awardTimer = setTimeout(hideAward, 3000);
@@ -345,7 +366,7 @@
       game.selected = null;
       game.checkedSquare = null;
       if (captured?.art === king) finishRound({winner: piece.team});
-      else if (promotion && !demo) game.promotion = piece;
+      else if (promotion && !demo && !computerSide(piece.team)) game.promotion = piece;
       else {
         if (promotion) piece.art = QUEEN;
         endTurn();
@@ -375,19 +396,20 @@
       if (game.promotion) return playerName(game.turn) + ', choose a new piece for your pawn.';
       if (playing()) {
         const check = game.checkedSquare === null ? '' : 'Check! ';
-        const turn = check + playerName(game.turn) + '’s turn.';
+        const turn = check + (computerSide(game.turn) ? 'Computer is thinking.' : playerName(game.turn) + '’s turn.');
         if (game.selected) {
           const canMove = cells.some((_, square) => legal(game.selected, square));
           return turn + (canMove ? ' Move the ' + pieceName(game.selected.art) + ' to a lit square.' : ' Choose another piece.');
         }
-        if (!game.lastMove) return turn + ' Tap a piece to see its moves.';
+        if (!game.lastMove) return computerSide(game.turn) ? turn : turn + ' Tap a piece to see its moves.';
         const {piece, art, captured} = game.lastMove;
         const mover = playerName(piece.team);
         const status = captured ? 'Nice capture, ' + mover + '!'
           : mover + ' moved a ' + names[art].toLowerCase() + '.';
         return status + ' ' + turn;
       }
-      if (bothReady()) return 'Both sides are ready. Tap Play to take turns moving your pieces.';
+      if (bothReady()) return game.computer ? 'Tap Play. The computer will set up its pieces.'
+        : 'Both sides are ready. Tap Play to take turns moving your pieces.';
       if (game.pending) {
         const {team, art} = game.pending;
         const piece = names[art];
@@ -400,8 +422,49 @@
       return 'Tap Shuffle or drag a piece from your store to its starting square.';
     }
 
+    function stopComputer() {
+      clearTimeout(computerTimer);
+      computerTimer = null;
+    }
+
+    function computerCanMove() {
+      return !room.hidden && demoMenu.hidden && computerSide(game.turn) && playing()
+        && !game.outcome && !game.promotion && game.drawOffer === null;
+    }
+
+    function scheduleComputer() {
+      if (!computerCanMove()) {
+        stopComputer();
+        return;
+      }
+      if (computerTimer !== null) return;
+      computerTimer = setTimeout(() => {
+        computerTimer = null;
+        if (!computerCanMove()) return;
+        const next = chooseComputerMove(size, game.pieces, game.lastMove, game.turn);
+        if (next) move(next.piece, next.square);
+      }, 500);
+    }
+
+    function chooseOpponent(computer) {
+      if (playing() || demo || computer === game.computer) return;
+      cancelDrag();
+      if (game.pending?.team === 1) game.pending = null;
+      game.computer = computer;
+      refresh();
+    }
+
+    personButton.addEventListener('click', () => chooseOpponent(false));
+    computerButton.addEventListener('click', () => chooseOpponent(true));
+
     function refresh() {
       const active = playing();
+      opponentChoices.hidden = !chooseComputerMove || active || Boolean(demo);
+      personButton.setAttribute('aria-pressed', String(!game.computer));
+      computerButton.setAttribute('aria-pressed', String(game.computer));
+      computerName.hidden = !computerSide(1);
+      if (nameInputs[1]) nameInputs[1].hidden = computerSide(1);
+      const roundScores = activeScores();
       setNewLabel(game.outcome && !demo ? 'Next Game' : 'New');
       const turnTeam = (active || bothReady()) && !game.outcome && game.drawOffer === null ? game.turn : null;
       const turnColour = turnTeam === null ? null : colour(turnTeam) === 1 ? 'coral' : 'blue';
@@ -421,13 +484,14 @@
       promotionOptions.hidden = !game.promotion;
       offerButton.disabled = !active || Boolean(game.outcome) || Boolean(demo);
       offerButton.hidden = offerButton.disabled || game.drawOffer !== null || Boolean(game.promotion);
+      if (computerSide(game.turn)) offerButton.disabled = true;
       drawReply.hidden = game.drawOffer === null || Boolean(demo);
 
       for (const [team, store] of stores.entries()) {
         if (nameInputs[team]) nameInputs[team].readOnly = active || Boolean(demo);
         const [wins, draws] = scoreDisplays[team];
-        wins.textContent = scores[team].wins;
-        draws.textContent = scores[team].draws;
+        wins.textContent = roundScores[team].wins;
+        draws.textContent = roundScores[team].draws;
         const coral = colour(team) === 1;
         store.classList.toggle('coral', coral);
         store.classList.toggle('is-turn', turnTeam === team);
@@ -437,15 +501,15 @@
         dot.setAttribute('aria-hidden', 'true');
         label.replaceChildren(dot, coral ? 'Coral' : 'Blue');
         const inventory = store.querySelector('.centre-inventory');
-        inventory.hidden = active;
+        inventory.hidden = active || computerSide(team);
         const used = usedSlots(team);
         const remaining = slots.length - used.size;
         inventory.textContent = remaining + ' in store';
         const tray = trays[team];
-        tray.hidden = remaining === 0;
+        tray.hidden = remaining === 0 || computerSide(team);
         const readyButton = shuffleButtons[team];
         const complete = game.setup[team];
-        readyButton.hidden = active || Boolean(demo);
+        readyButton.hidden = active || Boolean(demo) || computerSide(team);
         readyButton.disabled = complete && !bothReady();
         readyButton.textContent = complete ? 'Play' : 'Shuffle';
         readyButton.classList.toggle('centre-play', complete);
@@ -466,14 +530,14 @@
           paintPawn(button.firstChild, team, art);
           button.hidden = placed;
           button.setAttribute('aria-pressed', String(game.pending?.team === team && game.pending.slot === slot));
-          button.disabled = active || Boolean(demo) || game.setup[team] || placed;
+          button.disabled = active || Boolean(demo) || computerSide(team) || game.setup[team] || placed;
         }
       }
 
       for (const [square, cell] of cells.entries()) {
         const piece = at(square);
         const movable = Boolean(piece && active && !game.outcome && game.drawOffer === null
-          && !game.promotion && piece.team === game.turn);
+          && !game.promotion && !computerSide(game.turn) && piece.team === game.turn);
         const action = active ? legal(game.selected, square) : null;
         const target = active ? Boolean(action) : canPlace(square);
         cell.classList.toggle('can-slide', movable);
@@ -483,9 +547,10 @@
         const checked = !game.outcome && square === game.checkedSquare;
         cell.classList.toggle('is-check', checked);
         cell.classList.toggle('is-checkmate', mated);
-        cell.disabled = Boolean(demo) || !(movable || target || (!active && piece && !game.setup[piece.team]));
+        const canEditSetup = !active && piece && !computerSide(piece.team) && !game.setup[piece.team];
+        cell.disabled = Boolean(demo) || !(movable || target || canEditSetup);
         cell.setAttribute('aria-label', coordinate(square)
-          + (piece ? ', Player ' + (piece.team + 1) + ' ' + pieceName(piece.art) : '')
+          + (piece ? ', ' + (computerSide(piece.team) ? 'Computer' : 'Player ' + (piece.team + 1)) + ' ' + pieceName(piece.art) : '')
           + (mated ? ', checkmated' : checked ? ', in check' : action?.captured ? ', capture' : ''));
         if (piece) {
           cell.dataset.colour = colour(piece.team) ? 'coral' : 'blue';
@@ -501,11 +566,13 @@
           cell.replaceChildren();
         }
       }
+      scheduleComputer();
     }
 
     function open(value) {
       if (value !== age) hideAward();
       stopDemo();
+      stopComputer();
       cancelDrag();
       room.hidden = false;
       if (age === value) {
@@ -514,7 +581,7 @@
       }
       age = value;
       size = boardSizes[age];
-      if (!games.has(age)) games.set(age, newGame());
+      if (!games.has(age)) games.set(age, newGame(0, false, game?.computer));
       game = games.get(age);
       board.style.setProperty('--size', size);
       board.setAttribute('aria-label', size + ' by ' + size + ' shared game board');
@@ -555,13 +622,18 @@
     function newRound() {
       hideAward();
       stopDemo();
+      stopComputer();
       cancelDrag();
-      game = newGame(1 - game.starter, game.swapNext ? !game.swapped : game.swapped);
+      game = newGame(1 - game.starter, game.swapNext ? !game.swapped : game.swapped, game.computer);
       games.set(age, game);
       refresh();
     }
     function startRound() {
       if (playing() || !bothReady() || demo) return;
+      if (game.computer && !game.setup[1]) {
+        placeRemaining(1);
+        finishSetup(1);
+      }
       game.started = true;
       refresh();
       board.scrollIntoView({block: 'nearest', inline: 'nearest'});
@@ -586,6 +658,12 @@
     }
     offerButton.addEventListener('click', () => {
       game.selected = null;
+      if (game.computer) {
+        finishRound({winner: null});
+        refresh();
+        newButton?.focus({preventScroll: true});
+        return;
+      }
       game.drawOffer = game.turn;
       refresh();
       acceptButton.focus();
@@ -856,7 +934,7 @@
       demoMenu.hidden = true;
       const session = {result, moves: demoRoutes[size][result], winner: result === 'draw' ? null : Number(result), played: 0};
       demo = session;
-      game = newGame(0, game.swapped);
+      game = newGame(0, game.swapped, game.computer);
       game.setup = [true, true];
       game.started = true;
       game.pieces = [...startingFormation(0), ...startingFormation(1)];
@@ -907,6 +985,7 @@
     function leave() {
       hideAward();
       stopDemo();
+      stopComputer();
       cancelDrag();
       setNewLabel('New');
       room.hidden = true;

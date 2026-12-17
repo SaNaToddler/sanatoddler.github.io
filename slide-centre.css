@@ -221,6 +221,25 @@
 
 #slide-centre-room .store.is-turn .centre-player-name::placeholder { color: #fff; }
 
+#slide-centre-room .centre-opponents:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#slide-centre-room .centre-opponents .soft-button {
+  flex: 1 0 auto;
+  padding-inline: 7px;
+}
+
+#slide-centre-room .centre-opponents [aria-pressed="true"] {
+  background: var(--team);
+  border-color: var(--team);
+  color: #fff;
+}
+
+#slide-centre-room .centre-computer-name:not([hidden]) { align-content: center; }
+
 #slide-centre-room .centre-score {
   display: flex;
   flex-wrap: wrap;
@@ -527,6 +546,8 @@
     scrollbar-width: thin;
   }
   #slide-centre-room .centre-stage:has(.tray:not([hidden])) { scrollbar-gutter: stable; }
+  /* Keep the board full width when the opponent choices extend a ready store. */
+  #slide-centre-room .centre-stage:has(.centre-opponents:not([hidden])):not(:has(.tray:not([hidden]))) { scrollbar-width: none; }
   #slide-centre-room .centre-field {
     grid-template: "table table" auto "left right" auto / minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;

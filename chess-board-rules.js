@@ -4,6 +4,7 @@
   const PAWN = 0, GUARD = 1, KNIGHT = 2, BISHOP = 3;
   const ROOK = 4, QUEEN = 5, KING = 6, SOLDIER = 7;
   const pawnLike = art => art === PAWN || art === SOLDIER;
+  const pieceValues = [1, 2, 3, 3, 5, 9, 0, 1];
 
   function moveAt(size, pieces, lastMove, piece, square) {
     if (!piece || !Number.isInteger(square) || square < 0 || square >= size * size || square === piece.square) return null;
@@ -67,15 +68,20 @@
     return pieces.some(piece => piece.team !== king.team && moveAt(size, pieces, null, piece, king.square));
   }
 
+  function positionAfterMove(pieces, piece, square, captured) {
+    const moved = {...piece, square, moved: true};
+    const after = pieces.filter(candidate => candidate !== captured)
+      .map(candidate => candidate === piece ? moved : candidate);
+    return {moved, after};
+  }
+
   function moveKeepingKingSafe(size, pieces, lastMove, piece, square, ownKing) {
     const action = moveAt(size, pieces, lastMove, piece, square);
     if (!action || action.captured?.art === KING) return null;
 
     const king = ownKing ?? pieces.find(candidate => candidate.team === piece.team && candidate.art === KING);
     if (!king) return null;
-    const moved = {...piece, square};
-    const after = pieces.filter(candidate => candidate !== action.captured)
-      .map(candidate => candidate === piece ? moved : candidate);
+    const {moved, after} = positionAfterMove(pieces, piece, square, action.captured);
     return kingIsAttacked(size, after, piece === king ? moved : king) ? null : action;
   }
 
@@ -97,7 +103,46 @@
     return {square: king.square, mate: !hasLegalMove(size, pieces, lastMove, team)};
   }
 
-  const rules = {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING, SOLDIER, moveAt, moveKeepingKingSafe, hasLegalMove, assessKingThreat};
+  function chooseComputerMove(size, pieces, lastMove, team) {
+    const king = pieces.find(piece => piece.team === team && piece.art === KING);
+    const replyKing = pieces.find(piece => piece.team !== team && piece.art === KING);
+    if (!king || !replyKing) return null;
+
+    let choice = null;
+    let best = -Infinity;
+    const center = (size - 1) / 2;
+    const distance = square => Math.abs(Math.floor(square / size) - center) + Math.abs(square % size - center);
+    for (const piece of pieces) {
+      if (piece.team !== team) continue;
+      for (let square = 0; square < size * size; square++) {
+        const action = moveKeepingKingSafe(size, pieces, lastMove, piece, square, king);
+        if (!action) continue;
+
+        const {moved, after} = positionAfterMove(pieces, piece, square, action.captured);
+        if (action.promotion) moved.art = QUEEN;
+        const replyMove = {piece: moved, doublePawn: Boolean(action.doublePawn)};
+        const threat = assessKingThreat(size, after, replyMove, replyKing.team);
+        if (threat?.mate) return {piece, square};
+
+        // Keep play approachable: take useful captures, guard the moved piece, and vary similar moves.
+        const exposed = after.some(reply => reply.team !== team
+          && moveKeepingKingSafe(size, after, replyMove, reply, square, replyKing));
+        const gain = action.captured ? pieceValues[action.captured.art] : 0;
+        const promotion = pieceValues[moved.art] - pieceValues[piece.art];
+        const development = piece.art === KING ? 0 : (distance(piece.square) - distance(square)) * .1;
+        const score = gain + promotion + development + (threat ? .35 : 0)
+          - (exposed ? pieceValues[moved.art] * .8 : 0) + Math.random() * .45;
+        if (score > best) {
+          best = score;
+          choice = {piece, square};
+        }
+      }
+    }
+    return choice;
+  }
+
+  const rules = {PAWN, GUARD, KNIGHT, BISHOP, ROOK, QUEEN, KING, SOLDIER, moveAt,
+    moveKeepingKingSafe, hasLegalMove, assessKingThreat, chooseComputerMove};
   if (typeof module === 'object' && module.exports) module.exports = rules;
   else window.SaNaChessRules = rules;
 })();
