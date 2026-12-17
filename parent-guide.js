@@ -43,9 +43,9 @@
       intro: 'Play against a person or the computer. Ages 2, 3, 4 and 5 use 4 × 4, 5 × 5, 7 × 7 and 8 × 8 boards.',
       play: [
         ['Choose an opponent', required('.centre-opponents button'),
-          'In Player 2’s panel, choose Person for two players or Computer to play on your own. Set up your side and tap Play. The computer sets up its own pieces and moves on its turns.'],
+          'In Player 2’s panel, choose Person for two players or Computer to play on your own. Set up both sides, then tap Play. In Computer mode, the app makes Player 2’s moves.'],
         ['Set up and start', [preview('#slide-centre-room .ready', {hidden: true, limit: 1}), preview('.pawn-choice[data-pawn="7"]', {hidden: true, limit: 1})],
-          'Tap Shuffle to place your remaining pieces, or pick a piece from your store and drag or tap it onto a lit starting square. When both players finish, tap Play.'],
+          'For each side, tap Shuffle once to fill its starting squares, or drag or tap pieces from its store onto lit squares. Play unlocks when both sides are fully set up.'],
         ['Take turns and capture', '[data-turn-colour]',
           'The filled color tab and player name show who moves. Tap a piece and a lit square, or drag it there. Captured pieces appear under Captured on your side.'],
         ['Move the pieces', [preview('.pawn-choice[data-pawn="4"]', {hidden: true, limit: 1}), preview('.pawn-choice[data-pawn="2"]', {hidden: true, limit: 1}), preview('.pawn-choice[data-pawn="3"]', {hidden: true, limit: 1})],

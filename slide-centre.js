@@ -186,7 +186,7 @@
     const playerName = team => computerSide(team) ? 'Computer'
       : (!demo && nameInputs[team]?.value.trim()) || 'Player ' + (team + 1);
     const activeScores = () => scores[Number(game.computer)];
-    const bothReady = () => game.setup[0] && (game.setup[1] || computerSide(1));
+    const bothReady = () => game.setup.every(Boolean);
     const playing = () => game.started;
     const at = square => game.pieces.find(piece => piece.square === square);
     // The rules store squares by file, with rank one at offset zero in each file.
@@ -255,8 +255,14 @@
     }
 
     function finishSetup(team) {
+      const complete = startingFormation(team).every(({square, art}) => {
+        const piece = at(square);
+        return piece?.team === team && piece.art === art;
+      });
+      if (!complete) return false;
       game.setup[team] = true;
       if (game.pending?.team === team) game.pending = null;
+      return true;
     }
 
     function focusSetupAction(team) {
@@ -266,7 +272,7 @@
     }
 
     function canPlace(square) {
-      if (!game.pending || computerSide(game.pending.team) || at(square)) return false;
+      if (!game.pending || at(square)) return false;
       const {team, art} = game.pending;
       if (art === soldier) return rankOf(square) === pawnRank(team);
       return rankOf(square) === backRank(team) && backRanks[size][fileOf(square)] === art;
@@ -276,18 +282,17 @@
       let completedTeam = null;
       const piece = at(square);
       game.missedPlacement = false;
-      if (piece && !computerSide(piece.team) && !game.setup[piece.team]) {
+      if (piece && !game.setup[piece.team]) {
         game.pieces.splice(game.pieces.indexOf(piece), 1);
         game.pending = {team: piece.team, art: piece.art, slot: piece.slot};
       } else if (canPlace(square)) {
         const {team, art} = game.pending;
         game.pieces.push({...game.pending, square});
         game.pending = null;
-        const used = usedSlots(team);
-        if (used.size === slots.length) {
-          finishSetup(team);
+        if (finishSetup(team)) {
           completedTeam = team;
         } else if (chainPawns && art === soldier) {
+          const used = usedSlots(team);
           const next = slots.findIndex((choice, slot) => choice === soldier && !used.has(slot));
           if (next !== -1) game.pending = {team, art, slot: next};
         }
@@ -408,8 +413,7 @@
           : mover + ' moved a ' + names[art].toLowerCase() + '.';
         return status + ' ' + turn;
       }
-      if (bothReady()) return game.computer ? 'Tap Play. The computer will set up its pieces.'
-        : 'Both sides are ready. Tap Play to take turns moving your pieces.';
+      if (bothReady()) return 'Both sides are ready. Tap Play to take turns moving your pieces.';
       if (game.pending) {
         const {team, art} = game.pending;
         const piece = names[art];
@@ -417,7 +421,9 @@
         return playerName(team) + ', drop your ' + piece + ' on a lit square, or tap that square.';
       }
       if (game.setup.includes(true)) {
-        return playerName(game.setup.indexOf(false)) + ', shuffle or place your remaining pieces.';
+        const waiting = game.setup.indexOf(false);
+        if (computerSide(waiting)) return 'Shuffle or place the Computer’s remaining pieces.';
+        return playerName(waiting) + ', shuffle or place your remaining pieces.';
       }
       return 'Tap Shuffle or drag a piece from your store to its starting square.';
     }
@@ -449,7 +455,6 @@
     function chooseOpponent(computer) {
       if (playing() || demo || computer === game.computer) return;
       cancelDrag();
-      if (game.pending?.team === 1) game.pending = null;
       game.computer = computer;
       refresh();
     }
@@ -501,15 +506,15 @@
         dot.setAttribute('aria-hidden', 'true');
         label.replaceChildren(dot, coral ? 'Coral' : 'Blue');
         const inventory = store.querySelector('.centre-inventory');
-        inventory.hidden = active || computerSide(team);
+        inventory.hidden = active;
         const used = usedSlots(team);
         const remaining = slots.length - used.size;
         inventory.textContent = remaining + ' in store';
         const tray = trays[team];
-        tray.hidden = remaining === 0 || computerSide(team);
+        tray.hidden = remaining === 0;
         const readyButton = shuffleButtons[team];
         const complete = game.setup[team];
-        readyButton.hidden = active || Boolean(demo) || computerSide(team);
+        readyButton.hidden = active || Boolean(demo);
         readyButton.disabled = complete && !bothReady();
         readyButton.textContent = complete ? 'Play' : 'Shuffle';
         readyButton.classList.toggle('centre-play', complete);
@@ -530,7 +535,7 @@
           paintPawn(button.firstChild, team, art);
           button.hidden = placed;
           button.setAttribute('aria-pressed', String(game.pending?.team === team && game.pending.slot === slot));
-          button.disabled = active || Boolean(demo) || computerSide(team) || game.setup[team] || placed;
+          button.disabled = active || Boolean(demo) || game.setup[team] || placed;
         }
       }
 
@@ -547,7 +552,7 @@
         const checked = !game.outcome && square === game.checkedSquare;
         cell.classList.toggle('is-check', checked);
         cell.classList.toggle('is-checkmate', mated);
-        const canEditSetup = !active && piece && !computerSide(piece.team) && !game.setup[piece.team];
+        const canEditSetup = !active && piece && !game.setup[piece.team];
         cell.disabled = Boolean(demo) || !(movable || target || canEditSetup);
         cell.setAttribute('aria-label', coordinate(square)
           + (piece ? ', ' + (computerSide(piece.team) ? 'Computer' : 'Player ' + (piece.team + 1)) + ' ' + pieceName(piece.art) : '')
@@ -630,10 +635,6 @@
     }
     function startRound() {
       if (playing() || !bothReady() || demo) return;
-      if (game.computer && !game.setup[1]) {
-        placeRemaining(1);
-        finishSetup(1);
-      }
       game.started = true;
       refresh();
       board.scrollIntoView({block: 'nearest', inline: 'nearest'});
