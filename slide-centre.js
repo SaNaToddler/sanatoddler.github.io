@@ -90,14 +90,7 @@
   function mount({room, demoButton, hint, demoState, feedback}) {
     const names = ['Pawn', 'Guard', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Pawn'];
     const {KNIGHT, BISHOP, ROOK, QUEEN, KING: king, SOLDIER: soldier, moveAt} = window.SaNaChessRules;
-    const traditionalNames = {
-      [king]: {name: 'Raja'},
-      [QUEEN]: {name: 'Rani'},
-      [ROOK]: {name: 'Hathi', meaning: 'Elephant'},
-      [BISHOP]: {name: 'Oont', meaning: 'Camel'},
-      [KNIGHT]: {name: 'Ghoda', meaning: 'Horse'},
-      [soldier]: {name: 'Sipahi', meaning: 'Soldier'},
-    };
+    const englishMeanings = {[king]: 'King', [QUEEN]: 'Queen', [ROOK]: 'Elephant', [BISHOP]: 'Camel', [KNIGHT]: 'Horse', [soldier]: 'Soldier'};
     const backRanks = {
       4: [ROOK, QUEEN, king, ROOK],
       5: [ROOK, KNIGHT, BISHOP, QUEEN, king],
@@ -153,9 +146,8 @@
     const backRank = team => team === 0 ? 0 : size - 1;
     const pawnRank = team => team === 0 ? 1 : size - 2;
     function pieceName(art) {
-      const traditional = traditionalNames[art];
-      if (!traditional) return names[art];
-      return names[art] + ' (' + [traditional.meaning, traditional.name].filter(Boolean).join(', ') + ')';
+      const meaning = englishMeanings[art];
+      return meaning && meaning !== names[art] ? names[art] + ' (' + meaning + ')' : names[art];
     }
     function usedSlots(team) {
       const deployed = game.pieces.filter(piece => piece.team === team);
@@ -184,17 +176,10 @@
       const chessName = document.createElement('span');
       chessName.textContent = names[art];
       caption.append(chessName);
-      const traditional = traditionalNames[art];
-      if (traditional) {
-        if (traditional.meaning) {
-          const meaning = document.createElement('span');
-          meaning.className = 'centre-name-meaning';
-          meaning.textContent = traditional.meaning;
-          caption.append(meaning);
-        }
-        const indianName = document.createElement('span');
-        indianName.textContent = traditional.name;
-        caption.append(indianName);
+      if (englishMeanings[art]) {
+        const meaning = document.createElement('span');
+        meaning.textContent = englishMeanings[art];
+        caption.append(meaning);
       }
       return caption;
     }
