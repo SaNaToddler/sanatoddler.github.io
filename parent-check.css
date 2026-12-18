@@ -38,11 +38,26 @@
   font-weight: 700;
 }
 
+.parent-check-answer-field {
+  position: relative;
+}
+
+.parent-check-equals {
+  position: absolute;
+  inset-inline-start: .65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
 .sana-parent-check input {
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: 2.75rem;
-  padding: .4rem .65rem;
+  padding: .4rem .65rem .4rem 2rem;
   border: 1px solid #8d6b42;
   border-radius: .5rem;
   background: #fff;

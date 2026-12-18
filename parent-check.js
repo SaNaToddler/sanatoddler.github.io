@@ -23,7 +23,7 @@
       '<h2 id="parent-check-title">Grown-up check</h2>',
       '<p id="parent-check-instruction"></p>',
       '<label for="parent-check-answer"></label>',
-      '<input id="parent-check-answer" type="text" inputmode="numeric" maxlength="2" autocomplete="off" autofocus aria-describedby="parent-check-error">',
+      '<div class="parent-check-answer-field"><span aria-hidden="true" class="parent-check-equals">=</span><input id="parent-check-answer" type="text" inputmode="numeric" maxlength="2" autocomplete="off" autofocus aria-describedby="parent-check-error"></div>',
       '<p id="parent-check-error" role="status"></p>',
       '<div class="parent-check-actions">',
       '<button type="button">Cancel</button>',
@@ -75,7 +75,7 @@
     const paddedDigit = String(singleDigit).padStart(2, '0');
     const [left, right] = twoDigitsFirst ? [twoDigits, paddedDigit] : [paddedDigit, twoDigits];
     twoDigitsFirst = !twoDigitsFirst;
-    question.textContent = 'What is ' + left + ' + ' + right + '?';
+    question.textContent = 'What is ' + left + ' + ' + right;
     dialog.querySelector('#parent-check-instruction').textContent = instruction;
     input.value = '';
     input.removeAttribute('aria-invalid');
