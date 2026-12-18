@@ -30,13 +30,31 @@
     ['Play settings', required('#play-settings > summary'), 'Open Sound & vibration for the separate sound, background music and touch feedback controls.'],
     ['Game sound', required('#sound'), 'Turn game sounds and the Demo voice on or off.'],
     ['Background music', required('#music-toggle'), 'Use Music to turn the background track on or off. It can play while game sounds are off.'],
-    ['Touch feedback', required('#vibration-toggle'), 'Turn touch vibration on or off where the device supports it.'],
-    ['Fit playroom and Normal view', '#fit-playroom', 'Tap Fit playroom for more space to play. Tap Normal view in the bottom-right corner or press Escape to return.'],
-    ['Play Lock', '#play-lock', 'Hold the green lock for five seconds to fit and protect the playroom. Hold the red lock for five seconds to restore your previous view. Golden waves and a countdown show your hold even when touch feedback is off. After 15 minutes with no touch, mouse or keyboard activity the lock releases automatically. Device-level gestures are managed by your phone or tablet.'],
+    ['Touch feedback', required('#vibration-toggle'), 'Turn visual touch waves and haptic (touch) vibration on or off. Haptic vibration works on supported devices.'],
+    ['Fit playroom and Normal view', [{selector:'#fit-playroom',hidden:true,label:'Fit playroom',icon:'#playroom-fit-icon'},{selector:'#fit-playroom',hidden:true,label:'Normal view',icon:'#exit-fullscreen-icon'}], 'Fit playroom gives the game more space. Normal view restores the regular controls.'],
+    ['Play Lock', [{selector:'#play-lock',hidden:true,label:'Unlocked',locked:false},{selector:'#play-lock',hidden:true,label:'Locked',locked:true}], 'Hold for 5 seconds to lock or unlock. Golden waves show the countdown even with touch feedback off. The lock protects the playroom and releases after 15 minutes of inactivity. Device-level gestures remain device controlled.'],
     ['Return to Welcome', '.brand', 'Tap the house on a portrait phone shelf or the SaNa logo where it’s shown to return to Welcome. More games and Back to first game switch shelves.'],
     ['Update app', required('#update-app'), 'Check for an app update. The number shows the release running on this device.'],
-    ['Print / Save', '.screen-export-trigger', 'Tap the printer to preview the playroom. Choose JPEG, PNG, SVG or PDF, enter a name, then tap Download. To print, edit the name and tap Print.']
+    ['Print / Save', preview('.screen-export-trigger',{hidden:true,limit:1}), 'Preview, print or save the playroom as an image or PDF.'],
+    ['How to Play', required('#how-to-play'), 'Open the instructions for the current book or review these common game controls.']
   ];
+
+  const commonControls = [
+    ['Play settings','Open the three sound and touch settings.'],
+    ['Game sound','Turn game sounds and the Demo voice on or off.'],
+    ['Background music','Turn background music on or off independently.'],
+    ['Touch feedback','Visual touch waves show where you touch. Haptic vibration gives tactile feedback on supported devices.'],
+    ['Fit playroom and Normal view','Expand the play area or restore regular controls.'],
+    ['Play Lock','Hold 5 seconds to lock or unlock. Golden waves work with Touch Feedback on or off. Releases after 15 minutes without activity.'],
+    ['How to Play','See instructions for the current book or review these controls.'],
+    ['Demo','Watch a practice round. Tap the game to stop.'],
+    ['New','Start a fresh round in the current game.'],
+    ['Back, Games and Front','Back and Front change games or modes. Games opens the book shelves.'],
+    ['Return to Welcome','Tap the SaNa logo or the Welcome home link.'],
+    ['Age 2, 3, 4 and 5','Choose a starting age. Changing age starts a fresh round.'],
+    ['Print / Save','Print the playroom or save an image or PDF.'],
+    ['Update app','Check for a newer version of SaNaToddler.']
+  ].map(([heading,text]) => [heading,shared.find(row => row[0] === heading)[1],text]);
 
   const rooms = {
     'slide-centre': {
@@ -487,7 +505,7 @@
   }
 
   let pictureCount = 0;
-  function artwork(source) {
+  function artwork(source,spec = {}) {
     const svg = source.matches('a.brand')
       ? [...source.querySelectorAll('svg')].find(icon => icon.getClientRects().length)
       : source.matches('svg') ? source : source.querySelector('svg');
@@ -500,6 +518,8 @@
     }
     if (!svg && !source.ownerSVGElement) return null;
     const visual = (svg || source).cloneNode(true);
+    if (spec.icon) visual.querySelector('use')?.setAttribute('href',spec.icon);
+    if (typeof spec.locked === 'boolean') visual.querySelector(spec.locked ? '.lock-open' : '.lock-closed')?.remove();
     let picture = visual;
     if (!svg) {
       const bounds = source.getBBox();
@@ -555,7 +575,13 @@
     const chip = element('span','guide-chip');
     chip.dataset.guideSource = source.id ? '#' + source.id : spec.selector;
     copyStyle(chip,source);
-    const name = source.matches('a.brand') ? source.getAttribute('aria-label') : controlName(source);
+    const name = spec.label || (source.matches('a.brand') ? source.getAttribute('aria-label') : controlName(source));
+    if (typeof spec.locked === 'boolean') {
+      chip.style.backgroundColor = spec.locked ? '#ad362e' : '#1f6741';
+      chip.style.backgroundImage = 'none';
+      chip.style.color = 'white';
+      chip.style.borderColor = '#fff9e9';
+    }
     if (source.matches('.pawn-choice,.centre-swap')) {
       const pieceNames = Array.from(new Set(Array.from(source.querySelectorAll('.centre-piece-caption span'), label => label.textContent)));
       for (const original of source.querySelectorAll('.centre-pawn')) {
@@ -631,7 +657,7 @@
       if (name) chip.append(element('span','',name));
       return chip;
     }
-    const picture = artwork(source);
+    const picture = artwork(source,spec);
     if (picture) {
       chip.append(picture);
       if (spec.art || source.matches('[data-activity],[data-robot-part],[data-brush-choice],.item-chip')) chip.classList.add('guide-photo');
@@ -653,7 +679,7 @@
         !shade.contains(node) && (spec.hidden || displayControl(node).getClientRects().length)
       ).slice(0,spec.limit);
       for (const node of nodes) {
-        if (matches.has(node)) continue;
+        if (matches.has(node) && !spec.label) continue;
         matches.add(node);
         const example = visual(node,spec);
         if (example) visuals.append(example);
@@ -736,8 +762,8 @@
     fill(tabs[1].page,tools,source,{onlyVisible:key !== 'studio'});
     if (app) {
       let gameButtons = guide.roundButtons ? [...guide.roundButtons,...shared.slice(3)] : shared;
-      if (key === 'home') gameButtons = shared.slice(5);
-      fill(tabs[2].page,gameButtons,document,{onlyVisible:true});
+      if (key === 'home') gameButtons = commonControls;
+      fill(tabs[2].page,gameButtons,document,{onlyVisible:key !== 'home'});
     }
     activate('play');
   }
@@ -793,7 +819,119 @@
     }
   },true);
 
+  function showCommonControls() {
+    if (!app || app.dataset.view !== 'home' || window.SaNaTour?.isSample) return;
+    const url = new URL(location.href);
+    if (url.searchParams.get('controls') !== '1') return;
+
+    const dialog = element('dialog');
+    dialog.id = 'common-controls';
+    dialog.setAttribute('aria-labelledby','common-controls-title');
+    dialog.innerHTML = '<header><h2 id="common-controls-title">Common Game Controls</h2><p>Learn the buttons used throughout the books. Scroll to see every control.</p></header>'
+      + '<div class="common-controls-scroll" tabindex="0" aria-label="Common game control guide"></div>'
+      + '<footer><div><p id="common-controls-timer" role="status"></p><p>Hold the button to keep reading. Release to go to the book shelves.</p></div>'
+      + '<button type="button" id="common-controls-go">Go to Book Shelves <span aria-hidden="true">→</span></button></footer>';
+    document.body.append(dialog);
+    const list = dialog.querySelector('.common-controls-scroll');
+    fill(list,commonControls,document);
+    const go = dialog.querySelector('#common-controls-go');
+    const timerText = dialog.querySelector('#common-controls-timer');
+    let remaining = 5000, deadline = 0, timeout = 0, interval = 0, holding = null, finished = false;
+
+    function stopTimers() {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    }
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      stopTimers();
+      const current = new URL(location.href);
+      current.searchParams.delete('controls');
+      try { history.replaceState(history.state,'',current.href); } catch {}
+      dialog.close();
+      dialog.remove();
+      app.querySelector('#activity-grid')?.focus({preventScroll:true});
+    }
+
+    function showTime() {
+      const seconds = Math.max(1,Math.ceil((deadline-performance.now())/1000));
+      const label = 'Opening book shelves in ' + seconds + 's';
+      if (timerText.textContent !== label) timerText.textContent = label;
+    }
+
+    function resume() {
+      if (finished) return;
+      holding = null;
+      go.removeAttribute('data-held');
+      deadline = performance.now() + remaining;
+      showTime();
+      timeout = setTimeout(finish,remaining);
+      interval = setInterval(showTime,100);
+    }
+
+    function pause(pointer) {
+      if (finished || holding !== null) return;
+      holding = pointer;
+      remaining = Math.max(0,deadline-performance.now());
+      stopTimers();
+      go.setAttribute('data-held','');
+      timerText.textContent = 'Paused · keep holding to read';
+    }
+
+    go.addEventListener('pointerdown',event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      go.setPointerCapture(event.pointerId);
+      pause(event.pointerId);
+    });
+    go.addEventListener('pointerup',event => {
+      if (holding !== event.pointerId) return;
+      event.preventDefault();
+      // The release belongs to the guide, even after the shelf is exposed.
+      const stopClick = click => {
+        if (click.isTrusted && click.detail > 0) {
+          click.preventDefault();
+          click.stopImmediatePropagation();
+        }
+        cleanup();
+      };
+      const cleanup = () => {
+        window.removeEventListener('click',stopClick,true);
+        window.removeEventListener('pointerdown',cleanup,true);
+      };
+      window.addEventListener('click',stopClick,true);
+      window.addEventListener('pointerdown',cleanup,true);
+      setTimeout(cleanup,500);
+      finish();
+    });
+    for (const type of ['pointercancel','lostpointercapture']) {
+      go.addEventListener(type,event => { if (holding === event.pointerId) resume(); });
+    }
+    go.addEventListener('keydown',event => {
+      if (![' ','Enter'].includes(event.key)) return;
+      event.preventDefault();
+      if (!event.repeat) pause('keyboard');
+    });
+    go.addEventListener('keyup',event => {
+      if (holding === 'keyboard' && [' ','Enter'].includes(event.key)) {
+        event.preventDefault();
+        finish();
+      }
+    });
+    go.addEventListener('blur',() => { if (holding === 'keyboard') resume(); });
+    go.addEventListener('click',finish);
+    dialog.addEventListener('cancel',event => event.preventDefault());
+    dialog.showModal();
+    go.focus({preventScroll:true});
+    resume();
+  }
+
   if (app) {
+    // Screen export creates its real control examples at the end of play.html.
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',showCommonControls,{once:true});
+    else showCommonControls();
     new MutationObserver(close).observe(app,{attributes:true,attributeFilter:['data-view','data-age','data-white-board','data-creative-studio','data-cookie-room']});
     app.addEventListener('load',event => {
       if (!shade.hidden && event.target.id === 'white-board-studio' && currentRoom() === 'studio') {

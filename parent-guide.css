@@ -103,3 +103,112 @@ body>#parent-guide{position:fixed;font:14px system-ui,sans-serif}
 .guide-puzzle-tile[data-filled="false"] .puzzle-edge{fill:#f6f8e9}
 
 .guide-picture-tile{display:block;width:32px;aspect-ratio:1;border-radius:5px;background-repeat:no-repeat}
+
+
+/* Welcome-to-library overview, using the same control illustrations as How to Play. */
+#common-controls {
+  box-sizing: border-box;
+  width: min(1280px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(96dvh, 870px);
+  margin: auto;
+  padding: 0;
+  border: 2px solid #8cae97;
+  border-radius: 18px;
+  background: #fffdf6;
+  color: #173e35;
+  box-shadow: 0 18px 55px #112b2770;
+  font: 16px/1.4 system-ui, sans-serif;
+  overflow: hidden;
+}
+#common-controls[open] { display: flex; flex-direction: column; }
+#common-controls::backdrop { background: #153933b8; }
+#common-controls header {
+  padding: 14px 20px 12px;
+  background: #d9eff1;
+  border-bottom: 1px solid #a9c8be;
+}
+#common-controls h2 { margin: 0; font-size: clamp(21px, 4vw, 29px); line-height: 1.15; }
+#common-controls header p { margin: 4px 0 0; font-size: 16px; }
+.common-controls-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 12px 16px;
+}
+#common-controls .guide-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#common-controls .guide-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid #b6cbbb;
+  border-radius: 12px;
+  background: #fffaf0;
+}
+#common-controls .guide-copy h3 { font-size: 17px; margin-bottom: 4px; }
+#common-controls .guide-copy p { font-size: 16px; line-height: 1.35; }
+#common-controls .guide-chip {
+  font-size: 15px;
+  min-height: 32px;
+  padding: 5px 8px;
+}
+#common-controls .guide-chip .guide-art { width: 24px; height: 24px; }
+#common-controls footer {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f2f7ed;
+  border-top: 1px solid #b6cbbb;
+}
+#common-controls footer p { margin: 0; font-size: 16px; }
+#common-controls-timer { font-weight: 800; }
+#common-controls-go {
+  flex: none;
+  min-height: 48px;
+  padding: 10px 17px;
+  border: 2px solid #ad8c3b;
+  border-radius: 12px;
+  background: #ffe17a;
+  color: #173e35;
+  font: 800 17px/1.2 system-ui, sans-serif;
+  box-shadow: 0 3px 0 #ad8c3b;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+#common-controls-go[data-held] { background: #a7dfbd; border-color: #3c8061; box-shadow: 0 3px 0 #3c8061; }
+#common-controls-go:focus-visible { outline: 3px solid #216c9e; outline-offset: 2px; }
+@media (max-width: 1100px) {
+  #common-controls .guide-list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  #common-controls .guide-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 550px) {
+  #common-controls { width: calc(100vw - 16px); max-height: 95dvh; }
+  #common-controls header, #common-controls footer { padding: 10px 12px; }
+  #common-controls .common-controls-scroll { padding: 8px 10px; }
+  #common-controls .guide-list { grid-template-columns: minmax(0,1fr); }
+  #common-controls .guide-row { display: grid; grid-template-columns: minmax(104px, 37%) minmax(0,1fr); align-items: start; gap: 8px; }
+  #common-controls .guide-chip { font-size: 14px; padding: 4px 6px; }
+  #common-controls footer { flex-direction: column; align-items: stretch; gap: 7px; }
+  #common-controls-go { width: 100%; }
+}
+@media (max-height: 430px) {
+  #common-controls { max-height: 96dvh; }
+  #common-controls header, #common-controls footer { padding-block: 6px; }
+  #common-controls header p { display: none; }
+  #common-controls footer p { line-height: 1.2; }
+}

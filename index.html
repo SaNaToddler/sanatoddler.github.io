@@ -238,7 +238,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v512-play-lock-feedback">
+<meta name="sana-release" content="sana-toddler-public-v513-common-controls">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v472">
 <link rel="stylesheet" href="screen-export.css?v404">
@@ -310,7 +310,11 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   play.href=ageProfiles.navigation(play.getAttribute('href'));
   play.addEventListener('click',event=>{
     event.preventDefault();
-    window.SaNaParentCheck.ask('Answer the sum to open the first book.',()=>window.SaNaParentCheck.goToShelf(play.href));
+    window.SaNaParentCheck.ask('Answer the sum to open the first book.',()=>{
+      const shelf = new URL(play.href);
+      shelf.searchParams.set('controls','1');
+      window.SaNaParentCheck.goToShelf(shelf.href);
+    });
   });
   try{screen.orientation?.unlock?.();}catch{}
   function fit(){
