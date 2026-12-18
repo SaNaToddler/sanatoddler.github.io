@@ -10,6 +10,12 @@
     button.type = 'button';
     button.id = 'play-lock';
     button.innerHTML = lockMarkup;
+    const holdFeedback = document.createElement('span');
+    holdFeedback.className = 'lock-hold-feedback';
+    holdFeedback.setAttribute('aria-hidden', 'true');
+    holdFeedback.innerHTML = '<span class="lock-wave"></span><span class="lock-wave"></span><span class="lock-countdown"></span>';
+    const countdown = holdFeedback.querySelector('.lock-countdown');
+    button.append(holdFeedback);
     button.setAttribute('aria-describedby', 'play-lock-status');
     const status = document.createElement('span');
     status.id = 'play-lock-status';
@@ -25,6 +31,8 @@
     let lastActivity = 0;
     let idleTimer = 0;
     let hold = null;
+    let lockPointer = null;
+    let suppressLockClick = false;
     let holdTimer = 0;
     let frame = 0;
     const studioDocuments = new Set();
@@ -41,6 +49,7 @@
       cancelAnimationFrame(frame);
       hold = null;
       button.style.removeProperty('--hold-progress');
+      countdown.textContent = '';
       button.removeAttribute('data-holding');
     }
 
@@ -93,11 +102,15 @@
       if (hold || app.dataset.view === 'home' || app.dataset.view === 'coming') return;
       if (document.querySelector('dialog[open]')) return;
       event.preventDefault();
-      hold = {pointerId, x:event.clientX, y:event.clientY, start:performance.now()};
+      hold = {pointerId, x:event.clientX, y:event.clientY, start:performance.now(), tolerance:event.pointerType === 'touch' ? 24 : 16};
       button.setAttribute('data-holding', '');
       function progress() {
         if (!hold) return;
-        button.style.setProperty('--hold-progress', Math.min(1, (performance.now()-hold.start)/HOLD_MS) + 'turn');
+        const elapsed = performance.now() - hold.start;
+        button.style.setProperty('--hold-progress', Math.min(1, elapsed/HOLD_MS) + 'turn');
+        const remaining = Math.max(1, Math.ceil((HOLD_MS-elapsed)/1000));
+        const label = 'Hold ' + remaining + 's';
+        if (countdown.textContent !== label) countdown.textContent = label;
         frame = requestAnimationFrame(progress);
       }
       progress();
@@ -107,20 +120,42 @@
       }, HOLD_MS);
     }
 
+    window.addEventListener('pointerdown', event => {
+      if (!event.isPrimary) return;
+      lockPointer = null;
+      suppressLockClick = false;
+    }, true);
     button.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
+      lockPointer = event.pointerId;
       button.setPointerCapture(event.pointerId);
       startHold(event, event.pointerId);
     });
     button.addEventListener('pointermove', event => {
       if (hold?.pointerId !== event.pointerId) return;
-      if (Math.hypot(event.clientX-hold.x, event.clientY-hold.y) > 16) stopHold();
+      if (Math.hypot(event.clientX-hold.x, event.clientY-hold.y) > hold.tolerance) stopHold();
     });
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      button.addEventListener(type, event => {
-        if (hold?.pointerId === event.pointerId) stopHold();
-      });
+    // Fitting the room can move the lock under a stationary finger. Consume
+    // that gesture's release and any browser-generated click at the old spot.
+    for (const type of ['pointerup', 'pointercancel']) {
+      window.addEventListener(type, event => {
+        if (event.pointerId !== lockPointer) return;
+        lockPointer = null;
+        suppressLockClick = true;
+        stopHold();
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }, true);
     }
+    button.addEventListener('lostpointercapture', event => {
+      if (hold?.pointerId === event.pointerId) stopHold();
+    });
+    window.addEventListener('click', event => {
+      if (!suppressLockClick || !event.isTrusted || event.detail === 0) return;
+      suppressLockClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
     button.addEventListener('keydown', event => {
       if (![' ', 'Enter'].includes(event.key)) return;
       event.preventDefault();

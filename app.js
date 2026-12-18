@@ -2638,6 +2638,7 @@
       }else{
         const element=event.target instanceof Element?event.target:null;
         if(!element||!(app.contains(element)||guideMenu?.contains(element)))return;
+        if(element.closest('#play-lock'))return; // Play Lock has its own hold feedback.
         if(!element.closest('.play-mat,button,a[href],summary,input,select,[role="button"],[role="radio"],[role="slider"]'))return;
       }
       startTouchFeedback(event,frame);

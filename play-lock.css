@@ -30,15 +30,55 @@
 #play-lock svg { width: 29px !important; height: 29px !important; position: relative; }
 #play-lock .lock-closed, #play-lock[aria-pressed="true"] .lock-open { display: none; }
 #play-lock[aria-pressed="true"] .lock-closed { display: inline; }
+/* The large ring and countdown sit beyond a thumb covering the 44px button. */
+#play-lock .lock-hold-feedback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#play-lock[data-holding] .lock-hold-feedback { display: block; }
 #play-lock[data-holding]::before {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: -26px;
   border-radius: 50%;
-  background: conic-gradient(#ffde75 var(--hold-progress, 0turn), transparent 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  background: conic-gradient(from 225deg, #ffdc54 var(--hold-progress, 0turn), #fff9e9bd 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 0);
   pointer-events: none;
+}
+#play-lock .lock-wave {
+  position: absolute;
+  inset: -52px;
+  border: 4px solid #ffdc54;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #244b35, inset 0 0 0 2px #fff9e9;
+  animation: play-lock-wave 1.4s ease-out infinite;
+}
+#play-lock .lock-wave:nth-child(2) { animation-delay: -.7s; }
+@keyframes play-lock-wave {
+  from { transform: scale(.58); opacity: .95; }
+  to { transform: scale(1.05); opacity: .15; }
+}
+#play-lock .lock-countdown {
+  position: absolute;
+  right: calc(100% + 35px);
+  bottom: calc(100% + 14px);
+  min-width: 78px;
+  padding: 7px 9px;
+  border: 2px solid #fff9e9;
+  border-radius: 12px;
+  background: #174c3b;
+  color: white;
+  box-shadow: 0 2px 5px #10262388;
+  font: 800 17px/1.15 system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  #play-lock .lock-wave { animation: none; opacity: .8; transform: scale(.9); }
+  #play-lock .lock-wave:nth-child(2) { transform: scale(1.05); opacity: .55; }
 }
 #play-lock:focus-visible { outline: 3px solid #ffc94c; outline-offset: 2px; }
 html.sana-play-locked, html.sana-play-locked body { overscroll-behavior: none; }
