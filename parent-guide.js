@@ -40,21 +40,24 @@
   ];
 
   const commonControls = [
-    ['Play settings','Open the three sound and touch settings.'],
+    ['Play settings','Open all three sound and touch settings.'],
     ['Game sound','Turn game sounds and the Demo voice on or off.'],
     ['Background music','Turn background music on or off independently.'],
-    ['Touch feedback','Visual touch waves show where you touch. Haptic vibration gives tactile feedback on supported devices.'],
+    ['Touch feedback','Visual touch waves. Haptic vibration on supported devices.'],
     ['Fit playroom and Normal view','Expand the play area or restore regular controls.'],
-    ['Play Lock','Hold 5 seconds to lock or unlock. Golden waves work with Touch Feedback on or off. Releases after 15 minutes without activity.'],
-    ['How to Play','See instructions for the current book or review these controls.'],
+    ['Play Lock','Play Lock. Hold 5s to lock or unlock. Golden waves work with Touch Feedback on or off. Unlocks after 15 minutes idle.'],
+    ['How to Play','See the instructions for the current book.'],
     ['Demo','Watch a practice round. Tap the game to stop.'],
     ['New','Start a fresh round in the current game.'],
-    ['Back, Games and Front','Back and Front change games or modes. Games opens the book shelves.'],
-    ['Return to Welcome','Tap the SaNa logo or the Welcome home link.'],
-    ['Age 2, 3, 4 and 5','Choose a starting age. Changing age starts a fresh round.'],
+    ['Back, Games and Front','Back and Front change games or modes. Games opens the shelves.'],
     ['Print / Save','Print the playroom or save an image or PDF.'],
+    ['Return to Welcome','Return to the Welcome screen.'],
+    ['Age 2, 3, 4 and 5','Choose an age. Changing age starts a fresh round.'],
     ['Update app','Check for a newer version of SaNaToddler.']
-  ].map(([heading,text]) => [heading,shared.find(row => row[0] === heading)[1],text]);
+  ].map(([heading,text]) => {
+    const source = shared.find(row => row[0] === heading)[1];
+    return [heading,heading === 'Return to Welcome' ? {selector:'.brand',hidden:true,label:'Welcome'} : source,text];
+  });
 
   const rooms = {
     'slide-centre': {
@@ -520,6 +523,12 @@
     const visual = (svg || source).cloneNode(true);
     if (spec.icon) visual.querySelector('use')?.setAttribute('href',spec.icon);
     if (typeof spec.locked === 'boolean') visual.querySelector(spec.locked ? '.lock-open' : '.lock-closed')?.remove();
+    if (source.id === 'update-app') {
+      visual.setAttribute('fill','none');
+      visual.setAttribute('stroke','currentColor');
+      visual.setAttribute('stroke-width','2');
+      visual.setAttribute('stroke-linecap','round');
+    }
     let picture = visual;
     if (!svg) {
       const bounds = source.getBBox();
@@ -827,7 +836,7 @@
     const dialog = element('dialog');
     dialog.id = 'common-controls';
     dialog.setAttribute('aria-labelledby','common-controls-title');
-    dialog.innerHTML = '<header><h2 id="common-controls-title">Common Game Controls</h2><p>Learn the buttons used throughout the books. Scroll to see every control.</p></header>'
+    dialog.innerHTML = '<header><h2 id="common-controls-title">Common Game Controls</h2><p>The common buttons used throughout the books.</p></header>'
       + '<div class="common-controls-scroll" tabindex="0" aria-label="Common game control guide"></div>'
       + '<footer><div><p id="common-controls-timer" role="status"></p><p>Hold the button to keep reading. Release to go to the book shelves.</p></div>'
       + '<button type="button" id="common-controls-go">Go to Book Shelves <span aria-hidden="true">→</span></button></footer>';
