@@ -18,6 +18,9 @@
 #app #age-five-preview-shortcut{
   flex:none;min-height:40px;padding:4px 10px;font-size:16px;white-space:nowrap;
 }
+#app[data-view="home"]{background:#b6df84 url("./train-art/farm-sky-v126.webp") center/cover no-repeat}
+#app[data-view="home"] #home-view{background:transparent}
+#app[data-view="home"] #home-view .welcome{background:#f5f9e3c9;border-radius:12px}
 #app #activity-grid{
   --book-size:112px;
   --book-columns:2;
