@@ -1,0 +1,50 @@
+/* Keep the floating control inside the visible, safe-area-adjusted playroom. */
+#app #play-lock {
+  --lock-color: #1f6741;
+  --sana-toggle-top: var(--lock-color);
+  --sana-toggle-bottom: var(--lock-color);
+  --sana-toggle-edge: #fff9e9;
+  --sana-toggle-ink: white;
+  position: absolute;
+  right: 8px;
+  bottom: var(--lock-bottom, 8px);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #fff9e9;
+  border-radius: 50%;
+  background: var(--lock-color);
+  color: white;
+  box-shadow: 0 2px 5px #173e3555;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+#app #play-lock[hidden] { display: none !important; }
+#app #play-lock[aria-pressed="true"] { --lock-color: #ad362e; }
+#play-lock svg { width: 29px !important; height: 29px !important; position: relative; }
+#play-lock .lock-closed, #play-lock[aria-pressed="true"] .lock-open { display: none; }
+#play-lock[aria-pressed="true"] .lock-closed { display: inline; }
+#play-lock[data-holding]::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(#ffde75 var(--hold-progress, 0turn), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  pointer-events: none;
+}
+#play-lock:focus-visible { outline: 3px solid #ffc94c; outline-offset: 2px; }
+html.sana-play-locked, html.sana-play-locked body { overscroll-behavior: none; }
+#app.play-locked :is(#game-back, #game-front, #game-home, #playroom-fit-actions,
+  #game-mid-controls, #game-session-actions, #show-me, #play-levels,
+  #white-board-clear, #glossy-clear, #robot-clear, #puzzle-remove,
+  .screen-export-trigger) { display: none !important; }
+#app.play-locked .play-navigation { display: none !important; }
+#app.play-locked #play-lock { bottom: 8px; }

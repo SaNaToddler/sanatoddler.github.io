@@ -32,6 +32,7 @@
     ['Background music', required('#music-toggle'), 'Use Music to turn the background track on or off. It can play while game sounds are off.'],
     ['Touch feedback', required('#vibration-toggle'), 'Turn touch vibration on or off where the device supports it.'],
     ['Fit playroom and Normal view', '#fit-playroom', 'Tap Fit playroom for more space to play. Tap Normal view in the bottom-right corner or press Escape to return.'],
+    ['Play Lock', '#play-lock', 'Hold the green lock for five seconds to fit and protect the playroom. Hold the red lock for five seconds to restore your previous view. After 15 minutes with no touch, mouse or keyboard activity the lock releases automatically. Device-level gestures are managed by your phone or tablet.'],
     ['Return to Welcome', '.brand', 'Tap the house on a portrait phone shelf or the SaNa logo where it’s shown to return to Welcome. More games and Back to first game switch shelves.'],
     ['Update app', required('#update-app'), 'Check for an app update. The number shows the release running on this device.'],
     ['Print / Save', '.screen-export-trigger', 'Tap the printer to preview the playroom. Choose JPEG, PNG, SVG or PDF, enter a name, then tap Download. To print, edit the name and tap Print.']

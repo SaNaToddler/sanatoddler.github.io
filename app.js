@@ -2652,6 +2652,7 @@
     const doc=frame.contentDocument;
     if(!doc)return;
     listenForTouchFeedback(doc,frame);
+    playLock.connectDocument(doc);
     doc.addEventListener('pointerdown',closeStudioTours,true);
     doc.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&!event.defaultPrevented&&frame===studioFrame&&!frame.inert&&app.classList.contains('playroom-fit')){
@@ -3014,7 +3015,8 @@
   const fitActions=$('playroom-fit-actions');
   const fitLabel=fitPlayroomButton.querySelector('span');
   const fitIcon=fitPlayroomButton.querySelector('use');
-  function fitPlayroom(active) {
+  function fitPlayroom(active, focusControl=true) {
+    if(!active&&playLock.active)return;
     if(active&&!state.activity)return;
     if(active===app.classList.contains('playroom-fit'))return;
     stopDemo();
@@ -3032,8 +3034,9 @@
     fitIcon.setAttribute('href',active?'#exit-fullscreen-icon':'#playroom-fit-icon');
     if(active)fitActions.append(fitPlayroomButton);
     else $('game-home').after(fitPlayroomButton);
-    fitPlayroomButton.focus({preventScroll:true});
+    if(focusControl)fitPlayroomButton.focus({preventScroll:true});
   }
+  const playLock=window.SaNaPlayLock(app,fitPlayroom);
   fitPlayroomButton.addEventListener('click',()=>fitPlayroom(!app.classList.contains('playroom-fit')));
   const gameSteps=()=>Object.keys(activities).filter(activityAvailable).flatMap(activity=>[1].flatMap(level=>(activity==='bubbles'?['plain','numbers','letters','shapes']:activity==='brush'?['clean','paint']:['']).map(mode=>({activity,level,mode}))));
   function currentStep(){return gameSteps().findIndex(step=>step.activity===state.activity&&((state.activity==='abacus'&&state.age===null)||step.level===state.level)&&step.mode===(state.activity==='bubbles'?state.bubbleMode:state.activity==='brush'?(state.paintMode?'paint':'clean'):''));}
@@ -3051,6 +3054,7 @@
   homeButton.addEventListener('click',toggleGameShelf);
   gameHomeButton.addEventListener('click',toggleGameShelf);
   function stepGame(direction){
+    if(playLock.active)return;
     const next=gameSteps()[currentStep()+direction];
     if(!next){gameMenu();return;}
     requestBookEntry(next.activity,()=>{
@@ -3063,7 +3067,7 @@
   const bookSwipeAreas=app.querySelectorAll('.play-navigation');
   let bookSwipe=null,suppressBookClick=false;
   bookSwipeAreas.forEach(area=>area.addEventListener('pointerdown',event=>{
-    if(!event.isPrimary||event.button!==0)return;
+    if(playLock.active||event.target.closest('#play-lock')||!event.isPrimary||event.button!==0)return;
     suppressBookClick=false;
     bookSwipe={id:event.pointerId,x:event.clientX,y:event.clientY};
   }));
@@ -3083,7 +3087,7 @@
     event.stopPropagation();
   },true));
   document.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||event.defaultPrevented||document.querySelector('dialog[open]'))return;
+    if(playLock.active||event.key!=='Escape'||event.defaultPrevented||document.querySelector('dialog[open]'))return;
     if(state.activity===slideCentre&&slideCentreRoom?.stopDemo()){
       event.preventDefault();
       $('show-me').focus({preventScroll:true});

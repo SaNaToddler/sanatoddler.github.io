@@ -10,7 +10,7 @@
   if (!source) return;
   const playing = () => Boolean(app && app.dataset.view !== 'home');
   const shell = '.topbar,.companion-bar,.activity-heading,.play-navigation,'
-    + '#playroom-fit-actions,.screen-export-trigger,#vibration-toggle,'
+    + '#playroom-fit-actions,.screen-export-trigger,#vibration-toggle,#play-lock,#play-lock-status,'
     + '#game-session-actions,#guideBar,[data-demo-motion]';
   const title = () => playing() ? 'Print or save playroom' : studio ? 'Print or save drawing' : 'Print or save this page';
   const encoder = new TextEncoder();
