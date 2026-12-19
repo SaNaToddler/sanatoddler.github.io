@@ -19,6 +19,7 @@
   const referenceBounds={x:0,y:0,width:catalogue.poses.standing.width,height:catalogue.poses.standing.height};
   const create=(age=5)=>({age:Number(age),placed:{},nextId:1,locked:false});
   const defaultPartScale=part=>part.assemblyScale||part.storeScale||1;
+  const initialPartShape=part=>({baseScale:defaultPartScale(part),flipX:!!part.defaultFlipX});
   const shapeOf=at=>({baseScale:at?.baseScale??1,widthScale:at?.widthScale??1,heightScale:at?.heightScale??1,angle:at?.angle??0,flipX:at?.flipX??false});
 
   const normalizeAngle=degrees=>((degrees%360)+360)%360;
@@ -63,7 +64,7 @@
   function addPart(state,part,center){
     if(state.locked||!part||![center.x,center.y].every(Number.isFinite))return null;
     const id=String(state.nextId++);
-    state.placed[id]={id,part,x:center.x-part.width/2,y:center.y-part.height/2,baseScale:defaultPartScale(part)};
+    state.placed[id]={id,part,x:center.x-part.width/2,y:center.y-part.height/2,...initialPartShape(part)};
     if(state.frontLayer&&!isConnector(part))state.placed[id].layer=++state.frontLayer;
     return id;
   }
@@ -156,7 +157,7 @@
     const guidedBuilds=new Map();
     const guided=()=>assemblyMode!=='creative';
     // Parts collections and connectors have no single fully assembled machine.
-    const collections=new Set(['shiny-bot-combo','dino-space-rover','pink-armored-robot']);
+    const collections=new Set(['shiny-bot-combo','pink-armored-robot']);
     const guidedModel=model=>!!model?.reference&&!collections.has(model.id);
     const modeButtons=[...room.querySelectorAll('[data-assembly-mode]')];
     const editingControls=['selection-mode','part-axis','rotate-left','rotate-right','bring-front','copy','paste','remove','color','apply-color','part-original','part-mirror','turn-minus','turn-plus','turn-slider','transform-undo','transform-redo','grid','zoom-in','zoom-out','zoom-level'];
@@ -271,7 +272,7 @@
     });
     function referencePart(part,offset=0){
       const bounds=modelBounds();
-      return {x:bounds.x+part.x+offset,y:bounds.y+part.y,baseScale:defaultPartScale(part)};
+      return {x:bounds.x+part.x+offset,y:bounds.y+part.y,...initialPartShape(part)};
     }
     const usedPart=part=>Object.values(state.placed).some(at=>at.part.id===part.id);
     const guidedTarget=part=>{const at=referencePart(part);return {...at,x:at.x+guidedOffset.x,y:at.y+guidedOffset.y};};
@@ -541,7 +542,7 @@
       const items=ready()?shelfPages[page]||[]:[];
       $('parts').innerHTML=items.map(({part,span})=>{
         const scale=shelfScale*defaultPartScale(part);
-        return `<button type="button" style="grid-column:span ${span}" data-robot-part="${part.id}" aria-label="${esc(part.name)}" aria-pressed="${storePick===part}" ${state.locked||look||groupMode||demoActive?'disabled':''}><div class="robot-part-preview"><img src="${part.asset}" style="width:${part.width*scale}px;height:${part.height*scale}px" alt="" draggable="false"></div><span>${esc(part.name)}</span></button>`;
+        return `<button type="button" style="grid-column:span ${span}" data-robot-part="${part.id}" aria-label="${esc(part.name)}" aria-pressed="${storePick===part}" ${state.locked||look||groupMode||demoActive?'disabled':''}><div class="robot-part-preview"><img src="${part.asset}" style="width:${part.width*scale}px;height:${part.height*scale}px;${part.defaultFlipX?'transform:scaleX(-1);':''}" alt="" draggable="false"></div><span>${esc(part.name)}</span></button>`;
       }).join('');
       if(guided()&&!items.length)$('parts').innerHTML='<p class="robot-empty-stores">All parts placed!</p>';
       $('page-label').textContent=`${page+1} / ${pageCount()}`;$('previous-page').disabled=state.locked||demoActive||page===0;$('next-page').disabled=state.locked||demoActive||page===pageCount()-1;
@@ -692,8 +693,12 @@
       if(assemblyMode!=='outline'||look||!pose()||!view)return '';
       const radius=1.8/viewport.scale(view);
       // Trace the exact alpha of each original transparent cutout, including its seams.
-      const filter=(id,color)=>'<filter id="'+id+'" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="'+radius+'" result="edge"/><feComposite in="edge" in2="SourceAlpha" operator="out" result="border"/><feFlood flood-color="#fffdf0" flood-opacity=".65" result="paper"/><feComposite in="paper" in2="SourceAlpha" operator="in" result="inside"/><feFlood flood-color="'+color+'" result="ink"/><feComposite in="ink" in2="border" operator="in" result="stroke"/><feMerge><feMergeNode in="inside"/><feMergeNode in="stroke"/></feMerge></filter>';
-      return '<defs>'+filter('robot-outline','#27634f')+filter('robot-outline-highlight','#c27a00')+'</defs>'+pose().parts.filter(part=>!usedPart(part)&&!demoParts.includes(part)).map(part=>pieceImage(part,guidedTarget(part),'data-robot-outline="'+esc(part.id)+'" filter="url(#robot-outline'+(storePick===part?'-highlight':'')+')" pointer-events="none" aria-hidden="true"')).join('');
+      // Glossy cutouts have tiny transparent highlights. Close these holes while preserving their external joints.
+      const closeGlossy=['little-dino','space-rover'].includes(pose().id),closeRadius=3/viewport.scale(view);
+      const silhouette=closeGlossy?'<feComponentTransfer in="SourceAlpha" result="threshold"><feFuncA type="discrete" tableValues="0 1 1 1"/></feComponentTransfer><feMorphology in="threshold" operator="dilate" radius="'+closeRadius+'" result="closed"/><feMorphology in="closed" operator="erode" radius="'+closeRadius+'" result="silhouette"/>':'';
+      const alpha=closeGlossy?'silhouette':'SourceAlpha';
+      const filter=(id,color,opacity)=>'<filter id="'+id+'" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">'+silhouette+'<feMorphology in="'+alpha+'" operator="dilate" radius="'+radius+'" result="edge"/><feComposite in="edge" in2="'+alpha+'" operator="out" result="border"/><feFlood flood-color="#fffdf0" flood-opacity="'+opacity+'" result="paper"/><feComposite in="paper" in2="'+alpha+'" operator="in" result="inside"/><feFlood flood-color="'+color+'" result="ink"/><feComposite in="ink" in2="border" operator="in" result="stroke"/><feMerge><feMergeNode in="inside"/><feMergeNode in="stroke"/></feMerge></filter>';
+      return '<defs>'+filter('robot-outline','#27634f',.65)+filter('robot-outline-highlight','#c27a00',.12)+'</defs>'+pose().parts.filter(part=>!usedPart(part)&&!demoParts.includes(part)).map(part=>pieceImage(part,guidedTarget(part),'data-robot-outline="'+esc(part.id)+'" filter="url(#robot-outline)" pointer-events="none" aria-hidden="true"')).join('');
     }
     function renderBoard(){
       svg.dataset.assembly=JSON.stringify(state.placed);
@@ -701,10 +706,11 @@
       svg.innerHTML=demoActive&&!guided()?'':look&&pose()?pose().parts.map(part=>pieceImage(part,referencePart(part),`data-robot-reference-part="${part.id}" pointer-events="none" aria-hidden="true"`)).join(''):placedByLayer(state).map(at=>pieceImage(at.part,at,`data-robot-placed="${at.id}" class="${selected===at.id?'robot-selected':''}" aria-label="${esc(at.part.name)}"`)).join('');
       if(guided()&&!look)svg.insertAdjacentHTML('afterbegin',guidedOutlines());
       renderGrid();renderStroke();
+      if(assemblyMode==='outline'&&storePick&&!usedPart(storePick)&&!look&&view)svg.insertAdjacentHTML('beforeend',pieceImage(storePick,guidedTarget(storePick),'data-robot-highlight="" filter="url(#robot-outline-highlight)" pointer-events="none" aria-hidden="true"'));
       if(assemblyMode==='magnet'&&storePick&&partCount()&&!look&&view){const at=guidedTarget(storePick),r=12/viewport.scale(view);svg.insertAdjacentHTML('beforeend','<circle data-robot-dock-target="" cx="'+(at.x+storePick.width/2)+'" cy="'+(at.y+storePick.height/2)+'" r="'+r+'" fill="#ffe17a" fill-opacity=".7" stroke="#a96b15" vector-effect="non-scaling-stroke" pointer-events="none"/>');}
       const at=selectedPart(),preview=storePick||at?.part;
       if(keyboard&&preview&&!look){
-        const position={...(at||{baseScale:defaultPartScale(preview)}),x:cursor.x-preview.width/2,y:cursor.y-preview.height/2};
+        const position={...(at||initialPartShape(preview)),x:cursor.x-preview.width/2,y:cursor.y-preview.height/2};
         svg.insertAdjacentHTML('beforeend',pieceImage(preview,position,'data-robot-keyboard-preview="" opacity=".5" style="pointer-events:none" aria-hidden="true"'));
       }
       if(demoActive)svg.insertAdjacentHTML('beforeend',demoParts.map(part=>pieceImage(part,guided()?guidedTarget(part):referencePart(part),'class="robot-demo-piece" pointer-events="none" aria-hidden="true"')).join(''));
@@ -832,7 +838,7 @@
     }
     function makeGhost(part,x,y){
       ghost=document.createElement('img');ghost.className='robot-drag-ghost';ghost.src=part.asset;ghost.alt='';ghost.draggable=false;
-      const scale=viewport.scale(view),s=shapeOf(state.placed[pointer.placedId]||{baseScale:defaultPartScale(part)});ghost.style.width=`${part.width*scale}px`;ghost.style.height=`${part.height*scale}px`;ghost.style.transform=`translate(-50%,-50%) rotate(${s.angle}deg) scale(${s.baseScale*s.widthScale*(s.flipX?-1:1)},${s.baseScale*s.heightScale})`;document.body.append(ghost);moveGhost(x,y);
+      const scale=viewport.scale(view),s=shapeOf(state.placed[pointer.placedId]||initialPartShape(part));ghost.style.width=`${part.width*scale}px`;ghost.style.height=`${part.height*scale}px`;ghost.style.transform=`translate(-50%,-50%) rotate(${s.angle}deg) scale(${s.baseScale*s.widthScale*(s.flipX?-1:1)},${s.baseScale*s.heightScale})`;document.body.append(ghost);moveGhost(x,y);
     }
     function moveGhost(x,y){if(ghost){const m=svg.getScreenCTM(),dx=(pointer?.offsetX||0),dy=(pointer?.offsetY||0);ghost.style.left=(x-dx*m.a-dy*m.c)+'px';ghost.style.top=(y-dx*m.b-dy*m.d)+'px';}}
     function clientInside(x,y){const r=svg.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
@@ -1401,12 +1407,12 @@
     });
     const allModels=Object.values(catalogue.poses);
     let availableModels=[];
-    const specialIds=['shiny-bot-combo','dino-space-rover','robot-leg','pink-armored-robot'];
+    const specialIds=['shiny-bot-combo','little-dino','space-rover','robot-leg','pink-armored-robot'];
     const regularModels=category=>availableModels.filter(item=>(item.category||'robots')===category&&!specialIds.includes(item.id)&&(!guided()||guidedModel(item)));
     function refreshStoreOptions(){
       const store=$('store');
       if(guided()){
-        store.innerHTML='<option value="parts">Parts</option>'+($('category').value==='robots'&&availableModels.includes(catalogue.poses['robot-leg'])?'<option value="robot-leg">Robot Leg</option>':'');
+        store.innerHTML='<option value="parts">Parts</option>'+($('category').value==='robots'?specialIds.filter(id=>availableModels.includes(catalogue.poses[id])&&guidedModel(catalogue.poses[id])).map(id=>'<option value="'+esc(id)+'">'+esc(catalogue.poses[id].label)+'</option>').join(''):'');
         return;
       }
       if(state.age!==5){
@@ -1417,7 +1423,7 @@
     }
     function selectStore(preferred){
       const key=$('store').value,variant=$('variant');
-      variant.closest('.robot-variant-label').hidden=key==='robot-leg'||key==='pink-armored-robot';
+      variant.closest('.robot-variant-label').hidden=['robot-leg','pink-armored-robot','little-dino','space-rover'].includes(key);
       const models=key==='connectors'?[connectorPose]:specialIds.includes(key)?[catalogue.poses[key]]:regularModels($('category').value);
       storeModel=models.find(item=>item.id===preferred)||models[0]||null;
       variant.innerHTML=models.length?models.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join(''):'<option value="" disabled>No models yet</option>';
@@ -1553,6 +1559,7 @@
         const from=source.getBoundingClientRect(),to=landing.getBoundingClientRect();
         const sprite=source.cloneNode();
         sprite.removeAttribute('style');
+        if(part.defaultFlipX)sprite.style.transform='scaleX(-1)';
         hint('Demo: pick up '+part.name.toLowerCase()+' in Stores.');
         const flight=motion.carry(sprite,from,to);
         source.style.visibility='hidden';
