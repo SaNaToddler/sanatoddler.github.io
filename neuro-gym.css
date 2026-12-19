@@ -329,8 +329,9 @@
     grid-template-areas:"set turn" "edits edits" "color color";
     justify-items:center;
   }
-  #neuro-room[data-mode="free"] .neuro-lane-tools .neuro-set { inline-size:68px; padding-inline:2px; }
+  #neuro-room[data-mode="free"] .neuro-lane-tools .neuro-set { inline-size:73px; padding-inline:2px; }
   #neuro-room[data-mode="free"] .neuro-turn { gap:2px; }
+  #neuro-room[data-mode="free"] .neuro-lane-tools .neuro-turn button { padding-inline:2px; }
 }
 @container (width < 180px) {
   #neuro-room[data-mode="free"] .neuro-lane-tools {
