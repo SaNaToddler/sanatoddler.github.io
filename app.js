@@ -1331,8 +1331,9 @@
     const candidate=tracing&&!state.erase?pickTrace(point):null;
     const inside=!tracing||insideTracingBoundary(point.x,point.y);
     if(!inside&&!candidate?.tap)return;
-    const {x,y}=inside?point:candidate.track.points[candidate.index];
-    const trace=tracing&&!state.erase?{tapTrack:candidate?.tap?candidate.track:null,downX:event.clientX,downY:event.clientY,inside:true}:null;
+    const projection=tracing&&!state.erase?window.SaNaWriting.projectCarvedStroke(tracingTracks.map(track=>track.points),point,null,.5):null;
+    const {x,y}=projection?.points[0]??point;
+    const trace=projection?{tapTrack:candidate?.tap?candidate.track:null,downX:event.clientX,downY:event.clientY,cursor:projection.cursor}:null;
     const width=svgBrushWidth(tracing?tracingBrushWidths:boardBrushWidths,activeBoard.layer);
     const color=rainbowBrush?'url(#white-board-rainbow-ink)':state.paintColor;
     const path=strokePath(state.erase?'black':color,width);
@@ -1350,7 +1351,7 @@
     recordBoardAction(action);
     if(event.isTrusted)boardSurface.setPointerCapture(event.pointerId);
   });
-  function extendBoardStroke(event){
+  function extendBoardStroke(event,finishing=false){
     if(boardStroke?.id!==event.pointerId)return;
     const {trace}=boardStroke;
     const samples=event.getCoalescedEvents?.();
@@ -1359,11 +1360,17 @@
       if(trace){
         if(Math.hypot(sample.clientX-trace.downX,sample.clientY-trace.downY)>5)trace.tapTrack=null;
         const inside=insideTracingBoundary(point.x,point.y);
-        if(inside){
-          boardStroke.d+=(trace.inside?'L':'M')+point.x.toFixed(1)+' '+point.y.toFixed(1)+(trace.inside?'':'l.1 .1');
-          if(boardStroke.rainbow)orientTracingRainbow(boardStroke.rainbow,point.x,point.y);
+        if(!inside){trace.cursor=null;continue;}
+        const projection=window.SaNaWriting.projectCarvedStroke(tracingTracks.map(track=>track.points),point,trace.cursor,.5,finishing);
+        if(!projection)continue;
+        let connected=Boolean(trace.cursor);
+        for(const snapped of projection.points){
+          if(!snapped){connected=false;continue;}
+          boardStroke.d+=(connected?'L':'M')+snapped.x.toFixed(2)+' '+snapped.y.toFixed(2)+(connected?'':'l.1 .1');
+          if(boardStroke.rainbow)orientTracingRainbow(boardStroke.rainbow,snapped.x,snapped.y);
+          connected=true;
         }
-        trace.inside=inside;
+        trace.cursor=projection.cursor;
       }else boardStroke.d+=`L${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
     }
     boardStroke.path.setAttribute('d',boardStroke.d);
@@ -1371,7 +1378,7 @@
   boardSurface.addEventListener('pointermove',extendBoardStroke);
   boardSurface.addEventListener('pointerup',event=>{
     if(boardStroke?.id!==event.pointerId)return;
-    extendBoardStroke(event);
+    extendBoardStroke(event,true);
     const {trace,rainbow,path}=boardStroke;
     if(trace?.tapTrack?.length){
       const track=trace.tapTrack,start=track.points[0],tip=track.points.at(Math.floor((track.points.length-1)*.5));

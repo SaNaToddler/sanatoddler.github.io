@@ -232,5 +232,88 @@
     set({paper:initialPaper,grid:false});
     return {set};
   }
-  window.SaNaWriting={categoryPicker,renderExample,renderGuide,tracingStrokes,surfaceControls};
+  // Project a free touch onto the carved centerline. Change routes only at a
+  // genuine junction; otherwise lift the ink before painting a different route.
+  function projectCarvedStroke(routes,point,previous,step,finish=false){
+    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const nearest=(route,first=0,last=route.length-1)=>{
+      let index=first,best=Infinity;
+      for(let i=first;i<=last;i++){
+        const d=distance(route[i],point);
+        if(d<best){index=i;best=d;}
+      }
+      return {route,index,distance:best};
+    };
+    const travel=previous?distance(point,previous.input):0;
+    const reach=Math.ceil((Math.min(24,travel)+8)/step);
+    const points=[];
+    const append=(route,from,to)=>{
+      const direction=Math.sign(to-from);
+      for(let i=from;i!==to;){i+=direction;points.push(route[i]);}
+    };
+    // At a shared junction, wait for the touch to show which branch it takes.
+    // A small initial wobble must not color the wrong arm of the letter.
+    if(previous?.pending){
+      const pending=previous.pending,departure=distance(point,pending.origin);
+      const span=Math.ceil((Math.min(30,departure)+8)/step);
+      let choice=null;
+      for(const entry of pending.entries){
+        const next=nearest(entry.route,Math.max(0,entry.index-span),Math.min(entry.route.length-1,entry.index+span));
+        entry.total+=next.distance;entry.samples++;
+        const score=entry.total/entry.samples+next.distance;
+        if(!choice||score<choice.score)choice={entry,next,score};
+      }
+      if(!finish&&departure<9)return {cursor:{...previous,input:point},points};
+      const {entry,next}=choice;
+      points.push(entry.route[entry.index]);
+      append(entry.route,entry.index,next.index);
+      return {cursor:{route:entry.route,index:next.index,input:point},points};
+    }
+    let best=null,current=null;
+    for(const route of routes){
+      let candidate=nearest(route);
+      if(previous?.route===route){
+        const local=nearest(route,Math.max(0,previous.index-reach),Math.min(route.length-1,previous.index+reach));
+        if(local.distance<=7)candidate=local;
+        current=candidate;
+      }
+      if(!best||candidate.distance<best.distance)best=candidate;
+    }
+    // Wobbles inside the existing groove must not jump onto crossing strokes.
+    // Moving clearly into another groove still allows a natural change of route.
+    if(current&&current.distance<=5.2)best=current;
+    if(!best)return null;
+    const cursor={route:best.route,index:best.index,input:point};
+    if(!previous){
+      const origin=cursor.route[cursor.index];
+      const entries=routes.map(route=>nearest(route)).filter(entry=>distance(entry.route[entry.index],origin)<=1.2);
+      if(entries.length>1)cursor.pending={origin:point,entries:entries.map(entry=>({...entry,total:0,samples:0}))};
+      points.push(origin);
+      return {cursor,points};
+    }
+    if(previous.route===cursor.route){
+      if(Math.abs(previous.index-cursor.index)<=reach)append(cursor.route,previous.index,cursor.index);
+      else points.push(null,cursor.route[cursor.index]);
+      return {cursor,points};
+    }
+    // The shared endpoints of A, E, X, and similar letters allow a turn from
+    // one stroke into another without a diagonal shortcut through the carving.
+    const joinReach=Math.ceil((Math.min(18,travel)+6)/step);
+    let junction=null;
+    for(let i=Math.max(0,previous.index-joinReach);i<=Math.min(previous.route.length-1,previous.index+joinReach);i++){
+      for(let j=Math.max(0,cursor.index-joinReach);j<=Math.min(cursor.route.length-1,cursor.index+joinReach);j++){
+        const gap=distance(previous.route[i],cursor.route[j]);
+        if(gap>1)continue;
+        const score=gap*3+step*(Math.abs(i-previous.index)+Math.abs(j-cursor.index));
+        if(!junction||score<junction.score)junction={i,j,score};
+      }
+    }
+    if(junction){
+      append(previous.route,previous.index,junction.i);
+      points.push(cursor.route[junction.j]);
+      append(cursor.route,junction.j,cursor.index);
+    }else points.push(null,cursor.route[cursor.index]);
+    return {cursor,points};
+  }
+  window.SaNaWriting={categoryPicker,renderExample,renderGuide,tracingStrokes,surfaceControls,projectCarvedStroke};
 })();

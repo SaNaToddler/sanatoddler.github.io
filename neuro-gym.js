@@ -709,10 +709,17 @@
       stroke.points.push(point);
     }
 
-    function followWritingGuide(contact,point) {
+    function followWritingGuide(contact,point,finishing=false) {
       const {lane,stroke}=contact,fit=writingFit(lane);
       if(!fit.scale)return;
-      appendWritingPoint(lane,stroke,{x:(point.x-fit.x)/fit.scale,y:(point.y-fit.y)/fit.scale},fit);
+      const local={x:(point.x-fit.x)/fit.scale,y:(point.y-fit.y)/fit.scale};
+      const projection=writing.projectCarvedStroke(lane.writingRoutes,local,contact.writingCursor,writingSampleStep,finishing);
+      if(!projection)return;
+      for(const snapped of projection.points){
+        if(snapped)appendWritingPoint(lane,stroke,snapped,fit);
+        else stroke.points.push(null);
+      }
+      contact.writingCursor=projection.cursor;
     }
 
     function updatePracticeGuides() {
@@ -1065,6 +1072,7 @@
           for (const contact of contacts.values()) {
             if (contact.lane !== lane) continue;
             if(contact.stroke?.points&&contact.last)contact.stroke.points.push(null);
+            contact.writingCursor=null;
             if(tracing())breakTrailStroke(contact);
             contact.last=null;
           }
@@ -1458,11 +1466,12 @@
       else praise('You lit the '+lane.side.toLowerCase()+' star. Try the other trail!');
     }
 
-    function applyPointer(contact,event) {
+    function applyPointer(contact,event,finishing=false) {
       const {lane,stroke} = contact, box = lane.board.getBoundingClientRect();
       // Keep pointer ownership and the input bounds independent of art transforms.
       if (event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom || !canTouchWritingGuide(lane,event)) {
         if(contact.last&&stroke?.points)stroke.points.push(null);
+        contact.writingCursor=null;
         if(tracing()&&stroke)breakTrailStroke(contact);
         contact.last = null;
         lane.scanTip.hidden = true;
@@ -1470,7 +1479,7 @@
       }
       const point = {x:event.clientX-box.left,y:event.clientY-box.top};
       const previous = contact.last;
-      if (previous && Math.hypot(point.x-previous.x,point.y-previous.y) < .75) return;
+      if(!finishing&&previous&&Math.hypot(point.x-previous.x,point.y-previous.y)<.75)return;
       if (!stroke) {
         if (previous) {
           lane.spin = (lane.spin+(point.x-previous.x)*.75)%360;
@@ -1478,7 +1487,7 @@
           updateTurn(lane);
         }
       } else if (stroke.fitted) {
-        followWritingGuide(contact,point);
+        followWritingGuide(contact,point,finishing);
       } else if (stroke.points) {
         stroke.points.push({x:point.x/box.width,y:point.y/box.height});
         paintFreeSegment(lane.ink,stroke,previous,point,stroke.points.length-1);
@@ -1573,7 +1582,7 @@
         lane.board.addEventListener(type,event => {
           const contact = contacts.get(event.pointerId);
           if (contact?.lane !== lane) return;
-          if (type==='pointerup'&&contact.stroke?.fitted)applyPointer(contact,event);
+          if(type==='pointerup'&&contact.stroke?.fitted)applyPointer(contact,event,true);
           finishContact(event.pointerId,contact,type==='pointerup');
         });
       }

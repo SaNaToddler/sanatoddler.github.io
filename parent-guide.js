@@ -150,7 +150,7 @@
       intro: 'Use Blank Board to draw or open a practice page for a letter, number or sign.',
       play: [
         ['Choose a board', boardMenu, 'Blank Board lets you write anywhere. Uppercase, Lowercase, Numbers and Signs open guided practice. Each age has its own set.'],
-        ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Brush anywhere inside the character, including the middle of a stroke. Follow the numbered strokes and arrows when you like. The guide keeps ink within the character. On Blank Board, choose Pen and drag anywhere to practise handwriting.'],
+        ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Brush anywhere inside the character, including the middle of a stroke. Follow the numbered strokes and arrows when you like. Ink follows the smooth centerline of the carved straight or curved stroke. On Blank Board, choose Pen and drag anywhere to practise handwriting.'],
         ['Watch the current board', '#show-me', 'Tap Demo to watch drawing, erasing and tracing on a practice board. Tap anywhere to stop.']
       ],
       tools: [
@@ -746,7 +746,7 @@
         play = [
           practiceHelp,
           ['Trace the numbered guides', [sample('[data-character]',5),art('.neuro-guide')],
-            'Brush anywhere inside the carved strokes, in either direction. The numbers and arrows show a suggested writing order. In Blank Board, draw or write anywhere.'],
+            'Brush anywhere inside the carved strokes, in either direction. Ink follows the smooth straight or curved centerline. The numbers and arrows show a suggested writing order. In Blank Board, draw or write anywhere.'],
           neuroDemoHelp
         ];
       } else if (mode === 'free') {
