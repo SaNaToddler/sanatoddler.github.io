@@ -1,13 +1,11 @@
 /* Keep the floating control inside the visible, safe-area-adjusted playroom. */
-#app #play-lock {
+.sana-hold-lock {
   --lock-color: #1f6741;
   --sana-toggle-top: var(--lock-color);
   --sana-toggle-bottom: var(--lock-color);
   --sana-toggle-edge: #fff9e9;
   --sana-toggle-ink: white;
-  position: absolute;
-  right: 8px;
-  bottom: var(--lock-bottom, 8px);
+  position: relative;
   z-index: 30;
   display: grid;
   place-items: center;
@@ -25,20 +23,21 @@
   -webkit-touch-callout: none;
   cursor: pointer;
 }
-#app #play-lock[hidden] { display: none !important; }
-#app #play-lock[aria-pressed="true"] { --lock-color: #ad362e; }
-#play-lock svg { width: 29px !important; height: 29px !important; position: relative; }
-#play-lock .lock-closed, #play-lock[aria-pressed="true"] .lock-open { display: none; }
-#play-lock[aria-pressed="true"] .lock-closed { display: inline; }
+#app #play-lock { position: absolute; right: 8px; bottom: var(--lock-bottom, 8px); }
+.sana-hold-lock[hidden] { display: none !important; }
+.sana-hold-lock[aria-pressed="true"] { --lock-color: #ad362e; }
+.sana-hold-lock svg { width: 29px !important; height: 29px !important; position: relative; }
+.sana-hold-lock .lock-closed, .sana-hold-lock[aria-pressed="true"] .lock-open { display: none; }
+.sana-hold-lock[aria-pressed="true"] .lock-closed { display: inline; }
 /* The large ring and countdown sit beyond a thumb covering the 44px button. */
-#play-lock .lock-hold-feedback {
+.sana-hold-lock .lock-hold-feedback {
   display: none;
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-#play-lock[data-holding] .lock-hold-feedback { display: block; }
-#play-lock[data-holding]::before {
+.sana-hold-lock[data-holding] .lock-hold-feedback { display: block; }
+.sana-hold-lock[data-holding]::before {
   content: '';
   position: absolute;
   inset: -26px;
@@ -48,7 +47,7 @@
   mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 0);
   pointer-events: none;
 }
-#play-lock .lock-wave {
+.sana-hold-lock .lock-wave {
   position: absolute;
   inset: -52px;
   border: 4px solid #ffdc54;
@@ -56,12 +55,12 @@
   box-shadow: 0 0 0 2px #244b35, inset 0 0 0 2px #fff9e9;
   animation: play-lock-wave 1.4s ease-out infinite;
 }
-#play-lock .lock-wave:nth-child(2) { animation-delay: -.7s; }
+.sana-hold-lock .lock-wave:nth-child(2) { animation-delay: -.7s; }
 @keyframes play-lock-wave {
   from { transform: scale(.58); opacity: .95; }
   to { transform: scale(1.05); opacity: .15; }
 }
-#play-lock .lock-countdown {
+.sana-hold-lock .lock-countdown {
   position: absolute;
   right: calc(100% + 35px);
   bottom: calc(100% + 14px);
@@ -77,10 +76,10 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  #play-lock .lock-wave { animation: none; opacity: .8; transform: scale(.9); }
-  #play-lock .lock-wave:nth-child(2) { transform: scale(1.05); opacity: .55; }
+  .sana-hold-lock .lock-wave { animation: none; opacity: .8; transform: scale(.9); }
+  .sana-hold-lock .lock-wave:nth-child(2) { transform: scale(1.05); opacity: .55; }
 }
-#play-lock:focus-visible { outline: 3px solid #ffc94c; outline-offset: 2px; }
+.sana-hold-lock:focus-visible { outline: 3px solid #ffc94c; outline-offset: 2px; }
 html.sana-play-locked, html.sana-play-locked body { overscroll-behavior: none; }
 #app.play-locked :is(#game-back, #game-front, #game-home, #playroom-fit-actions,
   #game-mid-controls, #game-session-actions, #show-me, #play-levels,

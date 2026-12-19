@@ -229,6 +229,13 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   #frame .copy .parent-note{padding-inline:6px}
   #frame .parent-note strong{margin-bottom:4px}
 }
+/* Optional Addition Lock sits beside its status under the book collage. */
+#frame .addition-lock-caption{display:flex;align-items:center;gap:8px;padding:0;background:none}
+#parent-check-lock{flex:none}
+#parent-check-lock .lock-countdown{right:auto;left:50%;bottom:calc(100% + 35px);transform:translateX(-50%)}
+#frame .addition-lock-copy{display:grid;gap:1px;padding:3px 11px;border-radius:12px;background:#fff2d3;color:#402250;line-height:1.2;text-align:left}
+#frame .addition-lock-copy strong{font-size:16px}
+#frame .addition-lock-copy span{font-size:14px;font-weight:750}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
@@ -238,9 +245,10 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v516-parent-sum-equals">
+<meta name="sana-release" content="sana-toddler-public-v517-optional-addition-lock">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v516">
+<link rel="stylesheet" href="play-lock.css?v517">
 <link rel="stylesheet" href="screen-export.css?v404">
 </head>
 <body>
@@ -283,9 +291,9 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
           <img src="game-book-art/v505/chess-game.webp" width="1024" height="1024" alt="Chess Game">
           <img src="game-book-art/coming-soon-v2.webp" width="768" height="768" alt="New Game Coming Soon">
         </div>
-        <figcaption>Password Protected</figcaption>
+        <figcaption class="addition-lock-caption"><button type="button" id="parent-check-lock" aria-describedby="addition-lock-hint"></button><div class="addition-lock-copy"><strong id="addition-lock-state" role="status">Free Play</strong><span id="addition-lock-hint">Addition Lock · Hold 5s</span></div></figcaption>
       </figure>
-      <aside class="parent-note" aria-label="Before you play, health first"><strong>🛡️ Before you play — health first</strong><ol><li>Keep <b>brightness low</b>. Use Night Mode after dark.</li><li><b>Take short breaks</b> often.</li><li id="parent-play-note"><b>Play with a parent or guardian.</b> A grown-up answers a sum before the first book and a new sum at every book entry after that.</li></ol></aside>
+      <aside class="parent-note" aria-label="Before you play, health first"><strong>🛡️ Before you play — health first</strong><ol><li>Keep <b>brightness low</b>. Use Night Mode after dark.</li><li><b>Take short breaks</b> often.</li><li id="parent-play-note"><b>Play with a parent or guardian.</b> Enable Addition Lock to require a grown-up sum at book entry.</li></ol></aside>
       <div class="actions">
         <a class="play-button" id="play" aria-describedby="parent-play-note" href="play.html?v160"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12L5 21Z"/></svg>Tap to play</a>
         <button class="install-button" id="install" type="button"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3V18M8 12L14 18L20 12M4 19V24H24V19"/></svg><span data-install-label>Install app</span></button>
@@ -300,13 +308,28 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   </div>
 </main>
 <script src="age-profiles.js"></script>
-<script src="parent-check.js?v516"></script>
+<script src="parent-check.js?v517"></script>
+<script src="play-lock.js?v517"></script>
 <script>
 (() => {
   const frame=document.getElementById('frame');
   const footer=frame.querySelector('.bottomline');
   const ageProfiles=window.SaNaProfiles;
   const play=document.getElementById('play');
+  const parentLock=document.getElementById('parent-check-lock');
+  const parentLockState=document.getElementById('addition-lock-state');
+  const parentCheck=window.SaNaParentCheck;
+  function syncParentLock(){
+    const enabled=parentCheck.isEnabled();
+    parentLock.setAttribute('aria-pressed',String(enabled));
+    parentLock.setAttribute('aria-label',(enabled?'Disable':'Enable')+' Addition Lock (hold 5 seconds)');
+    parentLock.title=(enabled?'Disable':'Enable')+' Addition Lock · Hold 5 seconds';
+    parentLockState.textContent=enabled?'Password Protected':'Free Play';
+  }
+  window.SaNaHoldLock(parentLock,{holdMs:5000,canStart:()=>document.getElementById('dialog-shade').hidden,onComplete:()=>{parentCheck.setEnabled(!parentCheck.isEnabled());syncParentLock();}});
+  syncParentLock();
+  window.addEventListener('storage',syncParentLock);
+  window.addEventListener('pageshow',syncParentLock);
   play.href=ageProfiles.navigation(play.getAttribute('href'));
   play.addEventListener('click',event=>{
     event.preventDefault();
@@ -350,6 +373,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     <section class="about-card"><h3><img class="about-mascot" src="sana-puppy-welcome-circle-v199.png" alt="">SaNa Little Hands</h3><p>Kids Puzzle Library · starting sets for ages 2–5</p><p class="about-quote">“Little hands, happy discoveries.”</p><p class="about-dedication"><strong>Created with love for my grandchildren, SeYon and SeYilai, in Everett, WA 98203, USA.</strong></p>
       <p>Grown-ups can choose any age and select Easy, Medium or Challenge where available. These are starting settings, never ability grades.</p>
       <p>No ads, accounts or trackers. Optional sound and offline play after the first online load.</p>
+      <p>Hold the Welcome Addition Lock for 5 seconds to enable or disable the grown-up checks. Free Play is the default. Hold Play Lock in a game for 3 seconds to lock or unlock its controls.</p>
     </section>
     <section class="about-card about-library" aria-labelledby="about-library-title">
       <h3 id="about-library-title">11 game books</h3>

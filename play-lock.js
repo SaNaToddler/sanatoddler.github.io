@@ -1,14 +1,13 @@
 (() => {
   'use strict';
-  const HOLD_MS = 5000;
+  const HOLD_MS = 3000;
   const IDLE_MS = 15 * 60 * 1000;
   const protectedControls = '#home, .brand, .parent-age, #age-menu, #update-app, #game-pages, #first-games, #more-games, #game-back, #game-front, #game-home, #fit-playroom, #again, #show-me, .screen-export-trigger, #play-levels, #white-board-clear, #glossy-clear, #robot-clear, #puzzle-remove';
   const lockMarkup = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="14" width="16" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path class="lock-open" d="M12 14V9a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path class="lock-closed" d="M11 14V9a5 5 0 0 1 10 0v5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="20" r="2" fill="currentColor"/></svg>';
 
-  window.SaNaPlayLock = function mount(app, fitPlayroom) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.id = 'play-lock';
+  // Shared hold gesture and visual countdown for both lock controls.
+  window.SaNaHoldLock = function mountHoldLock(button,{holdMs,canStart=()=>true,onComplete}) {
+    button.classList.add('sana-hold-lock');
     button.innerHTML = lockMarkup;
     const holdFeedback = document.createElement('span');
     holdFeedback.className = 'lock-hold-feedback';
@@ -16,33 +15,11 @@
     holdFeedback.innerHTML = '<span class="lock-wave"></span><span class="lock-wave"></span><span class="lock-countdown"></span>';
     const countdown = holdFeedback.querySelector('.lock-countdown');
     button.append(holdFeedback);
-    button.setAttribute('aria-describedby', 'play-lock-status');
-    const status = document.createElement('span');
-    status.id = 'play-lock-status';
-    status.className = 'visually-hidden';
-    status.setAttribute('role', 'status');
-    const navigation = app.querySelector('.play-navigation');
-    app.append(button, status);
-    const updatePosition = () => button.style.setProperty('--lock-bottom', navigation.getBoundingClientRect().height + 8 + 'px');
-    new ResizeObserver(updatePosition).observe(navigation);
-
-    let locked = false;
-    let wasFit = false;
-    let lastActivity = 0;
-    let idleTimer = 0;
     let hold = null;
     let lockPointer = null;
     let suppressLockClick = false;
     let holdTimer = 0;
     let frame = 0;
-    const studioDocuments = new Set();
-
-    function updateButton() {
-      const label = locked ? 'Unlock playroom' : 'Lock playroom';
-      button.setAttribute('aria-pressed', String(locked));
-      button.setAttribute('aria-label', label + ' (hold 5 seconds)');
-      button.title = label + ' · Hold 5 seconds';
-    }
 
     function stopHold() {
       clearTimeout(holdTimer);
@@ -53,71 +30,26 @@
       button.removeAttribute('data-holding');
     }
 
-    function setStudioLock(doc) {
-      doc.documentElement.classList.toggle('sana-play-locked', locked);
-    }
-
-    function setLocked(next, automatic = false) {
-      if (locked === next) return;
-      stopHold();
-      clearTimeout(idleTimer);
-      if (next) {
-        wasFit = app.classList.contains('playroom-fit');
-        fitPlayroom(true, false);
-      }
-      locked = next;
-      app.classList.toggle('play-locked', locked);
-      document.documentElement.classList.toggle('sana-play-locked', locked);
-      for (const doc of studioDocuments) setStudioLock(doc);
-      if (locked) {
-        lastActivity = Date.now();
-        idleTimer = setTimeout(checkIdle, IDLE_MS);
-      } else if (!wasFit) {
-        fitPlayroom(false, false);
-      }
-      updateButton();
-      status.textContent = locked ? 'Playroom locked. Hold the lock for five seconds to unlock.'
-        : automatic ? 'Playroom unlocked after 15 minutes of inactivity.' : 'Playroom unlocked.';
-      if (!automatic) button.focus({preventScroll:true});
-    }
-
-    function checkIdle() {
-      clearTimeout(idleTimer);
-      if (!locked) return;
-      const remaining = IDLE_MS - (Date.now() - lastActivity);
-      if (remaining <= 0) setLocked(false, true);
-      else idleTimer = setTimeout(checkIdle, remaining);
-    }
-
-    function activity(event) {
-      if (!locked || !event.isTrusted) return;
-      if (Date.now() - lastActivity >= IDLE_MS) {
-        checkIdle();
-        return;
-      }
-      lastActivity = Date.now();
-    }
-
     function startHold(event, pointerId) {
-      if (hold || app.dataset.view === 'home' || app.dataset.view === 'coming') return;
-      if (document.querySelector('dialog[open]')) return;
+      if (hold || !canStart() || document.querySelector('dialog[open]')) return;
       event.preventDefault();
       hold = {pointerId, x:event.clientX, y:event.clientY, start:performance.now(), tolerance:event.pointerType === 'touch' ? 24 : 16};
       button.setAttribute('data-holding', '');
       function progress() {
         if (!hold) return;
         const elapsed = performance.now() - hold.start;
-        button.style.setProperty('--hold-progress', Math.min(1, elapsed/HOLD_MS) + 'turn');
-        const remaining = Math.max(1, Math.ceil((HOLD_MS-elapsed)/1000));
+        button.style.setProperty('--hold-progress', Math.min(1, elapsed/holdMs) + 'turn');
+        const remaining = Math.max(1, Math.ceil((holdMs-elapsed)/1000));
         const label = 'Hold ' + remaining + 's';
         if (countdown.textContent !== label) countdown.textContent = label;
         frame = requestAnimationFrame(progress);
       }
       progress();
       holdTimer = setTimeout(() => {
-        if (hold && !document.hidden) setLocked(!locked);
-        else stopHold();
-      }, HOLD_MS);
+        const complete = hold && !document.hidden && canStart();
+        stopHold();
+        if (complete) onComplete();
+      }, holdMs);
     }
 
     window.addEventListener('pointerdown', event => {
@@ -167,6 +99,83 @@
     button.addEventListener('blur', stopHold);
     button.addEventListener('click', event => {event.preventDefault();event.stopPropagation();});
 
+    window.addEventListener('blur', stopHold);
+    document.addEventListener('visibilitychange', stopHold);
+    return stopHold;
+  };
+
+  window.SaNaPlayLock = function mount(app, fitPlayroom) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'play-lock';
+    button.setAttribute('aria-describedby', 'play-lock-status');
+    const status = document.createElement('span');
+    status.id = 'play-lock-status';
+    status.className = 'visually-hidden';
+    status.setAttribute('role', 'status');
+    const navigation = app.querySelector('.play-navigation');
+    app.append(button, status);
+    const updatePosition = () => button.style.setProperty('--lock-bottom', navigation.getBoundingClientRect().height + 8 + 'px');
+    new ResizeObserver(updatePosition).observe(navigation);
+
+    let locked = false;
+    let wasFit = false;
+    let lastActivity = 0;
+    let idleTimer = 0;
+    const studioDocuments = new Set();
+
+    function updateButton() {
+      const label = locked ? 'Unlock playroom' : 'Lock playroom';
+      button.setAttribute('aria-pressed', String(locked));
+      button.setAttribute('aria-label', label + ' (hold 3 seconds)');
+      button.title = label + ' · Hold 3 seconds';
+    }
+
+    function setStudioLock(doc) {
+      doc.documentElement.classList.toggle('sana-play-locked', locked);
+    }
+
+    function setLocked(next, automatic = false) {
+      if (locked === next) return;
+      cancelHold();
+      clearTimeout(idleTimer);
+      if (next) {
+        wasFit = app.classList.contains('playroom-fit');
+        fitPlayroom(true, false);
+      }
+      locked = next;
+      app.classList.toggle('play-locked', locked);
+      document.documentElement.classList.toggle('sana-play-locked', locked);
+      for (const doc of studioDocuments) setStudioLock(doc);
+      if (locked) {
+        lastActivity = Date.now();
+        idleTimer = setTimeout(checkIdle, IDLE_MS);
+      } else if (!wasFit) {
+        fitPlayroom(false, false);
+      }
+      updateButton();
+      status.textContent = locked ? 'Playroom locked. Hold the lock for three seconds to unlock.'
+        : automatic ? 'Playroom unlocked after 15 minutes of inactivity.' : 'Playroom unlocked.';
+      if (!automatic) button.focus({preventScroll:true});
+    }
+
+    function checkIdle() {
+      clearTimeout(idleTimer);
+      if (!locked) return;
+      const remaining = IDLE_MS - (Date.now() - lastActivity);
+      if (remaining <= 0) setLocked(false, true);
+      else idleTimer = setTimeout(checkIdle, remaining);
+    }
+
+    function activity(event) {
+      if (!locked || !event.isTrusted) return;
+      if (Date.now() - lastActivity >= IDLE_MS) {
+        checkIdle();
+        return;
+      }
+      lastActivity = Date.now();
+    }
+
     function protect(event, selector) {
       if (locked && event.target?.nodeType === 1 && event.target.closest(selector)) {
         event.preventDefault();
@@ -182,10 +191,10 @@
         doc.addEventListener(type, event => protect(event, selector), true);
       }
     }
+    const cancelHold = window.SaNaHoldLock(button,{holdMs:HOLD_MS,canStart:()=>!['home','coming'].includes(app.dataset.view),onComplete:()=>setLocked(!locked)});
     listen(document, protectedControls);
-    window.addEventListener('blur', stopHold);
     window.addEventListener('pageshow', checkIdle);
-    document.addEventListener('visibilitychange', () => {stopHold();checkIdle();});
+    document.addEventListener('visibilitychange', checkIdle);
     new MutationObserver(() => {
       const playing = !['home', 'coming'].includes(app.dataset.view);
       button.hidden = !playing || !!window.SaNaTour?.isSample;

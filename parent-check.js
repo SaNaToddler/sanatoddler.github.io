@@ -3,6 +3,8 @@
 
   const passKey = 'sana-welcome-book-pass';
   const orderKey = 'sana-next-addition-order';
+  const enabledKey = 'sana-addition-lock-enabled';
+  let enabled = false;
   let dialog, question, input, error, proceed, total;
   let twoDigitsFirst = true;
 
@@ -57,7 +59,19 @@
     });
   }
 
+  function isEnabled() {
+    try { enabled = localStorage.getItem(enabledKey) === 'true'; } catch {}
+    return enabled;
+  }
+
+  function setEnabled(next) {
+    enabled = Boolean(next);
+    try { localStorage.setItem(enabledKey, String(enabled)); } catch {}
+    if (!enabled) { try { sessionStorage.removeItem(passKey); } catch {} }
+  }
+
   function ask(instruction, onSuccess) {
+    if (!isEnabled()) { onSuccess(); return; }
     if (dialog?.open) return;
     if (!dialog) createDialog();
     let sum = 11 + Math.floor(Math.random() * 40);
@@ -86,6 +100,7 @@
 
   function goToShelf(href) {
     const url = new URL(href);
+    if (!isEnabled()) { location.assign(url.href); return; }
     try {
       const nonce = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
       sessionStorage.setItem(passKey, JSON.stringify({nonce, expires: Date.now() + 120000}));
@@ -104,11 +119,11 @@
       history.replaceState(history.state, '', location.pathname + location.search);
       const pass = JSON.parse(sessionStorage.getItem(passKey));
       sessionStorage.removeItem(passKey);
-      return pass?.nonce === nonce && Date.now() < pass.expires;
+      return isEnabled() && pass?.nonce === nonce && Date.now() < pass.expires;
     } catch {
       return false;
     }
   }
 
-  window.SaNaParentCheck = {ask, goToShelf, takeWelcomePass};
+  window.SaNaParentCheck = {ask, goToShelf, takeWelcomePass, isEnabled, setEnabled};
 })();
