@@ -691,8 +691,7 @@
       }
     }
     function renderGrid(){svg.querySelector('[data-robot-grid]')?.remove();if(!grid||!view)return;const b=viewport.rect(view),step=100,lines=[];for(let x=Math.ceil(b.x/step)*step;x<=b.x+b.width;x+=step)lines.push(`M${x} ${b.y}v${b.height}`);for(let y=Math.ceil(b.y/step)*step;y<=b.y+b.height;y+=step)lines.push(`M${b.x} ${y}h${b.width}`);svg.insertAdjacentHTML('afterbegin',`<path data-robot-grid="" d="${lines.join(' ')}" fill="none" stroke="#88a885" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".6" pointer-events="none"/>`);}
-    function guidedOutlines(){
-      if(assemblyMode!=='outline'||look||!pose()||!view)return '';
+    function outlineDefinitions(){
       const radius=1.8/viewport.scale(view);
       // Trace the exact alpha of each original transparent cutout, including its seams.
       // Glossy cutouts have tiny transparent highlights. Close these holes while preserving their external joints.
@@ -700,13 +699,25 @@
       const silhouette=closeGlossy?'<feComponentTransfer in="SourceAlpha" result="threshold"><feFuncA type="discrete" tableValues="0 1 1 1"/></feComponentTransfer><feMorphology in="threshold" operator="dilate" radius="'+closeRadius+'" result="closed"/><feMorphology in="closed" operator="erode" radius="'+closeRadius+'" result="silhouette"/>':'';
       const alpha=closeGlossy?'silhouette':'SourceAlpha';
       const filter=(id,color,opacity)=>'<filter id="'+id+'" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">'+silhouette+'<feMorphology in="'+alpha+'" operator="dilate" radius="'+radius+'" result="edge"/><feComposite in="edge" in2="'+alpha+'" operator="out" result="border"/><feFlood flood-color="#fffdf0" flood-opacity="'+opacity+'" result="paper"/><feComposite in="paper" in2="'+alpha+'" operator="in" result="inside"/><feFlood flood-color="'+color+'" result="ink"/><feComposite in="ink" in2="border" operator="in" result="stroke"/><feMerge><feMergeNode in="inside"/><feMergeNode in="stroke"/></feMerge></filter>';
-      return '<defs>'+filter('robot-outline','#27634f',.65)+filter('robot-outline-highlight','#c27a00',.12)+'</defs>'+pose().parts.filter(part=>!usedPart(part)&&!demoParts.includes(part)).map(part=>pieceImage(part,guidedTarget(part),'data-robot-outline="'+esc(part.id)+'" filter="url(#robot-outline)" pointer-events="none" aria-hidden="true"')).join('');
+      return '<defs>'+filter('robot-outline','#27634f',.65)+filter('robot-outline-highlight','#c27a00',.12)+'</defs>';
+    }
+    const outlineImage=part=>pieceImage(part,guidedTarget(part),'data-robot-outline="'+esc(part.id)+'" filter="url(#robot-outline)" pointer-events="none" aria-hidden="true"');
+    function guidedOutlines(){
+      if(assemblyMode!=='outline'||look||!pose()||!view)return '';
+      return outlineDefinitions()+pose().parts.filter(part=>!usedPart(part)&&!demoParts.includes(part)).map(outlineImage).join('');
     }
     function renderBoard(){
       svg.dataset.assembly=JSON.stringify(state.placed);
       svg.dataset.canvasBounds=JSON.stringify(view?viewport.rect(view):referenceBounds);
-      svg.innerHTML=demoActive&&!guided()?'':look&&pose()?pose().parts.map(part=>pieceImage(part,referencePart(part),`data-robot-reference-part="${part.id}" pointer-events="none" aria-hidden="true"`)).join(''):placedByLayer(state).map(at=>pieceImage(at.part,at,`data-robot-placed="${at.id}" class="${selected===at.id?'robot-selected':''}" aria-label="${esc(at.part.name)}"`)).join('');
-      if(guided()&&!look)svg.insertAdjacentHTML('afterbegin',guidedOutlines());
+      const placedImage=at=>pieceImage(at.part,at,`data-robot-placed="${at.id}" class="${selected===at.id?'robot-selected':''}" aria-label="${esc(at.part.name)}"`);
+      if(assemblyMode==='outline'&&!look&&!demoActive&&view&&pose()?.category==='super-powers'){
+        // Complete capes and jet units sit behind the remaining body outlines, in their authored layer order.
+        const placedParts=new Map(Object.values(state.placed).map(at=>[at.part.id,at]));
+        svg.innerHTML=outlineDefinitions()+pose().parts.map(part=>placedParts.has(part.id)?placedImage(placedParts.get(part.id)):outlineImage(part)).join('');
+      }else{
+        svg.innerHTML=demoActive&&!guided()?'':look&&pose()?pose().parts.map(part=>pieceImage(part,referencePart(part),`data-robot-reference-part="${part.id}" pointer-events="none" aria-hidden="true"`)).join(''):placedByLayer(state).map(placedImage).join('');
+        if(guided()&&!look)svg.insertAdjacentHTML('afterbegin',guidedOutlines());
+      }
       renderGrid();renderStroke();
       if(assemblyMode==='outline'&&storePick&&!usedPart(storePick)&&!look&&view)svg.insertAdjacentHTML('beforeend',pieceImage(storePick,guidedTarget(storePick),'data-robot-highlight="" filter="url(#robot-outline-highlight)" pointer-events="none" aria-hidden="true"'));
       if(guided()&&storePick&&!usedPart(storePick)&&!look&&view&&(assemblyMode==='outline'||partCount())){const at=guidedTarget(storePick),r=12/viewport.scale(view);svg.insertAdjacentHTML('beforeend','<circle data-robot-dock-target="" cx="'+(at.x+storePick.width/2)+'" cy="'+(at.y+storePick.height/2)+'" r="'+r+'" fill="#ffe17a" fill-opacity=".7" stroke="#a96b15" vector-effect="non-scaling-stroke" pointer-events="none"/>');}
