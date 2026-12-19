@@ -352,6 +352,10 @@
     ...Object.entries(pictureVariants).map(([key,[,name]]) => [key,name])
   ]);
   const spriteIndexes = new Map(themes.map(([,key],index) => [key,index]));
+  const contrastingTrailToys={
+    together:new Set(['apple','train','construction','robot']),
+    opposite:new Set(themes.map(([,key])=>key))
+  };
   function decorate(element,pack,key,side) {
     const oceanIndex = ocean.indexOf(key);
     if (oceanIndex !== -1) {
@@ -365,7 +369,15 @@
       pack = 'together';
       key = pictureVariants[key][0];
     }
+    if(side===1&&element.classList.contains('neuro-motif')&&contrastingTrailToys[pack]?.has(key)){
+      element.style.setProperty('--sprite-art',`url(./game-book-art/neuro-gym-v529/${pack}-${key}.png)`);
+      element.style.setProperty('--sprite-size','contain');
+      element.style.setProperty('--sprite-column','50%');
+      element.style.setProperty('--sprite-row','50%');
+      return;
+    }
     element.style.setProperty('--sprite-art','url('+trailArtwork+pack+'-characters.webp)');
+    element.style.setProperty('--sprite-size','800% 200%');
     element.style.setProperty('--sprite-column',spriteIndexes.get(key)*100/(themes.length-1)+'%');
     element.style.setProperty('--sprite-row',side ? '100%' : '0%');
   }
@@ -1125,7 +1137,7 @@
     function updateBadge(lane) {
       const done = tracing() && lane.progress >= lane.geometry.length-1;
       lane.element.toggleAttribute('data-complete',done);
-      lane.badge.textContent = lane.side + (done ? ' ✓' : '');
+      lane.badge.textContent = (tracing()?'Use '+lane.side+' Hand':lane.side)+(done?' ✓':'');
       const waypoint = lane.geometry[lane.waypoint];
       if(!tracing()||!lane.marker)return;
       if(!waypoint){lane.marker.setAttribute('visibility','hidden');return;}
