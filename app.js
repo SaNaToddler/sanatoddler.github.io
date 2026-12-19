@@ -76,7 +76,7 @@
   function captionTint(node){
     if(node.hasAttribute('data-color-label')){const row=Number(node.dataset.colorLabel);return row===5?['#f8f5ed',colourTints[row][1]]:['#09120d',colourTints[row][1]];}
     const key=node.dataset.labelFor||'';
-    if(key==='slide-peek')return ['#164c4a','#84c6b7'];
+    if(key.startsWith('slide-')||node.closest('[data-cave-object]'))return ['#050505','#050505'];
     if(key.startsWith('train-number-'))return [captionTints.sky,captionTints.cream,captionTints.peach,captionTints.lilac][(Number(key.slice(13))-1)%4];
     if(key.includes('total')||key==='train-target'||key==='harvest-counter'||key==='harvest-ledger-collected')return captionTints.sage;
     if(key==='train-title'||key.includes('sum')||(key==='harvest-prompt'&&node.getAttribute('font-size')==='31'))return captionTints.sky;
@@ -204,7 +204,7 @@
   const activities={
     drag:{title:'Shape picnic',label:'Drag shapes',word:'Drag',caption:'match a little shape',note:'A place for every little shape',hint:'Drag a shape to its shadow. Or tap a shape, then its shadow.'},
     bubbles:{title:'Bubble garden',label:'Pop bubbles',word:'Tap',caption:'pop a happy bubble',note:'A pop of color. A little smile.',hint:'Tap a bubble. Pop, pop, pop! You can brush across them too.'},
-    slide:{title:'Peek-a-boo friends',label:'Slide to reveal',word:'Slide',caption:'find a little friend',note:'Who is hiding behind the curtains?',hint:'Slide the sunny handles along the paths. Who will you find?'},
+    slide:{title:'Peek-a-boo friends',label:'Slide to reveal',word:'Slide',caption:'find a little friend',note:'Who is hiding behind the curtains?',hint:'Slide right to find a friend. Door closes automatically.'},
     brush:{title:'Little art studio',label:'Brush and paint',word:'Brush & paint',caption:'wash and make colors',note:'',hint:'Brush the muddy puppy. Give him a gentle wash.'},
     abacus:{title:'Counting adventures',label:'Counting games',word:'Count',caption:'count and play',note:'',hint:'Slide beads in any row, either way. See the number and its word change!' },
     puzzle:{title:'Picture Puzzle',label:'Picture Puzzle',word:'Puzzle',caption:'make your own picture',note:'',hint:'Move the pieces on the left onto the picture grid.'},
@@ -1573,7 +1573,7 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;stopSpeaking();comingPage.hidden=true;slideCentreRoom?.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;slideCentreRoom?.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
@@ -2304,14 +2304,15 @@
   const slideObjects=[
     'Apple','Star','Car','Puppy','Fox','Sun','Heart','Tree',
     'Butterfly','Moon','Strawberry','Elephant','Panda','Pizza','Rocket','Flower',
-    'Bunny','Kitten','Duckling','Turtle','Ice Cream','Ball','Toy Train','Teddy Bear'
+    'Bunny','Kitten','Duckling','Turtle','Ice Cream','Ball','Toy Train','Teddy Bear',
+    'Lion','Tiger','Giraffe','Zebra','Monkey','Cow','Sheep','Penguin',
+    'Honeybee','Ladybug','Dragonfly','Grasshopper'
   ];
   function peekFriendArt(index,placement=''){
-    const original=index<16;
-    const tile=original?index:index-16;
+    const sheet=index<16?{start:0,rows:4,file:'peek-a-boo-friends-art-v477.png'}:index<24?{start:16,rows:2,file:'peek-a-boo-friends-extra-v478.png'}:{start:24,rows:3,file:'peek-a-boo-animals-v524.png'};
+    const tile=index-sheet.start;
     const x=tile%4*100,y=Math.floor(tile/4)*100;
-    const art=original?'peek-a-boo-friends-art-v477.png':'peek-a-boo-friends-extra-v478.png';
-    return `<svg class="peek-friend-art" ${placement} viewBox="${x} ${y} 100 100" aria-hidden="true"><image href="./game-book-art/${art}" width="400" height="${original?400:200}"/></svg>`;
+    return `<svg class="peek-friend-art" ${placement} viewBox="${x} ${y} 100 100" aria-hidden="true"><image href="./game-book-art/${sheet.file}" width="400" height="${sheet.rows*100}"/></svg>`;
   }
   function followPeekThumbnail(strip){
     if(strip.scrollWidth<=strip.clientWidth){strip.removeAttribute('tabindex');return;}
@@ -2326,11 +2327,12 @@
   let slideAdvanceTimer=0;
   const slideTotal=()=>slideLimits[state.age]??slideObjects.length;
   let slideDoorAnimating=false;
-  const slideActionText=open=>open?'SLIDE TO CLOSE':'SLIDE TO OPEN';
+  const slideRevealMs=3000;
+  const slideActionText=open=>open?'AUTO CLOSE':'SLIDE TO OPEN';
   const slidePeekText=open=>open?'🐵 SaNa':'🙈 SaNa';
   function setSlideCue(root,open){
     const action=root.querySelector('[data-slide-door-action]');if(action){const font=open?23:38;action.textContent=slideActionText(open);action.setAttribute('x',open?890:500);action.setAttribute('font-size',font);action.dataset.captionFont=String(font);}
-    const peek=root.querySelector('[data-slide-peek]');if(peek){peek.setAttribute('aria-pressed',String(open));peek.setAttribute('aria-label',open?'SaNa peek-a-boo: close the door':'SaNa peek-a-boo: open the door');peek.querySelector('text').textContent=slidePeekText(open);}
+    const peek=root.querySelector('[data-slide-peek]');if(peek){peek.setAttribute('aria-pressed',String(open));peek.setAttribute('aria-label',open?'SaNa peek-a-boo: door closes automatically':'SaNa peek-a-boo: open the door');peek.querySelector('text').textContent=slidePeekText(open);}
   }
   function renderSlide(){
     if(state.activity!=='slide')return;
@@ -2347,13 +2349,13 @@
         <circle cx="715" cy="345" r="24" fill="url(#glassKnob)" stroke="#f5d992" stroke-width="6"/>
       </g>
       <text class="scene-caption" data-slide-door-action="" data-label-for="slide-door-action" x="${opened?890:500}" y="162" font-size="${opened?23:38}" font-weight="900" text-anchor="middle" fill="#173e35" pointer-events="none">${slideActionText(opened)}</text>
-      <rect data-slide-swipe="1" x="150" y="16" width="840" height="395" fill="transparent" role="button" tabindex="0" aria-label="${opened?'Slide door closed to continue':'Slide door open to reveal '+item}"/>
+      <rect data-slide-swipe="1" x="150" y="16" width="840" height="395" fill="transparent" role="button" tabindex="0" aria-disabled="${opened}" aria-label="${opened?'Door closes automatically':'Slide door open to reveal '+item}"/>
       <rect data-text-panel="slide-caption" x="250" y="365" width="500" height="62" rx="26" fill="none" stroke="#9c7140" stroke-width="3" pointer-events="none"/>
-      <text class="scene-caption" data-label-for="slide-caption" data-slide-caption="" x="500" y="382" text-anchor="middle" dominant-baseline="central" font-size="27" font-weight="900" fill="#214b3e" pointer-events="none">${opened?'Door OPEN · Slide left to close ←':'Door CLOSED · Slide right to open →'}</text>
-      <g data-slide-peek="" role="button" tabindex="0" aria-pressed="${opened}" aria-label="SaNa peek-a-boo: ${opened?'close':'open'} the door" style="cursor:pointer"><text class="scene-caption" data-label-for="slide-peek" x="500" y="444" text-anchor="middle" dominant-baseline="central" font-size="48" fill="#173e35">${slidePeekText(opened)}</text></g>`;
+      <text class="scene-caption" data-label-for="slide-caption" data-slide-caption="" x="500" y="382" text-anchor="middle" dominant-baseline="central" font-size="27" font-weight="900" fill="#214b3e" pointer-events="none">${opened?'Door OPEN · Closes automatically':'Door CLOSED · Slide right to open →'}</text>
+      <g data-slide-peek="" role="button" tabindex="0" aria-pressed="${opened}" aria-disabled="${opened}" aria-label="${opened?'SaNa peek-a-boo: door closes automatically':'SaNa peek-a-boo: open the door'}" style="cursor:pointer"><text class="scene-caption" data-label-for="slide-peek" x="500" y="444" text-anchor="middle" dominant-baseline="central" font-size="48" fill="#173e35">${slidePeekText(opened)}</text></g>`;
     progress(state.slideIndex+(opened?1:0),slideTotal());updateGameItemStrip();
     $('activity-name').textContent=`Cave Maze · Room ${state.slideIndex+1}/${slideTotal()}`;
-    if(opened)hint(`SaNa says: ${item.toUpperCase()}! Slide the door closed for the next picture.`);
+    if(opened)hint(`SaNa says: ${item.toUpperCase()}! The door closes automatically.`);
     else hint(`Room ${state.slideIndex+1} of ${slideTotal()}. Slide the big door to discover a picture!`);
     prepareSceneArt();
   }
@@ -2371,15 +2373,17 @@
       if(state.activity!=='slide'||serial!==roundSerial)return;
       state.slideRevealed=open;
       if(!open)state.slideIndex=(state.slideIndex+1)%slideTotal();
-      if(open)popObject(scene.querySelector('[data-cave-object]'),'cave');
       renderSlide();tone(open?660:480,true);
-      if(open)sanaPraise('Peek-a-boo! '+slideObjects[state.slideIndex]+'!');
+      if(open){
+        sanaPraise('Peek-a-boo! '+slideObjects[state.slideIndex]+'!');
+        slideAdvanceTimer=window.setTimeout(()=>{
+          if(state.activity==='slide'&&serial===roundSerial)moveCaveDoor(false);
+        },slideRevealMs);
+      }
     },380);
   }
   function revealSlide(){moveCaveDoor(true);}
-  function closeSlide(){moveCaveDoor(false);}
-  function toggleSlide(){if(state.slideRevealed)closeSlide();else revealSlide();}
-  function slideTo(slider,x){toggleSlide();}
+  function slideTo(slider,x){revealSlide();}
   function renderClean(){
     scene.setAttribute('aria-label',`Clean the ${artPicture().name}`);
     scene.innerHTML=`<ellipse cx="511" cy="395" rx="229" ry="15" fill="#e2d5bc"/>${pictureArt()}<g id="dirt-layer">${state.dirt.filter(d=>d.health>0).map(d=>`<g data-dirt="${d.id}" opacity="${.68*d.health/d.max}"><path d="M${d.x-d.r} ${d.y}q-5 ${-d.r} ${d.r} ${-d.r*.8}q${d.r} ${-d.r*.4} ${d.r} ${d.r*.8}q8 ${d.r} ${-d.r} ${d.r*.8}q${-d.r} ${d.r*.5} ${-d.r} ${-d.r*.8}" fill="#92785d"/><circle cx="${d.x-6}" cy="${d.y-4}" r="4" fill="#77654f"/></g>`).join('')}</g>`;
@@ -2488,8 +2492,8 @@
     }else if(state.activity==='bubbles'){
       state.pointer={id:event.pointerId,kind:'bubble'};hitBubble(point,event.target.closest('[data-bubble]')?.dataset.bubble);
     }else if(state.activity==='slide'){
-      if(event.target.closest('[data-slide-peek]')){toggleSlide();event.preventDefault();return;}
-      const door=event.target.closest('[data-slide-swipe]');if(!door)return;state.pointer={id:event.pointerId,kind:'slide',startX:point.x};
+      if(event.target.closest('[data-slide-peek]')){revealSlide();event.preventDefault();return;}
+      const door=event.target.closest('[data-slide-swipe]');if(!door||state.slideRevealed||slideDoorAnimating)return;state.pointer={id:event.pointerId,kind:'slide',startX:point.x};
     }else if(state.paintMode){
       state.pointer=beginPaint(point,event.pointerId);if(!state.pointer)return;
     }else{
@@ -2537,7 +2541,7 @@
       else {pointer.node.setAttribute('transform',pointer.origin);hint('Drag the fruit all the way to its destination.');}
       return;
     }
-    if(pointer.kind==='slide'){const pt=localPoint(event);const dx=(pt?pt.x:pointer.lastX??pointer.startX)-pointer.startX;if(!slideDoorAnimating&&((!state.slideRevealed&&dx>55)||(state.slideRevealed&&dx< -55)))toggleSlide();}
+    if(pointer.kind==='slide'){const pt=localPoint(event);const dx=(pt?pt.x:pointer.lastX??pointer.startX)-pointer.startX;if(dx>55)revealSlide();}
     if(pointer.kind==='abacus'){moveAbacusSlide(pointer,new DOMPoint(event.clientX,event.clientY).matrixTransform(pointer.matrix));setAbacusCount(pointer.row,pointer.preview);}
     else if(pointer.kind==='drag'){
       const distance=Math.hypot(pointer.x-pointer.shape.tx,pointer.y-pointer.shape.ty);
@@ -2672,7 +2676,7 @@
       event.preventDefault();const row=Number(bead.dataset.beadRow),index=Number(bead.dataset.beadIndex),right=['ArrowRight','End'].includes(event.key)||(['Enter',' '].includes(event.key)&&!state.abacusRows[row][index]);
       finishAbacusBead(row,index,right);const count=abacusCount(row),focus=right?Math.max(0,9-count):Math.min(9,10-count);state.abacusElements[row].beads[focus]?.focus();
     }
-    else if(state.activity==='slide'&&event.target.closest('[data-slide-swipe],[data-slide-peek]')&&['Enter',' ','ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();toggleSlide();}
+    else if(state.activity==='slide'&&event.target.closest('[data-slide-swipe],[data-slide-peek]')&&['Enter',' ','ArrowRight'].includes(event.key)){event.preventDefault();revealSlide();}
     else if(handle&&['ArrowRight','ArrowLeft','Home','End'].includes(event.key)){
       event.preventDefault();const slider=state.sliders[Number(handle.dataset.sliderHandle)];const value=event.key==='End'?1:event.key==='Home'?0:slider.value+(event.key==='ArrowRight' ? .15 : -.15);slideTo(slider,slider.x+25+value*(slider.w-50));
     }else if(event.key==='Enter'||event.key===' '){
@@ -2861,9 +2865,12 @@
               setSlideCue(backing,true);
               refreshSceneTextTabs();
               overlay.dataset.demoDoorState='open';
-              if(!await touch(knob,'Now slide the door closed.'))return;
+              hand.setAttribute('visibility','hidden');
+              announce('The door closes automatically.');
+              if(!await demoPause(slideRevealMs,token)||!valid())return;
               overlay.dataset.demoDoorState='closing';
-              if(!await move(715,345,null,850,48,knob,()=>door.setAttribute('transform','translate(0 0) scale(1 1)')))return;
+              door.style.transition=reduced?'none':'transform 360ms ease-in-out';
+              door.setAttribute('transform','translate(0 0) scale(1 1)');
               if(caption)caption.textContent='Door CLOSED · Well done!';
               setSlideCue(backing,false);
               refreshSceneTextTabs();

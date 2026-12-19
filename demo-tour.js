@@ -461,14 +461,12 @@
     if (door) {
       const from=p.svgPoint(415,225),to=p.svgPoint(820,225);
       await p.drag(door,[to],'Touch the door and slide it right to find a friend.',{from,owner:scene,after:1150});
-      door=$('[data-slide-swipe]');
-      await p.drag(door,[from],'Slide the open door left to find the next friend.',{from:to,owner:scene,after:1200});
+      await p.caption('Look at the friend. The door closes by itself after three seconds.');
+      await p.waitFor(()=>$('[data-slide-swipe]')?.getAttribute('aria-disabled')==='false',6000);
     }
-    for (let i=0;i<2;i++) {
-      const eye=$('[data-slide-peek]');
-      if (eye) await p.touch(eye,p.center(eye),i?'Tap the eye again to close the door.':'Tap SaNa’s eye to open the door without sliding.');
-      await p.pause(700);
-    }
+    const eye=$('[data-slide-peek]');
+    if (eye) await p.touch(eye,p.center(eye),'Tap SaNa to open the door without sliding.');
+    await p.waitFor(()=>$('[data-slide-swipe]')?.getAttribute('aria-disabled')==='false',6000);
     await p.tap('#item-progress-strip','The picture row shows the friends you’ve discovered.',{explain:true});
   };
 
