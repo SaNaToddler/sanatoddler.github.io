@@ -777,9 +777,9 @@
     await p.tap('#robot-previous-page','Previous returns to the earlier parts.');
   }
 
-  async function assembleParts(p) {
+  async function assembleParts(p,limit=3,guided=false) {
     const used = new Set();
-    for (let i=0;i<3;i++) {
+    for (let i=0;i<limit;i++) {
       let source=all('[data-robot-part]').find(node=>!used.has(node.dataset.robotPart));
       if (!source && !$('#robot-next-page').disabled) {
         await p.tap('#robot-next-page','Browse Stores for the next part.');
@@ -790,12 +790,17 @@
       used.add(id);
       const artwork=source.querySelector('img')||source;
       const end=game.robotLanding(id)||p.point('#robot-board',.37+i*.14,.50);
-      await p.drag(artwork,[end],'Pick up a part in Stores and slide it into Assemble.',{owner:source});
+      await p.drag(artwork,[end],guided?'Slide the part close to its matching position. It docks automatically and leaves Stores.':'Pick up a part in Stores and slide it into Assemble.',{owner:guided?$('#robot-parts'):source});
     }
   }
 
   tours.machines = async (p,params) => {
     await chooseModel(p,params);
+    await p.tap('[data-assembly-mode="outline"]','Outline shows the original shape of every matching part.');
+    await assembleParts(p,1,true);
+    await p.tap('[data-assembly-mode="magnet"]','Magnet uses the same parts and their matching joints, without the outline.');
+    await assembleParts(p,1,true);
+    await p.tap('[data-assembly-mode="creative"]','Creative lets you mix, copy and arrange pieces any way you like.');
     await p.tap('#robot-look','Look shows the completed model and where the parts fit.');
     await p.tap('#robot-look','Build brings back the Assemble table.');
     await assembleParts(p);

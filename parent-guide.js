@@ -379,8 +379,9 @@
       title: 'Kids Assemble Exploring', intro: 'Choose a model and fit its pieces together on the Assemble board.',
       play: [
         ['See all Assemble tools', '[aria-label="More Assemble tools"]', 'Swipe sideways on the tool row, or tap the arrows, to reach more tools.'],
-        ['Choose a model', '#robot-category,#robot-store,#robot-variant', 'Choose a category and model from Stores. Use Parts or Connectors when that picker appears.'],
-        ['Place parts', sample('[data-robot-part]'), 'Drag pieces from the shelf to Assemble, or tap a shelf piece and then its destination. Look shows how the model fits together.'],
+        ['Assembly modes', '#robot-assembly-modes button', 'Creative lets you mix and duplicate pieces. Magnet snaps the original pieces to their matching joints. Outline shows the complete model’s original piece shapes. Guided modes use each piece once at its original size.'],
+        ['Choose a model', '#robot-category,#robot-store,#robot-variant', 'Choose a category and model from Stores. Connector and component collections are available in Creative.'],
+        ['Place parts', sample('[data-robot-part]'), 'Drag a piece from Stores or tap it and then the destination. In Magnet and Outline, close matching positions snap automatically and the placed piece leaves Stores. Look shows the exact reference.'],
         ['Watch parts slide from Stores', '#show-me', 'Tap Demo to watch the finger slide parts from Stores into Assemble. The tour continues through the editing tools. Tap anywhere to return to your design.'],
         ['Select a piece or an area', options('#robot-selection-mode'), 'Tap part selects a piece. For Rectangle, drag a box. For Free, tap points and close the outline at the first dot. Drag inside either shape to move what it covers.']
       ],
@@ -389,7 +390,7 @@
         ['Shelf pages', '#robot-previous-page,#robot-page-label,#robot-next-page', 'Use Previous and Next to browse the available parts.'],
         ['Look and Build', '#robot-look', 'See the assembled reference and return to your own build.'],
         ['Tap part, Rectangle and Free', options('#robot-selection-mode'), 'Tap one whole part, drag a rectangle, or close a free outline at its first dot. Both area shapes select what they cover, including a portion of a part.'],
-        ['Move and pan', options('#robot-selection-mode'), 'Drag inside a closed outline to move its contents. Tap outside to clear it. In Tap part, drag a piece to move it or empty space to pan.'],
+        ['Move and pan', options('#robot-selection-mode'), 'In Creative, drag a selected part or region to move it. In Magnet and Outline, slide the joined assembly as a single group. The Outline guide recenters when you release.'],
         ['Copy, Paste, Remove and Clear', '#robot-copy,#robot-paste,#robot-remove,#robot-clear', 'Copy a part or outlined area, then Paste a duplicate. Remove deletes the selection. Clear empties the build. Undo can bring the cleared pieces back.'],
         ['Color, Apply and Original', '#robot-color,#robot-apply-color,#robot-part-original', 'Choose and apply a color to the selection. Original restores its original appearance.'],
         ['Bring to Front and Mirror', '#robot-bring-front,#robot-part-mirror', 'Move the selected part in front of other pieces, or flip the selection left to right.'],
@@ -397,7 +398,7 @@
         ['Undo and Redo', '#robot-transform-undo,#robot-transform-redo', 'Undo or redo transforms. Undoing the first move or turn of a cut restores the uncut artwork. While drawing a Free outline, these buttons step through its points.'],
         ['Size and zoom', [options('#robot-part-axis'),'#robot-zoom-out,#robot-zoom-level,#robot-zoom-in'], 'With a selection, − and + resize it. For one part choose Both, Width or Height. With no selection they zoom the board. The percentage button resets size or zoom.'],
         ['Fit and Grid', '#robot-view-fit,#robot-grid', 'Fit brings the design into view. Grid shows or hides the guide lines.'],
-        ['Done, Edit and Save', '#robot-done,#robot-snapshot', 'Done locks the build. Edit lets you adjust its pieces again. Save exports a picture.']
+        ['Done, Edit and Save', '#robot-done,#robot-snapshot', 'Done freezes the build. Creative supports further editing. Guided modes require every matching part; Move lets the completed assembly slide together. Save exports a picture.']
       ]
     }
   };
