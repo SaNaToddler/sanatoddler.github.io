@@ -129,11 +129,11 @@
     slide: {
       title: 'Peek-a-boo Friends', intro: 'Find the friend hiding behind the door.',
       play: [
-        ['Open the door', art('[data-cave-door]'), 'Slide right to reveal the friend.'],
-        ['Automatic closing', art('[data-slide-door-action]'), 'Look at the friend and read its name. The door closes by itself after three seconds, ready for the next friend.']
+        ['Open the door', art('[data-cave-door]'), 'Swipe the door right to reveal the friend.'],
+        ['Automatic closing', art('[data-slide-door-action]'), 'The door closes by itself after one second. Swipe the next door right to reveal another friend.']
       ],
       tools: [
-        ['SaNa eye tab', art('[data-slide-peek]'), 'Tap SaNa to open the door. It closes automatically.'],
+        ['SaNa', art('[data-slide-peek]'), 'SaNa shows when the door is closed or open.'],
         ['Picture row', sample('#item-progress-strip .item-chip'), 'See which friends you’ve found. Swipe the picture row to see more if it extends past the screen.']
       ]
     },

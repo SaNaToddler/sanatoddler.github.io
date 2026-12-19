@@ -460,13 +460,12 @@
     let door=$('[data-slide-swipe]');
     if (door) {
       const from=p.svgPoint(415,225),to=p.svgPoint(820,225);
-      await p.drag(door,[to],'Touch the door and slide it right to find a friend.',{from,owner:scene,after:1150});
-      await p.caption('Look at the friend. The door closes by itself after three seconds.');
-      await p.waitFor(()=>$('[data-slide-swipe]')?.getAttribute('aria-disabled')==='false',6000);
+      await p.drag(door,[to],'Swipe the door right to find a friend. It closes by itself after one second.',{from,owner:scene,after:450});
+      await p.waitFor(()=>$('[data-slide-swipe]')?.getAttribute('aria-disabled')==='false',4000);
+      door=$('[data-slide-swipe]');
+      await p.drag(door,[to],'Swipe the next door right to find another friend.',{from,owner:scene,after:450});
+      await p.waitFor(()=>$('[data-slide-swipe]')?.getAttribute('aria-disabled')==='false',4000);
     }
-    const eye=$('[data-slide-peek]');
-    if (eye) await p.touch(eye,p.center(eye),'Tap SaNa to open the door without sliding.');
-    await p.waitFor(()=>$('[data-slide-swipe]')?.getAttribute('aria-disabled')==='false',6000);
     await p.tap('#item-progress-strip','The picture row shows the friends you’ve discovered.',{explain:true});
   };
 
