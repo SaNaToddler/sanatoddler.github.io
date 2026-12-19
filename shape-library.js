@@ -23,7 +23,31 @@
     {id:'cube',color:'#72b9f0'},
     {id:'arrow',color:'#8dd083'}
   ];
-  const ageLimits={2:4,3:12,4:16,5:20};
+  // Native pixel bounds for each AI-generated cutout, preserving its full silhouette.
+  const picnicArtBounds=[
+    [27,43,245,254], [327,58,221,223], [583,53,242,224], [849,104,252,140], [1128,57,255,236],
+    [17,371,268,170], [308,325,245,251], [575,323,253,247], [857,333,237,230], [1130,341,250,224],
+    [30,602,234,238], [291,634,268,183], [568,633,271,185], [867,600,210,241], [1129,601,244,240],
+    [14,906,265,160], [311,863,231,233], [588,863,217,233], [854,864,236,232], [1115,871,274,218],
+    [14,74,286,186], [347,35,186,262], [606,26,188,272], [839,37,255,258], [1112,54,265,220],
+    [29,333,261,224], [310,315,249,252], [602,318,203,246], [844,317,241,253], [1099,360,291,172],
+    [13,657,295,109], [315,580,238,254], [568,576,264,259], [832,611,265,185], [1110,583,268,251],
+    [17,848,276,262], [347,850,163,257], [538,847,293,254], [833,917,268,142], [1104,862,280,223]
+  ];
+  // Shape Picnic has its own collection; the original twenty remain shared with Bubbles and Blocks.
+  const picnicShapes=[...shapes,
+    {id:'cloud',color:'#72bdf1'},{id:'lightning',color:'#ffd04d'},
+    {id:'teardrop',color:'#69cbd1'},{id:'ring',color:'#f4a35d'},
+    {id:'arch',color:'#8dd083'},{id:'pyramid',color:'#ffca52'},
+    {id:'spiral',color:'#ac7be7'},{id:'hourglass',color:'#f4a35d'},
+    {id:'shield',color:'#72b9f0'},{id:'bow',color:'#f28fbc'},
+    {id:'wave',color:'#89cdb2'},{id:'bell',color:'#ffd05d'},
+    {id:'gear',color:'#b89bea'},{id:'chevron',color:'#69cbd1'},
+    {id:'clover',color:'#a5d67b'},{id:'flower',color:'#fa6b6b'},
+    {id:'keyhole',color:'#71b7f4'},{id:'puzzle piece',color:'#69cbd1'},
+    {id:'capsule',color:'#f28fbc'},{id:'crown',color:'#ffca52'}
+  ].map((shape,index)=>({...shape,artIndex:index,artBounds:picnicArtBounds[index]}));
+  const ageLimits=Object.fromEntries([2,3,4,5].map((age,i)=>[age,picnicShapes.length*(i+1)/4]));
   function primitive(id,fill,stroke='#34534a'){
     const common=`fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"`;
     const polygon=(n,r=58,rotation=-90)=>`<polygon points="${Array.from({length:n},(_,i)=>{const a=(rotation+i*360/n)*Math.PI/180;return `${Math.cos(a)*r},${Math.sin(a)*r}`;}).join(' ')}" ${common}/>`;
@@ -52,5 +76,5 @@
       default:return polygon(6);
     }
   }
-  return {shapes,ageLimits,primitive};
+  return {shapes,picnicShapes,ageLimits,primitive};
 });

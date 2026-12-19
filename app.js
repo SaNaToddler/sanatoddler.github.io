@@ -70,7 +70,7 @@
     const wideProgress=window.innerWidth>=1000&&['drag','slide'].includes(view);
     const stripHost=pack&&(view==='puzzle'||wideProgress)?companion:mat;
     if(strip.parentElement!==stripHost)stripHost.append(strip);
-    if(view==='slide')followPeekThumbnail(strip);
+    if(view==='slide'||view==='drag')followProgressThumbnail(strip);
     syncStudioBrush();
   }
   function captionTint(node){
@@ -177,7 +177,7 @@
     restoreObjectFeedback();
     const generation=++artGeneration,serial=roundSerial,activity=state.activity;
     const picturesInUse=[...scene.querySelectorAll('image')];
-    if(activity==='slide')picturesInUse.push(...$('item-progress-strip').querySelectorAll('image'));
+    if(activity==='slide'||activity==='drag')picturesInUse.push(...$('item-progress-strip').querySelectorAll('image'));
     const urls=new Set(picturesInUse.map(el=>new URL(el.getAttribute('href'),document.baseURI).href));
     const background=getComputedStyle(scene.parentElement).backgroundImage;
     for(const match of background.matchAll(/url\(["']?([^"')]+)["']?\)/g))urls.add(new URL(match[1],document.baseURI).href);
@@ -193,8 +193,9 @@
   const profile=()=>ageProfiles.preset(state.level);
   const artPalette=window.SaNaPaint.picker(['Coral','Purple','Ink']);
   const puppyTail='M650 253Q744 198 705 173L723 159Q779 204 660 273Z';
-  const {shapes,ageLimits:shapeLevelLimits,primitive}=window.SaNaShapes;
-  let shapeRound=0, shapeAge=null, shapeCompleted=0;
+  const {shapes,picnicShapes,ageLimits:shapeLevelLimits,primitive}=window.SaNaShapes;
+  let shapeRound=0,shapeAge=null;
+  const picnicTotal=()=>shapeLevelLimits[state.age]??shapeLevelLimits[2];
   // Age is a parent-selected starting level, never a locked progression.
   const shapeBatchSize=4;
   const comingSoon='New game coming soon';
@@ -561,11 +562,22 @@
       }
     }catch{/* Applause is optional when sound is unavailable. */}
   }
-  // Shared glossy finish: used by every shape illustration (Drag and Bubble Garden).
-  // The geometry stays in primitive(), so hit testing and matching are unchanged.
+  // Shared shape definitions for Bubble Garden.
+  // Shape Picnic uses the matching alpha silhouette of each generated cutout.
   const shapeById=id=>shapes.find(item=>item.id===id);
-  const glossyShape=(id,fill,scale=1)=>`<g transform="scale(${scale})" filter="url(#sanaShapeShadow)">${primitive(id,fill,'#274b44')}<g opacity=".52">${primitive(id,'url(#sanaShapeSheen)','none')}</g></g>`;
-  const shapeEffects=`<defs><linearGradient id="sanaShapeSheen" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".67"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#152a24" stop-opacity=".2"/></linearGradient><filter id="sanaShapeShadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#38261b" flood-opacity=".3"/></filter></defs>`;
+  function picnicShapeArt(shape){
+    const [, ,sourceWidth,sourceHeight]=shape.artBounds;
+    const scale=120/Math.max(sourceWidth,sourceHeight),width=sourceWidth*scale,height=sourceHeight*scale;
+    return `<image x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" href="./game-book-art/shape-picnic-v526/${shape.id.replaceAll(' ','-')}.png" aria-hidden="true"/>`;
+  }
+  function picnicPocketFilter(shape){
+    return `<filter id="picnic-pocket-${shape.artIndex}" filterUnits="userSpaceOnUse" x="-72" y="-72" width="144" height="144">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2.8" result="edge"/>
+      <feFlood flood-color="${shape.color}" result="rim"/><feComposite in="rim" in2="edge" operator="in" result="border"/>
+      <feFlood flood-color="#271d19" result="dark"/><feComposite in="dark" in2="SourceAlpha" operator="in" result="pocket"/>
+      <feMerge><feMergeNode in="border"/><feMergeNode in="pocket"/></feMerge>
+    </filter>`;
+  }
   const face=(x=0,y=0)=>`<g transform="translate(${x} ${y})" fill="#29463e"><ellipse cx="-16" cy="-4" rx="3.5" ry="5"/><ellipse cx="16" cy="-4" rx="3.5" ry="5"/><path d="M-9 12Q0 22 10 12" fill="none" stroke="#29463e" stroke-width="3.5" stroke-linecap="round"/></g>`;
   function friend(kind,x,y,scale=1){
     let art;
@@ -1709,8 +1721,8 @@
     else if(state.activity==='glossy'){scene.replaceChildren();glossy.start(state.age,state.level,'blocks');}
     else if(state.activity==='abacus'){if(state.age===5)resetAbacus();else resetCountAdventure();}
     else if(state.activity==='drag'){
-      if(shapeAge!==state.age){shapeAge=state.age;shapeRound=0;shapeCompleted=0;}
-      const pool=shapes.slice(0,shapeLevelLimits[state.age]||4);
+      if(shapeAge!==state.age||nextPairSet){shapeAge=state.age;shapeRound=0;}
+      const pool=picnicShapes.slice(0,picnicTotal());
       const batches=Math.ceil(pool.length/shapeBatchSize);
       const batch=shapeRound%batches;
       const selected=pool.slice(batch*shapeBatchSize,(batch+1)*shapeBatchSize);
@@ -2003,7 +2015,7 @@
   function showItemStrip(items){
     const strip=$('item-progress-strip');if(!strip)return;
     const previousScroll=strip.scrollLeft;
-    if(state.activity!=='slide')strip.removeAttribute('tabindex');
+    if(state.activity!=='slide'&&state.activity!=='drag')strip.removeAttribute('tabindex');
     delete strip.dataset.boardChoices;
     strip.removeAttribute('data-board-blank');
     strip.setAttribute('aria-label','Available items and completion status');
@@ -2021,8 +2033,9 @@
       return `<span${bubbleMark}${bubbleColor} class="item-chip ${current?'is-current':''} ${done?'is-done':''} ${later?'is-later':''}" role="listitem" aria-label="${safe} ${done?'completed':current?'current':later?'later level':'available'}" title="${safe}">${icon||safe}</span>`;
     }).join('');
     glossThumbnails(strip);
-    strip.scrollLeft=state.activity==='slide'?previousScroll:0;
-    if(state.activity==='slide')followPeekThumbnail(strip);
+    const swipeable=state.activity==='slide'||state.activity==='drag';
+    strip.scrollLeft=swipeable?previousScroll:0;
+    if(swipeable)followProgressThumbnail(strip);
   }
   // The shared visible strip replaces the hidden legacy brush thumbnail row.
   // Handle manual choice in both Brush Clean and Finger Paint modes.
@@ -2059,8 +2072,8 @@
     if(objectFeedback)return;
     if(onWhiteBoard()){showBoardChoices();return;}
     if(state.activity==='drag'){
-      const limit=shapeLevelLimits[state.age]||4;
-      showItemStrip(shapes.slice(0,limit).map((shape,i)=>({label:shape.id,icon:`<svg viewBox="-68 -68 136 136" aria-hidden="true">${primitive(shape.id,shape.color,'#274b44')}</svg>`,later:i>=limit,done:!!state.shapes?.find(x=>x.id===shape.id&&x.placed),current:state.selected===shape.id})));
+      const current=state.selected||state.shapes.find(shape=>!shape.placed)?.id;
+      showItemStrip(picnicShapes.slice(0,picnicTotal()).map((shape,i)=>({label:shape.id,icon:`<svg viewBox="-68 -68 136 136" aria-hidden="true">${picnicShapeArt(shape)}</svg>`,done:i<shapeRound*shapeBatchSize||state.shapes.some(item=>item.id===shape.id&&item.placed),current:current===shape.id})));
     }else if(state.activity==='bubbles'){
       if(state.bubbleMode==='plain'){
         showItemStrip(Array.from({length:plainGoal()},(_,i)=>({label:`Pop ${i+1}`,icon:String(i+1),done:i<state.bubblePops,current:i===state.bubblePops&&!state.done})));
@@ -2082,19 +2095,8 @@
   }
   function renderDrag(){
     scene.setAttribute('viewBox','0 77 1000 363');
-    const pool=shapes.slice(0,shapeLevelLimits[state.age]||4);
     const done=state.shapes.filter(shape=>shape.placed).length;
-    // Show only shapes available for this age. The shared progress strip is the visible chart.
-    const thumbnails=shapes.slice(0,pool.length).map((shape,i)=>{
-      const x=28+i*49.6,active=i<pool.length;
-      const inBatch=state.shapes.some(item=>item.id===shape.id);
-      return `<g transform="translate(${x} 37)" opacity="${active?1:.34}" aria-label="${shape.id}">
-        ${inBatch?'<rect x="-23" y="-27" width="46" height="51" rx="8" fill="#fff5da" stroke="#93784f" stroke-width="2"/>':''}
-        <g transform="scale(.28)">${glossyShape(shape.id,shape.color)}</g>
-        <title>${shape.id}</title></g>`;
-    }).join('');
-    const board=`${shapeEffects}
-      <defs><linearGradient id="sanaWood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9863e"/><stop offset=".55" stop-color="#aa642d"/><stop offset="1" stop-color="#8f4d22"/></linearGradient></defs>
+    const board=`<defs>${state.shapes.map(picnicPocketFilter).join('')}<linearGradient id="sanaWood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9863e"/><stop offset=".55" stop-color="#aa642d"/><stop offset="1" stop-color="#8f4d22"/></linearGradient></defs>
       <rect x="4" y="77" width="992" height="360" rx="18" fill="#6c3c1f" stroke="#f3d49b" stroke-width="5"/>
       <rect x="12" y="85" width="976" height="344" rx="13" fill="url(#sanaWood)"/>
       <path d="M12 253H988" stroke="#71401f" stroke-width="7" opacity=".65"/>
@@ -2102,11 +2104,11 @@
       <path d="M466 260H530M516 248L530 260L516 272" stroke="#fff0c8" stroke-width="5" fill="none" stroke-linecap="round"/>`;
     scene.innerHTML=`<rect x="0" y="0" width="1000" height="76" fill="#f7e9d2"/>${board}`+
       state.shapes.map(shape=>`<g class="target" ${shape.placed?`data-pocket-filled="${shape.id}" role="img" aria-label="${shape.id} fitted into its pocket"`:`data-target="${shape.id}" role="button" tabindex="0" aria-label="${shape.id} shadow"`} transform="translate(${shape.tx} ${shape.ty})">
-      <g>${shape.placed?glossyShape(shape.id,shape.color):primitive(shape.id,'#271d19',shape.color)}</g>
+      <g${shape.placed?'':` filter="url(#picnic-pocket-${shape.artIndex})"`}>${picnicShapeArt(shape)}</g>
       <text y="86" text-anchor="middle" fill="#163d33" font-size="28" font-weight="750" paint-order="stroke" stroke="#fff9e8" stroke-width="2" font-family="inherit">${shape.id.toUpperCase()}</text></g>`).join('')+
       state.shapes.filter(shape=>!shape.placed).map(shape=>`<g data-piece="${shape.id}" role="button" tabindex="0" aria-label="${shape.id} shape" class="piece ${state.selected===shape.id?'selected':''}" transform="translate(${shape.x} ${shape.y})">
-      ${glossyShape(shape.id,shape.color)}</g>`).join('');
-    progress(shapeCompleted+done,pool.length);updateGameItemStrip();prepareSceneArt();
+      ${picnicShapeArt(shape)}</g>`).join('');
+    progress(shapeRound*shapeBatchSize+done,picnicTotal());updateGameItemStrip();prepareSceneArt();
   }
   function matchShape(id){
     const shape=state.shapes.find(item=>item.id===id);if(!shape||shape.placed)return;
@@ -2115,13 +2117,13 @@
     popObject(scene.querySelector(`[data-piece="${id}"]`),'shape');
     shape.placed=true;state.selected=null;renderDrag();tone(640);
     if(state.shapes.every(item=>item.placed)){
-      const total=shapeLevelLimits[state.age]||4;
-      shapeCompleted+=state.shapes.length;
-      if(shapeCompleted>=total){
-        celebrate(`Wonderful! You matched all ${total} shapes. Let's play again!`,'You matched all the shapes!');scheduleNextRound();
-        shapeRound=0;shapeCompleted=0;
+      const total=picnicTotal();
+      const completed=shapeRound*shapeBatchSize+state.shapes.length;
+      if(completed>=total){
+        celebrate(`Wonderful! You matched all ${total} shapes. Let's play again!`,'You matched all the shapes!');
+        scheduleNextRound(()=>{shapeRound=0;});
       }else{
-        hint('Great matching! Here come four new shapes.');
+        hint('Great matching! Here come more new shapes.');
         sanaPraise('Great matching!');
         scheduleNextRound(()=>{shapeRound++;});
       }
@@ -2313,7 +2315,7 @@
     const x=tile%4*100,y=Math.floor(tile/4)*100;
     return `<svg class="peek-friend-art" ${placement} viewBox="${x} ${y} 100 100" aria-hidden="true"><image href="./game-book-art/${sheet.file}" width="400" height="${sheet.rows*100}"/></svg>`;
   }
-  function followPeekThumbnail(strip){
+  function followProgressThumbnail(strip){
     if(strip.scrollWidth<=strip.clientWidth){strip.removeAttribute('tabindex');return;}
     strip.tabIndex=0;
     const current=strip.querySelector('.is-current');

@@ -111,7 +111,7 @@
         ['Match the pocket', art('[data-target]'), 'Release over the matching shadow, or tap the shadow after picking the shape.'],
         ['Watch your matches', sample('#item-progress-strip .item-chip'), 'The picture row ticks as shapes fit. Finish the set to get more shapes.']
       ],
-      tools: [['Picture row', sample('#item-progress-strip .item-chip'), 'See which shapes have been matched in this set.']]
+      tools: [['Picture row', sample('#item-progress-strip .item-chip'), 'The row shows 10, 20, 30 or 40 shapes for ages 2, 3, 4 and 5. Matched pictures get a tick. Swipe the row on a small screen.']]
     },
     bubbles: {
       title: 'Bubble Garden', intro: 'Tap a bubble or sweep through it to pop it.',

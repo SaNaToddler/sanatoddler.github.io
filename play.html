@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v525-peekaboo-swipe-only">
+<meta name="sana-release" content="sana-toddler-public-v526-shape-picnic-glossy">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -591,19 +591,23 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #app .item-chip:has(.item-index){flex-direction:column;gap:0!important}
 #app .item-chip .item-index{position:static;background:transparent;padding:0;line-height:1}
 #app .item-chip svg.peek-friend-art{width:min(36px,100%)!important;height:34px!important;overflow:hidden!important}
-#app[data-view="slide"] :is(#item-progress-strip,[data-demo-progress]):not([hidden]){
+#app:is([data-view="slide"],[data-view="drag"]) :is(#item-progress-strip,[data-demo-progress]):not([hidden]){
   display:flex!important;justify-content:safe center!important;min-width:0;
   overflow:auto hidden!important;touch-action:pan-x!important;overscroll-behavior-inline:contain;
 }
 #app[data-view="slide"] :is(#item-progress-strip,[data-demo-progress])>.item-chip{
   flex:1 0 38px!important;min-width:38px!important;max-width:52px!important;
 }
-#app[data-view="slide"]>.companion-bar>:is(#item-progress-strip,[data-demo-progress]):not([hidden]){
+#app[data-view="drag"] :is(#item-progress-strip,[data-demo-progress])>.item-chip{
+  flex:1 0 34px!important;min-width:34px!important;max-width:52px!important;
+}
+#app[data-view="drag"] .item-chip>svg{width:min(34px,100%)!important;height:34px!important}
+#app:is([data-view="slide"],[data-view="drag"])>.companion-bar>:is(#item-progress-strip,[data-demo-progress]):not([hidden]){
   width:100%!important;max-width:100%!important;
 }
-#app[data-view="slide"] .progress{gap:3px}
-#app[data-view="slide"] .progress i{width:8px;height:8px}
-@media(max-width:999px){#app[data-view="slide"] .progress{display:none!important}}
+#app:is([data-view="slide"],[data-view="drag"]) .progress{gap:3px}
+#app:is([data-view="slide"],[data-view="drag"]) .progress i{width:8px;height:8px}
+@media(max-width:999px){#app:is([data-view="slide"],[data-view="drag"]) .progress{display:none!important}}
 .scene-caption{paint-order:stroke fill;stroke:#fffbed;stroke-width:2;stroke-linejoin:round}
 </style>
 <style>/* v1.45: crisp lettering on small, fitted yellow tabs. */
@@ -1529,7 +1533,7 @@ body .sana-touch-wave {
 <script src="age-profiles.js?v322"></script>
 <script src="paint-palette.js?v359"></script>
 <script src="picture-puzzle.js?v403"></script>
-<script src="shape-library.js"></script>
+<script src="shape-library.js?v526"></script>
 <script src="glossy-catalogue.js"></script>
 <script src="glossy-blocks.js?v463"></script>
 <script src="robot-catalogue.js?v522"></script>
@@ -1554,8 +1558,8 @@ body .sana-touch-wave {
 <script src="chess-board-rules.js?v509"></script>
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
-<script src="app.js?v525"></script>
-<script src="parent-guide.js?v525"></script>
+<script src="app.js?v526"></script>
+<script src="parent-guide.js?v526"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
