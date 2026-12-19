@@ -359,6 +359,7 @@
   #robot-copy,#robot-paste,#robot-remove,#robot-apply-color,#robot-part-original,
   #robot-part-mirror,#robot-grid,#robot-zoom-out,#robot-zoom-level,#robot-zoom-in
 ){display:none!important}
+#robot-machines-room:not([data-assembly-mode="creative"]){touch-action:pan-x pan-y}
 #robot-machines-room:not([data-assembly-mode="creative"]) #robot-board{cursor:grab}
 #robot-board [data-robot-outline],#robot-board [data-robot-dock-target]{pointer-events:none}
 .robot-empty-stores{grid-column:1/-1;margin:auto;align-self:center;text-align:center;font-size:16px;font-weight:800}

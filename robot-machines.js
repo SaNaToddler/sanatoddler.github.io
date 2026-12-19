@@ -863,7 +863,7 @@
     function down(event){
       if(!canMoveCanvas()||event.button>0)return;
       if(guided()){
-        if(pointer||look)return;
+        if(pointer||look||(event.pointerType==='touch'&&!event.isPrimary))return;
         const source=event.target.closest('[data-robot-part]'),p=point(event.clientX,event.clientY);
         if(!p)return;
         const part=source?pose().parts.find(item=>item.id===source.dataset.robotPart):storePick;
@@ -1013,6 +1013,13 @@
       if(!active||event.button!==0||pointer||!(selectionStroke||selectedPart())||event.composedPath().includes(svg))return;
       if(!event.target.closest('button,summary,select,input,label'))deselect(true);
     });
+    room.addEventListener('pointerdown',event=>{
+      if(!guided()||event.pointerType!=='touch'||event.isPrimary)return;
+      // A second finger cancels a guided drag instead of starting a pinch or moving the group.
+      if(pointer)cancelPointer(event);
+      event.preventDefault();
+      event.stopPropagation();
+    },true);
     $('parts').addEventListener('pointerdown',down);svg.addEventListener('pointerdown',down);
     for(const owner of [$('parts'),svg]){
       owner.addEventListener('pointermove',move);owner.addEventListener('pointerup',up);owner.addEventListener('pointercancel',cancelPointer);owner.addEventListener('lostpointercapture',event=>{if(pointer?.kind!=='pinch'&&pointer?.id===event.pointerId&&!pointer.owner.hasPointerCapture(event.pointerId))cancelPointer();});
