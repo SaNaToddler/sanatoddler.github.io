@@ -305,6 +305,7 @@
   const shapePaint = new Map(glossyBlocks.items('mixed',5).map(({id},index) =>
     [id,paintColors[shapePaintOrder[index%shapePaintOrder.length]]]));
 
+  const characterColors=['#ff6868','#ffcf46','#50d971','#40bfff','#c99aff','#ff84c4','#53e5df','#ffa65e','#d0ed68'];
   let shapeFinishSequence = 0;
 
   function addShapeShine(image,color) {
@@ -335,6 +336,20 @@
 
   function glossyPairTile(item) {
     const image = svg('svg',{viewBox:'0 0 180 180',class:'neuro-glossy-art','aria-hidden':'true',focusable:'false'});
+    if(item.kind==='numbers'||item.kind==='letters'){
+      image.classList.add('neuro-character-art');
+      const index=Number(item.id.split('-').at(-1));
+      const color=characterColors[(Number.isFinite(index)?index:0)%characterColors.length];
+      const id='neuro-character-'+(++shapeFinishSequence);
+      const gradient=svg('linearGradient',{id,x1:'0',y1:'0',x2:'.15',y2:'1'});
+      gradient.append(svg('stop',{offset:0,'stop-color':`color-mix(in srgb,${color} 70%,white)`}),
+        svg('stop',{offset:'.42','stop-color':color}),
+        svg('stop',{offset:1,'stop-color':`color-mix(in srgb,${color} 87%,black)`}));
+      const defs=svg('defs',{});defs.append(gradient);
+      const text=svg('text',{x:90,y:90,'dominant-baseline':'central','text-anchor':'middle','font-family':'system-ui,sans-serif','font-size':String(Array.from(item.content).length>1?120:/[WM@%&]/.test(item.content)?140:154),'font-weight':900,fill:`url(#${id})`,'data-character-color':color});
+      text.textContent=item.content;image.append(defs,text);
+      return image;
+    }
     const color = shapePaint.get(item.id);
     image.innerHTML = glossyBlocks.tile(color ? {...item,color} : item,'neuro-pairs');
     if (color) addShapeShine(image,color);
@@ -1137,7 +1152,7 @@
     function updateBadge(lane) {
       const done = tracing() && lane.progress >= lane.geometry.length-1;
       lane.element.toggleAttribute('data-complete',done);
-      lane.badge.textContent = (tracing()?'Use '+lane.side+' Hand':lane.side)+(done?' ✓':'');
+      lane.badge.textContent = (!creating()?'Use '+lane.side+' Hand':lane.side)+(done?' ✓':'');
       const waypoint = lane.geometry[lane.waypoint];
       if(!tracing()||!lane.marker)return;
       if(!waypoint){lane.marker.setAttribute('visibility','hidden');return;}
