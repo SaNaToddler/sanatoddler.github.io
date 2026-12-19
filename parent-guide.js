@@ -150,14 +150,14 @@
       intro: 'Use Blank Board to draw or open a practice page for a letter, number or sign.',
       play: [
         ['Choose a board', boardMenu, 'Blank Board lets you write anywhere. Uppercase, Lowercase, Numbers and Signs open guided practice. Each age has its own set.'],
-        ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Follow the numbered strokes and arrows. The guide keeps ink within the character. On Blank Board, choose Pen and drag anywhere to practise handwriting.'],
+        ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Brush anywhere inside the character, including the middle of a stroke. Follow the numbered strokes and arrows when you like. The guide keeps ink within the character. On Blank Board, choose Pen and drag anywhere to practise handwriting.'],
         ['Watch the current board', '#show-me', 'Tap Demo to watch drawing, erasing and tracing on a practice board. Tap anywhere to stop.']
       ],
       tools: [
         ['Uppercase and Lowercase', [boardCategory('upper'),boardCategory('lower'),'#white-board-example-image','#white-board-example[data-kind="letter"] figcaption'], 'Choose a letter tab. For example, uppercase A and lowercase a have their own tracing pages. The example picture gives a word for the letter.'],
         ['Numbers and apple examples', [boardCategory('numbers'),'#white-board-example[data-kind="quantity"] figcaption',sample('#white-board-quantity span',6)], 'Choose Numbers and a number tab. The apples beside the number show how many it stands for. Count them before tracing the number.'],
         ['Signs, Dot and Division', [boardCategory('signs'),sample('[data-board-guide]:is([data-board-guide="●"],[data-board-guide="÷"],[data-board-guide="+"])',3),'#white-board-sign-name,#white-board-sign-example'], 'Choose Signs for the current age. Read the name and example on the left. Trace the sign on the right. Tap inside Dot. For Division, trace the bar and tap once above and once below it.'],
-        ['Direction marks', [required('#white-board-directions'),art('#white-board-order')], 'Turn numbered start marks and arrows on or off where they appear. Tap a numbered start to fill its stroke, or trace along the guide to draw the stroke as you move.'],
+        ['Direction marks', [required('#white-board-directions'),art('#white-board-order')], 'Turn numbered start marks and arrows on or off where they appear. Tap a numbered start to fill its stroke, or brush anywhere inside the carving in either direction.'],
         ['Eraser on a guide', '#erase-paint', 'Rub over your ink to remove it. The gray outline stays ready for tracing. Tap a color or Rainbow to draw again.'],
         ['Undo and Redo', '#white-board-undo,#white-board-redo', 'Undo removes your last mark, erasure or clear action. Redo reapplies it. Each practice page has its own ink and history while you play.'],
         ['Clear board', '#white-board-clear', 'Clear the current page’s ink. The guide and its example stay. Use Undo to bring the ink back.'],
@@ -230,7 +230,7 @@
       title: 'Little Hands Neuro Gym',
       intro: 'Trace trails, match pictures and colors, make glowing art, or practice writing with both hands.',
       play: [
-        ['Follow a carved trail', '.neuro-start-label,.neuro-finish-label', 'Match the Start label to the dot and the Finish label to the star. Follow the groove between them to fill it with color. Across the divider, each finger stays on its starting side until it lifts.'],
+        ['Follow a carved trail', '.neuro-start-label,.neuro-finish-label', 'The dot marks Start and the star marks Finish. Brush anywhere along the groove, in either direction, and fill all its sections. Across the divider, each finger stays on its starting side until it lifts.'],
         ['Trace together or opposite', options('#neuro-mode'), 'Parallel Trails starts in the same direction. Opposite Trails starts on different ends. Pick Carved Trails to explore shapes, steps and spirals. From age 2 to age 5, each age adds about 20% more tracing distance. Look for long return runs, separate lanes, or open spirals. The grooves get narrower as the trails get longer.'],
         ['Match pictures, shapes and colors', options('#neuro-mode'), 'Tap the same item on both boards in Picture Pairs or Glossy Shapes. Glossy Shapes uses the eight Glossy Blocks categories. Tap New for more items in the same category. In Color Ladder, use the highlighted middle rung to pick a color on each side. The color choices grow from three to six on Level 1 and four to seven on Levels 2 and 3 across ages 2 to 5. Each age also adds more items or rungs. Tap together or one side at a time.'],
         practiceHelp,
@@ -240,7 +240,7 @@
         ['Exercise thumbnails and Free Create', ['#neuro-exercises','#neuro-free','.neuro-thumb'], 'Tap an exercise thumbnail to open it. Swipe the row or use Back and Next to see more. Free Create opens two independent drawing boards. Switching tabs keeps your work.'],
         practiceHelp,
         ['Writing categories and thumbnails', ['#neuro-writing-category-trigger',preview('#neuro-room[data-mode=letters] #neuro-writing-category',{hidden:true,menu:'#neuro-writing-category-trigger'}),sample('[data-character]',5)],
-          'Choose an age-matched character. Both hands can follow its numbered strokes at once. Blank Board lets you write and draw anywhere.'],
+          'Choose an age-matched character. Both hands can brush anywhere inside the carved character at once. Blank Board lets you write and draw anywhere.'],
         ['Writing background', '#neuro-writing-options .writing-background button', 'Choose White or Black. Turn Grid on or off with either board color.'],
         ['Writing brush, Eraser and Directions', ['#neuro-writing-size,[data-writing-width]','#neuro-writing-eraser','#neuro-writing-directions'],
           'Slide Brush to change thickness. Tap Pen at any time for the thinnest writing stroke. Eraser removes marks. Directions toggles the numbers and arrows on a tracing guide.'],
@@ -746,7 +746,7 @@
         play = [
           practiceHelp,
           ['Trace the numbered guides', [sample('[data-character]',5),art('.neuro-guide')],
-            'Start at the numbered dots and follow the arrows. Your ink follows the center of each stroke as you trace it. Lift between strokes. In Blank Board, draw or write anywhere.'],
+            'Brush anywhere inside the carved strokes, in either direction. The numbers and arrows show a suggested writing order. In Blank Board, draw or write anywhere.'],
           neuroDemoHelp
         ];
       } else if (mode === 'free') {

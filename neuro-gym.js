@@ -544,7 +544,7 @@
         motif:find('motif'), field:find('field'), key:find('key'), callouts:find('callouts'),
         targets:find('targets'), scanTip:find('scan-tip'),
         undo:find('lane-undo'), redo:find('lane-redo'), clear:find('lane-clear'),
-        progress:0, strokes:[], geometry:[], creationBoards:new Map(), ...blankCreation(),
+        progress:0, waypoint:null, coverage:new Uint8Array(0), strokes:[], geometry:[], creationBoards:new Map(), ...blankCreation(),
         guideArt,guideOrder,example:find('writing-example')
       };
       element.style.setProperty('--lane-color', colors[index]);
@@ -698,17 +698,6 @@
       });
     }
 
-    function nearestWritingPoint(route,point,center,reach) {
-      const first=center===undefined?0:Math.max(0,center-reach);
-      const last=center===undefined?route.length-1:Math.min(route.length-1,center+reach);
-      let index=first, distance=Infinity;
-      for(let i=first;i<=last;i++){
-        const candidate=Math.hypot(point.x-route[i].x,point.y-route[i].y);
-        if(candidate<distance){index=i;distance=candidate;}
-      }
-      return {index,distance};
-    }
-
     function drawWritingSegment(canvas,stroke,previous,next,fit) {
       const end=pointOnBoard(fit,next);
       const start=previous?pointOnBoard(fit,previous):{x:end.x+.05,y:end.y};
@@ -720,49 +709,10 @@
       stroke.points.push(point);
     }
 
-    function followWritingGuide(contact,point,previous,finishTap=false) {
-      const {lane,stroke}=contact, fit=writingFit(lane);
+    function followWritingGuide(contact,point) {
+      const {lane,stroke}=contact,fit=writingFit(lane);
       if(!fit.scale)return;
-      const local={x:(point.x-fit.x)/fit.scale,y:(point.y-fit.y)/fit.scale};
-      contact.writingStart ??= local;
-      const origin=contact.writingStart, tolerance=age===2?7.5:6.7;
-      const travel=previous?Math.hypot(point.x-previous.x,point.y-previous.y)/fit.scale:0;
-      if(!contact.writingRoute){
-        const fromStart=Math.hypot(local.x-origin.x,local.y-origin.y);
-        if(!finishTap&&fromStart<1.15)return;
-        const reach=Math.ceil((Math.min(18,fromStart)+3)/writingSampleStep);
-        let best;
-        for(const route of lane.writingRoutes){
-          const entry=nearestWritingPoint(route,origin);
-          if(entry.distance>tolerance)continue;
-          const next=nearestWritingPoint(route,local,entry.index,reach);
-          if(next.distance>tolerance || (!finishTap&&next.index===entry.index&&route.length>1))continue;
-          const score=next.distance+entry.distance*.3;
-          if(!best||score<best.score)best={route,entry,next,score};
-        }
-        if(!best)return;
-        contact.writingRoute=best.route;
-        contact.writingIndex=best.entry.index;
-        appendWritingPoint(lane,stroke,best.route[best.entry.index],fit);
-        if(finishTap)return;
-        extendWritingTrace(contact,best.next.index,fit);
-        return;
-      }
-      const reach=Math.ceil((Math.min(18,travel)+4)/writingSampleStep);
-      const next=nearestWritingPoint(contact.writingRoute,local,contact.writingIndex,reach);
-      if(next.distance<=tolerance)extendWritingTrace(contact,next.index,fit);
-    }
-
-    function extendWritingTrace(contact,index,fit) {
-      const {lane,stroke,writingRoute,writingIndex}=contact;
-      const direction=Math.sign(index-writingIndex);
-      if(!direction||(contact.writingDirection&&direction!==contact.writingDirection))return;
-      contact.writingDirection=direction;
-      for(let i=writingIndex;i!==index;){
-        i+=direction;
-        appendWritingPoint(lane,stroke,writingRoute[i],fit);
-      }
-      contact.writingIndex=index;
+      appendWritingPoint(lane,stroke,{x:(point.x-fit.x)/fit.scale,y:(point.y-fit.y)/fit.scale},fit);
     }
 
     function updatePracticeGuides() {
@@ -900,8 +850,14 @@
     function paintRoute(canvas,lane,from,to,brush) {
       const fit = boardFit(canvas,lane.frame);
       if (!fit.scale) return;
-      for (let i = from + 1; i <= to; i++) {
-        drawSegment(canvas,pointOnBoard(fit,lane.geometry[i-1]),pointOnBoard(fit,lane.geometry[i]),brush,fit.scale);
+      if(from===to){
+        const point=pointOnBoard(fit,lane.geometry[from]);
+        drawSegment(canvas,{x:point.x+.05,y:point.y},point,brush,fit.scale);
+        return;
+      }
+      const direction=Math.sign(to-from);
+      for (let i=from;i!==to;i+=direction) {
+        drawSegment(canvas,pointOnBoard(fit,lane.geometry[i]),pointOnBoard(fit,lane.geometry[i+direction]),brush,fit.scale);
       }
     }
 
@@ -965,13 +921,21 @@
     function redraw(lane) {
       clearCanvas(lane.ink);
       if (tracing()) {
-        for (const stroke of lane.strokes) paintRoute(lane.ink,lane,stroke.from,stroke.to,{...stroke.brush,distance:0});
+        for(const stroke of lane.strokes){
+          const brush={...stroke.brush,distance:0};
+          let previous=null;
+          for(const index of stroke.indices){
+            if(index===null){previous=null;continue;}
+            paintRoute(lane.ink,lane,previous??index,index,brush);
+            previous=index;
+          }
+        }
       } else if (creating()) {
         for (const stroke of lane.freeStrokes) {
           const operation = {...stroke,hue:stroke.startHue,distance:0};
           if(stroke.fitted){
             const fit=writingFit(lane);
-            stroke.points.forEach((point,index) => drawWritingSegment(lane.ink,operation,stroke.points[index-1],point,fit));
+            stroke.points.forEach((point,index) => {if(point)drawWritingSegment(lane.ink,operation,stroke.points[index-1],point,fit);});
             stroke.distance=operation.distance;
             continue;
           }
@@ -1100,8 +1064,9 @@
         if (changed) {
           for (const contact of contacts.values()) {
             if (contact.lane !== lane) continue;
-            if (contact.stroke?.points && !contact.stroke.fitted && contact.last) contact.stroke.points.push(null);
-            contact.last = null;
+            if(contact.stroke?.points&&contact.last)contact.stroke.points.push(null);
+            if(tracing())breakTrailStroke(contact);
+            contact.last=null;
           }
           redraw(lane);
         }
@@ -1136,6 +1101,8 @@
         const p = route.getPointAtLength(length * (reverse ? samples-i : i) / samples);
         return {x:mirror ? 100-p.x : p.x,y:p.y};
       });
+      lane.coverage=new Uint8Array(samples);
+      lane.waypoint=null;
       lane.grooveWidth = innerWidth;
       lane.route = route;
       const first = lane.geometry[0], last = lane.geometry.at(-1);
@@ -1151,23 +1118,24 @@
       const done = tracing() && lane.progress >= lane.geometry.length-1;
       lane.element.toggleAttribute('data-complete',done);
       lane.badge.textContent = lane.side + (done ? ' ✓' : '');
-      const waypoint = lane.geometry[lane.progress];
-      if (!tracing() || !waypoint) return;
+      const waypoint = lane.geometry[lane.waypoint];
+      if(!tracing()||!lane.marker)return;
+      if(!waypoint){lane.marker.setAttribute('visibility','hidden');return;}
       lane.marker.setAttribute('cx',waypoint.x);
       lane.marker.setAttribute('cy',waypoint.y);
-      lane.marker.setAttribute('visibility',done || lane.progress === 0 ? 'hidden' : 'visible');
+      lane.marker.setAttribute('visibility',done||lane.waypoint===0?'hidden':'visible');
     }
 
     function instructions() {
       if (tracing()) {
         const finished = lanes.filter(lane => lane.element.hasAttribute('data-complete')).length;
         hint(finished === 2 ? 'Both trails reached Finish!' : finished ? 'One star lit up! Try the other side.' :
-          mode === 'opposite' ? 'Trace from Start to Finish in opposite directions.' : 'Follow each carved trail from Start to Finish.');
+          'Brush anywhere along each trail.');
       }
       else if (mode === 'ladder') hint(pairGame.done ? 'You climbed the whole Color Ladder!' : 'Match the two colors shown on the next rung.');
       else if (tapping()) hint(pairGame.done ? 'All '+pairWord()+'s matched!' : 'Find the same '+pairWord()+' on both sides. Tap the pair!');
       else if (mode === 'letters') {
-        if (selectedGuide) hint('Trace '+guideChoices.find(([value])=>value===selectedGuide)[1]+' with both hands.');
+        if (selectedGuide) hint('Brush anywhere inside the guide.');
         else hint('Write or draw with both hands. Choose a category to practice.');
       } else hint('Draw with both hands. Set either board to spin or tilt it.');
     }
@@ -1178,14 +1146,11 @@
       lane.scanTip.hidden = true;
       if (!stroke) return;
       if (stroke.points) {
-        if(stroke.fitted&&!stroke.points.length){
-          if(comment&&contact.last)followWritingGuide(contact,contact.last,null,true);
-          if(!stroke.points.length){lane.freeStrokes.pop();return;}
-        }
+        if(stroke.fitted&&!stroke.points.some(Boolean)){lane.freeStrokes.pop();return;}
         if (stroke.tool === 'line') lane.activeBeam = stroke.reference ? null : stroke.points.filter(Boolean);
         recordFreeEdit(lane,{stroke,beamBefore:contact.beamBefore,beamAfter:lane.activeBeam});
       } else {
-        if (stroke.to <= stroke.from) {
+        if(!stroke.indices.some(index=>index!==null)){
           lane.strokes.pop();
           return;
         }
@@ -1316,8 +1281,10 @@
       history.length = 0;
       pairGame = null;
       for (const lane of lanes) {
-        lane.progress = 0;
-        lane.strokes.length = 0;
+        lane.progress=0;
+        lane.waypoint=null;
+        lane.coverage=new Uint8Array(0);
+        lane.strokes.length=0;
         lane.geometry = [];
         lane.guide.replaceChildren();
         lane.example.hidden=true;
@@ -1349,8 +1316,8 @@
       if (savedRound) {
         history.push(...savedRound.history);
         lanes.forEach((lane,i) => {
-          lane.progress = savedRound.lanes[i].progress;
           lane.strokes.push(...savedRound.lanes[i].strokes);
+          if(tracing())rebuildTrailCoverage(lane);
           updateBadge(lane);
         });
         if (savedRound.pairGame) {
@@ -1429,7 +1396,7 @@
       clearContacts();
       exerciseRound = {
         mode,exercise,pairGame,history:history.slice(),
-        lanes:lanes.map(lane => ({progress:lane.progress,strokes:lane.strokes.slice()}))
+        lanes:lanes.map(lane=>({strokes:lane.strokes.slice()}))
       };
       chooseMode(creationMode);
     });
@@ -1439,42 +1406,64 @@
       exerciseRound = null;
     });
 
-    function advanceTrail(contact, point) {
-      const {lane,stroke} = contact;
-      const fit = boardFit(lane.ink,lane.frame);
-      if (!fit.scale) return;
-      const x = (point.x-fit.x)/fit.scale, y = (point.y-fit.y)/fit.scale;
-      const tolerance = Math.max(lane.grooveWidth * (age === 2 ? .93 : .8),3.7);
-      const current = lane.progress, end = lane.geometry.length-1;
-      let nearest = current, distance = Infinity;
-      const first = contact.engaged ? current : Math.max(0,current-12);
-      const last = contact.engaged ? Math.min(end,current+Math.ceil(tolerance/.75)+3) : current;
-      for (let i = first; i <= last; i++) {
-        const p = lane.geometry[i], d = Math.hypot(x-p.x,y-p.y);
-        if (d < distance) { distance = d; nearest = i; }
+    function markTrailCoverage(lane,from,to){
+      for(let i=Math.min(from,to);i<Math.max(from,to);i++){
+        if(!lane.coverage[i]){lane.coverage[i]=1;lane.progress++;}
       }
-      if (distance > tolerance) {
-        contact.engaged = false;
-        return;
+      lane.waypoint=to;
+    }
+
+    function rebuildTrailCoverage(lane){
+      lane.coverage.fill(0);lane.progress=0;lane.waypoint=null;
+      for(const stroke of lane.strokes){
+        let previous=null;
+        for(const index of stroke.indices){
+          if(index===null){previous=null;continue;}
+          markTrailCoverage(lane,previous??index,index);
+          previous=index;
+        }
       }
-      contact.engaged = true;
-      if (nearest <= current) return;
-      if (end-nearest <= 1) nearest = end;
-      paintRoute(lane.ink,lane,current,nearest,stroke.brush);
-      lane.progress = stroke.to = nearest;
+    }
+
+    function breakTrailStroke(contact){
+      if(contact.trailIndex!==null&&contact.trailIndex!==undefined)contact.stroke.indices.push(null);
+      contact.trailIndex=null;
+    }
+
+    function advanceTrail(contact,point){
+      const {lane,stroke}=contact,fit=boardFit(lane.ink,lane.frame);
+      if(!fit.scale)return;
+      const x=(point.x-fit.x)/fit.scale,y=(point.y-fit.y)/fit.scale;
+      const tolerance=Math.max(lane.grooveWidth*(age===2?.93:.8),3.7);
+      const current=contact.trailIndex,end=lane.geometry.length-1;
+      const reach=Math.ceil(tolerance/.75)+4;
+      const first=current==null?0:Math.max(0,current-reach),last=current==null?end:Math.min(end,current+reach);
+      let nearest=first,distance=Infinity;
+      for(let i=first;i<=last;i++){
+        const p=lane.geometry[i],d=Math.hypot(x-p.x,y-p.y);
+        if(d<distance){distance=d;nearest=i;}
+      }
+      if(distance>tolerance){breakTrailStroke(contact);return;}
+      if(nearest===current)return;
+      if(nearest<=1)nearest=0;
+      if(end-nearest<=1)nearest=end;
+      const wasDone=lane.progress===end;
+      paintRoute(lane.ink,lane,current??nearest,nearest,stroke.brush);
+      stroke.indices.push(nearest);
+      contact.trailIndex=nearest;
+      markTrailCoverage(lane,current??nearest,nearest);
       updateBadge(lane);
-      if (nearest !== end) return;
-      if (lanes.every(side => side.progress === side.geometry.length-1)) {
-        praise('Hooray! You reached Finish on both trails!',true);
-      } else praise('You lit the '+lane.side.toLowerCase()+' star. Try the other trail!');
+      if(wasDone||lane.progress!==end)return;
+      if(lanes.every(side=>side.progress===side.geometry.length-1))praise('Hooray! You filled both trails!',true);
+      else praise('You lit the '+lane.side.toLowerCase()+' star. Try the other trail!');
     }
 
     function applyPointer(contact,event) {
       const {lane,stroke} = contact, box = lane.board.getBoundingClientRect();
       // Keep pointer ownership and the input bounds independent of art transforms.
-      if (event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom || (!stroke?.fitted && !canTouchWritingGuide(lane,event))) {
-        if (contact.last && stroke?.points && !stroke.fitted) stroke.points.push(null);
-        contact.engaged = false;
+      if (event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom || !canTouchWritingGuide(lane,event)) {
+        if(contact.last&&stroke?.points)stroke.points.push(null);
+        if(tracing()&&stroke)breakTrailStroke(contact);
         contact.last = null;
         lane.scanTip.hidden = true;
         return;
@@ -1489,7 +1478,7 @@
           updateTurn(lane);
         }
       } else if (stroke.fitted) {
-        followWritingGuide(contact,point,previous);
+        followWritingGuide(contact,point);
       } else if (stroke.points) {
         stroke.points.push({x:point.x/box.width,y:point.y/box.height});
         paintFreeSegment(lane.ink,stroke,previous,point,stroke.points.length-1);
@@ -1556,11 +1545,11 @@
         if (demo || tapping() || event.button !== 0 || [...contacts.values()].some(contact => contact.lane === lane)) return;
         if(!canTouchWritingGuide(lane,event))return;
         event.preventDefault();
-        const contact = {lane,stroke:null,last:null,engaged:false,beamBefore:lane.activeBeam};
+        const contact = {lane,stroke:null,last:null,trailIndex:null,beamBefore:lane.activeBeam};
         if (tracing()) {
           if (lane.progress === lane.geometry.length-1) return;
           const brush = {...makeBrush(lane),width:lane.grooveWidth*.72};
-          lane.strokes.push(contact.stroke = {from:lane.progress,to:lane.progress,brush});
+          lane.strokes.push(contact.stroke={indices:[],brush});
         } else if (!lane.frozen) {
           const tool = mode === 'letters' ? 'writing' : lane.freeTool, box = lane.board.getBoundingClientRect();
           const anchor = {x:(event.clientX-box.left)/box.width,y:(event.clientY-box.top)/box.height};
@@ -1744,7 +1733,7 @@
       if (!item) return;
       const {lane,stroke} = item;
       lane.strokes.pop();
-      lane.progress = stroke.from;
+      rebuildTrailCoverage(lane);
       updateBadge(lane);
       redraw(lane);
       updateEditControls();

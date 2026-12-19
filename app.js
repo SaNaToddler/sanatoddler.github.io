@@ -1031,8 +1031,8 @@
   }
   function boardGuideHint(value){
     if(value==='●')return 'Tap inside the circle to draw a dot.';
-    if(value==='÷')return 'Tap the line’s start or trace it, then tap the two dots.';
-    return value?'Tap a number or trace the gray guide.':'Write or draw anywhere on the White Board.';
+    if(value==='÷')return 'Brush anywhere inside the line and the two dots.';
+    return value?'Brush anywhere inside the guide.':'Write or draw anywhere on the White Board.';
   }
 
   function stopBoardDemo(){
@@ -1118,7 +1118,7 @@
           previewInk.append(visibleStroke);
         }
         motion.point(point(startPoint.x,startPoint.y));
-        hint(erasing?'Demo: drag the Eraser along the ink.':selectedGuide?'Demo: start at the mark and trace this stroke.':'Demo: press on the board and drag to draw a line.');
+        hint(erasing?'Demo: drag the Eraser along the ink.':selectedGuide?'Demo: brush along this stroke. You can start anywhere inside it.':'Demo: press on the board and drag to draw a line.');
         if(!await motion.pause(450))return;
         ink.style.strokeDasharray=length+' '+length;
         ink.style.strokeDashoffset=length;
@@ -1314,25 +1314,7 @@
     }
     return pick;
   }
-  function showTracedInk(stroke){
-    const {track,first,last}=stroke.trace;
-    const step=track.length/(track.points.length-1);
-    // Reveal a continuous section of the original SVG curve.
-    stroke.path.setAttribute('stroke-dasharray',Math.max(.02,(last-first)*step)+' '+track.length*2);
-    stroke.path.setAttribute('stroke-dashoffset',String(-first*step));
-  }
-  function extendTracedInk(stroke,point){
-    const trace=stroke.trace,{track,index}=trace;
-    if(!track.length)return;
-    const previous=track.points[index];
-    const reach=Math.ceil(Math.max(12,Math.hypot(point.x-previous.x,point.y-previous.y)*2));
-    const next=nearestTracePoint(track.points,point,Math.max(0,index-reach),Math.min(track.points.length-1,index+reach));
-    if(next.distance>10*10)return;
-    trace.index=next.index;
-    trace.first=Math.min(trace.first,next.index);
-    trace.last=Math.max(trace.last,next.index);
-    if(stroke.rainbow)orientTracingRainbow(stroke.rainbow,track.points[next.index].x-track.x,track.points[next.index].y);
-  }
+
   const boardResize=new ResizeObserver(()=>{
     stopBoardDemo();
     finishBoardStroke();
@@ -1346,55 +1328,60 @@
     if(!boardSurface.hasAttribute('viewBox'))fitWhiteBoard();
     const point=boardPoint(event);
     const tracing=Boolean(activeBoard.guide);
-    const trace=tracing&&!state.erase?pickTrace(point):null;
-    if(tracing&&(state.erase?!insideTracingBoundary(point.x,point.y):!trace))return;
-    const {x,y}=trace?trace.track.points[trace.index]:point;
+    const candidate=tracing&&!state.erase?pickTrace(point):null;
+    const inside=!tracing||insideTracingBoundary(point.x,point.y);
+    if(!inside&&!candidate?.tap)return;
+    const {x,y}=inside?point:candidate.track.points[candidate.index];
+    const trace=tracing&&!state.erase?{tapTrack:candidate?.tap?candidate.track:null,downX:event.clientX,downY:event.clientY,inside:true}:null;
     const width=svgBrushWidth(tracing?tracingBrushWidths:boardBrushWidths,activeBoard.layer);
     const color=rainbowBrush?'url(#white-board-rainbow-ink)':state.paintColor;
     const path=strokePath(state.erase?'black':color,width);
     const d=`M${x.toFixed(1)} ${y.toFixed(1)}l.1 .1`;
-    const traceX=trace?.track.x??0;
-    path.setAttribute('d',trace?.track.d??d);
-    if(trace?.track.length)path.setAttribute('transform','translate('+traceX+' 0)');
+    path.setAttribute('d',d);
     const {layer}=activeBoard;
-    const rainbow=tracing&&rainbowBrush&&!state.erase?createTracingRainbow(path,x-traceX,y):null;
+    const rainbow=tracing&&rainbowBrush&&!state.erase?createTracingRainbow(path,x,y):null;
     const drawing=rainbow?.drawing||path;
     const action=state.erase
       ?startBoardErase(layer,path)
       :{undo:()=>drawing.remove(),redo:()=>layer.append(drawing)};
     if(!action)return;
     action.redo();
-    if(trace)Object.assign(trace,{first:trace.index,last:trace.index,downX:event.clientX,downY:event.clientY});
     boardStroke={id:event.pointerId,path,d,rainbow,trace};
-    if(trace?.track.length)showTracedInk(boardStroke);
     recordBoardAction(action);
     if(event.isTrusted)boardSurface.setPointerCapture(event.pointerId);
   });
   function extendBoardStroke(event){
     if(boardStroke?.id!==event.pointerId)return;
     const {trace}=boardStroke;
-    if(trace&&!trace.track.length)return;
     const samples=event.getCoalescedEvents?.();
     for(const sample of samples?.length?samples:[event]){
       const point=boardPoint(sample);
       if(trace){
-        if(Math.hypot(sample.clientX-trace.downX,sample.clientY-trace.downY)>5)trace.tap=false;
-        extendTracedInk(boardStroke,point);
+        if(Math.hypot(sample.clientX-trace.downX,sample.clientY-trace.downY)>5)trace.tapTrack=null;
+        const inside=insideTracingBoundary(point.x,point.y);
+        if(inside){
+          boardStroke.d+=(trace.inside?'L':'M')+point.x.toFixed(1)+' '+point.y.toFixed(1)+(trace.inside?'':'l.1 .1');
+          if(boardStroke.rainbow)orientTracingRainbow(boardStroke.rainbow,point.x,point.y);
+        }
+        trace.inside=inside;
       }else boardStroke.d+=`L${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
     }
-    if(trace)showTracedInk(boardStroke);
-    else boardStroke.path.setAttribute('d',boardStroke.d);
+    boardStroke.path.setAttribute('d',boardStroke.d);
   }
   boardSurface.addEventListener('pointermove',extendBoardStroke);
   boardSurface.addEventListener('pointerup',event=>{
     if(boardStroke?.id!==event.pointerId)return;
     extendBoardStroke(event);
     const {trace,rainbow,path}=boardStroke;
-    if(trace?.tap){
-      path.removeAttribute('stroke-dasharray');
-      path.removeAttribute('stroke-dashoffset');
-      const {track}=trace,tip=track.points.at(Math.floor((track.points.length-1)*.5));
-      if(rainbow)orientTracingRainbow(rainbow,tip.x-track.x,tip.y);
+    if(trace?.tapTrack?.length){
+      const track=trace.tapTrack,start=track.points[0],tip=track.points.at(Math.floor((track.points.length-1)*.5));
+      path.setAttribute('d',track.d);
+      path.setAttribute('transform','translate('+track.x+' 0)');
+      if(rainbow){
+        rainbow.x=start.x-track.x;rainbow.y=start.y;rainbow.reach=0;
+        rainbow.gradient.setAttribute('x1',rainbow.x);rainbow.gradient.setAttribute('y1',rainbow.y);
+        orientTracingRainbow(rainbow,tip.x-track.x,tip.y);
+      }
     }
     finishBoardStroke();
   });
