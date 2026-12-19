@@ -505,7 +505,8 @@
     const lanes = [...room.querySelectorAll('.neuro-lane')].map((element, index) => {
       const side = index ? 'Right' : 'Left';
       element.innerHTML =
-        '<header class="neuro-lane-tools"><strong class="neuro-hand" role="status"></strong>' +
+        '<strong class="neuro-hand" role="status"></strong>' +
+        '<header class="neuro-lane-tools">' +
           '<div class="neuro-color-row" role="group" aria-label="' + side + ' brush colors"></div>' +
           '<div class="neuro-drawing-tools" data-drawing-side="' + side.toLowerCase() + '" role="group" aria-label="' + side + ' Free Drawing controls">' +
             '<div class="neuro-free-tools" role="group" aria-label="' + side + ' drawing tools">' +
@@ -528,14 +529,13 @@
             '<button class="neuro-lane-redo" type="button" aria-label="Redo ' + side + '" disabled>Redo</button>' +
             '<button class="neuro-lane-clear" type="button" aria-label="Clear ' + side + '" disabled>Clear</button>' +
           '</div></header>' +
-        '<div class="neuro-key" role="group" aria-label="' + side + ' trail markers" hidden>' + endpointChips + '</div>' +
         '<div class="neuro-field"><span class="neuro-motif neuro-sprite" aria-hidden="true" hidden></span>' +
         '<div class="neuro-board writing-surface"><canvas class="neuro-ink" aria-hidden="true"></canvas>' +
           '<figure class="neuro-writing-example" hidden><div class="writing-example-image" role="img"></div>' +
           '<div class="writing-quantity" aria-hidden="true"></div><figcaption></figcaption></figure>' +
           '<span class="neuro-scan-tip" aria-hidden="true" hidden></span>' +
           '<canvas class="neuro-sample" aria-hidden="true"></canvas>' +
-          '<div class="neuro-callouts" aria-hidden="true" hidden>' + endpointChips + '</div>' +
+          '<div class="neuro-callouts" role="group" aria-label="' + side + ' trail markers: yellow circle Start, star Finish" hidden>' + endpointChips + '</div>' +
           '<div class="neuro-targets" hidden></div></div></div>';
       const find = name => element.querySelector('.neuro-' + name);
       const board = find('board'), ink = find('ink'), sample = find('sample');
@@ -568,7 +568,7 @@
         freeToolButtons:[...find('free-tools').querySelectorAll('button')],
         drawingTools:find('drawing-tools'),
         set:find('set'), spinButton:find('spin'), tiltButton:find('tilt'), flat:find('flat'),
-        motif:find('motif'), field:find('field'), key:find('key'), callouts:find('callouts'),
+        motif:find('motif'), field:find('field'), callouts:find('callouts'),
         targets:find('targets'), scanTip:find('scan-tip'),
         undo:find('lane-undo'), redo:find('lane-redo'), clear:find('lane-clear'),
         progress:0, waypoint:null, coverage:new Uint8Array(0), strokes:[], geometry:[], creationBoards:new Map(), ...blankCreation(),
@@ -1041,7 +1041,7 @@
         const {offsetWidth:width,offsetHeight:height} = chip, pin = pins[index];
         const baseGap = Math.max(edge,markers[index])+5;
         const candidates = [];
-        for (const extra of [0,7,16,30,48,70]) {
+        for (const extra of [-4,-2,0,7,16,30,48,70]) {
           for (const [dx,dy] of [[-1,0],[1,0],[0,1],[0,-1],[-1,1],[1,1],[-1,-1],[1,-1]]) {
             const distance = baseGap+extra;
             const x = clamp(pin.x-width/2+dx*(distance+width/2),3,Math.max(3,w-width-3));
@@ -1067,7 +1067,7 @@
           }
         }
       }
-      // The key above the board covers compact cards with no clear pair of callout positions.
+      // Keep labels beside the trail when both can fit without covering the brush path.
       chips.forEach((chip,i) => {
         chip.toggleAttribute('data-positioned',!!pair);
         if (pair) {
@@ -1152,7 +1152,7 @@
     function updateBadge(lane) {
       const done = tracing() && lane.progress >= lane.geometry.length-1;
       lane.element.toggleAttribute('data-complete',done);
-      lane.badge.textContent = (!creating()?'Use '+lane.side+' Hand':lane.side)+(done?' ✓':'');
+      lane.badge.textContent = 'Use '+lane.side+' Hand'+(done?' ✓':'');
       const waypoint = lane.geometry[lane.waypoint];
       if(!tracing()||!lane.marker)return;
       if(!waypoint){lane.marker.setAttribute('visibility','hidden');return;}
@@ -1327,7 +1327,6 @@
         lane.board.removeAttribute('data-writing-example');
         lane.markers.replaceChildren();
         lane.motif.hidden = true;
-        lane.key.hidden = !tracing();
         lane.callouts.hidden = !tracing();
         lane.targets.hidden = !tapping();
         if (resetCreation) {
