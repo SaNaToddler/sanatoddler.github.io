@@ -380,7 +380,7 @@
       play: [
         ['See all Assemble tools', '[aria-label="More Assemble tools"]', 'Swipe sideways on the tool row, or tap the arrows, to reach more tools.'],
         ['Assembly modes', '#robot-assembly-modes button', 'Creative lets you mix and duplicate pieces. Magnet snaps the original pieces to their matching joints. Outline shows the complete model’s original piece shapes. Guided modes use each piece once at its original size.'],
-        ['Choose a model', '#robot-category,#robot-store,#robot-variant', 'Choose a category and model from Stores. Connector and component collections are available in Creative.'],
+        ['Choose a model', '#robot-category,#robot-store,#robot-variant', 'Choose a category and model from Stores. Super Powers offers standing heroes at Age 4 and action poses at Age 5. Connector and component collections are available in Creative.'],
         ['Place parts', sample('[data-robot-part]'), 'Drag a piece from Stores or tap it and then the destination. In Magnet and Outline, close matching positions snap automatically and the placed piece leaves Stores. Look shows the exact reference.'],
         ['Watch parts slide from Stores', '#show-me', 'Tap Demo to watch the finger slide parts from Stores into Assemble. The tour continues through the editing tools. Tap anywhere to return to your design.'],
         ['Select a piece or an area', options('#robot-selection-mode'), 'Tap part selects a piece. For Rectangle, drag a box. For Free, tap points and close the outline at the first dot. Drag inside either shape to move what it covers.']

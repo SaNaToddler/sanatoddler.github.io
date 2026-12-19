@@ -204,6 +204,8 @@
       details.className='robot-picker';
       details.id=select.id+'-menu';
       const summary=document.createElement('summary');
+      const summaryLabel=document.createElement('span');
+      summary.append(summaryLabel);
       const options=document.createElement('div');
       const label=select.getAttribute('aria-label').split(' · ')[0];
       options.id=select.id+'-options';
@@ -214,8 +216,8 @@
       select.hidden=true;
       select.after(details);
       function sync(){
-        summary.textContent=select.selectedOptions[0]?.text||label;
-        summary.setAttribute('aria-label',label+': '+summary.textContent);
+        summaryLabel.textContent=select.selectedOptions[0]?.text||label;
+        summary.setAttribute('aria-label',label+': '+summaryLabel.textContent);
         summary.setAttribute('aria-disabled',String(select.disabled));
       }
       const isSelection=select.id==='robot-selection-mode';
@@ -694,7 +696,7 @@
       const radius=1.8/viewport.scale(view);
       // Trace the exact alpha of each original transparent cutout, including its seams.
       // Glossy cutouts have tiny transparent highlights. Close these holes while preserving their external joints.
-      const closeGlossy=['little-dino','space-rover'].includes(pose().id),closeRadius=3/viewport.scale(view);
+      const closeGlossy=['little-dino','space-rover'].includes(pose().id)||pose().category==='super-powers',closeRadius=3/viewport.scale(view);
       const silhouette=closeGlossy?'<feComponentTransfer in="SourceAlpha" result="threshold"><feFuncA type="discrete" tableValues="0 1 1 1"/></feComponentTransfer><feMorphology in="threshold" operator="dilate" radius="'+closeRadius+'" result="closed"/><feMorphology in="closed" operator="erode" radius="'+closeRadius+'" result="silhouette"/>':'';
       const alpha=closeGlossy?'silhouette':'SourceAlpha';
       const filter=(id,color,opacity)=>'<filter id="'+id+'" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">'+silhouette+'<feMorphology in="'+alpha+'" operator="dilate" radius="'+radius+'" result="edge"/><feComposite in="edge" in2="'+alpha+'" operator="out" result="border"/><feFlood flood-color="#fffdf0" flood-opacity="'+opacity+'" result="paper"/><feComposite in="paper" in2="'+alpha+'" operator="in" result="inside"/><feFlood flood-color="'+color+'" result="ink"/><feComposite in="ink" in2="border" operator="in" result="stroke"/><feMerge><feMergeNode in="inside"/><feMergeNode in="stroke"/></feMerge></filter>';
@@ -707,7 +709,7 @@
       if(guided()&&!look)svg.insertAdjacentHTML('afterbegin',guidedOutlines());
       renderGrid();renderStroke();
       if(assemblyMode==='outline'&&storePick&&!usedPart(storePick)&&!look&&view)svg.insertAdjacentHTML('beforeend',pieceImage(storePick,guidedTarget(storePick),'data-robot-highlight="" filter="url(#robot-outline-highlight)" pointer-events="none" aria-hidden="true"'));
-      if(assemblyMode==='magnet'&&storePick&&partCount()&&!look&&view){const at=guidedTarget(storePick),r=12/viewport.scale(view);svg.insertAdjacentHTML('beforeend','<circle data-robot-dock-target="" cx="'+(at.x+storePick.width/2)+'" cy="'+(at.y+storePick.height/2)+'" r="'+r+'" fill="#ffe17a" fill-opacity=".7" stroke="#a96b15" vector-effect="non-scaling-stroke" pointer-events="none"/>');}
+      if(guided()&&storePick&&!usedPart(storePick)&&!look&&view&&(assemblyMode==='outline'||partCount())){const at=guidedTarget(storePick),r=12/viewport.scale(view);svg.insertAdjacentHTML('beforeend','<circle data-robot-dock-target="" cx="'+(at.x+storePick.width/2)+'" cy="'+(at.y+storePick.height/2)+'" r="'+r+'" fill="#ffe17a" fill-opacity=".7" stroke="#a96b15" vector-effect="non-scaling-stroke" pointer-events="none"/>');}
       const at=selectedPart(),preview=storePick||at?.part;
       if(keyboard&&preview&&!look){
         const position={...(at||initialPartShape(preview)),x:cursor.x-preview.width/2,y:cursor.y-preview.height/2};
@@ -1434,10 +1436,14 @@
       $('store').closest('.robot-store-label').hidden=Number(age)!==5;
       $('store-menu').open=false;
       availableModels=allModels.filter(item=>(item.age??5)===Number(age));
-      const previous=storeModel&&availableModels.includes(storeModel)&&(!guided()||guidedModel(storeModel))?storeModel:!guided()&&state.age===5&&storeModel===connectorPose?storeModel:null;
-      category.innerHTML=['robots','cars','ships','planes','rockets'].map(key=>{
+      const matchingHero=storeModel?.hero&&availableModels.find(model=>model.hero===storeModel.hero);
+      const previous=storeModel&&availableModels.includes(storeModel)&&(!guided()||guidedModel(storeModel))?storeModel:matchingHero||(!guided()&&state.age===5&&storeModel===connectorPose?storeModel:null);
+      const categories=['robots','cars','ships','planes','rockets'];
+      if(availableModels.some(model=>model.category==='super-powers'))categories.unshift('super-powers');
+      category.innerHTML=categories.map(key=>{
         const present=availableModels.some(item=>(item.category||'robots')===key);
-        return '<option value="'+key+'" '+(present||key==='robots'?'':'disabled')+'>'+key[0].toUpperCase()+key.slice(1)+(present||key==='robots'?'':' — later')+'</option>';
+        const label=key==='super-powers'?'Super Powers':key[0].toUpperCase()+key.slice(1);
+        return '<option value="'+key+'" '+(present||key==='robots'?'':'disabled')+'>'+label+(present||key==='robots'?'':' — later')+'</option>';
       }).join('');
       category.value=previous?.category==='connectors'?'robots':previous?.category||availableModels[0]?.category||'robots';
       category.disabled=false;
