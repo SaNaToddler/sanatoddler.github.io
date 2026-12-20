@@ -69,40 +69,70 @@
     if(minX>maxX||minY>maxY)return null;
     const dx=Math.max(minX,Math.min(maxX,x-origin.x)),dy=Math.max(minY,Math.min(maxY,y-origin.y));
     const moved=(sx,sy)=>members.map(({index,block})=>({index,block:{...block,x:block.x+sx,y:block.y+sy}}));
-    const moving=moved(dx,dy).map(({block})=>blockBounds(block,true));
-    const stationary=board.blocks.filter((_,i)=>!indices.includes(i)).map(block=>blockBounds(block,true));
-    // Build candidate offsets from every nearby edge. Combining the horizontal
-    // edge of one block with the vertical edge of another fills a corner exactly.
-    const nearby=[];
+    const magneticBounds=block=>{
+      const bounds=blockBounds(block,true);
+      const firmTile=!['plain','mixed','colors','machine-part'].includes(block.kind)&&angleOf(block)%90===0&&
+        Math.abs(bounds.right-bounds.left-SIZE)<.01&&Math.abs(bounds.bottom-bounds.top-SIZE)<.01;
+      return {...bounds,firmTile};
+    };
+    const moving=moved(dx,dy).map(({block})=>magneticBounds(block));
+    const stationary=board.blocks.filter((_,i)=>!indices.includes(i)).map(magneticBounds);
+    // A square tile can be slid well off-centre along a nearby edge. Its
+    // entire edge must line up with the neighbour before it is docked.
+    const nearby=[],firmCandidates=[];
     const horizontal=new Set([0]),vertical=new Set([0]);
     const addOffset=(offsets,value)=>{if(Math.abs(value)<=tolerance)offsets.add(value);};
     for(const a of moving)for(const b of stationary){
-      if(intersection(a.left,a.right,b.left,b.right)<-tolerance||intersection(a.top,a.bottom,b.top,b.bottom)<-tolerance)continue;
-      nearby.push({a,b});
+      const width=intersection(a.left,a.right,b.left,b.right),height=intersection(a.top,a.bottom,b.top,b.bottom);
+      const firm=a.firmTile&&b.firmTile;
+      // Extended centre alignment can move a whole tile, so include any
+      // neighbours it could reach when checking collisions.
+      if(width>=-SIZE&&height>=-SIZE)nearby.push({a,b,firm});
+      const reach=firm?Math.max(tolerance,width>1&&height>1?SIZE:SIZE/2):tolerance;
+      if(width<-reach||height<-reach)continue;
       for(const value of [b.left-a.right,b.right-a.left,b.cx-a.cx,b.left-a.left,b.right-a.right])addOffset(horizontal,value);
       for(const value of [b.top-a.bottom,b.bottom-a.top,b.cy-a.cy,b.top-a.top,b.bottom-a.bottom])addOffset(vertical,value);
+      if(firm){
+        if(height>1)for(const sx of [b.left-a.right,b.right-a.left]){
+          if(Math.abs(sx)<=reach)firmCandidates.push([sx,b.cy-a.cy]);
+        }
+        if(width>1)for(const sy of [b.top-a.bottom,b.bottom-a.top]){
+          if(Math.abs(sy)<=reach)firmCandidates.push([b.cx-a.cx,sy]);
+        }
+      }
     }
     let best=null;
-    for(const sx of horizontal)for(const sy of vertical){
-      if(dx+sx<minX-.01||dx+sx>maxX+.01||dy+sy<minY-.01||dy+sy>maxY+.01)continue;
-      // Prefer a full aligned edge over the same length split across neighbours.
-      let contact=0,blocked=false;
-      for(const {a,b} of nearby){
+    function consider(sx,sy){
+      if(dx+sx<minX-.01||dx+sx>maxX+.01||dy+sy<minY-.01||dy+sy>maxY+.01)return;
+      let contact=0,fullEdges=0,partialTileContact=false;
+      for(const {a,b,firm} of nearby){
         const width=intersection(a.left+sx,a.right+sx,b.left,b.right),height=intersection(a.top+sy,a.bottom+sy,b.top,b.bottom);
-        if(width>1&&height>1){blocked=true;break;}
+        if(width>1&&height>1)return;
+        let fraction=0;
         if(height>1&&Math.min(Math.abs(a.right+sx-b.left),Math.abs(a.left+sx-b.right))<.01){
-          contact+=(height/Math.min(a.bottom-a.top,b.bottom-b.top))**2;
+          fraction=height/Math.min(a.bottom-a.top,b.bottom-b.top);
         }
         if(width>1&&Math.min(Math.abs(a.bottom+sy-b.top),Math.abs(a.top+sy-b.bottom))<.01){
-          contact+=(width/Math.min(a.right-a.left,b.right-b.left))**2;
+          fraction=width/Math.min(a.right-a.left,b.right-b.left);
         }
+        if(firm&&fraction>0){
+          if(fraction>=1-.01/SIZE)fullEdges++;
+          else partialTileContact=true;
+        }
+        contact+=fraction**2;
       }
-      if(blocked||contact<=0)continue;
+      if(contact<=0||partialTileContact&&!fullEdges)return;
       const distance=Math.hypot(sx,sy);
-      if(!best||contact>best.contact+.00001||Math.abs(contact-best.contact)<=.00001&&distance<best.distance){
-        best={sx,sy,contact,distance};
+      if(!best||fullEdges>best.fullEdges||fullEdges===best.fullEdges&&
+        (contact>best.contact+.00001||Math.abs(contact-best.contact)<=.00001&&distance<best.distance)){
+        best={sx,sy,contact,fullEdges,distance};
       }
     }
+    for(const sx of horizontal)for(const sy of vertical)consider(sx,sy);
+    for(const [sx,sy] of firmCandidates)consider(sx,sy);
+    // If an aligned square cannot fit beside the selected edge, keep it in
+    // Stores (or keep its existing position) so a partial join is impossible.
+    if(firmCandidates.length&&!best?.fullEdges)return null;
     return {entries:moved(dx+(best?.sx||0),dy+(best?.sy||0)),docked:!!best};
   }
   const validSize=item=>[item.widthScale??1,item.heightScale??1].every(v=>Number.isFinite(v)&&v>=MIN_BLOCK_SCALE&&v<=MAX_BLOCK_SCALE);
