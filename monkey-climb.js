@@ -1234,7 +1234,11 @@ window.SaNaMonkeyClimb = {
       burrow:'burrow',carrot:'carrot'
     }).map(([id,name])=>[id,'./monkey-v415-'+name+'.webp']);
     const wildlifeContrast={
-      bat:'brightness(1.44) saturate(1.36) drop-shadow(0 0 2px #f8d596) drop-shadow(2px 3px 3px #201a10)',
+      // Lighten the birds in the shaded canopy while keeping feather and wing detail.
+      bat:'contrast(.82) brightness(2.05) saturate(.42) drop-shadow(0 0 2px #f9edcc) drop-shadow(2px 3px 3px #201a10)',
+      batFlight:'contrast(.82) brightness(2.05) saturate(.42) drop-shadow(0 0 2px #f9edcc) drop-shadow(2px 3px 3px #201a10)',
+      owl:'contrast(.86) brightness(1.60) saturate(.45) drop-shadow(0 0 2px #fff4d6) drop-shadow(2px 3px 3px #201a10)',
+      owlFlight:'contrast(.86) brightness(1.60) saturate(.45) drop-shadow(0 0 2px #fff4d6) drop-shadow(2px 3px 3px #201a10)',
       spider:'brightness(1.52) saturate(1.35) drop-shadow(0 0 2px #ffe5a6) drop-shadow(2px 3px 3px #251b13)'
     };
     const canopyBackgrounds=['jungle','figForest','hilltopForest'];

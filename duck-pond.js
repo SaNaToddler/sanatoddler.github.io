@@ -13,7 +13,7 @@
     [.207,.76],[.136,.80],[.062,.81],[0,.81]];
   const biteTime = .85;
   const finishTime = 1.32;
-  const hopTime = .42;
+  const hopTime = .74;
   const arrowKeys = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -25,6 +25,7 @@
     const status = room.querySelector('[role="status"]');
     const retry = room.querySelector('button');
     const keys = new Set();
+    const birdMasks = new WeakMap();
     let width = 0, height = 0, pixelRatio = 1;
     let birds = [], art, loading, frame = 0, previousTime = 0;
     let active = false, gathering = false, joined = 0, joinDelay = 0, restTime = 0;
@@ -52,6 +53,15 @@
         return [name, img];
       })).then(entries => {
         art = Object.fromEntries(entries);
+        for (const [name,img] of entries) {
+          if (!/^(mother|duckling)/.test(name)) continue;
+          const mask = document.createElement('canvas');
+          mask.width=img.width;
+          mask.height=img.height;
+          const paint=mask.getContext('2d',{willReadFrequently:true});
+          paint.drawImage(img,0,0);
+          birdMasks.set(img,paint.getImageData(0,0,mask.width,mask.height));
+        }
         fitHabitat();
         status.hidden = true;
         schedule();
@@ -63,7 +73,7 @@
 
     function birdSize(bird) {
       const adultWidth = clamp(Math.min(width,height) * .29, 54, 150);
-      const w = bird.adult ? adultWidth : adultWidth * .48;
+      const w = bird.adult ? adultWidth : adultWidth * .61;
       return {w, h:w * (bird.adult ? .91 : 1.01)};
     }
 
@@ -142,7 +152,7 @@
 
     function beginHop(bird) {
       if (bird.hop) return;
-      const stride = birdSize(bird).w * .60;
+      const stride = birdSize(bird).w * 1.35;
       const end = inside({x:bird.x + bird.facing * stride,y:bird.y}, bird);
       if (Math.abs(end.x - bird.x) < stride * .35) {
         bird.facing *= -1;
@@ -270,7 +280,7 @@
       const keyboardTarget = {x:mother.x + dx * speed * dt, y:mother.y + dy * speed * dt};
       if (mother.hop) advanceHop(mother,dt);
       else walk(mother, inside(dragTarget ?? keyboardTarget, mother), speed, dt);
-      const spacing = Math.min(birdSize(mother).w * .55, Math.hypot(width,height) / 15);
+      const spacing = Math.min(birdSize(mother).w * .69, Math.hypot(width,height) / 13);
       const spots = lineSpots(mother, spacing, chicks.length);
       const gatheringSpeed = clamp(speed * 1.46, 385, 1280);
       joinDelay = Math.max(0, joinDelay - dt);
@@ -320,7 +330,7 @@
 
     function playDemo() {
       resize();
-      let from,to,chick,perch;
+      let from,to,chick,perch,crane;
       const drag = (text,length,wet,u,v) => ({
         text,length,
         start(){gather();from={...birds[0]};to=localSample(wet,u,v);},
@@ -330,7 +340,7 @@
       demo.toggle([
         drag('Drag Mother Duck. Her ducklings line up.',4.1,false,.76,.54),
         drag('Lead the ducklings into the pond. Watch the splashes!',4.3,true,.19,.61),
-        {text:'Tap a duckling to make it hop.',length:2.2,speed:1,
+        {text:'Tap a duckling to make it jump high and forward.',length:2.2,speed:1,
           start(){chick=birds.slice(1).find(b=>inWater(b.x,b.y))??birds[1];beginHop(chick);},
           point:()=>({x:chick.x,y:chick.y-birdSize(chick).h*.40})},
         drag('Lead the family back to the grass.',3.1,false,.67,.74),
@@ -340,8 +350,11 @@
         {text:'Tap a bird. It flies close, then returns.',length:4.2,
           start(){perch=wildlife?.perch(0);if(perch)wildlife.tap({x:perch.x,y:perch.y-perch.height*.45});},
           point:()=>perch&&{x:perch.x,y:perch.y-perch.height*.45}},
-        {text:'Look for fish, butterflies, bees, and the fishing crane.',length:3.8,
-          start(){to=localSample(true,.28,.64);},point:()=>to}
+        {text:'Tap the crane. Watch it fly around the pond and return.',length:7.1,
+          start(){crane=wildlife?.crane();if(crane)wildlife.tap({x:crane.x,y:crane.y-crane.h*.52});},
+          point:()=>crane&&{x:crane.x,y:crane.y-crane.h*.52}},
+        {text:'Watch the crane catch and eat a fish.',length:7.6,
+          point:()=>{const bird=wildlife?.crane();return bird&&bird.beak;}}
       ]);
     }
 
@@ -424,13 +437,13 @@
       const type = bird.adult ? 'mother' : 'duckling';
       const eating = bird.meal?.elapsed || 0;
       const pecking = (eating > .1 && eating < .33) || (eating > .56 && eating < .93);
-      const pose = pecking ? '-peck' : bird.moving && !bird.wet && !bird.hop && Math.floor(bird.stride)%2 ? '-step' : '';
+      const pose = pecking ? '-peck' : bird.hop || (bird.moving && !bird.wet && Math.floor(bird.stride)%2) ? '-step' : '';
       const img = art[type + pose];
       const imgWidth = pecking ? w * 1.10 : w;
       const imgHeight = imgWidth * img.height / img.width;
       const bob = bird.moving ? Math.sin(bird.stride * Math.PI) * h * .02 : 0;
-      const submerged = bird.wet ? h * .22 : 0;
-      const lift = bird.hop ? Math.sin(Math.PI * bird.hop.elapsed / hopTime) * h * .35 : 0;
+      const submerged = bird.wet && !bird.hop ? h * .22 : 0;
+      const lift = bird.hop ? Math.sin(Math.PI * bird.hop.elapsed / hopTime) * Math.min(h * 1.05,Math.max(0,bird.y-imgHeight-5)) : 0;
       return {img, width:imgWidth, height:imgHeight, top:-imgHeight+bob+submerged-lift};
     }
 
@@ -450,7 +463,7 @@
         ctx.save();
         ctx.translate(bird.x, bird.y);
         ctx.scale(-bird.facing, 1);
-        if (bird.wet) {
+        if (bird.wet && !bird.hop) {
           ctx.beginPath();
           ctx.rect(-w/2,picture.top,w,1-picture.top);
           ctx.clip();
@@ -473,6 +486,7 @@
         demo.tick(dt,step=>{
           play(step);
           updateWater(step);
+          wildlife?.avoidDucks(birds.filter(bird=>!bird.hop).map(bird=>({x:bird.x,y:bird.y,...birdSize(bird)})));
           wildlife?.tick(step);
         },elapsed);
         draw();
@@ -511,21 +525,36 @@
     canvas.addEventListener('pointerdown', event => {
       if (!art || !active || isBlocked() || pointer !== null || event.button !== 0) return;
       const p = point(event);
-      if (wildlife?.tap(p)) {
+      if (wildlife?.tap(p,{crane:false,precise:true})) {
         event.preventDefault();
         return;
       }
-      const bird = [...birds].sort((a,b) => b.y-a.y).find(candidate => {
-        const {width,height,top} = birdPicture(candidate);
-        const padding = candidate.adult ? 9 : 6;
-        return Math.abs(p.x-candidate.x) <= width/2 + padding &&
-          p.y >= candidate.y + top - padding && p.y <= candidate.y + Math.min(0,top + height) + padding;
+      // A direct duck touch takes priority over the extra crane touch margin.
+      // The larger surrounding touch margin is only used if no bird is hit.
+      const hits = [...birds].sort((a,b) => b.y-a.y).map(bird=>{
+        const {img,width,height,top} = birdPicture(bird);
+        const dx=Math.abs(p.x-bird.x),dy=p.y-(bird.y+top);
+        const padding=bird.adult?12:Math.max(12,(48-width)/2);
+        const mask=birdMasks.get(img);
+        const localX=(p.x-bird.x)*(-bird.facing);
+        const u=Math.floor((localX+width/2)/width*mask.width),v=Math.floor(dy/height*mask.height);
+        const exact=u>=0&&u<mask.width&&v>=0&&v<mask.height&&
+          (!bird.wet||bird.hop||p.y<=bird.y+1)&&mask.data[(v*mask.width+u)*4+3]>65;
+        return {bird,exact,
+          padded:dx<=width/2+padding&&dy>=-padding&&dy<=Math.min(height,-top)+padding,
+          distance:Math.hypot(dx,dy-height/2)};
       });
+      let bird = hits.find(hit=>hit.exact)?.bird;
+      if (!bird) {
+        if (wildlife?.tap(p,{precise:true})) {event.preventDefault();return;}
+        bird=hits.filter(hit=>hit.padded).sort((a,b)=>a.distance-b.distance)[0]?.bird;
+        if (!bird&&wildlife?.tap(p)) {event.preventDefault();return;}
+      }
       if (!bird) return;
       event.preventDefault();
       canvas.focus({preventScroll:true});
       keys.clear();
-      pointer = {id:event.pointerId,bird,start:p,moved:false};
+      pointer = {id:event.pointerId,bird,start:p,moved:false,facing:bird.facing};
       canvas.setPointerCapture(pointer.id);
       if (bird.adult) {
         grab = {x:bird.x-p.x,y:bird.y-p.y};
@@ -544,10 +573,11 @@
     });
     canvas.addEventListener('pointerup', event => {
       if (event.pointerId !== pointer?.id) return;
-      const {bird,moved,start} = pointer;
+      const {bird,moved,start,facing} = pointer;
       releasePointer();
       if (moved || distance(point(event),start) > 10 || isBlocked()) return;
       if (bird.adult) dragTarget = null;
+      bird.facing = facing;
       beginHop(bird);
     });
     for (const name of ['pointercancel','lostpointercapture']) {
@@ -561,6 +591,7 @@
       dragTarget = null;
       keys.add(event.key);
       gather();
+      if ([' ','Enter'].includes(event.key) && !event.repeat) beginHop(birds[0]);
     });
     canvas.addEventListener('keyup', event => {
       if (keys.delete(event.key)) event.stopPropagation();

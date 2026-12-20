@@ -4,6 +4,7 @@
   const artwork = {
     ...Object.fromEntries(['finch-perch','finch-up','finch-down','finch-front','crane-watch','crane-fish','crane-bend','farm-tree']
       .map(name => [name, './duck-pond-art/' + name + '.webp'])),
+    'crane-flight-sheet':'./duck-pond-art/crane-flight-v541.png',
     fish:'./game-book-art/v380/jump-and-move/stream-fish.webp',
     bee:'./game-book-art/v376/jump-and-move/honeybee.webp',
     shrub:'./game-book-art/v376/jump-and-move/flowering-shrub.webp',
@@ -30,7 +31,9 @@
   function mount({ctx,habitat={}}) {
     let art, width, height, shortEdge, waterline, inset, field;
     let flowers = [], trees = [], scenery = [], lanes = [], craneBanks = [];
-    let elapsed = 0, flights = [null,null];
+    let elapsed = 0, flights = [null,null], craneClock = 0, craneFlight = null;
+    const hitMasks = {};
+    let craneBank = null, craneWalk = null, craneHome = null, craneRestUntil = 0;
 
     async function load() {
       if (art) return;
@@ -41,6 +44,23 @@
         return [name,img];
       }));
       art = Object.fromEntries(entries);
+      // The two generated wing poses share the same body anchor and scale.
+      const sheet = art['crane-flight-sheet'];
+      for (const [index,name] of ['crane-up','crane-down'].entries()) {
+        const frame = document.createElement('canvas');
+        frame.width = sheet.width / 2;
+        frame.height = sheet.height;
+        frame.getContext('2d').drawImage(sheet,index*frame.width,0,frame.width,frame.height,0,0,frame.width,frame.height);
+        art[name] = frame;
+      }
+      for (const name of ['crane-watch','crane-bend','crane-fish','finch-perch']) {
+        const img = art[name], mask = document.createElement('canvas');
+        mask.width = img.width;
+        mask.height = img.height;
+        const paint = mask.getContext('2d',{willReadFrequently:true});
+        paint.drawImage(img,0,0);
+        hitMasks[name] = paint.getImageData(0,0,mask.width,mask.height);
+      }
     }
 
     function sprite(name,x,y,w,{flip=false,anchor=.5,base=1,alpha=1,spread=1,angle=0}={}) {
@@ -102,16 +122,22 @@
 
       lanes = [];
       craneBanks = [];
+      craneBank = null;
+      craneWalk = null;
+      craneHome = null;
       if (waterRegions) {
+        const banksByRegion = waterRegions.map(()=>[]);
         for (const [index,area] of waterRegions.entries()) {
           for (const offset of [-.45,0,.43]) {
             const halfWidth = area.rx*Math.sqrt(1-offset*offset);
             const margin = Math.min(inset,halfWidth*.14);
             const y = area.y+area.ry*offset;
             lanes.push({left:area.x-halfWidth+margin,right:area.x+halfWidth-margin,y});
-            if (index===0 && area.x+halfWidth<width-shortEdge*.095) craneBanks.push({x:area.x+halfWidth,y});
+            if (area.x+halfWidth<width-shortEdge*.095) banksByRegion[index].push({x:area.x+halfWidth,y});
           }
         }
+        const preferred = habitat.cranePond?.(w,h) ?? 0;
+        craneBanks = banksByRegion[preferred]?.length ? banksByRegion[preferred] : banksByRegion.find(banks=>banks.length)??[];
         return;
       }
       for (const sourceY of [.40,.45,.50,.535,.57,.60,.63,.66,.70,.74]) {
@@ -151,45 +177,117 @@
       ctx.restore();
     }
 
-    function drawCrane() {
-      if (!craneBanks.length) return;
-      const phase = elapsed%6.6;
+    function cranePose() {
+      if (!craneBanks.length) return null;
+      const phase = craneClock % 7.6;
       const size = clamp(shortEdge*.20,58,144)*(habitat.craneScale??1);
-      const middle = Math.floor(craneBanks.length*.43);
+      const middle = craneBank ?? Math.floor(craneBanks.length*(width<height*.9 ? .90 : .43));
       const bank = craneBanks[middle];
       const next = craneBanks[Math.min(middle+1,craneBanks.length-1)];
-      const step = phase < 2.8 ? ease(phase/2.8) : phase < 4.9 ? 1 : 1-ease((phase-4.9)/1.7);
-      const x = mix(bank.x,next.x,step) + size*.25;
-      const y = mix(bank.y,next.y,step);
-      const strike = phase >= 3.45 && phase < 4.19;
-      const watching = phase < 2.8 || phase > 5.18;
+      const step = phase < 2.5 ? ease(phase/2.5) : phase < 5.6 ? 1 : 1-ease((phase-5.6)/2);
+      let x = mix(bank.x,next.x,step) + size*.25;
+      let y = mix(bank.y,next.y,step);
+      if (craneWalk) {
+        const t=ease(clamp((elapsed-craneWalk.start)/.85,0,1));
+        x=mix(craneWalk.x,x,t);y=mix(craneWalk.y,y,t);
+      }
+      const strike = phase >= 3.45 && phase < 4.18;
+      const watching = phase < 2.5 || phase >= 4.65;
       const name = strike ? 'crane-fish' : watching ? 'crane-watch' : 'crane-bend';
       const h = size*(strike ? .98 : watching ? 1.45 : 1.19);
-      if (phase >= 2.65 && phase < 4.55) {
-        const approach = ease(clamp((phase-2.65)/.84,0,1));
-        const escape = ease(clamp((phase-3.49)/.55,0,1));
-        const fishX = x-size*.31-size*(.74*(1-approach)+.94*escape);
-        const fishY = y-6+Math.sin(phase*14)*inset*.21+escape*size*.11;
+      const w = h * art[name].width / art[name].height;
+      const anchor = strike ? .48 : .5;
+      // Bill tips in the original transparent artwork, measured from its top left.
+      const beak = {x:x+w*((strike ? .16 : .015)-anchor),y:y-h*(strike ? .055 : .885)};
+      const strikeHeight=size*.98,strikeWidth=strikeHeight*art['crane-fish'].width/art['crane-fish'].height;
+      const waterBeak={x:x+strikeWidth*(.16-.48),y:y-strikeHeight*.055};
+      return {phase,size,x,y,w,h,name,anchor,beak,waterBeak};
+    }
+
+    function avoidDucks(ducks) {
+      if (craneFlight!==null || craneWalk || elapsed<craneRestUntil) return;
+      const pose=cranePose();
+      if (!pose || pose.phase>=2.5&&pose.phase<5.6) return;
+      const h=pose.size*1.45,w=h*art['crane-watch'].width/art['crane-watch'].height;
+      const score=(x,y)=>ducks.reduce((sum,duck)=>{
+        const overlapX=Math.max(0,Math.min(x+w/2,duck.x+duck.w/2)-Math.max(x-w/2,duck.x-duck.w/2));
+        const overlapY=Math.max(0,Math.min(y,duck.y)-Math.max(y-h,duck.y-duck.h));
+        return sum+overlapX*overlapY/(w*h);
+      },0);
+      const current=score(pose.x,pose.y);
+      if (current<.12) return;
+      let best=-1,bestScore=current;
+      for (const [index,bank] of craneBanks.entries()) {
+        const value=score(bank.x+pose.size*.25,bank.y);
+        if(value<bestScore-.08){best=index;bestScore=value;}
+      }
+      if(best<0)return;
+      craneWalk={x:pose.x,y:pose.y,start:elapsed};
+      craneBank=best;
+      craneClock=0;
+    }
+    function drawCrane() {
+      if (craneFlight !== null) return;
+      const crane = cranePose();
+      if (!crane) return;
+      const {phase,size,x,y,w,name,anchor,beak,waterBeak} = crane;
+      // A fish actually swims to the bill, then leaves the water in the crane's
+      // mouth. The crane raises its head and swallows it before fishing again.
+      if (phase >= 2.55 && phase < 3.78) {
+        const approach = ease(clamp((phase-2.55)/1.23,0,1));
+        const fishX = waterBeak.x-size*.80*(1-approach);
+        const fishY = waterBeak.y+Math.sin(phase*14)*inset*.18*(1-approach);
         ctx.save();
         ctx.clip(waterline);
-        sprite('fish',fishX,fishY,size*.38,{flip:escape>0,alpha:.70,base:.5});
+        sprite('fish',fishX,fishY,size*.37,{alpha:.82,base:.5});
         ctx.restore();
       }
-      if (phase >= 3.5 && phase < 4.5) {
-        const t = phase-3.5;
+      if (phase >= 3.55 && phase < 4.55) {
+        const t = phase-3.55;
         ctx.save();
         ctx.clip(waterline);
         ctx.strokeStyle = 'rgba(233,252,255,'+((1-t)*.83)+')';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(x-size*.26,y-1,4+t*size*.23,2+t*size*.075,0,0,period);
+        ctx.ellipse(waterBeak.x,waterBeak.y,4+t*size*.23,2+t*size*.075,0,0,period);
         ctx.stroke();
         ctx.restore();
       }
-      const w = h * art[name].width / art[name].height;
-      sprite(name,x,y,w,{anchor:strike ? .48 : .5,angle:watching ? Math.sin(phase*3)*.015 : 0});
+      sprite(name,x,y,w,{anchor,angle:phase>=5.6 ? Math.sin(phase*3)*.015 : 0});
+      if (phase >= 3.78 && phase < 5.48) {
+        const swallowed = ease(clamp((phase-5.02)/.46,0,1));
+        const fishWidth = size*.37*(1-swallowed);
+        if (fishWidth>1) sprite('fish',beak.x,beak.y+fishWidth*.20,fishWidth,
+          {base:.5,angle:Math.PI*.53,alpha:1-swallowed*.45});
+      }
     }
 
+    function craneFlightPose() {
+      const home = craneHome??cranePose();
+      if (!home || craneFlight === null) return null;
+      const t = elapsed-craneFlight;
+      const size = Math.min(home.size*2.35,width*.68,height*.49);
+      const cx = width*.5, cy = clamp(height*.36,size*.55+inset,height-size*.45-inset);
+      const rx = Math.max(0,Math.min(width*.30,(width-size)/2-inset));
+      const ry = Math.max(0,Math.min(height*.15,cy-size*.55-inset,height-cy-size*.45-inset));
+      const startAngle = home.x<cx ? Math.PI : 0;
+      const loopStart = {x:cx+rx*Math.cos(startAngle),y:cy};
+      const homeY = home.y-home.h*.52;
+      const name = Math.floor(t*7)%2 ? 'crane-up' : 'crane-down';
+      if (t < 1.1) {
+        const p = ease(t/1.1);
+        return {name,x:mix(home.x,loopStart.x,p),y:mix(homeY,loopStart.y,p),
+          size:mix(home.w*1.35,size,p),flip:loopStart.x>home.x,base:.55};
+      }
+      if (t < 5.3) {
+        const angle = startAngle+(t-1.1)/4.2*period;
+        return {name,x:cx+rx*Math.cos(angle),y:cy+ry*Math.sin(angle),size,
+          flip:-Math.sin(angle)>0,base:.55,angle:Math.cos(angle)*.09};
+      }
+      const p = ease(clamp((t-5.3)/1.3,0,1));
+      return {name,x:mix(loopStart.x,home.x,p),y:mix(loopStart.y,homeY,p),
+        size:mix(size,home.w*1.35,p),flip:home.x>loopStart.x,base:.55};
+    }
     function drawTrees() {
       for (const item of trees) sprite('farm-tree',item.x,item.y,item.size,{flip:item.flip,anchor:treeAnchor});
     }
@@ -268,36 +366,76 @@
     function drawAir() {
       if (!field) return;
       drawPollinators();
+      const crane = craneFlightPose();
+      if (crane) sprite(crane.name,crane.x,crane.y,crane.size,crane);
       trees.slice(0,flights.length).forEach((tree,i) => {
         const bird = flightPosition(tree,i);
         if (bird) sprite(bird.name,bird.x,bird.y,bird.size,bird);
       });
     }
 
-    function tap(p) {
+    function visibleHit(name,p,x,y,w,h,anchor,flip=false) {
+      const mask=hitMasks[name];
+      const opaque=(px,py)=>{
+        const localX=(px-x)*(flip?-1:1)+w*anchor;
+        const u=Math.floor(localX*mask.width/w),v=Math.floor((py-y+h)*mask.height/h);
+        return u>=0&&u<mask.width&&v>=0&&v<mask.height&&mask.data[(v*mask.width+u)*4+3]>70;
+      };
+      return [[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(([dx,dy])=>opaque(p.x+dx,p.y+dy));
+    }
+    function tap(p,{crane=true,precise=false}={}) {
       const selected = trees.findIndex(({perch,flip},i) => {
         if (i>=flights.length || flights[i] !== null) return false;
         const x = (p.x-perch.x)*(flip ? -1 : 1);
         return x >= -perch.size*birdAnchor-6 && x <= perch.size*(1-birdAnchor)+6 &&
-          p.y >= perch.y-perch.height-6 && p.y <= perch.y+7;
+          p.y >= perch.y-perch.height-6 && p.y <= perch.y+7 &&
+          (!precise||visibleHit('finch-perch',p,perch.x,perch.y,perch.size,perch.height,birdAnchor,flip));
       });
-      if (selected < 0) return false;
-      flights[selected] = elapsed;
-      return true;
+      if (selected >= 0) {
+        flights[selected] = elapsed;
+        return 'finch';
+      }
+      if (!crane || craneFlight !== null) return false;
+      const pose = cranePose();
+      if (!pose) return false;
+      const padding = Math.max(10,(48-pose.w)/2);
+      if (p.x<pose.x-pose.w*pose.anchor-padding || p.x>pose.x+pose.w*(1-pose.anchor)+padding ||
+          p.y<pose.y-pose.h-padding || p.y>pose.y+padding) return false;
+      if (precise&&!visibleHit(pose.name,p,pose.x,pose.y,pose.w,pose.h,pose.anchor)) return false;
+      craneHome = pose;
+      craneFlight = elapsed;
+      return 'crane';
     }
 
     return {
-      load, resize, drawGround, drawAir, drawTrees, tap,
+      load, resize, drawGround, drawAir, drawTrees, tap, avoidDucks,
       branches:()=>trees.slice(flights.length).map(tree=>({...tree.perch})),
       perch:index=>trees[index]?.perch,
-      snapshot:()=>({elapsed,flights:[...flights]}),
-      restore(state){({elapsed,flights}=state);},
+      crane:()=>cranePose(),
+      snapshot:()=>({elapsed,flights:[...flights],craneClock,craneFlight,craneBank,craneWalk,craneHome,craneRestUntil}),
+      restore(state){({elapsed,flights,craneClock,craneFlight,craneBank,craneWalk,craneHome,craneRestUntil}=state);},
       start() {
         elapsed = 0;
         flights = [null,null];
+        craneClock = 0;
+        craneFlight = null;
+        craneBank = null;
+        craneWalk = null;
+        craneHome = null;
+        craneRestUntil = 0;
       },
       tick(dt) {
         elapsed += dt;
+        if (craneFlight !== null) {
+          if (elapsed-craneFlight >= 6.6) {
+            if (craneWalk) craneWalk={...craneWalk,start:craneWalk.start+elapsed-craneFlight};
+            craneFlight = null;
+            craneHome = null;
+            craneRestUntil = elapsed+.6;
+          }
+        } else if (craneWalk) {
+          if (elapsed-craneWalk.start >= .85) craneWalk = null;
+        } else craneClock += dt;
         flights = flights.map(start => start !== null && elapsed-start >= 9.75 ? null : start);
       }
     };

@@ -176,7 +176,7 @@
         ['Mud and waterfall', '#elephant-trail-field', 'Tap the mud to watch the calves wallow and leave tracks. Tap the waterfall to rinse them and watch them walk back clean. Press M for mud or W for the waterfall.'],
         ['Pick fruit from the trees', '#elephant-trail-field', 'Tap a coconut, banana, or apple tree. Each calf reaches up and eats a different fruit. Picked fruit grows back. Press C for coconut, N for banana, or F for apple.'],
         ['Ponds and shade', '#elephant-trail-field', 'Tap a pond to invite the calves. Touch and slide a calf in water to aim its trunk spray. Tap the shade tree to rest. Press P or O for a pond, or R for rest.'],
-        ['Watch the wildlife', '#elephant-trail-field', 'Look for fish, a fishing crane, bees and butterflies. Tap a bird to see it fly and return to its branch. Tap a treetop monkey to send it leaping. At the waterfall, monkeys and a frog hop from rock to rock. The zebra, deer, horse, and bison run away when Mother or Father Elephant approaches. They return to drink while both adults are away from the bank.']
+        ['Watch the wildlife', '#elephant-trail-field', 'Look for fish, a fishing crane, bees and butterflies. Tap a bird to see it fly and return to its branch. Tap the crane to see it fly one round, land near the pond, and catch and eat fish. Tap a treetop monkey to send it leaping. At the waterfall, monkeys and a frog hop from rock to rock. The zebra, deer, horse, and bison run away when Mother or Father Elephant approaches. They return to drink while both adults are away from the bank.']
       ],
       tools: [['Start again', required('#again'), 'New brings the clean herd back to their starting spots.']]
     },
@@ -196,11 +196,11 @@
     },
     ducks: {
       title: 'Follow Mother Duck',
-      intro: 'Watch Mother Duck and her six ducklings walk, peck at insects in the grass, and set off again.',
+      intro: 'Watch Mother Duck and her six ducklings walk, peck at insects in the grass, and set off again. The crane catches and eats fish by the pond.',
       play: [
-        ['Send a bird flying', '#duck-pond-field', 'Tap a bird on a branch. It flies around the farm, swoops close, then returns to its branch.'],
-        ['Make a duck hop', '#duck-pond-field', 'Tap any duck to make it hop forward. A duck that lands in the pond makes a splash.'],
-        ['Gather the ducklings', '#duck-pond-field', 'Touch Mother Duck and the ducklings join her one by one. Press Space to gather them with a keyboard.'],
+        ['Send a bird flying', '#duck-pond-field', 'Tap a bird on a branch. It flies around the farm, swoops close, then returns to its branch. Tap the crane to see it fly one round and return to fish.'],
+        ['Make a duck hop', '#duck-pond-field', 'Tap Mother Duck or a duckling to make it leap high and forward. A duck that lands in the pond makes a splash.'],
+        ['Gather the ducklings', '#duck-pond-field', 'Touch Mother Duck and the ducklings join her one by one. Press Space to gather them and make Mother Duck jump.'],
         ['Lead the ducklings', '#duck-pond-field', 'Drag Mother Duck or hold the arrow keys. The ducklings follow her path. Lead them through the pond to see them splash, or pause to let them look for insects.']
       ],
       tools: [

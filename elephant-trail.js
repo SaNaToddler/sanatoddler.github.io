@@ -24,6 +24,7 @@
   ];
   const wildlifeHabitat = {
     treesBehind:true, treeScale:.239, minTree:47, birdScale:.47, fishScale:.68, craneScale:.68, flowerScale:.69,
+    cranePond:(w,h)=>w<h*.97?1:0,
     homes:(w,h)=>w<h*.97
       ? [[.11,.245,false],[.90,.237,true],[.29,.206,false],[.50,.205,true],[.73,.218,true]]
       : [[.10,.273,false],[.92,.264,true],[.30,.227,false],[.49,.232,true],[.69,.248,true]],
@@ -824,7 +825,7 @@
 
     function playDemo() {
       resize();
-      let leader,from,to,perch,monkey;
+      let leader,from,to,perch,monkey,crane;
       const slide = window.SaNaHabitatDemo.slide;
       const spot = key => () => {
         const p = field[key];
@@ -869,6 +870,9 @@
         {text:'Tap a bird. Watch it fly close and return to its tree.',length:4,
           start(){perch=wildlife?.perch(0);if(perch)wildlife.tap({x:perch.x,y:perch.y-perch.height*.45});},
           point:()=>perch&&{x:perch.x,y:perch.y-perch.height*.45}},
+        {text:'Tap the crane to fly round the water, then watch it return to catch fish.',length:7.1,
+          start(){crane=wildlife?.crane();if(crane)wildlife.tap({x:crane.x,y:crane.y-crane.h*.52});},
+          point:()=>crane&&{x:crane.x,y:crane.y-crane.h*.52}},
         lead('When a big elephant gets close, the drinking animals run off.',0,()=>basin('falls'),4.4,
           ()=>visitors.every(v=>v.phase==='sheltered'),true),
         lead('Lead the elephant away. The zebra, deer, horse, and bison return to drink.',0,
@@ -1107,10 +1111,12 @@
     }
 
     function atAnimal(p) {
-      return [...animals].sort((a,b)=>b.y-a.y).find(a => {
+      const frontFirst = [...animals].sort((a,b)=>b.y-a.y);
+      const hit = (a,padding=0) => {
         const w = size(a);
-        return Math.abs(p.x-a.x)<w*.48 && p.y>a.y-w*.81+a.lift && p.y<a.y+w*.08;
-      });
+        return Math.abs(p.x-a.x)<w*.48+padding && p.y>a.y-w*.81+a.lift-padding && p.y<a.y+w*.08+padding;
+      };
+      return frontFirst.find(a=>hit(a)) || frontFirst.find(a=>!a.adult&&hit(a,Math.max(8,(48-size(a))/2)));
     }
 
     function atSpot(p) {
@@ -1157,8 +1163,9 @@
         hint('The little frog hops along the water.');
         return;
       }
-      if (wildlife?.tap(p)) {
-        hint('The bird flies around and comes back to its branch.');
+      const wildlifeHit = wildlife?.tap(p);
+      if (wildlifeHit) {
+        hint(wildlifeHit==='crane'?'The crane flies around, comes back and catches fish.':'The bird flies around and comes back to its branch.');
         return;
       }
       if (dist(p,ball)<Math.max(19,field.ball.radius)) {
