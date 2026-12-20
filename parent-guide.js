@@ -362,7 +362,7 @@
       ]
     },
     glossy: {
-      title: 'Glossy Blocks', intro: 'Choose pieces from Stores and build with them on the Assemble board.',
+      title: 'Glossy Blocks', intro: 'Choose pieces from Stores and build with them on the Assemble board. In both Magnet and free building, the whole build automatically scales down to make room when Assemble fills up.',
       play: [
         ['See all Assemble tools', '[aria-label="More Assemble tools"]', 'Swipe sideways on the tool row, or tap the arrows, to reach more tools.'],
         ['Choose a collection', '#glossy-category-toggle', 'Open Blocks to choose a collection. Use Previous and Next to see more pieces.'],

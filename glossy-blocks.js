@@ -58,11 +58,51 @@
     }
     return [...group];
   }
+  function buildArea(board){return board.freeBounds||{x:0,y:0,width:board.columns*SIZE,height:board.rows*SIZE};}
+  function clearOfBlocks(item,blocks){
+    const a=blockBounds(item,true);
+    return !blocks.some(block=>{
+      const b=blockBounds(block,true);
+      return intersection(a.left,a.right,b.left,b.right)>1&&intersection(a.top,a.bottom,b.top,b.bottom)>1;
+    });
+  }
+  // Search the free space without rearranging any of the existing blocks.
+  // An unoccupied rectangle can be found against a board or block edge.
+  function vacantPositions(board,item,x,y){
+    const area=buildArea(board),full=blockBounds({...item,x:0,y:0}),visible=blockBounds({...item,x:0,y:0},true);
+    const minX=area.x-full.left,maxX=area.x+area.width-full.right,minY=area.y-full.top,maxY=area.y+area.height-full.bottom;
+    if(minX>maxX||minY>maxY)return [];
+    const horizontal=new Set([minX,maxX,Math.max(minX,Math.min(maxX,x))]),vertical=new Set([minY,maxY,Math.max(minY,Math.min(maxY,y))]);
+    const add=(values,value,min,max)=>{if(value>=min-.01&&value<=max+.01)values.add(Math.max(min,Math.min(max,value)));};
+    const occupied=board.blocks.map(block=>blockBounds(block,true));
+    for(const b of occupied){
+      for(const value of [b.left-visible.right,b.right-visible.left,b.cx-visible.cx])add(horizontal,value,minX,maxX);
+      for(const value of [b.top-visible.bottom,b.bottom-visible.top,b.cy-visible.cy])add(vertical,value,minY,maxY);
+    }
+    const slots=[];
+    for(const px of horizontal)for(const py of vertical){
+      const fits=!occupied.some(b=>intersection(visible.left+px,visible.right+px,b.left,b.right)>1&&intersection(visible.top+py,visible.bottom+py,b.top,b.bottom)>1);
+      if(fits)slots.push({x:px,y:py});
+    }
+    return slots.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+  }
+  function growArea(board,item,x,y,amount=1){
+    const area=buildArea(board),d=dimensionsOf(item);
+    // Add room along the longer usable axis, keeping the view's aspect ratio.
+    const growWidth=d.width/area.width<=d.height/area.height;
+    const factor=1+amount*(growWidth?d.width/area.width:d.height/area.height);
+    const width=area.width*factor,height=area.height*factor;
+    return {
+      x:area.x-(width-area.width)*(growWidth?(x+SIZE/2<area.x+area.width/2?1:0):.5),
+      y:area.y-(height-area.height)*(growWidth ? .5 : (y+SIZE/2<area.y+area.height/2?1:0)),
+      width,height
+    };
+  }
   function magneticPlan(board,item,x,y,index,tolerance){
     const indices=index>=0?connectedBlocks(board,index):[-1];
     const members=indices.map(i=>({index:i,block:i>=0?board.blocks[i]:{...item,x,y,widthScale:item.widthScale??1,heightScale:item.heightScale??1,cellFit:!!item.cellFit,gridScale:item.cellFit?(item.gridScale??1):1}}));
     const origin=index>=0?board.blocks[index]:{x,y};
-    const area=board.freeBounds||{x:0,y:0,width:board.columns*SIZE,height:board.rows*SIZE};
+    const area=buildArea(board);
     const edges=members.map(({block})=>blockBounds(block));
     const minX=area.x-Math.min(...edges.map(b=>b.left)),maxX=area.x+area.width-Math.max(...edges.map(b=>b.right));
     const minY=area.y-Math.min(...edges.map(b=>b.top)),maxY=area.y+area.height-Math.max(...edges.map(b=>b.bottom));
@@ -317,6 +357,10 @@
     function moveDragGhost(x,y){if(!dragGhost)return;const box=dragGhost.getBoundingClientRect();dragGhost.style.left=`${x-box.width/2}px`;dragGhost.style.top=`${y-box.height/2}px`;}
     function clearDragGhost(){dragGhost?.remove();dragGhost=null;}
     function renderBoard(){
+      if(!machineMode&&board.freeBounds&&board.blocks.some(block=>{
+        const b=blockBounds(block),a=board.freeBounds;
+        return b.left<a.x-.01||b.right>a.x+a.width+.01||b.top<a.y-.01||b.bottom>a.y+a.height+.01;
+      }))drawingKey='';
       fitDrawing();const area=board.freeBounds||{x:0,y:0,width:W,height:H},gridArea=board.gridBounds||area;
       const columns=board.columns||W/SIZE,rows=board.rows||columns,cellWidth=gridArea.width/columns,cellHeight=gridArea.height/rows;
       const guideArea=machineMode?gridArea:area;
@@ -384,27 +428,74 @@ async function snapshot(){
         const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!png)throw Error('Image export failed');if(window.SaNaTour?.isSample){window.SaNaTour.previewExport(png);return;}const url=URL.createObjectURL(png),link=document.createElement('a'),stamp=new Date().toISOString().replace(/[:.]/g,'-');link.href=url;link.download=`SaNa-${machineMode?'Machines':'Blocks'}-${stamp}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);hint('Snapshot saved to Downloads.');
       }catch{hint('Snapshot could not be saved. Try again.');}finally{if(imageUrl)URL.revokeObjectURL(imageUrl);button.disabled=board.blocks.length===0||!!demoBoard;}
     }
-    function planPlacement(item,x,y,index){
+    function magnetTolerance(){
       const matrix=svg.getScreenCTM(),scale=matrix?Math.hypot(matrix.a,matrix.b):1;
-      const tolerance=Math.max(38,Math.min(80,34/Math.max(.01,scale)));
-      return magneticPlan(board,item,x,y,index,tolerance);
+      return Math.max(38,Math.min(80,34/Math.max(.01,scale)));
     }
-    function added(item,x,y,index=-1){
+    function planPlacement(item,x,y,index){
+      return magneticPlan(board,item,x,y,index,magnetTolerance());
+    }
+    function findSpace(state,item,x,y){
+      const tolerance=magnetTolerance();
+      for(const position of vacantPositions(state,item,x,y)){
+        if(!usingMagnet())return position;
+        const plan=magneticPlan(state,item,position.x,position.y,-1,tolerance);
+        if(plan&&clearOfBlocks(plan.entries[0].block,state.blocks))return {plan};
+      }
+      return null;
+    }
+    function expandForBlock(item,x,y){
+      // Keep the original coordinates and block sizes. Fit Drawing will zoom
+      // the entire construction as soon as the new piece extends its bounds.
+      for(const amount of [1,2]){
+        const area=growArea(board,item,x,y,amount),space=findSpace({...board,freeBounds:area},item,x,y);
+        if(space)return {...space,area};
+      }
+      return null;
+    }
+    function added(item,x,y,index=-1,automatic=false){
       if(!item)return false;
       const block={...item};
-      let docked=false;
+      let docked=false,expanded=null;
       if(usingMagnet()){
         if(index<0&&!stock().some(available=>available.id===block.id)){
           hint('Choose an unused block from this collection.');render();return false;
         }
-        const plan=planPlacement(block,x,y,index);
+        let plan=planPlacement(block,x,y,index);
+        if(index<0&&(!plan||!clearOfBlocks(plan.entries[0].block,board.blocks))){
+          const space=findSpace(board,block,x,y)||expandForBlock(block,x,y);
+          plan=space?.plan;expanded=space?.area||null;
+        }
         if(!plan){hint('That space is full. Try an empty spot.');renderBoard();return false;}
         for(const entry of plan.entries){if(entry.index<0)board.blocks.push(entry.block);else board.blocks[entry.index]=entry.block;}
         docked=plan.docked;
+      }else if(index<0&&!machineMode){
+        const trial={...board,blocks:[]};
+        if(!place(trial,block,x,y,-1,{grid:false})){hint('That space is full. Try an empty spot.');renderBoard();return false;}
+        let next=trial.blocks[0];
+        if(!clearOfBlocks(next,board.blocks)){
+          const space=findSpace(board,block,x,y);
+          if(space&&automatic)next={...next,x:space.x,y:space.y};
+          if(!space){
+            const grown=expandForBlock(block,x,y);
+            if(!grown){hint('That space is full. Try an empty spot.');renderBoard();return false;}
+            next={...next,x:grown.x,y:grown.y};expanded=grown.area;
+          }
+        }
+        board.blocks.push(next);
       }else if(!place(board,block,x,y,index,{grid:false})){hint('That space is full. Try an empty spot.');renderBoard();return false;}
-      selected=index<0?board.blocks.length-1:index;picked=null;pickedKey=null;renderShelf();renderBoard();feedback();hint(usingMagnet()&&!stock().length?'All blocks placed! Tap Done.':docked?'Docked! Move joined blocks together.':'Block placed! Keep building.');return true;
+      if(expanded){board.freeBounds=expanded;drawingKey='';}
+      selected=index<0?board.blocks.length-1:index;picked=null;pickedKey=null;renderShelf();renderBoard();feedback();
+      hint(usingMagnet()&&!stock().length?'All blocks placed! Tap Done.':expanded?'Made more room! Keep building.':docked?'Docked! Move joined blocks together.':'Block placed! Keep building.');return true;
     }
-    function autoAdd(item){const columns=board.columns||W/SIZE,rows=board.rows||H/SIZE,area=board.gridBounds||board.freeBounds||{x:0,y:0,width:W,height:H},cellWidth=area.width/columns,cellHeight=area.height/rows;for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){const x=area.x+column*cellWidth+(cellWidth-SIZE)/2,y=area.y+row*cellHeight+(cellHeight-SIZE)/2;if(!board.blocks.some(b=>overlap({x,y},b))){added(item,x,y);svg.querySelector(`[data-glossy-placed="${selected}"]`)?.focus({preventScroll:true});return;}}added(item,area.x+(area.width-SIZE)/2,area.y+(area.height-SIZE)/2);}
+    function autoAdd(item){
+      const columns=board.columns||W/SIZE,rows=board.rows||H/SIZE,area=board.gridBounds||board.freeBounds||{x:0,y:0,width:W,height:H},cellWidth=area.width/columns,cellHeight=area.height/rows;
+      for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){
+        const x=area.x+column*cellWidth+(cellWidth-SIZE)/2,y=area.y+row*cellHeight+(cellHeight-SIZE)/2;
+        if(!board.blocks.some(b=>overlap({x,y},b))){added(item,x,y,-1,true);svg.querySelector(`[data-glossy-placed="${selected}"]`)?.focus({preventScroll:true});return;}
+      }
+      added(item,area.x+(area.width-SIZE)/2,area.y+(area.height-SIZE)/2,-1,true);
+    }
     function point(event){const matrix=svg.getScreenCTM();return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;}
     function insideBoard(event,p){
       const area=board.freeBounds||{x:0,y:0,width:W,height:H},clip=room.querySelector('.glossy-canvas').getBoundingClientRect();
