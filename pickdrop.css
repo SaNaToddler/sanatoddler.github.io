@@ -37,3 +37,33 @@
   #pickdrop-promptSub { flex:none; }
   .pickdrop-tools { padding:2px; }
 }
+
+#pickdrop-sequence-panel:not([hidden]) {
+  position:absolute; z-index:4; inset:4px auto auto 4px; width:min(calc(100% - 8px), 1150px);
+  max-height:calc(100% - 8px); overflow:auto; overscroll-behavior:contain; background:#fff9e9;
+  color:#143d42; border:2px solid #729c89; border-radius:12px; box-shadow:0 7px 24px #143d4255;
+  font-size:16px; touch-action:pan-y;
+}
+.pickdrop-sequence-header {
+  position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center;
+  gap:8px; padding:5px 9px; background:#dcebe1; border-bottom:1px solid #9ebba8;
+}
+.pickdrop-sequence-header h3 { margin:0; font-size:clamp(16px,2vw,22px); }
+.pickdrop-sequence-header .soft-button { font-size:16px; min-height:34px; }
+#pickdrop-sequence-list { padding:5px 9px 9px; }
+.pickdrop-sequence-group h4 { font-size:16px; margin:7px 0 5px; }
+.pickdrop-sequence-group ol {
+  list-style:none; padding:0; margin:0; display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr)); gap:5px;
+}
+.pickdrop-sequence-card {
+  display:flex; flex-direction:column; justify-content:center; align-items:center; min-width:0;
+  padding:5px; border:1px solid #b9cbbd; border-radius:8px; background:#fff; font-size:16px;
+  font-weight:750; line-height:1.15; text-align:center; overflow-wrap:anywhere;
+}
+.pickdrop-sequence-card[aria-current="true"] { background:#d7f1d9; border:2px solid #176c47; }
+.pickdrop-sequence-thumb { display:grid; place-items:center; min-width:38px; min-height:38px; font-size:32px; margin-bottom:3px; }
+.pickdrop-sequence-thumb.number { width:46px; height:46px; border-radius:50%; color:#fff; background:radial-gradient(circle at 30% 24%,#fff 0%,var(--number-colour,#0c93bc) 32%,var(--number-colour,#0c93bc) 70%,#243746 110%); font-size:25px; font-weight:850; text-shadow:0 1px 3px #0007; }
+
+.pickdrop-word-art { display:inline-block; flex:none; width:1.15em; height:1.15em; background-size:contain; background-position:center; background-repeat:no-repeat; }
+.pickdrop-sequence-thumb.pickdrop-word-art { width:clamp(50px,3.5vw,66px); height:clamp(50px,3.5vw,66px); }

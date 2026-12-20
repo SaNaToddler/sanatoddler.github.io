@@ -1700,7 +1700,7 @@
       progress(0,0);
       artGeneration++;
       artState('ready');
-      pickDrop.start();
+      pickDrop.start(state.age);
       updateGameNavigation();
       return;
     }

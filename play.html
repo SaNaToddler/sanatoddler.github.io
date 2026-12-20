@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v543-pickdrop-classroom-play-area">
+<meta name="sana-release" content="sana-toddler-public-v544-pickdrop-glass-word-list">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1210,7 +1210,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
 <link rel="stylesheet" href="slide-centre.css?v509">
-<link rel="stylesheet" href="pickdrop.css?v543">
+<link rel="stylesheet" href="pickdrop.css?v544">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1469,6 +1469,7 @@ body .sana-touch-wave {
 </section>
 <section id="pickdrop-room" aria-label="Pick &amp; Drop" hidden>
   <div class="pickdrop-tools" role="group" aria-label="Pick and Drop controls">
+    <button type="button" class="soft-button" id="pickdrop-sequence-button" aria-expanded="false" aria-controls="pickdrop-sequence-panel">Words ▾</button>
     <div class="pickdrop-slider"><label for="pickdrop-speedSlider">Speed</label><input type="range" id="pickdrop-speedSlider" min="0.4" max="2.5" step="0.1" value="1.0"><output id="pickdrop-speedVal">1.0x</output></div>
     <div class="pickdrop-slider"><label for="pickdrop-bounceSlider">Bouncing</label><input type="range" id="pickdrop-bounceSlider" min="0.4" max="1.4" step="0.1" value="1.0"><output id="pickdrop-bounceVal">1.0x</output></div>
     <div class="pickdrop-slider"><label for="pickdrop-sizeSlider">Size</label><input type="range" id="pickdrop-sizeSlider" min="1.0" max="1.5" step="0.05" value="1.0"><output id="pickdrop-sizeVal">1.00x</output></div>
@@ -1488,7 +1489,16 @@ body .sana-touch-wave {
     <div class="pickdrop-word"><span id="pickdrop-promptIcon" aria-hidden="true">🍎</span><strong id="pickdrop-promptTitle">A for APPLE</strong><div id="pickdrop-wordSlots"></div></div>
     <strong id="pickdrop-promptSub">Drop A into the top of the red basket!</strong>
   </div>
-  <div class="pickdrop-stage"><canvas id="pickdrop-field" aria-label="Glossy letter and number balls. Drag the requested ball above the matching colored rim and lower it into the container."></canvas></div>
+  <div class="pickdrop-stage">
+    <canvas id="pickdrop-field" aria-label="Glossy letter and number balls. Drag the requested ball above the matching colored rim and lower it into the container."></canvas>
+    <section id="pickdrop-sequence-panel" tabindex="-1" aria-labelledby="pickdrop-sequence-title" hidden>
+      <div class="pickdrop-sequence-header">
+        <h3 id="pickdrop-sequence-title">Words in order</h3>
+        <button type="button" id="pickdrop-sequence-close" class="soft-button" aria-label="Close sequence">Close</button>
+      </div>
+      <div id="pickdrop-sequence-list"></div>
+    </section>
+  </div>
 </section>
 <section id="slide-centre-room" aria-label="Chess Game · two players" hidden>
   <div id="slide-centre-toolbar"></div>
@@ -1596,9 +1606,9 @@ body .sana-touch-wave {
 <script src="chess-board-rules.js?v509"></script>
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
-<script src="pickdrop.js?v542"></script>
-<script src="app.js?v542"></script>
-<script src="parent-guide.js?v542"></script>
+<script src="pickdrop.js?v544"></script>
+<script src="app.js?v544"></script>
+<script src="parent-guide.js?v544"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

@@ -62,14 +62,15 @@
   const rooms = {
     pickdrop: {
       title: 'Pick & Drop',
-      intro: 'Spell words and practice numbers using glossy balls in a sunny kindergarten classroom.',
+      intro: 'Spell words and practice numbers using glossy balls in a sunny kindergarten classroom. Ages 2 through 5 gradually add words and numbers to the activity.',
       play: [
         ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
         ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack in rows.'],
         ['Count numbers', '.pickdrop-range[aria-label="Numbers"]', 'Collect numbers in order in the green tubes. Both combines spelling and numbers.']
       ],
       tools: [
-        ['Letters, Numbers, Both', '.pickdrop-tools .mode-btn', 'Choose an alphabet range, a number range, or both.'],
+        ['Letters, Numbers, Both', '.pickdrop-tools .mode-btn', 'Choose an alphabet range, a number range, or both. The ranges grow with the selected age.'],
+        ['Words and Numbers preview', '#pickdrop-sequence-button', 'Open the thumbnail list to see words and numbers in order, including each number’s spelling. The current item is highlighted. Close the list to continue the same round.'],
         ['Speed, Bouncing and Size', '.pickdrop-slider', 'Adjust how quickly and how high the balls bounce and how big they are.']
       ],
       roundButtons: [

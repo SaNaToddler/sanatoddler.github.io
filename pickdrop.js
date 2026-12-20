@@ -18,6 +18,10 @@
     const promptTitle = room.querySelector("#pickdrop-promptTitle");
     const wordSlotsEl = room.querySelector("#pickdrop-wordSlots");
     const promptSub = room.querySelector("#pickdrop-promptSub");
+    const sequenceButton = room.querySelector("#pickdrop-sequence-button");
+    const sequencePanel = room.querySelector("#pickdrop-sequence-panel");
+    const sequenceTitle = room.querySelector("#pickdrop-sequence-title");
+    const sequenceList = room.querySelector("#pickdrop-sequence-list");
 
     // Game State
     let speedMult = 1.0;
@@ -48,7 +52,7 @@
       O: { word: "OWL", icon: "\u{1F989}" },
       P: { word: "PIG", icon: "\u{1F437}" },
       Q: { word: "QUEEN", icon: "\u{1F451}" },
-      R: { word: "RAIN", icon: "\u{1F308}" },
+      R: { word: "RAIN", icon: "\u{1F327}\u{FE0F}" },
       S: { word: "SUN", icon: "\u{2600}\u{FE0F}" },
       T: { word: "TREE", icon: "\u{1F333}" },
       U: { word: "UMBRELLA", icon: "\u{2602}\u{FE0F}" },
@@ -59,6 +63,26 @@
       Z: { word: "ZEBRA", icon: "\u{1F993}" }
     };
 
+    // Each original glossy picture occupies a verified cell in its 3×3 atlas.
+    function renderWordIcon(element, key) {
+      const index = key.charCodeAt(0) - 65;
+      const sheet = ["a-i", "j-r", "s-z"][Math.floor(index / 9)];
+      const tile = index % 9;
+      element.classList.add("pickdrop-word-art");
+      element.textContent = "";
+      element.style.backgroundImage = 'url("pickdrop-art/words-' + sheet + '.webp")';
+      element.style.backgroundSize = "300% 300%";
+      element.style.backgroundPosition = (tile % 3) * 50 + "% " + Math.floor(tile / 3) * 50 + "%";
+      // Keep the adjacent xylophone edge outside the whale thumbnail.
+      element.style.clipPath = key === "W" ? "inset(0 4% 0 0)" : "";
+    }
+
+    const numberWords = [
+      "", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN",
+      "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN", "TWENTY",
+      "TWENTY-ONE", "TWENTY-TWO", "TWENTY-THREE", "TWENTY-FOUR", "TWENTY-FIVE", "TWENTY-SIX", "TWENTY-SEVEN", "TWENTY-EIGHT", "TWENTY-NINE", "THIRTY"
+    ];
+
     const rangeLists = {
       "A-I": ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
       "J-R": ["J", "K", "L", "M", "N", "O", "P", "Q", "R"],
@@ -67,6 +91,48 @@
       "11-20": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
       "21-30": [21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
     };
+
+    const fullLetters = Object.keys(wordBank);
+    const fullNumbers = rangeLists["1-10"].concat(rangeLists["11-20"], rangeLists["21-30"]);
+    let availableLetters = fullLetters, availableNumbers = fullNumbers;
+    let maxWordLength = Math.max(...fullLetters.map(key => wordBank[key].word.length));
+
+    function itemsForRange(range) {
+      const available = typeof rangeLists[range]?.[0] === "number" ? availableNumbers : availableLetters;
+      return (rangeLists[range] || []).filter(value => available.includes(value));
+    }
+
+    function rangeLabel(values) {
+      if (values.length === 1) return String(values[0]);
+      return values[0] + "–" + values[values.length - 1];
+    }
+
+    function configureAge(age) {
+      const fraction = Math.max(1, Math.min(4, (Number(age) || 2) - 1)) / 4;
+      availableLetters = fullLetters.slice(0, Math.ceil(fullLetters.length * fraction));
+      availableNumbers = fullNumbers.slice(0, Math.ceil(fullNumbers.length * fraction));
+      maxWordLength = Math.max(...availableLetters.map(key => wordBank[key].word.length));
+      if (activeMode !== "both" && !itemsForRange(activeRange).length) {
+        activeRange = activeMode === "letters" ? "A-I" : "1-10";
+      }
+      for (const button of modeButtons) {
+        const values = itemsForRange(button.dataset.range);
+        const both = button.dataset.mode === "both";
+        button.hidden = !both && !values.length;
+        if (!button.hidden && !both) button.textContent = rangeLabel(values);
+      }
+      updateModeButtons();
+    }
+
+    function updateModeButtons() {
+      for (const button of modeButtons) {
+        const selected = button.dataset.mode === activeMode && button.dataset.range === activeRange;
+        button.classList.toggle("active-red", selected && activeMode === "letters");
+        button.classList.toggle("active-green", selected && activeMode === "numbers");
+        button.classList.toggle("active", selected && activeMode === "both");
+        button.setAttribute("aria-pressed", String(selected));
+      }
+    }
 
     // Progression State
     let wordQueue = [];
@@ -143,13 +209,11 @@
 
     function getLayout() {
       const w = canvas.width, h = canvas.height;
-      const currentKey = wordQueue[currentWordIdx] || "A";
-      const currentWordLen = wordBank[currentKey]?.word.length || 5;
-      const basketCols = Math.max(5, currentWordLen, ...lockedWordRows.map(row => row.length));
+      const basketCols = maxWordLength;
       const basketRows = h < 260 ? 2 : h < 400 ? 3 : 5, tubeRows = basketRows;
       const basketVisible = activeMode === "letters" || activeMode === "both";
       const numTubes = activeMode === "numbers" ? 2 : activeMode === "both" ? 1 : 0;
-      const spawnCount = (basketVisible ? currentWordLen + 3 : 0) + (activeMode === "numbers" ? 10 : activeMode === "both" ? 6 : 0);
+      const spawnCount = (basketVisible ? maxWordLength + 3 : 0) + (activeMode === "numbers" ? itemsForRange(activeRange).length : activeMode === "both" ? Math.min(6, availableNumbers.length) : 0);
       const tall = w < h * .92;
       const compact = w <= 1000 || h <= 540;
       const containerBottomY = h - 14;
@@ -220,6 +284,7 @@
     }
     // Setup Round & Ground Balls
     function setupRound(announce = true) {
+      closeSequence();
       clearTimeout(roundTimer);
       roundTimer = null;
       transitioning = false;
@@ -239,12 +304,12 @@
       idleTimer = 0;
 
       if (activeMode === "letters") {
-        wordQueue = [...rangeLists[activeRange]];
+        wordQueue = itemsForRange(activeRange);
       } else if (activeMode === "numbers") {
-        numberQueue = [...rangeLists[activeRange]];
+        numberQueue = itemsForRange(activeRange);
       } else {
-        wordQueue = [...rangeLists["A-I"]];
-        numberQueue = [...rangeLists["1-10"]];
+        wordQueue = [...availableLetters];
+        numberQueue = [...availableNumbers];
       }
 
       spawnGroundSet();
@@ -259,7 +324,7 @@
         const wordObj = wordBank[wordQueue[currentWordIdx]];
         if (wordObj) {
           const needed = wordObj.word.split("");
-          const pool = rangeLists[activeRange] || rangeLists["A-I"];
+          const pool = activeMode === "both" ? availableLetters : itemsForRange(activeRange);
           needed.forEach((ch) => itemsToSpawn.push({ value: ch, kind: "letter" }));
           for (let i = 0; i < 3; i++) {
             const extra = pool[Math.floor(Math.random() * pool.length)];
@@ -302,13 +367,85 @@
       }
     }
 
+    function closeSequence(restoreFocus = false) {
+      if (sequencePanel.hidden) return;
+      sequencePanel.hidden = true;
+      sequenceButton.setAttribute("aria-expanded", "false");
+      if (restoreFocus) sequenceButton.focus({preventScroll:true});
+    }
+
+    function renderSequence() {
+      const letters = activeMode !== "numbers";
+      const numbers = activeMode !== "letters";
+      sequenceButton.textContent = letters && numbers ? "Words & Numbers ▾" : letters ? "Words ▾" : "Numbers ▾";
+      if (sequencePanel.hidden) return;
+      sequenceTitle.textContent = letters && numbers ? "Words and numbers in order" : letters ? "Words in order" : "Numbers in order";
+      sequenceList.replaceChildren();
+      function appendRanges(ranges, isLetters) {
+        const playingRange = activeRange;
+        const current = isLetters ? wordQueue[currentWordIdx] : numberQueue[currentNumIdx];
+        for (const range of ranges) {
+          const values = itemsForRange(range);
+          if (!values.length) continue;
+          const group = document.createElement("section");
+          group.className = "pickdrop-sequence-group";
+          const playing = activeMode === "both" ? values.includes(current) : range === playingRange;
+          const heading = document.createElement("h4");
+          heading.textContent = (isLetters ? "Letters " : "Numbers ") + rangeLabel(values) + (playing ? " · Playing" : "");
+          group.append(heading);
+          const list = document.createElement("ol");
+          for (const value of values) {
+            const item = document.createElement("li");
+            item.className = "pickdrop-sequence-card";
+            if (playing && value === current) item.setAttribute("aria-current", "true");
+            const thumb = document.createElement("span");
+            thumb.className = "pickdrop-sequence-thumb" + (isLetters ? "" : " number");
+            if (isLetters) renderWordIcon(thumb, value);
+            else {
+              thumb.textContent = String(value);
+              thumb.style.setProperty("--number-colour", ballColors[(value - 1) % ballColors.length]);
+            }
+            thumb.setAttribute("aria-hidden", "true");
+            const label = document.createElement("span");
+            label.textContent = isLetters ? value + " · " + wordBank[value].word : value + " for " + numberWords[value];
+            item.append(thumb, label);
+            list.append(item);
+          }
+          group.append(list);
+          sequenceList.append(group);
+        }
+      }
+      if (letters) appendRanges(["A-I", "J-R", "S-Z"], true);
+      if (numbers) appendRanges(["1-10", "11-20", "21-30"], false);
+    }
+
+    sequenceButton.addEventListener("click", () => {
+      if (!sequencePanel.hidden) { closeSequence(); return; }
+      stopDemo();
+      releaseDrag(true);
+      sequencePanel.hidden = false;
+      sequenceButton.setAttribute("aria-expanded", "true");
+      renderSequence();
+      sequencePanel.focus({preventScroll:true});
+      sequencePanel.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"});
+    });
+    room.querySelector("#pickdrop-sequence-close").addEventListener("click", () => closeSequence(true));
+    room.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !sequencePanel.hidden) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeSequence(true);
+      }
+    });
+
     function updatePromptBanner(announce = false) {
       const target = getCurrentTarget();
+      renderSequence();
 
       if (target.kind === "letter") {
         promptBanner.classList.remove("number-theme");
         promptSub.classList.remove("number-theme");
-        promptIcon.textContent = target.icon;
+        renderWordIcon(promptIcon, target.key);
         promptTitle.textContent = "";
         const lead=document.createElement("span");lead.className="word-letter";lead.style.color="#dc2626";lead.textContent=target.key;promptTitle.append(lead," for ");
         const wordPalette=["#dc2626","#d97706","#15803d","#2563eb","#a21caf"];
@@ -337,13 +474,21 @@
       } else {
         promptBanner.classList.add("number-theme");
         promptSub.classList.add("number-theme");
+        promptIcon.classList.remove("pickdrop-word-art");
+        promptIcon.style.backgroundImage = "";
+        promptIcon.style.clipPath = "";
         promptIcon.textContent = "\u{1F522}";
-        promptTitle.textContent = `Find Number ${target.num}`;
+        promptTitle.textContent = "";
+        const numeral = document.createElement("span");
+        numeral.className = "word-letter";
+        numeral.style.color = "#15803d";
+        numeral.textContent = target.num;
+        promptTitle.append(numeral, " for ", numberWords[Number(target.num)]);
         wordSlotsEl.innerHTML = "";
         promptSub.textContent = `Drop "${target.num}" into TOP of Green-Rim Tube!`;
 
         if (announce) {
-          speakText(`Find number ${target.num}. Drop ${target.num} into the top of the green tube!`);
+          speakText(`${target.num} for ${numberWords[Number(target.num)]}. Drop ${target.num} into the top of the green tube!`);
         }
       }
     }
@@ -585,6 +730,7 @@
 
     canvas.addEventListener("pointerdown", (e) => {
       if (!active || isBlocked() || activePointerId!==null || transitioning || droppingBalls.length || e.button!==0) return;
+      if (!sequencePanel.hidden) { closeSequence(); return; }
       if (demo) { stopDemo(); return; }
       const pos = getCanvasCoords(e);
       const ball = groundBalls.map(b=>({ball:b,distance:Math.hypot(pos.x-b.x,pos.y-b.y)}))
@@ -732,7 +878,7 @@
       ctx.stroke();
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = `900 ${Math.max(12,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
+      ctx.font = `900 ${Math.max(16,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -742,34 +888,140 @@
       ctx.restore();
     }
 
-    // A visible opening in perspective gives children a clear drop target.
+    // Render clear glass with refractive edges, a thick base and a glossy open rim.
+    function drawGlassBody(box, isTube) {
+      const {x, y, w, h, ballR: r} = box;
+      const bottom = y + h, depth = Math.max(5, r * .38);
+      const edge = Math.max(2, r * .09);
+      ctx.save();
+
+      // The base casts a soft contact shadow on the classroom floor.
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, bottom + 2, w * .51, Math.max(3, r * .16), 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(48,33,20,.19)";
+      ctx.fill();
+
+      const body = new Path2D();
+      body.moveTo(x, y);
+      body.lineTo(x, bottom - depth / 2);
+      if (isTube) {
+        body.ellipse(x + w / 2, bottom - depth / 2, w / 2, depth / 2, 0, Math.PI, 0, true);
+      } else {
+        body.quadraticCurveTo(x, bottom, x + depth, bottom);
+        body.lineTo(x + w - depth, bottom);
+        body.quadraticCurveTo(x + w, bottom, x + w, bottom - depth / 2);
+      }
+      body.lineTo(x + w, y);
+      body.closePath();
+
+      const glass = ctx.createLinearGradient(x, 0, x + w, 0);
+      const edgeRatio = Math.min(.045, edge * 2 / w);
+      glass.addColorStop(0, "rgba(47,65,66,.40)");
+      glass.addColorStop(edgeRatio * .4, "rgba(255,255,255,.88)");
+      glass.addColorStop(edgeRatio, "rgba(232,249,247,.34)");
+      glass.addColorStop(edgeRatio * 2.2, "rgba(255,255,255,.08)");
+      glass.addColorStop(.42, "rgba(239,252,251,.07)");
+      glass.addColorStop(.79, "rgba(239,252,251,.1)");
+      glass.addColorStop(1 - edgeRatio, "rgba(255,255,255,.42)");
+      glass.addColorStop(1 - edgeRatio * .4, "rgba(86,114,116,.42)");
+      glass.addColorStop(1, "rgba(255,255,255,.65)");
+      ctx.fillStyle = glass;
+      ctx.fill(body);
+
+      // No line across the mouth: the open glass walls meet the colored rim.
+      ctx.strokeStyle = "rgba(58,83,84,.55)";
+      ctx.lineWidth = Math.max(1, edge * .7);
+      ctx.beginPath();
+      ctx.moveTo(x + edge * .35, y + 2);
+      ctx.lineTo(x + edge * .35, bottom - depth);
+      ctx.moveTo(x + w - edge * .35, y + 2);
+      ctx.lineTo(x + w - edge * .35, bottom - depth);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.85)";
+      ctx.lineWidth = edge;
+      ctx.beginPath();
+      ctx.moveTo(x + edge * 1.6, y + r * .6);
+      ctx.lineTo(x + edge * 1.6, bottom - depth);
+      ctx.moveTo(x + w - edge * 1.4, y + r * .6);
+      ctx.lineTo(x + w - edge * 1.4, bottom - depth);
+      ctx.stroke();
+
+      const base = new Path2D();
+      if (isTube) base.ellipse(x + w / 2, bottom - depth / 2, w / 2, depth / 2, 0, 0, Math.PI * 2);
+      else base.roundRect(x + edge * .3, bottom - depth, w - edge * .6, depth, depth * .45);
+      const baseGlass = ctx.createLinearGradient(0, bottom - depth, 0, bottom);
+      baseGlass.addColorStop(0, "rgba(255,255,255,.62)");
+      baseGlass.addColorStop(.48, "rgba(194,220,219,.29)");
+      baseGlass.addColorStop(.78, "rgba(74,99,100,.38)");
+      baseGlass.addColorStop(1, "rgba(255,255,255,.76)");
+      ctx.fillStyle = baseGlass;
+      ctx.fill(base);
+      ctx.strokeStyle = "rgba(225,241,240,.82)";
+      ctx.lineWidth = Math.max(1, edge * .7);
+      ctx.stroke(base);
+      ctx.restore();
+    }
+
     function drawContainerOpening(box, isTube) {
-      const depth = Math.max(24, box.ballR * 1.4);
-      const thickness = Math.max(4, box.ballR * .15);
+      const depth = Math.max(23, box.ballR * 1.25);
+      const thickness = Math.max(5, box.ballR * .20);
+      const lipHeight = Math.max(5, box.ballR * .30);
       const left = box.x - 4, width = box.w + 8, top = box.y - depth / 2;
-      const colours = isTube ? ["#b8ffd9", "#16bd86", "#086d54"] : ["#ffd6bd", "#fb5d50", "#b2202b"];
-      const shape = (path, inset) => {
-        const x = left + inset, y = top + inset, w = width - 2 * inset, h = depth - 2 * inset;
+      const colours = isTube
+        ? {light:"#a7f6d5", top:"#45c5a0", inner:"#167d64", dark:"#075143"}
+        : {light:"#ffdfcc", top:"#f76c5e", inner:"#c93e38", dark:"#8e2527"};
+      const shape = (path, inset, offset=0) => {
+        const x = left + inset, y = top + inset + offset, w = width - 2 * inset, h = depth - 2 * inset;
         if (isTube) path.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
-        else path.roundRect(x, y, w, h, h * .35);
+        else path.roundRect(x, y, w, h, h * .33);
       };
       ctx.save();
+
+      // Draw only the front and sides of the thick colored rim below its top face.
+      const lip = new Path2D();
+      const midY = top + depth / 2, frontY = top + depth, right = left + width;
+      lip.moveTo(left, midY);
+      if (isTube) {
+        lip.ellipse(left + width / 2, midY, width / 2, depth / 2, 0, Math.PI, 0, true);
+        lip.lineTo(right, midY + lipHeight);
+        lip.ellipse(left + width / 2, midY + lipHeight, width / 2, depth / 2, 0, 0, Math.PI);
+      } else {
+        const corner = depth * .33;
+        lip.lineTo(left, frontY - corner);
+        lip.quadraticCurveTo(left, frontY, left + corner, frontY);
+        lip.lineTo(right - corner, frontY);
+        lip.quadraticCurveTo(right, frontY, right, frontY - corner);
+        lip.lineTo(right, midY + lipHeight);
+        lip.lineTo(right, frontY + lipHeight - corner);
+        lip.quadraticCurveTo(right, frontY + lipHeight, right - corner, frontY + lipHeight);
+        lip.lineTo(left + corner, frontY + lipHeight);
+        lip.quadraticCurveTo(left, frontY + lipHeight, left, frontY + lipHeight - corner);
+        lip.lineTo(left, midY + lipHeight);
+      }
+      lip.closePath();
+      const side = ctx.createLinearGradient(0, midY, 0, frontY + lipHeight);
+      side.addColorStop(0, colours.top);
+      side.addColorStop(.6, colours.inner);
+      side.addColorStop(1, colours.dark);
+      ctx.fillStyle = side;
+      ctx.fill(lip);
+
       const opening = new Path2D();
       shape(opening, thickness);
-      ctx.fillStyle = isTube ? "rgba(14, 82, 65, .38)" : "rgba(108, 41, 29, .35)";
+      ctx.fillStyle = "rgba(28,51,48,.16)";
       ctx.fill(opening);
       const ring = new Path2D();
       shape(ring, 0);
       shape(ring, thickness);
-      const gradient = ctx.createLinearGradient(0, top, 0, top + depth);
-      gradient.addColorStop(0, colours[0]);
-      gradient.addColorStop(.36, colours[1]);
-      gradient.addColorStop(.72, colours[2]);
-      gradient.addColorStop(1, colours[1]);
-      ctx.fillStyle = gradient;
+      const rim = ctx.createLinearGradient(0, top, 0, top + depth);
+      rim.addColorStop(0, colours.light);
+      rim.addColorStop(.26, colours.top);
+      rim.addColorStop(.64, colours.inner);
+      rim.addColorStop(1, colours.top);
+      ctx.fillStyle = rim;
       ctx.fill(ring, "evenodd");
-      ctx.lineWidth = Math.max(1.5, thickness * .35);
-      ctx.strokeStyle = colours[0];
+      ctx.strokeStyle = colours.light;
+      ctx.lineWidth = Math.max(1, thickness * .25);
       ctx.stroke(opening);
       ctx.restore();
     }
@@ -777,29 +1029,10 @@
     function drawContainers(basket, tubes) {
       // 1. Red-Rim Rectangular Word Basket (Linearly proportional to ball diameter)
       if (basket.visible) {
-        ctx.save();
-        ctx.fillStyle = "rgba(213, 250, 255, 0.14)";
-        ctx.strokeStyle = "rgba(42, 143, 160, 0.82)";
-        ctx.lineWidth = 4;
-        drawRoundRect(ctx, basket.x, basket.y, basket.w, basket.h, 14);
-        ctx.fill();
-        ctx.stroke();
-
+        drawGlassBody(basket, false);
+        drawContainerOpening(basket, false);
         const r = basket.ballR;
         const layerH = r * 2;
-
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
-        ctx.lineWidth = 1;
-        for (let row = 1; row < basket.rows; row++) {
-          const ly = basket.y + basket.h - 9 - row * layerH;
-          ctx.beginPath();
-          ctx.moveTo(basket.x + 6, ly);
-          ctx.lineTo(basket.x + basket.w - 6, ly);
-          ctx.stroke();
-        }
-
-        drawContainerOpening(basket, false);
-        ctx.restore();
 
         const slotW = (basket.w - 16) / basket.cols;
 
@@ -826,16 +1059,8 @@
       tubes.forEach((tube, tubeIdx) => {
         if (!tube.visible) return;
 
-        ctx.save();
-        ctx.fillStyle = "rgba(213, 250, 255, 0.14)";
-        ctx.strokeStyle = "rgba(42, 143, 160, 0.82)";
-        ctx.lineWidth = 4;
-        drawRoundRect(ctx, tube.x, tube.y, tube.w, tube.h, 16);
-        ctx.fill();
-        ctx.stroke();
-
+        drawGlassBody(tube, true);
         drawContainerOpening(tube, true);
-        ctx.restore();
 
         const r = tube.ballR;
         const ballsPerTube = 5;
@@ -910,7 +1135,7 @@
 
       drawCelebrations();
       if (demo) drawDemo(now);
-      else if (!isBlocked()) updatePhysics();
+      else if (!isBlocked() && sequencePanel.hidden) updatePhysics();
     }
 
     // Control Panel Event Wiring
@@ -936,14 +1161,11 @@
 
     modeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        modeButtons.forEach((b) => { b.classList.remove("active", "active-red", "active-green"); b.setAttribute("aria-pressed", String(b === btn)); });
         activeMode = btn.dataset.mode;
         activeRange = btn.dataset.range;
+        updateModeButtons();
 
-        if (activeMode === "letters") btn.classList.add("active-red");
-        else if (activeMode === "numbers") btn.classList.add("active-green");
-        else btn.classList.add("active");
-
+        closeSequence();
         setupRound(true);
       });
     });
@@ -958,6 +1180,7 @@
     }
 
     function playDemo() {
+      closeSequence();
       if (stopDemo() || transitioning || droppingBalls.length || !active) return;
       releaseDrag(true);
       const target = getCurrentTarget();
@@ -986,7 +1209,9 @@
       draw3DBall(from[0] + (to[0] - from[0]) * fraction, from[1] + (to[1] - from[1]) * fraction, ball.r, ball.color, ball.value, true);
     }
 
-    function start() {
+    function start(age) {
+      closeSequence();
+      configureAge(age);
       droppingBalls = [];
       active = true;
       room.hidden = false;
@@ -997,6 +1222,7 @@
       frame = requestAnimationFrame(renderLoop);
     }
     function leave() {
+      closeSequence();
       stopDemo();
       active = false;
       releaseDrag(true);
@@ -1006,7 +1232,7 @@
       cancelAnimationFrame(frame);
       room.hidden = true;
     }
-    function pause() { stopDemo(); releaseDrag(true); }
+    function pause() { closeSequence(); stopDemo(); releaseDrag(true); }
     return { start, leave, pause, cancelDrag: pause, playDemo, stopDemo, newRound: () => setupRound(true) };
   }};
 })();
