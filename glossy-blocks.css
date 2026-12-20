@@ -75,6 +75,9 @@
 .glossy-build-heading{align-items:center;justify-content:flex-start;gap:5px;flex:none;flex-wrap:wrap;align-content:center}
 #glossy-grid{min-width:54px;min-height:44px;padding:3px 9px;font-size:14px}
 #glossy-grid[aria-pressed="true"]{background:#a9e4b9;border-color:#527e62}
+#app #glossy-room .glossy-build-heading #glossy-magnet{font:800 16px/1.1 system-ui,sans-serif!important;min-width:64px!important;padding:4px 8px!important;flex:none}
+#app #glossy-room #glossy-magnet[aria-pressed="true"]{--sana-toggle-top:#1f674e;--sana-toggle-bottom:#1f674e;--sana-toggle-edge:#124936;--sana-toggle-ink:#fff;color:#fff!important;background:#1f674e!important;border-color:#124936!important}
+#glossy-board [data-glossy-drag][data-docked="true"]{filter:drop-shadow(0 0 5px #68d4aa)}
 #glossy-board [data-glossy-grid]{pointer-events:none}
 
 #glossy-pan-hint{font:800 12px/1.2 system-ui,sans-serif;white-space:nowrap;color:#173e35}

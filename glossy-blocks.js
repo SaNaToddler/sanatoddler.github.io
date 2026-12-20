@@ -35,7 +35,62 @@
   const validColor=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
   const overlap=(a,b)=>a.x<b.x+SIZE-1&&a.x+SIZE>b.x+1&&a.y<b.y+SIZE-1&&a.y+SIZE>b.y+1;
   const angleOf=item=>Number.isFinite(item.angle)?((item.angle%360)+360)%360:0;
-  const dimensionsOf=item=>{const fit=item.cellFit?(item.gridScale??1):1,w=(item.widthScale??1)*fit,h=(item.heightScale??1)*fit,a=angleOf(item)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return{width:SIZE*(w*c+h*s),height:SIZE*(w*s+h*c)};};
+  const dimensionsOf=(item,width=SIZE,height=SIZE)=>{const fit=item.cellFit?(item.gridScale??1):1,w=width*(item.widthScale??1)*fit,h=height*(item.heightScale??1)*fit,a=angleOf(item)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return{width:w*c+h*s,height:w*s+h*c};};
+  function blockBounds(item,visible=false){
+    let width=SIZE,height=SIZE;
+    const shape=visible&&['plain','mixed'].includes(item.kind)&&geometryById(item.shapeId);
+    if(shape){
+      const bounds=shape.native?shape.bounds:shape,scale=150/Math.max(bounds.width,bounds.height),stroke=shape.native?4:0;
+      width=(bounds.width+stroke)*scale;height=(bounds.height+stroke)*scale;
+    }
+    const d=dimensionsOf(item,width,height),cx=item.x+SIZE/2,cy=item.y+SIZE/2;
+    return {left:cx-d.width/2,right:cx+d.width/2,top:cy-d.height/2,bottom:cy+d.height/2,cx,cy};
+  }
+  const intersection=(a1,a2,b1,b2)=>Math.min(a2,b2)-Math.max(a1,b1);
+  function connectedBlocks(board,index){
+    const bounds=board.blocks.map(item=>blockBounds(item,true)),group=new Set([index]);
+    for(const i of group)for(let j=0;j<bounds.length;j++){
+      if(group.has(j))continue;
+      const a=bounds[i],b=bounds[j];
+      const side=Math.min(Math.abs(a.right-b.left),Math.abs(a.left-b.right))<=1.5&&intersection(a.top,a.bottom,b.top,b.bottom)>1;
+      const vertical=Math.min(Math.abs(a.bottom-b.top),Math.abs(a.top-b.bottom))<=1.5&&intersection(a.left,a.right,b.left,b.right)>1;
+      if(side||vertical)group.add(j);
+    }
+    return [...group];
+  }
+  function magneticPlan(board,item,x,y,index,tolerance){
+    const indices=index>=0?connectedBlocks(board,index):[-1];
+    const members=indices.map(i=>({index:i,block:i>=0?board.blocks[i]:{...item,x,y,widthScale:item.widthScale??1,heightScale:item.heightScale??1,cellFit:!!item.cellFit,gridScale:item.cellFit?(item.gridScale??1):1}}));
+    const origin=index>=0?board.blocks[index]:{x,y};
+    const area=board.freeBounds||{x:0,y:0,width:board.columns*SIZE,height:board.rows*SIZE};
+    const edges=members.map(({block})=>blockBounds(block));
+    const minX=area.x-Math.min(...edges.map(b=>b.left)),maxX=area.x+area.width-Math.max(...edges.map(b=>b.right));
+    const minY=area.y-Math.min(...edges.map(b=>b.top)),maxY=area.y+area.height-Math.max(...edges.map(b=>b.bottom));
+    if(minX>maxX||minY>maxY)return null;
+    const dx=Math.max(minX,Math.min(maxX,x-origin.x)),dy=Math.max(minY,Math.min(maxY,y-origin.y));
+    const moved=(sx,sy)=>members.map(({index,block})=>({index,block:{...block,x:block.x+sx,y:block.y+sy}}));
+    const moving=moved(dx,dy).map(({block})=>blockBounds(block,true));
+    const stationary=board.blocks.filter((_,i)=>!indices.includes(i)).map(block=>blockBounds(block,true));
+    let best=null;
+    function consider(sx,sy){
+      const distance=Math.hypot(sx,sy);
+      if(distance>tolerance||best&&distance>=best.distance||dx+sx<minX-.01||dx+sx>maxX+.01||dy+sy<minY-.01||dy+sy>maxY+.01)return;
+      if(moving.some(a=>stationary.some(b=>intersection(a.left+sx,a.right+sx,b.left,b.right)>1&&intersection(a.top+sy,a.bottom+sy,b.top,b.bottom)>1)))return;
+      best={sx,sy,distance};
+    }
+    const align=values=>{const nearest=values.sort((a,b)=>Math.abs(a)-Math.abs(b))[0];return Math.abs(nearest)<=tolerance*.8?nearest:0;};
+    for(const a of moving)for(const b of stationary){
+      const sy=align([b.cy-a.cy,b.top-a.top,b.bottom-a.bottom]);
+      if(intersection(a.top+sy,a.bottom+sy,b.top,b.bottom)>1){
+        consider(b.left-a.right,sy);consider(b.right-a.left,sy);
+      }
+      const sx=align([b.cx-a.cx,b.left-a.left,b.right-a.right]);
+      if(intersection(a.left+sx,a.right+sx,b.left,b.right)>1){
+        consider(sx,b.top-a.bottom);consider(sx,b.bottom-a.top);
+      }
+    }
+    return {entries:moved(dx+(best?.sx||0),dy+(best?.sy||0)),docked:!!best};
+  }
   const validSize=item=>[item.widthScale??1,item.heightScale??1].every(v=>Number.isFinite(v)&&v>=MIN_BLOCK_SCALE&&v<=MAX_BLOCK_SCALE);
   function place(board,item,x,y,index=-1,{grid=false,fit=true}={}){
     if(!item||!validColor(item.color)||!validSize(item)||(item.angle!==undefined&&!Number.isFinite(item.angle))||![x,y].every(Number.isFinite)||!Number.isInteger(index)||index< -1||index>=board.blocks.length)return false;
@@ -66,7 +121,7 @@
     const luminance=color=>{const c=[1,3,5].map(i=>{const v=parseInt(color.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
     const value=luminance(hex);if((value+.05)/(luminance('#173e35')+.05)>=4.5)return '#173e35';return value<=.179?'#ffffff':'#000000';
   }
-  const core={categories,items,stores,patterns,create,place,rotate,resize,remove,ink,flip,tile,machineFamilies,machineCategoryOptions};
+  const core={categories,items,stores,patterns,create,place,rotate,resize,remove,ink,flip,tile,machineFamilies,machineCategoryOptions,magneticPlan,connectedBlocks};
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function art(item,scope){
     if(item.kind==='numbers'||item.kind==='letters')return `<text x="0" y="0" dominant-baseline="central" text-anchor="middle" font-size="94" font-weight="900" fill="${ink(item.color)}">${esc(item.content)}</text>`;
@@ -93,6 +148,7 @@
     room.innerHTML=`<div class="glossy-workspace"><section class="glossy-shelf" aria-label="Block shelf"><div class="glossy-shelf-heading"><h2>Stores</h2><div id="glossy-category-picker" class="glossy-category-picker"><button id="glossy-category-toggle" class="soft-button glossy-category-tab" type="button" aria-label="Choose block category" aria-haspopup="listbox" aria-expanded="false" aria-controls="glossy-category-menu"><span class="glossy-category-label">Blocks</span><span id="glossy-category-name">Shapes</span><span aria-hidden="true">▾</span></button><div id="glossy-category-menu" class="glossy-category-menu" role="listbox" aria-label="Block categories" hidden>${categories.filter(c=>!['plain','shapes','colors'].includes(c.id)).map(c=>`<button type="button" role="option" data-glossy-category-option="${c.id}" aria-selected="${c.id==='mixed'}">${c.name}</button>`).join('')}</div><select id="glossy-category" aria-label="Block category" hidden>${categories.filter(c=>!['plain','shapes','colors'].includes(c.id)).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div><button id="glossy-inventory" class="soft-button glossy-inventory-tab" type="button" title="Tap or swipe to browse more blocks">0 Blocks</button></div><div class="glossy-store-canvas"><svg id="glossy-store" class="glossy-shelf-grid" viewBox="0 0 900 540" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Available blocks"></svg></div></section><section class="glossy-build" aria-label="Assemble"><div class="glossy-build-heading"><h2>Assemble</h2><button id="glossy-look" class="soft-button secondary glossy-look-button" type="button" aria-pressed="false" hidden>Look</button><details id="glossy-colours" class="glossy-palette"><summary id="glossy-colour-toggle" aria-label="Block colours">Colour <span id="glossy-colour-preview" aria-hidden="true"></span></summary><div class="glossy-palette-panel"><div class="glossy-swatches" role="group" aria-label="Block colours">${paintPresets.map(([name,color])=>`<button type="button" data-glossy-colour="${color}" aria-label="${name} block colour" aria-pressed="false" style="--swatch:${color}"></button>`).join('')}</div><label>Custom <input id="glossy-colour" type="color" value="${window.SaNaPaint.colors.Coral}" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="Custom block colour" aria-invalid="false"></label></div></details><span id="glossy-pan-hint" hidden aria-label="Scroll Assemble">↕</span><button id="glossy-size-toggle" class="soft-button secondary" type="button" aria-controls="glossy-size-panel" aria-expanded="false" disabled>Size</button><button id="glossy-rotate-left" class="soft-button secondary glossy-rotate-direction" type="button" aria-label="Rotate selected block counterclockwise 45 degrees" title="Rotate counterclockwise 45°" disabled>↶</button><button id="glossy-rotate-right" class="soft-button secondary glossy-rotate-direction" type="button" aria-label="Rotate selected block clockwise 45 degrees" title="Rotate clockwise 45°" disabled>↷</button><button id="glossy-flip" class="soft-button secondary" type="button" aria-label="Flip selected block left to right" aria-pressed="false" title="Flip left to right" disabled>Flip</button><button id="glossy-grid" class="soft-button" type="button" aria-pressed="false">Grid</button><button id="glossy-snapshot" class="soft-button" type="button" aria-label="Save block snapshot" title="Save snapshot" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="glossy-actions"><output id="glossy-count" aria-live="polite">0 Blocks</output><button id="glossy-remove" class="soft-button secondary" type="button">Remove</button><button id="glossy-clear" class="soft-button secondary" type="button">Clear</button><button id="glossy-finish" class="soft-button" type="button">Done</button></div></div><div class="glossy-canvas"><svg id="glossy-board" viewBox="0 0 900 540" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Building area" tabindex="0"></svg><div id="glossy-look-panel" class="glossy-look-panel" hidden><img id="glossy-look-image" alt="Completed machine reference"><span>Press Back to build when ready</span></div></div></section></div>`;
     const sizePanel=document.createElement('section');sizePanel.id='glossy-size-panel';sizePanel.hidden=true;sizePanel.tabIndex=-1;sizePanel.setAttribute('role','group');sizePanel.setAttribute('aria-label','Selected piece size');sizePanel.innerHTML='<div class="glossy-size-row"><select id="glossy-axis" aria-label="Dimension to change"><option value="both">Both</option><option value="width">Width</option><option value="height">Height</option></select><button id="glossy-decrease" class="soft-button" type="button" aria-label="Decrease selected dimension">−</button><button id="glossy-increase" class="soft-button" type="button" aria-label="Increase selected dimension">+</button></div><small id="glossy-size-note"></small>';app.append(sizePanel);
     scene.before(room);const $=id=>document.getElementById('glossy-'+id),svg=$('board'),shelf=room.querySelector('.glossy-shelf-grid');const storePager=document.createElement('div');storePager.id='glossy-store-pager';storePager.className='glossy-store-pager';storePager.hidden=true;storePager.innerHTML='<button id="glossy-store-prev" class="soft-button secondary glossy-page-button" type="button" aria-label="Previous Stores page">← Previous</button><span id="glossy-store-page-label" aria-live="polite"></span><button id="glossy-store-next" class="soft-button glossy-page-button" type="button" aria-label="Next Stores page">Next →</button>';room.querySelector('.glossy-store-canvas').after(storePager);
+    room.querySelector('.glossy-build-heading h2').insertAdjacentHTML('beforebegin','<button id="glossy-magnet" class="soft-button" type="button" aria-label="Magnet placement" aria-pressed="false">Magnet</button>');
     const colours=$('colours'),colourPanel=colours.querySelector('.glossy-palette-panel');
     colours.addEventListener('toggle',()=>{
       if(!colours.open)return;
@@ -110,7 +166,14 @@
     },true);
     const categoryStorageKey='sana-glossy-blocks-category-v1',machineCategoryStorageKey='sana-kids-machines-category-v198';
     const readCategory=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
-    let board=create(2),age=2,level=1,active=false,machineMode=false,page=0,pageSize=STORE_PAGE_SIZE,selected=-1,picked=null,pickedKey=null,pointer=null,demoTimer=null,demoFrame=0,demoBoard=null,demoGuide=null,demoSource=null,done=false,grid=true,layoutFrame=0,dragGhost=null,lastCategory=readCategory(categoryStorageKey,'mixed'),lastMachineCategory=readCategory(machineCategoryStorageKey,'machine-robots');
+    let board=create(2),age=2,level=1,active=false,machineMode=false,page=0,pageSize=STORE_PAGE_SIZE,selected=-1,picked=null,pickedKey=null,pointer=null,demoTimer=null,demoFrame=0,demoBoard=null,demoGuide=null,demoSource=null,done=false,grid=true,magnet=false,layoutFrame=0,dragGhost=null,lastCategory=readCategory(categoryStorageKey,'mixed'),lastMachineCategory=readCategory(machineCategoryStorageKey,'machine-robots');
+    const usingMagnet=()=>magnet&&!machineMode;
+    function syncMagnet(){
+      $('magnet').hidden=machineMode;
+      $('magnet').setAttribute('aria-pressed',String(usingMagnet()));
+      room.dataset.magnet=String(usingMagnet());
+      $('size-toggle').title=usingMagnet()?'Size locked in Magnet mode':'Change block size';
+    }
     function configureCategories(){const options=machineMode?machineCategoryOptions:categories.filter(c=>!['plain','shapes','colors'].includes(c.id));$('category').innerHTML=options.map(option=>`<option value="${option.id}">${option.name}</option>`).join('');$('category-menu').innerHTML=options.map((option,index)=>`<button type="button" role="option" data-glossy-category-option="${option.id}" aria-selected="${index===0}">${option.name}</button>`).join('');}
     let W=360,H=360,drawingKey='';
     const stock=()=>stores($('category').value,age),current=()=>demoBoard||board;
@@ -142,7 +205,7 @@
       fitDrawing();const area=board.freeBounds||{x:0,y:0,width:W,height:H},gridArea=board.gridBounds||area;
       const columns=board.columns||W/SIZE,rows=board.rows||columns,cellWidth=gridArea.width/columns,cellHeight=gridArea.height/rows;
       svg.innerHTML=`<rect x="${area.x+2}" y="${area.y+2}" width="${area.width-4}" height="${area.height-4}" rx="14" fill="#fffaf0" stroke="#8aa67a" stroke-width="4"/>`+(grid?`<g data-glossy-grid="" aria-hidden="true" fill="none" stroke="#9bb18f" stroke-width="1" vector-effect="non-scaling-stroke">${Array.from({length:columns+1},(_,i)=>`<path d="M${gridArea.x+i*cellWidth} ${gridArea.y}V${gridArea.y+gridArea.height}"/>`).join('')}${Array.from({length:rows+1},(_,i)=>`<path d="M${gridArea.x} ${gridArea.y+i*cellHeight}H${gridArea.x+gridArea.width}"/>`).join('')}</g>`:'')+current().blocks.map((item,i)=>`<g transform="translate(${item.x} ${item.y})" data-glossy-placed="${i}" role="button" tabindex="0" aria-label="${esc(item.name)} ${item.kind==='machine-part'?'part':'block'} ${i+1}${i===selected?', selected':''}" aria-pressed="${i===selected}">${turned(item,tile(item)+(item.kind==='machine-part'?`<ellipse data-glossy-placed-focus="" cx="90" cy="90" rx="78" ry="68" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`:`<rect data-glossy-placed-focus="" x="10" y="10" width="160" height="160" rx="8" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`))}</g>`).join('');
-      syncColour();svg.dataset.blocks=JSON.stringify(board.blocks);const noun=machineMode?'Part':'Block';$('count').textContent=board.blocks.length+' '+noun+(board.blocks.length===1?'':'s');$('remove').disabled=selected<0||done||!!demoBoard;$('rotate-left').disabled=selected<0||done||!!demoBoard;$('rotate-right').disabled=selected<0||done||!!demoBoard;$('flip').disabled=selected<0||done||!!demoBoard||['numbers','letters'].includes(board.blocks[selected]?.kind);$('flip').setAttribute('aria-pressed',String(!!board.blocks[selected]?.flipX));$('size-toggle').disabled=selected<0||done||!!demoBoard;syncSize();$('clear').disabled=board.blocks.length===0||!!demoBoard;$('finish').disabled=board.blocks.length===0||done||!!demoBoard;$('snapshot').disabled=board.blocks.length===0||!!demoBoard;
+      syncColour();svg.dataset.blocks=JSON.stringify(board.blocks);const noun=machineMode?'Part':'Block';$('count').textContent=board.blocks.length+' '+noun+(board.blocks.length===1?'':'s');$('remove').disabled=selected<0||done||!!demoBoard;$('rotate-left').disabled=selected<0||done||!!demoBoard;$('rotate-right').disabled=selected<0||done||!!demoBoard;$('flip').disabled=selected<0||done||!!demoBoard||['numbers','letters'].includes(board.blocks[selected]?.kind);$('flip').setAttribute('aria-pressed',String(!!board.blocks[selected]?.flipX));$('size-toggle').disabled=selected<0||done||!!demoBoard||usingMagnet();syncSize();$('clear').disabled=board.blocks.length===0||!!demoBoard;$('finish').disabled=board.blocks.length===0||done||!!demoBoard;$('snapshot').disabled=board.blocks.length===0||!!demoBoard;
     }
     function syncColour(){
       const color=board.blocks[selected]?.color||picked?.color||window.SaNaPaint.colors.Coral;
@@ -172,7 +235,7 @@
     $('inventory').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const pages=Math.ceil(stock().length/pageSize);if(pages<=1)return;page=(page+(event.key==='ArrowRight'?1:-1)+pages)%pages;renderShelf();hint(`Showing Blocks page ${page+1} of ${pages}.`);});
     function render(){renderShelf();renderBoard();requestAnimationFrame(updatePanHint);}
     function reset(){cancel();closeSize();$('axis').value='both';onReset();done=false;$('look-panel').hidden=true;$('look').textContent='Look';$('look').setAttribute('aria-pressed','false');board=create(Number(age)||2);drawingKey='';selected=-1;picked=null;pickedKey=null;$('colours').open=false;render();room.querySelector('.glossy-canvas').scrollTop=0;}
-    function start(nextAge,nextLevel,mode='blocks'){active=true;age=nextAge;level=nextLevel;machineMode=mode==='machines';$('colours').hidden=machineMode;shelf.setAttribute('aria-label',machineMode?'Available machine parts':'Available blocks');configureCategories();dimensions();room.hidden=false;room.setAttribute('aria-label',machineMode?'Kids Assemble Exploring build room':'Glossy Blocks playroom');page=0;$('category').value=machineMode?lastMachineCategory:lastCategory;if(![...$('category').options].some(option=>option.value===$('category').value))$('category').value=machineMode?'machine-robots':'mixed';syncCategoryTab();updateLookReference();closeCategoryMenu();grid=true;room.dataset.grid='true';$('grid').setAttribute('aria-pressed','true');reset();layout();if(machineMode)hint(`Choose ${age<=3?'toy':'mechanical'} ${$('category-name').textContent.toLowerCase()}, then drag or tap each cutout part into Assemble.`);}
+    function start(nextAge,nextLevel,mode='blocks'){if(!active)magnet=false;active=true;age=nextAge;level=nextLevel;machineMode=mode==='machines';syncMagnet();$('colours').hidden=machineMode;shelf.setAttribute('aria-label',machineMode?'Available machine parts':'Available blocks');configureCategories();dimensions();room.hidden=false;room.setAttribute('aria-label',machineMode?'Kids Assemble Exploring build room':'Glossy Blocks playroom');page=0;$('category').value=machineMode?lastMachineCategory:lastCategory;if(![...$('category').options].some(option=>option.value===$('category').value))$('category').value=machineMode?'machine-robots':'mixed';syncCategoryTab();updateLookReference();closeCategoryMenu();grid=true;room.dataset.grid='true';$('grid').setAttribute('aria-pressed','true');reset();layout();if(machineMode)hint(`Choose ${age<=3?'toy':'mechanical'} ${$('category-name').textContent.toLowerCase()}, then drag or tap each cutout part into Assemble.`);}
     function leave(){cancel();closeSize();$('colours').open=false;active=false;room.hidden=true;}
     function layout(){
       layoutFrame=0;if(!active)return;
@@ -203,13 +266,49 @@ async function snapshot(){
         const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!png)throw Error('Image export failed');if(window.SaNaTour?.isSample){window.SaNaTour.previewExport(png);return;}const url=URL.createObjectURL(png),link=document.createElement('a'),stamp=new Date().toISOString().replace(/[:.]/g,'-');link.href=url;link.download=`SaNa-${machineMode?'Machines':'Blocks'}-${stamp}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);hint('Snapshot saved to Downloads.');
       }catch{hint('Snapshot could not be saved. Try again.');}finally{if(imageUrl)URL.revokeObjectURL(imageUrl);button.disabled=board.blocks.length===0||!!demoBoard;}
     }
+    function planPlacement(item,x,y,index){
+      const matrix=svg.getScreenCTM(),scale=matrix?Math.hypot(matrix.a,matrix.b):1;
+      const tolerance=Math.max(28,Math.min(72,24/Math.max(.01,scale)));
+      return magneticPlan(board,item,x,y,index,tolerance);
+    }
     function added(item,x,y,index=-1){
       const block={...item};
-      if(!place(board,block,x,y,index,{grid:false})){hint('That space is full. Try an empty spot.');renderBoard();return false;}
-      selected=index<0?board.blocks.length-1:index;picked=null;pickedKey=null;renderShelf();renderBoard();feedback();hint('Block placed! Keep building.');return true;
+      let docked=false;
+      if(usingMagnet()){
+        const plan=planPlacement(block,x,y,index);
+        if(!plan){hint('That space is full. Try an empty spot.');renderBoard();return false;}
+        for(const entry of plan.entries){if(entry.index<0)board.blocks.push(entry.block);else board.blocks[entry.index]=entry.block;}
+        docked=plan.docked;
+      }else if(!place(board,block,x,y,index,{grid:false})){hint('That space is full. Try an empty spot.');renderBoard();return false;}
+      selected=index<0?board.blocks.length-1:index;picked=null;pickedKey=null;renderShelf();renderBoard();feedback();hint(docked?'Docked! Move joined blocks together.':'Block placed! Keep building.');return true;
     }
     function autoAdd(item){const columns=board.columns||W/SIZE,rows=board.rows||H/SIZE,area=board.gridBounds||board.freeBounds||{x:0,y:0,width:W,height:H},cellWidth=area.width/columns,cellHeight=area.height/rows;for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){const x=area.x+column*cellWidth+(cellWidth-SIZE)/2,y=area.y+row*cellHeight+(cellHeight-SIZE)/2;if(!board.blocks.some(b=>overlap({x,y},b))){added(item,x,y);svg.querySelector(`[data-glossy-placed="${selected}"]`)?.focus({preventScroll:true});return;}}added(item,area.x+(area.width-SIZE)/2,area.y+(area.height-SIZE)/2);}
     function point(event){const matrix=svg.getScreenCTM();return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;}
+    function insideBoard(event,p){
+      const area=board.freeBounds||{x:0,y:0,width:W,height:H},clip=room.querySelector('.glossy-canvas').getBoundingClientRect();
+      return event.clientX>=clip.left&&event.clientX<=clip.right&&event.clientY>=clip.top&&event.clientY<=clip.bottom
+        &&p.x>=area.x&&p.y>=area.y&&p.x<=area.x+area.width&&p.y<=area.y+area.height;
+    }
+    function magnetPreview(action,event,p){
+      const plan=insideBoard(event,p)?planPlacement(action.item,p.x-action.offset.x,p.y-action.offset.y,action.index):null;
+      let preview=svg.querySelector('[data-glossy-drag]');
+      if(!plan){
+        preview?.remove();
+        svg.querySelectorAll('[data-glossy-placed][visibility="hidden"]').forEach(node=>node.removeAttribute('visibility'));
+        if(dragGhost)dragGhost.style.visibility='';
+        return;
+      }
+      if(dragGhost)dragGhost.style.visibility='hidden';
+      if(!preview){
+        preview=document.createElementNS('http://www.w3.org/2000/svg','g');
+        preview.dataset.glossyDrag='';preview.setAttribute('opacity','.9');preview.setAttribute('pointer-events','none');
+        preview.innerHTML=plan.entries.map(({block})=>'<g>'+turned(block,tile(block,'drag'))+'</g>').join('');
+        svg.append(preview);
+        for(const entry of plan.entries)if(entry.index>=0)svg.querySelector(`[data-glossy-placed="${entry.index}"]`)?.setAttribute('visibility','hidden');
+      }
+      preview.dataset.docked=String(plan.docked);
+      plan.entries.forEach(({block},i)=>preview.children[i].setAttribute('transform',`translate(${block.x} ${block.y})`));
+    }
     function down(event){
       if(!active||done||demoBoard||event.button!==0||event.isPrimary===false||pointer)return;
       const itemNode=event.target.closest('[data-glossy-item]'),placedNode=event.target.closest('[data-glossy-placed]'),onBoard=svg.contains(event.target);
@@ -225,12 +324,12 @@ async function snapshot(){
       if(itemNode){picked=item;pickedKey=itemNode.dataset.glossyKey;selected=-1;for(const button of shelf.querySelectorAll('[data-glossy-item]'))button.setAttribute('aria-pressed',String(button.dataset.glossyKey===pickedKey));itemNode.setAttribute('visibility','hidden');showDragGhost(item,itemNode,event.clientX,event.clientY);}else if(index>=0)selected=index;
       try{room.setPointerCapture?.(event.pointerId);}catch{/* Window listeners still finish the gesture when capture is unavailable. */}
     }
-    function move(event){if(!pointer||pointer.id!==event.pointerId)return;const p=point(event);if(!p)return;pointer.point=p;if(pointer.kind==='shelf')moveDragGhost(event.clientX,event.clientY);if(Math.hypot(p.x-pointer.start.x,p.y-pointer.start.y)>8)pointer.moved=true;if(!pointer.moved)return;if(pointer.kind==='shelf')return;
+    function move(event){if(!pointer||pointer.id!==event.pointerId)return;const p=point(event);if(!p)return;pointer.point=p;if(pointer.kind==='shelf')moveDragGhost(event.clientX,event.clientY);if(Math.hypot(p.x-pointer.start.x,p.y-pointer.start.y)>8)pointer.moved=true;if(!pointer.moved)return;if(usingMagnet()){magnetPreview(pointer,event,p);return;}if(pointer.kind==='shelf')return;
       let preview=svg.querySelector('[data-glossy-drag]');if(!preview){const sample=create(age);place(sample,pointer.item,0,0,-1,{grid:false});preview=document.createElementNS('http://www.w3.org/2000/svg','g');preview.dataset.glossyDrag='';preview.setAttribute('opacity','.8');preview.setAttribute('pointer-events','none');preview.innerHTML=turned(sample.blocks[0]||pointer.item,tile(pointer.item));svg.append(preview);if(pointer.index>=0)svg.querySelector(`[data-glossy-placed="${pointer.index}"]`).setAttribute('visibility','hidden');}preview.setAttribute('transform',`translate(${p.x-pointer.offset.x} ${p.y-pointer.offset.y})`);
     }
     function up(event){if(!pointer||pointer.id!==event.pointerId)return;const action=pointer,p=point(event);releasePointer();clearDragGhost();
       if(event.type==='pointercancel'||!p){renderBoard();return;}
-      const area=board.freeBounds||{x:0,y:0,width:W,height:H},clip=room.querySelector('.glossy-canvas').getBoundingClientRect(),insideView=event.clientX>=clip.left&&event.clientX<=clip.right&&event.clientY>=clip.top&&event.clientY<=clip.bottom,inside=insideView&&p.x>=area.x&&p.y>=area.y&&p.x<=area.x+area.width&&p.y<=area.y+area.height;
+      const inside=insideBoard(event,p);
       if((action.moved||action.kind==='board')&&inside)added(action.item,p.x-action.offset.x,p.y-action.offset.y,action.index);
       else{if(action.kind==='placed'){selected=action.index;$('colour').value=action.item.color;hint('Block selected. Change its colour or drag it.');}else if(action.kind==='shelf')hint(action.item.name+': tap to place.');renderBoard();}
     }
@@ -253,16 +352,17 @@ async function snapshot(){
     $('colour').addEventListener('input',event=>setColour(event.target.value));
     room.querySelector('.glossy-swatches').addEventListener('click',event=>{const button=event.target.closest('[data-glossy-colour]');if(button){setColour(button.dataset.glossyColour);$('colours').open=false;$('colour-toggle').focus({preventScroll:true});}});
     function closeSize(restore=false){const wasOpen=!sizePanel.hidden;sizePanel.hidden=true;$('size-toggle').setAttribute('aria-expanded','false');if(restore&&wasOpen)$('size-toggle').focus({preventScroll:true});}
-    function syncSize(){const disabled=selected<0||done||!!demoBoard;for(const [id,factor] of [['decrease',1/1.1],['increase',1.1]])$(id).disabled=disabled||!resize(board,selected,$('axis').value,factor,{preview:true});$('size-note').textContent='Size range: 50% to 150% of one grid cell.';}
-    $('size-toggle').addEventListener('click',()=>{if(!sizePanel.hidden){closeSize();return;}syncSize();sizePanel.hidden=false;$('size-toggle').setAttribute('aria-expanded','true');const ar=app.getBoundingClientRect(),br=$('size-toggle').getBoundingClientRect(),sx=ar.width/app.offsetWidth,sy=ar.height/app.offsetHeight,pw=sizePanel.offsetWidth,ph=sizePanel.offsetHeight,left=app.offsetWidth-pw-8,selectedBox=svg.querySelector(`[data-glossy-placed="${selected}"]`)?.getBoundingClientRect();
+    function syncSize(){const disabled=selected<0||done||!!demoBoard||usingMagnet();for(const [id,factor] of [['decrease',1/1.1],['increase',1.1]])$(id).disabled=disabled||!resize(board,selected,$('axis').value,factor,{preview:true});$('size-note').textContent='Size range: 50% to 150% of one grid cell.';}
+    $('size-toggle').addEventListener('click',()=>{if(usingMagnet())return;if(!sizePanel.hidden){closeSize();return;}syncSize();sizePanel.hidden=false;$('size-toggle').setAttribute('aria-expanded','true');const ar=app.getBoundingClientRect(),br=$('size-toggle').getBoundingClientRect(),sx=ar.width/app.offsetWidth,sy=ar.height/app.offsetHeight,pw=sizePanel.offsetWidth,ph=sizePanel.offsetHeight,left=app.offsetWidth-pw-8,selectedBox=svg.querySelector(`[data-glossy-placed="${selected}"]`)?.getBoundingClientRect();
       const candidates=[(br.bottom-ar.top)/sy+4,(br.top-ar.top)/sy-ph-4,app.offsetHeight-ph-8].map(top=>({left,top:Math.max(8,Math.min(app.offsetHeight-ph-8,top))}));
       const covers=box=>selectedBox&&ar.left+box.left*sx<selectedBox.right&&ar.left+(box.left+pw)*sx>selectedBox.left&&ar.top+box.top*sy<selectedBox.bottom&&ar.top+(box.top+ph)*sy>selectedBox.top,position=candidates.find(box=>!covers(box))||candidates[0];sizePanel.style.left=Math.max(8,position.left)+'px';sizePanel.style.top=position.top+'px';sizePanel.focus({preventScroll:true});});
     $('axis').addEventListener('change',syncSize);
-    for(const [id,factor] of [['decrease',1/1.1],['increase',1.1]])$(id).addEventListener('click',()=>{cancel();if(resize(board,selected,$('axis').value,factor)){renderBoard();feedback();hint($('axis').value==='both'?'Both dimensions changed.':$('axis').value==='width'?'Width changed.':'Height changed.');}});
+    for(const [id,factor] of [['decrease',1/1.1],['increase',1.1]])$(id).addEventListener('click',()=>{if(usingMagnet())return;cancel();if(resize(board,selected,$('axis').value,factor)){renderBoard();feedback();hint($('axis').value==='both'?'Both dimensions changed.':$('axis').value==='width'?'Width changed.':'Height changed.');}});
     document.addEventListener('pointerdown',e=>{if(!$('category-menu').hidden&&!$('category-picker').contains(e.target))closeCategoryMenu();if($('colours').open&&!$('colours').contains(e.target))$('colours').open=false;if(!sizePanel.hidden&&!sizePanel.contains(e.target)&&!$('size-toggle').contains(e.target))closeSize();},{capture:true});
     function rotateSelected(degrees=45){if(done||demoBoard||selected<0)return;cancel();if(rotate(board,selected,degrees,{grid:false})){renderBoard();feedback();hint(degrees<0?'Turned 45° counterclockwise.':'Turned 45° clockwise.');}}
     function flipSelected(){if(done||demoBoard||selected<0)return;cancel();if(flip(board,selected)){renderBoard();feedback();hint(board.blocks[selected].flipX?'Block flipped left to right.':'Block flipped back.');}}
     $('flip').addEventListener('click',flipSelected);
+    $('magnet').addEventListener('click',()=>{cancel();magnet=!magnet;syncMagnet();closeSize();renderBoard();hint(magnet?'Magnet on. Size locked. Dock blocks.':'Magnet off. Place and resize blocks freely.');});
     $('rotate-left').addEventListener('click',()=>rotateSelected(-45));$('rotate-right').addEventListener('click',()=>rotateSelected(45));
     $('grid').addEventListener('click',()=>{cancel();grid=!grid;room.dataset.grid=String(grid);drawingKey='';$('grid').setAttribute('aria-pressed',String(grid));renderBoard();updatePanHint();hint(grid?'Grid on. Your assembled blocks stay in place.':'Grid off. Your assembled blocks stay in place.');});
     $('remove').addEventListener('click',()=>{if(done||demoBoard)return;remove(board,selected);selected=-1;renderBoard();hint('Block removed. Keep creating!');});
