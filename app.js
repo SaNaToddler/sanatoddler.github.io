@@ -65,7 +65,8 @@
     const strip=root.querySelector('#item-progress-strip');
     const statusHost=pack&&view!=='puzzle'?companion:mat;
     if(status.parentElement!==statusHost)statusHost.append(status);
-    const countHost=pack&&view==='abacus'?companion:status;
+    const countHost=pack&&view==='abacus'?companion:
+      root.hasAttribute('data-cookie-room')?root.querySelector('[data-cookie-count-host]'):status;
     if(countPicker.parentElement!==countHost)countHost.append(countPicker);
     const wideProgress=window.innerWidth>=1000&&['drag','slide'].includes(view);
     const stripHost=pack&&(view==='puzzle'||wideProgress)?companion:mat;
@@ -253,43 +254,49 @@
   const picturePuzzle=window.SaNaPicturePuzzle.mount({app,scene,strip:$('item-progress-strip'),hint:words=>hint(words),complete:words=>{celebrate(words,'You finished the picture!');applause();clearTimeout(rewardTimer);rewardTimer=setTimeout(()=>{$('celebrate').hidden=true;$('art-reward').hidden=true;},1500);},onReset:()=>{clearEffects();state.done=false;},status:words=>{$('game-results').hidden=false;$('result-score').hidden=false;$('result-score').textContent=words;$('progress').hidden=true;},readyChanged:()=>{if(state.activity==='puzzle')$('show-me').disabled=!gameReady();}});
   const countRoomPicker=$('count-room-picker'),cookieRoom=$('cookie-room');
   countRoomPicker.value='abacus';
-  const onCookies=()=>state.activity==='abacus'&&state.age===5&&countRoomPicker.value==='cookies';
+  const onCookies=()=>state.activity==='abacus'&&countRoomPicker.value==='cookies';
   const cookies=window.SaNaCookieCounting.mount(cookieRoom,$('item-progress-strip'),{
-    progress:done=>{
-      progress(done,12);
-      $('cookie-score').textContent=done+' / 12';
+    progress:(done,total)=>{
+      progress(done,total);
+      $('progress').hidden=true;
+      $('cookie-score').textContent=done+' / '+total;
     },
     feedback:()=>{tone(580);haptic(25,95);},
     praise:sanaPraise
   });
   function updateCountRooms(){
     const active=onCookies();
-    countRoomPicker.hidden=state.activity!=='abacus'||state.age!==5;
+    const wasActive=app.hasAttribute('data-cookie-room');
+    countRoomPicker.hidden=state.activity!=='abacus';
+    countRoomPicker.options[0].textContent=state.age===5?'Abacus':
+      state.age===4?'Number Train':state.age===3?'Carrot Counting':'Apple Basket';
     if(!active&&!cookieRoom.hidden)cookies.leave();
     cookieRoom.hidden=!active;
     app.toggleAttribute('data-cookie-room',active);
+    if(active!==wasActive)placeGameTools();
   }
   function openCookies(reset){
     $('activity-name').textContent='Cookie Counting';
     artGeneration++;
     artState('ready');
-    hint('Count the holes and match each cookie to its number.');
-    if(reset)cookies.reset();else cookies.show();
+    hint('Match the colorful icing on each cookie.');
+    if(reset)cookies.reset(state.age);else cookies.show(state.age);
   }
   countRoomPicker.addEventListener('change',()=>{
-    if(state.activity!=='abacus'||state.age!==5)return;
+    if(state.activity!=='abacus')return;
     stopDemo();
+    cancelCountAdvance();
     cancelGesture();
     clearEffects();
     state.done=false;
     updateCountRooms();
     if(onCookies())openCookies(false);
-    else{
+    else if(state.age===5){
       $('activity-name').textContent='Abacus';
       if(!state.abacusRows)resetAbacus();
       else renderAbacus();
       abacusHint();
-    }
+    }else resetCountAdventure();
   });
   const glossy=window.SaNaGlossyBlocks.mount({app,scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();scheduleNextRound();},onReset:()=>{clearEffects();state.done=false;}});
   const robots=window.SaNaRobotMachines.mount({scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();},onReset:()=>{clearEffects();state.done=false;}});
@@ -3130,7 +3137,7 @@
       if(Object.hasOwn(bubbleDiameters,size))state.bubbleSize=size;
       if(params.has('full'))state.bubbleSet=params.get('full')==='true'?'full':'starter';
     }
-    if(room==='cookies'&&state.age===5)countRoomPicker.value='cookies';
+    if(room==='cookies')countRoomPicker.value='cookies';
     if(activity==='brush'&&params.has('picture')){
       const picture=Number(params.get('picture'));
       if(Number.isInteger(picture)&&picture>=0&&picture<brushCount()){
@@ -3141,6 +3148,8 @@
     if(room==='cookies'){
       const shape=[...document.querySelectorAll('[data-cookie-shape]')].find(node=>node.dataset.cookieShape===params.get('shape'));
       shape?.click();
+      const kind=[...document.querySelectorAll('[data-cookie-kind]')].find(node=>node.dataset.cookieKind===params.get('cookieKind'));
+      kind?.click();
     }
     if(room==='board'&&params.has('paper')){
       boardStyle.set({paper:params.get('paper'),grid:params.get('grid')==='true'});

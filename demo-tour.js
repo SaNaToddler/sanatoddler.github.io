@@ -46,7 +46,10 @@
       remember('guide',$('#white-board-guide').value);
       remember('character',$('[data-board-guide][aria-pressed="true"]')?.dataset.boardGuide);
     }
-    if (room==='cookies') remember('shape',$('[data-cookie-shape][aria-pressed="true"]')?.dataset.cookieShape);
+    if (room==='cookies') {
+      remember('shape',$('[data-cookie-shape][aria-pressed="true"]')?.dataset.cookieShape);
+      remember('cookieKind',$('[data-cookie-kind][aria-pressed="true"]')?.dataset.cookieKind);
+    }
     if (activity==='brush'&&!['board','studio'].includes(room)) {
       remember('picture',$('[data-brush-choice]:not(.white-board-choice)[aria-pressed="true"]')?.dataset.brushChoice);
     }
@@ -506,28 +509,32 @@
     await p.tap('#item-progress-strip','The row colors show which rows have counted beads.',{explain:true});
   }
 
-  async function playCookies(p) {
+  async function playCookies(p,showShapes,firstKind='numbers') {
     const startingShape=$('[data-cookie-shape][aria-pressed="true"]');
-    for (let i=0;i<12;i++) {
-      const cookie=await p.waitFor(()=>$('[data-cookie-value]:not(:disabled)'),4200);
-      if (!cookie) break;
-      const n=cookie.dataset.cookieValue,target=$('[data-cookie-spot="'+n+'"]');
-      if (!target) break;
-      if(i%3===1) {
-        await p.tap(cookie,'Tap the cookie with '+n+(n==='1'?' hole.':' holes.'),{after:180,hold:240});
-        await p.tap(target,'Tap '+n+' to place the cookie.',{after:300,hold:250});
-      } else {
-        await p.drag(cookie,[p.center(target)],'Count the holes, then slide the cookie onto '+n+'.',{after:390});
-      }
-      if(i===0){
-        for(const shape of all('[data-cookie-shape]').filter(node=>node!==startingShape)){
-          if(p.signal.aborted)return;
-          await p.tap(shape,'Choose '+shape.dataset.cookieShape+' to change how the cookies look.',{hold:220,after:190});
+    const kinds=firstKind==='letters'?['letters','numbers']:['numbers','letters'];
+    for (const kind of kinds) {
+      await p.tap('[data-cookie-kind="'+kind+'"]','Choose '+kind+' for the icing cookies.');
+      for (let i=0;i<5;i++) {
+        const cookie=await p.waitFor(()=>$('[data-cookie-value]:not(:disabled)'),4200);
+        if (!cookie) break;
+        const n=cookie.dataset.cookieValue,target=$('[data-cookie-spot="'+n+'"]');
+        if (!target) break;
+        if(i%3===1) {
+          await p.tap(cookie,'Tap the cookie with '+n+' in colorful icing.',{after:180,hold:240});
+          await p.tap(target,'Tap '+n+' to place the cookie.',{after:300,hold:250});
+        } else {
+          await p.drag(cookie,[p.center(target)],'Slide the cookie onto the matching '+n+'.',{after:390});
         }
-        if(startingShape)await p.tap(startingShape,'Return to the cookie shape you started with.',{hold:220,after:190});
+        if(i===0&&kind===kinds[0]&&showShapes){
+          for(const shape of all('[data-cookie-shape]').filter(node=>node!==startingShape)){
+            if(p.signal.aborted)return;
+            await p.tap(shape,'Choose '+shape.dataset.cookieShape+' to change how the cookies look.',{hold:220,after:190});
+          }
+          if(startingShape)await p.tap(startingShape,'Return to the cookie shape you started with.',{hold:220,after:190});
+        }
+        if (i===3&&$('[data-cookie-next]:not([hidden])')) await p.tap('[data-cookie-next]','Next batch opens more matching cookies.',{after:360,hold:320});
+        if (p.signal.aborted) return;
       }
-      if (i===3 || i===7) await p.tap('[data-cookie-next]','Next batch opens the next four numbers.',{after:360,hold:320});
-      if (p.signal.aborted) return;
     }
     await p.tap('#cookie-score','The score counts all the cookies you matched.',{explain:true});
   }
@@ -541,15 +548,16 @@
         await p.tap('[data-age-option="'+age+'"]','Choose age '+age+' to see its counting game.');
       }
       if (!await p.waitFor(game.ready,6500)) continue;
+      const cookieFirst=age===first&&params.get('room')==='cookies';
+      if(cookieFirst)await playCookies(p,true,params.get('cookieKind'));
+      if(p.signal.aborted)return;
+      await p.choose('#count-room-picker','abacus','Choose the other counting game for this age.');
       if (age===2||age===3) await playHarvest(p,age);
       if (age===4) await playTrain(p);
-      if (age===5) {
-        const order=params.get('room')==='cookies'?['cookies','abacus']:['abacus','cookies'];
-        for (const mode of order) {
-          await p.choose('#count-room-picker',mode,mode==='cookies'?'Cookie Counting matches holes to numbers.':'Abacus lets you slide beads and count them.');
-          if (mode==='cookies') await playCookies(p);
-          else await playAbacus(p);
-        }
+      if (age===5) await playAbacus(p);
+      if(!cookieFirst){
+        await p.choose('#count-room-picker','cookies','Cookie Counting matches colorful icing numbers and letters.');
+        await playCookies(p,age===first);
       }
     }
   };

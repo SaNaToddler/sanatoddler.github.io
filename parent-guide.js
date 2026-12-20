@@ -305,17 +305,20 @@
     apples: {
       title: 'Counting Adventures · Apples', intro: 'Move apples from the tree into the basket.',
       play: [['Move one apple', [art('[data-count-fruit]'),art('[data-count-drop="basket"]')], 'Drag an apple to the basket. Continue until you reach the target total.']],
-      tools: [['Count and progress', sample('#item-progress-strip .item-chip'), 'The goal is the total in the basket. The apples already collected count toward the next total.']]
+      tools: [['Count and progress', sample('#item-progress-strip .item-chip'), 'The goal is the total in the basket. The apples already collected count toward the next total.'],
+        ['Cookie Counting', options('#count-room-picker'), 'Switch to the colorful number and letter cookies for the selected age.']]
     },
     carrots: {
       title: 'Counting Adventures · Carrots', intro: 'Feed the rabbit one carrot at a time.',
       play: [['Move one carrot', [art('[data-count-fruit]'),art('[data-count-drop="rabbit"]')], 'Drag carrots from the garden to the rabbit until you reach the target total.']],
-      tools: [['Count and progress', sample('#item-progress-strip .item-chip'), 'The goal is the total fed to the rabbit, including the carrots already collected.']]
+      tools: [['Count and progress', sample('#item-progress-strip .item-chip'), 'The goal is the total fed to the rabbit, including the carrots already collected.'],
+        ['Cookie Counting', options('#count-room-picker'), 'Switch to the colorful number and letter cookies for the selected age.']]
     },
     train: {
       title: 'Counting Adventures · Number Train', intro: 'Find the carriage with the number SaNa asks for.',
       play: [['Choose a carriage', [art('[data-count-choice]'),art('[data-train-engine]')], 'Tap the matching carriage. Wait briefly for the next number or carriage group.']],
-      tools: [['Number row', sample('#item-progress-strip .item-chip'), 'A tick records a number you’ve found.']]
+      tools: [['Number row', sample('#item-progress-strip .item-chip'), 'A tick records a number you’ve found.'],
+        ['Cookie Counting', options('#count-room-picker'), 'Switch to the colorful number and letter cookies for the selected age.']]
     },
     abacus: {
       title: 'Counting Adventures · Abacus', intro: 'Slide beads in either direction to count and subtract.',
@@ -329,16 +332,17 @@
       ]
     },
     cookies: {
-      title: 'Counting Adventures · Cookie Counting', intro: 'Match the holes in a cookie to the same number.',
+      title: 'Counting Adventures · Cookie Counting', intro: 'Match the colorful icing number or letter on a cookie to the same character and color.',
       play: [
-        ['Count, then match', [sample('[data-cookie-value]',2),sample('[data-cookie-spot]',2)], 'Drag a cookie onto the numbered pocket, or tap the cookie and then the pocket.'],
-        ['Watch one match', '#show-me', 'Tap Demo beside New to watch the counting rooms. Cookies slide into their matching numbers and the practice score counts up.']
+        ['Find the matching character', [sample('[data-cookie-value]',2),sample('[data-cookie-spot]',2)], 'Drag a cookie onto its matching pocket, or tap the cookie and then the matching number or letter.'],
+        ['Watch one match', '#show-me', 'Tap Demo to watch a cookie slide to its matching character.']
       ],
       tools: [
-        ['Cookie Counting Demo', '#show-me', 'The practice round shows cookie shapes, matching holes to numbers, and the next batches. Tap anywhere to return to your own score and matches.'],
-        ['Cookie shapes', '[data-cookie-shape]', 'Pick the shape of the cookies. The holes still give the number to match.'],
+        ['Numbers and Letters', '[data-cookie-kind]', 'Choose the number or uppercase alphabet collection. The ranges grow with age, reaching 1–50 and A–Z at age 5.'],
+        ['Cookie Counting Demo', '#show-me', 'The practice round shows how to match the icing character. Tap a cookie or pocket to return to your own matches.'],
+        ['Cookie shapes', '[data-cookie-shape]', 'Swipe through the cookie shapes and choose any one. The same icing characters and colors remain on the cookies.'],
         ['Score and Next batch', ['#cookie-score',required('[data-cookie-next]')], 'Check your match count. Next batch appears when the current batch is complete.'],
-        ['Abacus and Cookie Counting', options('#count-room-picker'), 'Switch between the cookie-matching game and the abacus.']
+        ['Counting games', options('#count-room-picker'), 'Switch between Cookie Counting and the other counting game for the selected age.']
       ]
     },
     puzzle: {

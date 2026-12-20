@@ -22,6 +22,19 @@
     Car:'M5 33L13 30L19 17H43L53 29L59 32L61 48H54Q52 57 46 57Q39 57 37 50H25Q23 57 16 57Q10 57 8 50H3Z'
   };
   const shapeNames=Object.keys(shapes);
+  const icingColors=['#e72e54','#197ee5','#10a65a','#a13be2','#f0a21b','#0d9da8','#e344a6','#e46b28','#6263dc','#8ca512'];
+  const icingPositions={
+    Round:[32,32,34],Star:[32,34,26],Heart:[32,29,30],Bear:[32,35,32],
+    Bunny:[32,43,30],Moon:[19,33,23],Fish:[27,32,27],Butterfly:[32,32,26],
+    Leaf:[32,32,27],Dinosaur:[32,35,23],Turtle:[34,33,26],Owl:[32,35,30],
+    Elephant:[32,29,26],Duck:[30,39,27],Rocket:[32,34,25],Train:[32,39,26],
+    Boat:[32,43,24],Car:[32,37,27]
+  };
+  const collections={
+    numbers:Array.from({length:50},(_,i)=>String(i+1)),
+    letters:Array.from({length:26},(_,i)=>String.fromCharCode(65+i))
+  };
+  const ageStock=(kind,age)=>collections[kind].slice(0,Math.ceil(collections[kind].length*(age-1)/4));
   function artTile(index){
     return {atlas:Math.floor(index/9)+1,column:index%3,row:Math.floor((index%9)/3)};
   }
@@ -36,33 +49,27 @@
         +'<image href="cookie-thumbnails-'+atlas+'.png" x="'+(-68*column-2)+'" y="'+(-68*row-2)+'" width="204" height="204"'+mirror+'/>'
         +'</pattern>';
     }).join(''));
+    patterns.insertAdjacentHTML('beforeend',icingColors.map((color,index)=>
+      '<linearGradient id="cookie-icing-'+index+'" x1="0" y1="0" x2="0" y2="1">'
+      +'<stop offset="0" stop-color="color-mix(in srgb,'+color+' 68%,white)"/>'
+      +'<stop offset=".45" stop-color="'+color+'"/><stop offset="1" stop-color="color-mix(in srgb,'+color+' 86%,black)"/></linearGradient>'
+    ).join(''));
   }
-  const holeCenters={
-    Bunny:[32,42,.95,.84],Moon:[22,34,0.85,1],Fish:[27,32,0.9,0.8],
-    Butterfly:[28,33,0.95,0.75],Leaf:[30,32,0.95,0.85],Dinosaur:[35,35,0.75,0.65],
-    Turtle:[34,34,0.85,0.85],Owl:[32,35,1,.95],Elephant:[32,29,.93,.84],
-    Duck:[30,34,0.8,1],Rocket:[32,34,0.8,0.9],Train:[31,38,1,0.7],
-    Boat:[34,41,1,0.65],Car:[32,36,1,.71]
-  };
-  const batches=[[1,2,3,4],[5,6,7,8],[9,10,11,12]];
-  // The countable holes use stable, spaced rows inside every silhouette.
-  const holeRows=[20,29,38,47];
-  const smallPatterns=[
-    [],[[32,32]],[[22,22],[42,42]],[[20,20],[32,32],[44,44]],
-    [[21,21],[43,21],[21,43],[43,43]],[[21,21],[43,21],[32,32],[21,43],[43,43]],
-    [[21,18],[43,18],[21,32],[43,32],[21,46],[43,46]]
-  ];
 
-  function cookiePicture(quantity,shape){
-    const holes=quantity<=6?smallPatterns[quantity]:holeRows.flatMap(y=>[22,32,42].map(x=>[x,y])).slice(0,quantity);
-    const [anchorX,anchorY,scaleX,scaleY]=holeCenters[shape]||(shape==='Round'?[32,32,1,1]:[32,34,.78,.9]);
-    const radius=(quantity<=6?4.6:3.3)*Math.min(scaleX,scaleY);
-    const cutouts=holes.map(([x,y])=>{
-      x=anchorX+(x-32)*scaleX;
-      y=anchorY+(y-32)*scaleY;
-      return `M${x-radius} ${y}a${radius} ${radius} 0 1 0 ${2*radius} 0a${radius} ${radius} 0 1 0 ${-2*radius} 0Z`;
-    }).join(' ');
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${shapes[shape]} ${cutouts}" fill="url(#cookie-art-${shape}) #e7a458" fill-rule="evenodd" stroke="#743c23" stroke-width="1.1" stroke-linejoin="round"/><path d="${shapes[shape]}" fill="none" stroke="#743c23" stroke-width="2.3" stroke-linejoin="round"/></svg>`;
+  function icing(value,x,y,size){
+    const index=(/^\d+$/.test(value)?Number(value)-1:value.charCodeAt(0)-65)%icingColors.length;
+    const fontSize=size*(value.length>1?.78:/[MW]/.test(value)?.85:1);
+    const attrs=`x="${x}" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" font-weight="900" font-size="${fontSize}" stroke-linejoin="round" paint-order="stroke fill"`;
+    return `<text ${attrs} y="${y+1.15}" fill="#744329" stroke="#744329" stroke-width="2.2" aria-hidden="true">${value}</text><text class="cookie-icing" ${attrs} y="${y}" fill="url(#cookie-icing-${index}) ${icingColors[index]}" stroke="#fff6df" stroke-width="1.4" data-icing-color="${icingColors[index]}">${value}</text>`;
+  }
+
+  function cookiePicture(value,shape){
+    const [x,y,size]=icingPositions[shape];
+    return `<svg class="cookie-art" viewBox="0 0 64 64" aria-hidden="true"><path d="${shapes[shape]}" fill="url(#cookie-art-${shape}) #e7a458" stroke="#743c23" stroke-width="2.3" stroke-linejoin="round"/>${icing(value,x,y,size)}</svg>`;
+  }
+
+  function pocketPicture(value){
+    return `<svg class="cookie-pocket-label" viewBox="0 0 64 64" aria-hidden="true">${icing(value,32,32,38)}</svg>`;
   }
 
   function trayPicture(quantity,shape){
@@ -85,7 +92,10 @@
     const message=root.querySelector('[data-cookie-status]');
     const next=root.querySelector('[data-cookie-next]');
     const demoButton=document.getElementById('show-me');
+    const kindButtons=[...root.querySelectorAll('[data-cookie-kind]')];
+    const pocketTitle=root.querySelector('[data-cookie-pocket-title]');
     let batch=0,selected=null,drag=null,muteClick=null,advanceTimer=null,shape='Round';
+    let age=2,kind='numbers',stock=[],batches=[];
     let demoMotion=null;
     installCookieArt();
     const lastOrder=new Map();
@@ -93,8 +103,25 @@
 
     function report(text){
       message.textContent=text;
-      progress(batch*batches[0].length+placed.size,text);
+      const done=batches.slice(0,batch).reduce((sum,values)=>sum+values.length,0)+placed.size;
+      progress(done,stock.length);
     }
+
+    function selectCollection(){
+      stock=ageStock(kind,age);
+      batches=Array.from({length:Math.ceil(stock.length/4)},(_,i)=>stock.slice(i*4,i*4+4));
+      if(batches.at(-1).length===1&&batches.length>1)batches.at(-1).unshift(batches.at(-2).pop());
+      batch=0;
+      lastOrder.clear();
+      pocketTitle.textContent=kind==='numbers'?'Number pockets':'Letter pockets';
+      for(const button of kindButtons){
+        const key=button.dataset.cookieKind,values=ageStock(key,age);
+        button.textContent=(key==='numbers'?'Numbers ':'Letters ')+values[0]+'–'+values.at(-1);
+        button.setAttribute('aria-pressed',String(kind===key));
+      }
+      build();
+    }
+    const word=()=>kind==='numbers'?'number':'letter';
 
     function showShapes(){
       shapeStrip.hidden=false;
@@ -114,10 +141,9 @@
       for(const button of shapeStrip.querySelectorAll('[data-cookie-shape]')){
         button.setAttribute('aria-pressed',String(button.dataset.cookieShape===shape));
       }
-      for(const button of tray.querySelectorAll('[data-cookie-value]'))button.innerHTML=trayPicture(Number(button.dataset.cookieValue),shape);
+      for(const button of tray.querySelectorAll('[data-cookie-value]'))button.innerHTML=trayPicture(button.dataset.cookieValue,shape);
       for(const spot of spots.querySelectorAll(':disabled')){
-        const value=Number(spot.dataset.cookieSpot);
-        spot.innerHTML=cookiePicture(value,shape)+'<span>'+value+'</span>';
+        spot.innerHTML=cookiePicture(spot.dataset.cookieSpot,shape);
       }
     }
 
@@ -134,25 +160,25 @@
       clearHint();
       selected=value;
       for(const cookie of tray.querySelectorAll('[data-cookie-value]')){
-        cookie.setAttribute('aria-pressed',String(Number(cookie.dataset.cookieValue)===selected));
+        cookie.setAttribute('aria-pressed',String(cookie.dataset.cookieValue===selected));
       }
-      if(selected!==null)report('Now choose the matching number.');
+      if(selected!==null)report('Now choose the matching '+word()+'.');
     }
 
     function match(cookieValue,spot){
-      const number=Number(spot.dataset.cookieSpot);
-      if(placed.has(number)||placed.has(cookieValue))return;
-      if(cookieValue!==number){
-        report('Count the holes again and try another number.');
+      const value=spot.dataset.cookieSpot;
+      if(placed.has(value)||placed.has(cookieValue))return;
+      if(cookieValue!==value){
+        report('Look at the icing and try the matching '+word()+'.');
         return;
       }
-      placed.add(number);
-      const cookie=tray.querySelector('[data-cookie-value="'+number+'"]');
+      placed.add(value);
+      const cookie=tray.querySelector('[data-cookie-value="'+value+'"]');
       const focused=document.activeElement===cookie||document.activeElement===spot;
       choose(null);
       cookie.disabled=true;
-      spot.innerHTML=cookiePicture(number,shape)+'<span>'+number+'</span>';
-      spot.setAttribute('aria-label',number+' matched');
+      spot.innerHTML=cookiePicture(value,shape);
+      spot.setAttribute('aria-label',value+' matched');
       spot.disabled=true;
       feedback();
       const done=placed.size===batches[batch].length;
@@ -160,11 +186,11 @@
         next.hidden=false;
         const last=batch===batches.length-1;
         next.textContent=last?'Play again':'Next batch';
-        report(last?'You matched all twelve cookies!':'All four matched! Here comes the next board.');
+        report(last?'You matched all '+stock.length+' cookies!':'All matched! Here comes the next board.');
         praise?.(last?'You matched all the cookies!':'You matched the batch!',true);
         queueNext();
       }else{
-        report(number+' matched! Pick another cookie.');
+        report(value+' matched! Pick another cookie.');
       }
       if(focused)(done?next:tray.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
     }
@@ -189,17 +215,25 @@
       const values=batches[batch],order=shuffled(values);
       if(order.join(',')===lastOrder.get(batch))order.push(order.shift());
       lastOrder.set(batch,order.join(','));
-      spots.innerHTML=order.map(value=>'<button type="button" class="cookie-spot" data-cookie-spot="'+value+'" aria-label="Number '+value+'"><span>'+value+'</span></button>').join('');
-      tray.innerHTML=shuffled(values).map(value=>'<button type="button" class="cookie-piece" data-cookie-value="'+value+'" aria-label="Cookie with '+value+' '+(value===1?'hole':'holes')+'" aria-pressed="false">'+trayPicture(value,shape)+'</button>').join('');
-      report('Count the holes. Tap a cookie and its number, or drag it to the number.');
+      root.dataset.batchSize=String(values.length);
+      root.style.setProperty('--cookie-batch-size',values.length);
+      spots.innerHTML=order.map(value=>'<button type="button" class="cookie-spot" data-cookie-spot="'+value+'" aria-label="'+word()+' '+value+'">'+pocketPicture(value)+'</button>').join('');
+      tray.innerHTML=shuffled(values).map(value=>'<button type="button" class="cookie-piece" data-cookie-value="'+value+'" aria-label="Cookie with '+word()+' '+value+'" aria-pressed="false">'+trayPicture(value,shape)+'</button>').join('');
+      report('Tap or drag each cookie to its matching '+word()+'.');
     }
 
     root.addEventListener('click',event=>{
+      const collection=event.target.closest('[data-cookie-kind]');
+      if(collection&&collection.dataset.cookieKind!==kind){
+        kind=collection.dataset.cookieKind;
+        selectCollection();
+        return;
+      }
       if(event.target.closest('[data-cookie-value],[data-cookie-spot]'))stopDemo();
       const cookie=event.target.closest('[data-cookie-value]');
       if(cookie){
         if(muteClick===cookie&&event.detail!==0){muteClick=null;return;}
-        choose(Number(cookie.dataset.cookieValue));
+        choose(cookie.dataset.cookieValue);
         if(event.detail===0)spots.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
         return;
       }
@@ -232,8 +266,8 @@
       if(!moved)return;
       muteClick=button;
       const spot=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-cookie-spot]:not(:disabled)');
-      choose(Number(button.dataset.cookieValue));
-      if(spot&&spots.contains(spot))match(Number(button.dataset.cookieValue),spot);
+      choose(button.dataset.cookieValue);
+      if(spot&&spots.contains(spot))match(button.dataset.cookieValue,spot);
     });
     window.addEventListener('pointercancel',event=>{if(drag?.id===event.pointerId)cancelDrag();});
     function advance(){
@@ -257,7 +291,7 @@
       const cookie=tray.querySelector('button:not(:disabled)');
       if(!cookie||root.hidden)return;
       cancelDrag();
-      const value=Number(cookie.dataset.cookieValue);
+      const value=cookie.dataset.cookieValue;
       const spot=spots.querySelector('[data-cookie-spot="'+value+'"]');
       const texture=cookie.querySelector('svg:not(.cookie-placeholder)');
       const sprite=texture.cloneNode(true);
@@ -279,12 +313,12 @@
         demoButton.setAttribute('aria-pressed','false');
         message.textContent=before;
       },{once:true});
-      message.textContent='Demo: count '+value+' '+(value===1?'hole':'holes')+' in this cookie.';
+      message.textContent='Demo: find '+value+' in colorful icing on this cookie.';
       if(!await motion.pause(1250))return;
       spot.classList.add('cookie-demo');
       message.textContent='Demo: drag the cookie to '+value+'.';
       if(!await fly.slide())return;
-      message.textContent='Demo: '+value+' '+(value===1?'hole matches':'holes match')+' the number '+value+'. Now you try.';
+      message.textContent='Demo: '+value+' matches the same '+word()+'. Now you try.';
       if(await motion.pause(1700))stopDemo();
     }
 
@@ -293,9 +327,9 @@
 
     return {
       cancelDrag,stopDemo,demo,
-      reset(){batch=0;build();showShapes();},
-      show(){
-        if(!spots.childElementCount)build();
+      reset(nextAge){age=nextAge;selectCollection();showShapes();},
+      show(nextAge){
+        if(age!==nextAge||!spots.childElementCount){age=nextAge;selectCollection();}
         else report(message.textContent);
         showShapes();
         if(!next.hidden)queueNext();
