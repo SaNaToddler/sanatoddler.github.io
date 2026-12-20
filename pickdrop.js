@@ -219,22 +219,45 @@
     function getLayout() {
       const w = canvas.width, h = canvas.height;
       const basketCols = maxWordLength;
-      const basketRows = h < 260 ? 2 : h < 400 ? 3 : 5;
+      const preferredRows = h < 260 ? 2 : h < 400 ? 3 : 5;
       const basketVisible = activeMode === "letters";
       const spawnCount = basketVisible ? maxWordLength + 3 : itemsForRange(activeRange).length;
-      const tall = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
-      const containerBottomY = h - 14;
+      const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const margin = 14;
+
+      // The illustrated floor starts below the activity shelves. Use the
+      // same cover scaling and vertical alignment as the playroom background.
+      const smallPortrait = window.innerWidth <= 360 && window.innerWidth < window.innerHeight;
+      const imageScale = Math.max(w / 1672, h * (smallPortrait ? 1.55 : 1) / 941);
+      const shortLandscape = window.innerHeight <= 530 && window.innerWidth > window.innerHeight;
+      const imageOffset = (941 * imageScale - h) * (shortLandscape ? .85 : 1);
+      const floorTop = Math.max(0, 658 * imageScale - imageOffset);
 
       function geometry(ballR) {
         const ballD = ballR * 2;
+        const pitch = ballD + 7;
         const basketW = basketCols * ballD + 16;
-        const basketH = basketRows * ballD + 18;
         const tubeW = ballD + 12;
-        const tubeRows = Math.max(Math.min(2, spawnCount), Math.min(spawnCount, Math.floor((tall ? h * .52 - 18 : h - 48 - 2 * ballR) / ballD)));
-        const tubeH = tubeRows * ballD + 18;
         const totalRightW = basketVisible ? basketW : tubeW;
-        const rightStartX = tall ? (w - totalRightW) / 2 : w - totalRightW - (basketVisible ? margin : 54);
+        const rightStartX = stacked ? (w - totalRightW) / 2 : w - totalRightW - (basketVisible ? margin : 54);
+        const ground = {
+          minX: ballR + margin,
+          maxX: stacked ? w - ballR - 54 : rightStartX - ballR - 14,
+          maxY: h - ballR - margin
+        };
+        const columns = Math.max(0, Math.floor((ground.maxX - ground.minX) / pitch) + 1);
+        const requiredRows = Math.ceil(spawnCount / Math.max(1, columns));
+        const floorMinY = Math.max(ballR + 10, floorTop - ballR * .75);
+        ground.minY = stacked
+          ? ground.maxY - (requiredRows - 1) * pitch
+          : Math.max(floorMinY, h * (h < 340 ? .25 : .60) + ballR * .25);
+        const containerBottomY = stacked ? ground.minY - ballR - 12 : h - margin;
+        const topClearance = 2 * ballR + 16;
+        const maxContainerRows = Math.floor((containerBottomY - topClearance - 18) / ballD);
+        const basketRows = Math.max(1, Math.min(preferredRows, maxContainerRows));
+        const tubeRows = Math.max(Math.min(2, spawnCount), Math.min(spawnCount, maxContainerRows));
+        const basketH = basketRows * ballD + 18;
+        const tubeH = tubeRows * ballD + 18;
         const basket = {x:rightStartX,y:containerBottomY-basketH,w:basketW,h:basketH,
           cols:basketCols,rows:basketRows,ballR,visible:basketVisible};
         const tubes = basketVisible ? [] : [{
@@ -242,23 +265,14 @@
           rows:tubeRows,ballR,visible:true
         }];
         const containerTop = basketVisible ? basket.y : tubes[0].y;
-        const ground = tall ? {
-          minX:ballR+margin,maxX:w-ballR-margin,
-          minY:Math.max(ballR+10,containerTop-Math.max(h*.43,155)),maxY:containerTop-ballR-Math.max(12,ballR*.75+4)
-        } : {
-          minX:ballR+margin,maxX:rightStartX-ballR-14,
-          minY:Math.max(ballR+10,h*(h<340 ? .25 : .60)+ballR*.25),maxY:h-ballR-14
-        };
-        const pitch=ballD+7;
-        const columns=Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
-        const rows=Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
-        const topClearance=2*ballR+16;
-        return {w,h,basket,tubes,ground,ballR,containerBottomY,columns,rows,
-          fits:rightStartX>=margin-1&&containerTop>=topClearance&&columns*rows>=spawnCount};
+        const rows = Math.max(0, Math.floor((ground.maxY - ground.minY) / pitch) + 1);
+        return {w,h,basket,tubes,ground,ballR,containerBottomY,columns,rows,stacked,floorTop,
+          fits:rightStartX>=margin-1 && containerTop>=topClearance &&
+            ground.minY>=floorMinY && (!stacked || containerBottomY>=floorTop-4) && columns*rows>=spawnCount};
       }
 
-      // Maintain the chosen size where possible and use uniform, smaller pieces
-      // when screen space is limited. The containers always stay fully in view.
+      // Keep the largest practical balls while reserving real floor space
+      // for every resting ball and a clear path to the container opening.
       for (let r=getBallRadius();r>=9;r--) {
         const layout=geometry(r);
         if (layout.fits) return layout;
@@ -271,13 +285,12 @@
       const {ground,ballR,columns}=getLayout();
       const cols=Math.max(1,Math.min(groundBalls.length,columns));
       const rows=Math.ceil(groundBalls.length/cols);
+      const pitch=ballR*2+7;
       groundBalls.forEach((ball,index)=>{
         const col=index%cols,row=Math.floor(index/cols);
         const rowCount=Math.min(cols,groundBalls.length-row*cols);
         const x=rowCount===1?(ground.minX+ground.maxX)/2:ground.minX+(ground.maxX-ground.minX)*col/(rowCount-1);
-        const rowSpan=Math.min(ground.maxY-ground.minY,(rows-1)*(2*ballR+13));
-        const baseY=rows===1?ground.maxY:ground.maxY-rowSpan+rowSpan*row/(rows-1);
-        const y=Math.max(ground.minY,Math.min(ground.maxY,baseY+(col%3-1)*4));
+        const y=ground.maxY-(rows-1-row)*pitch;
         Object.assign(ball,{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false});
       });
     }
@@ -620,7 +633,7 @@
 
     // Solid Shell Collision Prevention (Blocks left, right, and bottom glass walls)
     function resolveSolidContainerWalls(ball, prevX, prevY, isDragging) {
-      const { basket, tubes } = getLayout();
+      const { basket, tubes, stacked } = getLayout();
       const target = getCurrentTarget();
       const boxes = [];
 
@@ -659,6 +672,10 @@
             return true;
           }
         }
+
+        // In the stacked playroom a held ball can travel in front of the glass.
+        // It is still accepted only when lowered through the top opening.
+        if (stacked && isDragging) continue;
 
         // 2. Solid Left, Right, and Bottom Glass Walls
         const overlapsY = ball.y > topRim + 4 && ball.y < bottomWall;
@@ -1023,7 +1040,9 @@
         const slotW = (basket.w - 16) / basket.cols;
 
         // Locked Word Rows (Bottom-Up)
-        lockedWordRows.slice(-Math.min(lockedWordRows.length, basket.rows - 1)).forEach((rowBalls, rowIdx) => {
+        const visibleCompletedRows = Math.min(lockedWordRows.length, basket.rows - (activeWordBalls.length || droppingBalls.length ? 1 : 0));
+        const completedRows = visibleCompletedRows > 0 ? lockedWordRows.slice(-visibleCompletedRows) : [];
+        completedRows.forEach((rowBalls, rowIdx) => {
           const rowY = basket.y + basket.h - 9 - r - rowIdx * layerH;
           rowBalls.forEach((item, colIdx) => {
             const bx = basket.x + 8 + colIdx * slotW + slotW / 2;

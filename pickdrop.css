@@ -37,7 +37,7 @@
   .pickdrop-word { gap:3px; }
 }
 @media(max-height:530px) and (orientation:landscape) {
-  .pickdrop-stage { background-position:center 60%; }
+  .pickdrop-stage { background-position:center 85%; }
   .pickdrop-prompt { font-size:clamp(20px,2.6vw,28px); padding:3px 5px; gap:4px 10px; }
   #pickdrop-promptSub { font-size:clamp(19px,2.2vw,24px); }
   .pickdrop-tools { padding:2px; }
@@ -74,6 +74,7 @@
 .pickdrop-sequence-thumb.pickdrop-word-art { width:clamp(50px,3.5vw,66px); height:clamp(50px,3.5vw,66px); }
 
 @media(max-width:360px) and (orientation:portrait) {
+  .pickdrop-stage { background-size:auto 155%; }
   #pickdrop-wordSlots { gap:2px; }
   #pickdrop-wordSlots .slot-box { min-width:1.08em; min-height:1.2em; }
 }
