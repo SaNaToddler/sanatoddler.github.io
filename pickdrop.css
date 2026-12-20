@@ -2,23 +2,28 @@
 #app[data-view="pickdrop"] :is(#scene,.game-status-top) { display:none!important }
 #app[data-view="pickdrop"] .companion-bar #hint { min-width:0; white-space:normal; font-size:clamp(16px,2vw,22px) }
 #pickdrop-room:not([hidden]) { display:flex; flex-direction:column; flex:1 1 0; min-height:0; min-width:0; overflow:hidden; border-radius:12px; }
-.pickdrop-tools { flex:0 0 auto; display:flex; align-items:center; gap:5px; padding:4px; background:#dcebe1; overflow-x:auto; min-width:0; white-space:nowrap; scrollbar-width:thin; touch-action:pan-x; }
+.pickdrop-tools { flex:0 0 auto; display:flex; align-items:center; gap:5px; padding:4px; background:#dcebe1; min-width:0; white-space:nowrap; }
+.pickdrop-tool-strip { display:flex; flex:1 1 0; min-width:0; align-items:center; gap:5px; overflow-x:auto; scrollbar-width:thin; touch-action:pan-x; }
 .pickdrop-slider,.pickdrop-range { display:flex; flex:0 0 auto; align-items:center; gap:5px; color:#143d42; font-size:16px; font-weight:750; }
 .pickdrop-slider input { width:clamp(65px,6vw,120px); accent-color:#226b59; }
 .pickdrop-slider output { min-width:3.3em; font-variant-numeric:tabular-nums; }
 .pickdrop-tools .soft-button { flex:0 0 auto; font-size:16px; min-height:34px; padding:4px 8px; }
 .pickdrop-tools .mode-btn.active-red { background:#b72b37; color:#fff; border-color:#941d2c; }
 .pickdrop-tools .mode-btn.active-green { background:#176c47; color:#fff; border-color:#0b5232; }
-.pickdrop-tools .mode-btn.active { background:#205f87; color:#fff; border-color:#164b6a; }
-.pickdrop-prompt { display:flex; align-items:center; justify-content:center; gap:10px; flex:0 0 auto; background:#fff5dc; border:1px solid #e7ad66; color:#143d42; padding:4px 8px; font-size:clamp(16px,1.5vw,24px); min-width:0; line-height:1.15; }
-.pickdrop-word { display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:center; }
+.pickdrop-tabs { display:flex; flex:0 0 auto; align-items:center; gap:4px; padding:2px; border:1px solid #99b8a9; background:#c6ddd3; border-radius:12px; }
+.pickdrop-tabs .pickdrop-tab { font-weight:850; min-width:76px; }
+.pickdrop-tabs .pickdrop-tab[aria-selected="true"] { background:#216b57; border-color:#174c3f; color:#fff; }
+.pickdrop-range[hidden] { display:none!important; }
+.pickdrop-prompt { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 16px; flex:0 0 auto; background:#fff5dc; border:1px solid #e7ad66; color:#143d42; padding:5px 8px; font-size:clamp(24px,3vw,48px); min-width:0; line-height:1.1; font-weight:900; }
+.pickdrop-word { display:flex; min-width:0; max-width:100%; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center; }
+#pickdrop-promptTitle { font-weight:900; }
 #pickdrop-promptIcon { font-size:1.25em; }
-#pickdrop-wordSlots { display:flex; align-items:center; gap:3px; }
+#pickdrop-wordSlots { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; max-width:100%; gap:3px; }
 #pickdrop-wordSlots:empty { display:none }
-#pickdrop-wordSlots .slot-box { min-width:1.28em; min-height:1.35em; display:grid; place-items:center; border:1px solid #a8b9c4; border-radius:5px; font-weight:800; background:#f7fafb; color:#526b7a; }
+#pickdrop-wordSlots .slot-box { min-width:1.28em; min-height:1.35em; display:grid; place-items:center; border:1px solid #a8b9c4; border-radius:5px; font-weight:900; background:#f7fafb; color:#526b7a; }
 #pickdrop-wordSlots .slot-box.current { background:#ffe5c4; border:2px solid #df650d; color:#a34209; }
 #pickdrop-wordSlots .slot-box.filled { color:#fff; background:#22704b; border-color:#17603e; }
-#pickdrop-promptSub { color:#9b321a; font-size:clamp(16px,1.1vw,20px); text-align:center; }
+#pickdrop-promptSub { color:#9b321a; font-size:clamp(22px,2.2vw,40px); font-weight:900; text-align:center; line-height:1.12; }
 #pickdrop-promptSub.number-theme { color:#155b39; }
 .pickdrop-stage { flex:1 1 0; min-height:0; min-width:0; position:relative; background:#b7d7bc url("pickdrop-art/classroom-play-area.webp") center bottom / cover no-repeat; }
 #pickdrop-field { display:block; position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; }
@@ -27,14 +32,14 @@
   .pickdrop-stage { background-position:63% bottom; }
 }
 @media(max-width:740px) and (orientation:portrait) {
-  .pickdrop-prompt { flex-wrap:wrap; gap:3px; padding:3px 4px; }
+  .pickdrop-prompt { font-size:clamp(24px,4.2vw,32px); gap:3px 6px; padding:3px 4px; }
+  #pickdrop-promptSub { font-size:clamp(21px,3.6vw,26px); }
   .pickdrop-word { gap:3px; }
 }
 @media(max-height:530px) and (orientation:landscape) {
   .pickdrop-stage { background-position:center 60%; }
-  .pickdrop-prompt { justify-content:flex-start; white-space:nowrap; overflow-x:auto; scrollbar-width:thin; padding:2px 5px; gap:6px; }
-  .pickdrop-word { flex-wrap:nowrap; flex:none; }
-  #pickdrop-promptSub { flex:none; }
+  .pickdrop-prompt { font-size:clamp(20px,2.6vw,28px); padding:3px 5px; gap:4px 10px; }
+  #pickdrop-promptSub { font-size:clamp(19px,2.2vw,24px); }
   .pickdrop-tools { padding:2px; }
 }
 
@@ -67,3 +72,8 @@
 
 .pickdrop-word-art { display:inline-block; flex:none; width:1.15em; height:1.15em; background-size:contain; background-position:center; background-repeat:no-repeat; }
 .pickdrop-sequence-thumb.pickdrop-word-art { width:clamp(50px,3.5vw,66px); height:clamp(50px,3.5vw,66px); }
+
+@media(max-width:360px) and (orientation:portrait) {
+  #pickdrop-wordSlots { gap:2px; }
+  #pickdrop-wordSlots .slot-box { min-width:1.08em; min-height:1.2em; }
+}

@@ -66,10 +66,10 @@
       play: [
         ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
         ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack in rows.'],
-        ['Count numbers', '.pickdrop-range[aria-label="Numbers"]', 'Collect numbers in order in the green tubes. Both combines spelling and numbers.']
+        ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in one green-rim glass tube.']
       ],
       tools: [
-        ['Letters, Numbers, Both', '.pickdrop-tools .mode-btn', 'Choose an alphabet range, a number range, or both. The ranges grow with the selected age.'],
+        ['Letters and Numbers tabs', '.pickdrop-tabs', 'Choose Letters for the red-rim word basket or Numbers for the green-rim tube. The available ranges grow with the selected age.'],
         ['Words and Numbers preview', '#pickdrop-sequence-button', 'Open the thumbnail list to see words and numbers in order, including each number’s spelling. The current item is highlighted. Close the list to continue the same round.'],
         ['Speed, Bouncing and Size', '.pickdrop-slider', 'Adjust how quickly and how high the balls bounce and how big they are.']
       ],

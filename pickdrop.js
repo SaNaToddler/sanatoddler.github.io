@@ -12,6 +12,11 @@
     const sizeSlider = room.querySelector("#pickdrop-sizeSlider");
     const sizeVal = room.querySelector("#pickdrop-sizeVal");
     const modeButtons = room.querySelectorAll(".mode-btn");
+    const modeTabs = room.querySelectorAll("[data-pickdrop-tab]");
+    const rangePanels = {
+      letters: room.querySelector("#pickdrop-letter-ranges"),
+      numbers: room.querySelector("#pickdrop-number-ranges")
+    };
 
     const promptBanner = room.querySelector("#pickdrop-promptBanner");
     const promptIcon = room.querySelector("#pickdrop-promptIcon");
@@ -29,6 +34,7 @@
     let sizeMult = 1.0; // 1.00x = Doubled Base Size (76px diameter), scales linearly up to 1.50x (114px diameter)
     let activeMode = "letters";
     let activeRange = "A-I";
+    const selectedRanges = {letters:"A-I", numbers:"1-10"};
     let active = false, frame = 0, demo = null;
 
     const ballColors = ["#ef4444", "#3b82f6", "#eab308", "#22c55e", "#a855f7", "#ec4899", "#06b6d4", "#f97316"];
@@ -112,24 +118,29 @@
       availableLetters = fullLetters.slice(0, Math.ceil(fullLetters.length * fraction));
       availableNumbers = fullNumbers.slice(0, Math.ceil(fullNumbers.length * fraction));
       maxWordLength = Math.max(...availableLetters.map(key => wordBank[key].word.length));
-      if (activeMode !== "both" && !itemsForRange(activeRange).length) {
-        activeRange = activeMode === "letters" ? "A-I" : "1-10";
+      for (const mode of ["letters", "numbers"]) {
+        if (!itemsForRange(selectedRanges[mode]).length) selectedRanges[mode] = mode === "letters" ? "A-I" : "1-10";
       }
+      activeRange = selectedRanges[activeMode];
       for (const button of modeButtons) {
         const values = itemsForRange(button.dataset.range);
-        const both = button.dataset.mode === "both";
-        button.hidden = !both && !values.length;
-        if (!button.hidden && !both) button.textContent = rangeLabel(values);
+        button.hidden = !values.length;
+        if (!button.hidden) button.textContent = rangeLabel(values);
       }
       updateModeButtons();
     }
 
     function updateModeButtons() {
+      for (const tab of modeTabs) {
+        const selected = tab.dataset.pickdropTab === activeMode;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      }
+      for (const [mode, panel] of Object.entries(rangePanels)) panel.hidden = mode !== activeMode;
       for (const button of modeButtons) {
         const selected = button.dataset.mode === activeMode && button.dataset.range === activeRange;
         button.classList.toggle("active-red", selected && activeMode === "letters");
         button.classList.toggle("active-green", selected && activeMode === "numbers");
-        button.classList.toggle("active", selected && activeMode === "both");
         button.setAttribute("aria-pressed", String(selected));
       }
     }
@@ -144,8 +155,6 @@
     let numberQueue = [];
     let currentNumIdx = 0;
     let tubeBalls = [];
-
-    let bothTurn = "letters";
 
     // Physics & Interaction
     let groundBalls = [];
@@ -210,12 +219,10 @@
     function getLayout() {
       const w = canvas.width, h = canvas.height;
       const basketCols = maxWordLength;
-      const basketRows = h < 260 ? 2 : h < 400 ? 3 : 5, tubeRows = basketRows;
-      const basketVisible = activeMode === "letters" || activeMode === "both";
-      const numTubes = activeMode === "numbers" ? 2 : activeMode === "both" ? 1 : 0;
-      const spawnCount = (basketVisible ? maxWordLength + 3 : 0) + (activeMode === "numbers" ? itemsForRange(activeRange).length : activeMode === "both" ? Math.min(6, availableNumbers.length) : 0);
-      const tall = w < h * .92;
-      const compact = w <= 1000 || h <= 540;
+      const basketRows = h < 260 ? 2 : h < 400 ? 3 : 5;
+      const basketVisible = activeMode === "letters";
+      const spawnCount = basketVisible ? maxWordLength + 3 : itemsForRange(activeRange).length;
+      const tall = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const containerBottomY = h - 14;
       const margin = 14;
 
@@ -224,20 +231,16 @@
         const basketW = basketCols * ballD + 16;
         const basketH = basketRows * ballD + 18;
         const tubeW = ballD + 12;
+        const tubeRows = Math.max(Math.min(2, spawnCount), Math.min(spawnCount, Math.floor((tall ? h * .52 - 18 : h - 48 - 2 * ballR) / ballD)));
         const tubeH = tubeRows * ballD + 18;
-        const gap = compact ? 10 : 18;
-        const totalRightW = (basketVisible ? basketW : 0) +
-          (basketVisible && numTubes > 0 ? gap : 0) +
-          (numTubes > 0 ? numTubes * tubeW + (numTubes - 1) * gap : 0);
-        const rightStartX = tall ? (w - totalRightW) / 2 : w - totalRightW - margin;
+        const totalRightW = basketVisible ? basketW : tubeW;
+        const rightStartX = tall ? (w - totalRightW) / 2 : w - totalRightW - (basketVisible ? margin : 54);
         const basket = {x:rightStartX,y:containerBottomY-basketH,w:basketW,h:basketH,
           cols:basketCols,rows:basketRows,ballR,visible:basketVisible};
-        const tubes = [];
-        const tubesStartX = basketVisible ? basket.x + basket.w + gap : rightStartX;
-        for (let i=0;i<numTubes;i++) tubes.push({
-          x:tubesStartX+i*(tubeW+gap),y:containerBottomY-tubeH,w:tubeW,h:tubeH,
+        const tubes = basketVisible ? [] : [{
+          x:rightStartX,y:containerBottomY-tubeH,w:tubeW,h:tubeH,
           rows:tubeRows,ballR,visible:true
-        });
+        }];
         const containerTop = basketVisible ? basket.y : tubes[0].y;
         const ground = tall ? {
           minX:ballR+margin,maxX:w-ballR-margin,
@@ -300,16 +303,12 @@
       currentWordIdx = 0;
       currentCharIdx = 0;
       currentNumIdx = 0;
-      bothTurn = "letters";
       idleTimer = 0;
 
       if (activeMode === "letters") {
         wordQueue = itemsForRange(activeRange);
-      } else if (activeMode === "numbers") {
-        numberQueue = itemsForRange(activeRange);
       } else {
-        wordQueue = [...availableLetters];
-        numberQueue = [...availableNumbers];
+        numberQueue = itemsForRange(activeRange);
       }
 
       spawnGroundSet();
@@ -320,11 +319,11 @@
       groundBalls = [];
       const itemsToSpawn = [];
 
-      if (activeMode === "letters" || activeMode === "both") {
+      if (activeMode === "letters") {
         const wordObj = wordBank[wordQueue[currentWordIdx]];
         if (wordObj) {
           const needed = wordObj.word.split("");
-          const pool = activeMode === "both" ? availableLetters : itemsForRange(activeRange);
+          const pool = itemsForRange(activeRange);
           needed.forEach((ch) => itemsToSpawn.push({ value: ch, kind: "letter" }));
           for (let i = 0; i < 3; i++) {
             const extra = pool[Math.floor(Math.random() * pool.length)];
@@ -333,10 +332,8 @@
         }
       }
 
-      if (activeMode === "numbers" || activeMode === "both") {
-        const start = Math.min(currentNumIdx, Math.max(0, numberQueue.length-6));
-        const nums = activeMode === "both" ? numberQueue.slice(start,start+6) : numberQueue;
-        nums.forEach((n) => itemsToSpawn.push({ value: String(n), kind: "number" }));
+      if (activeMode === "numbers") {
+        numberQueue.forEach((n) => itemsToSpawn.push({ value: String(n), kind: "number" }));
       }
 
       for (let i=itemsToSpawn.length-1;i>0;i--) {
@@ -349,7 +346,7 @@
       arrangeGroundBalls();
     }
     function getCurrentTarget() {
-      if (activeMode === "letters" || (activeMode === "both" && bothTurn === "letters")) {
+      if (activeMode === "letters") {
         const key = wordQueue[currentWordIdx];
         const wordObj = wordBank[key];
         return {
@@ -375,11 +372,10 @@
     }
 
     function renderSequence() {
-      const letters = activeMode !== "numbers";
-      const numbers = activeMode !== "letters";
-      sequenceButton.textContent = letters && numbers ? "Words & Numbers ▾" : letters ? "Words ▾" : "Numbers ▾";
+      const letters = activeMode === "letters";
+      sequenceButton.textContent = letters ? "Word list ▾" : "Number list ▾";
       if (sequencePanel.hidden) return;
-      sequenceTitle.textContent = letters && numbers ? "Words and numbers in order" : letters ? "Words in order" : "Numbers in order";
+      sequenceTitle.textContent = letters ? "Words in order" : "Numbers in order";
       sequenceList.replaceChildren();
       function appendRanges(ranges, isLetters) {
         const playingRange = activeRange;
@@ -389,7 +385,7 @@
           if (!values.length) continue;
           const group = document.createElement("section");
           group.className = "pickdrop-sequence-group";
-          const playing = activeMode === "both" ? values.includes(current) : range === playingRange;
+          const playing = range === playingRange;
           const heading = document.createElement("h4");
           heading.textContent = (isLetters ? "Letters " : "Numbers ") + rangeLabel(values) + (playing ? " · Playing" : "");
           group.append(heading);
@@ -416,7 +412,7 @@
         }
       }
       if (letters) appendRanges(["A-I", "J-R", "S-Z"], true);
-      if (numbers) appendRanges(["1-10", "11-20", "21-30"], false);
+      else appendRanges(["1-10", "11-20", "21-30"], false);
     }
 
     sequenceButton.addEventListener("click", () => {
@@ -450,7 +446,7 @@
         const lead=document.createElement("span");lead.className="word-letter";lead.style.color="#dc2626";lead.textContent=target.key;promptTitle.append(lead," for ");
         const wordPalette=["#dc2626","#d97706","#15803d","#2563eb","#a21caf"];
         for(const [i,ch] of [...target.word].entries()){const letter=document.createElement("span");letter.className="word-letter";letter.style.color=wordPalette[i%wordPalette.length];letter.textContent=ch;promptTitle.append(letter);}
-        promptSub.textContent = `Drop "${target.char}" into TOP of Red-Rim Basket!`;
+        promptSub.textContent = `Drop "${target.char}" into TOP of red basket!`;
 
         wordSlotsEl.innerHTML = "";
         target.word.split("").forEach((ch, idx) => {
@@ -485,7 +481,7 @@
         numeral.textContent = target.num;
         promptTitle.append(numeral, " for ", numberWords[Number(target.num)]);
         wordSlotsEl.innerHTML = "";
-        promptSub.textContent = `Drop "${target.num}" into TOP of Green-Rim Tube!`;
+        promptSub.textContent = `Drop "${target.num}" into TOP of green tube!`;
 
         if (announce) {
           speakText(`${target.num} for ${numberWords[Number(target.num)]}. Drop ${target.num} into the top of the green tube!`);
@@ -575,10 +571,6 @@
               currentCharIdx = 0;
               currentWordIdx = (currentWordIdx + 1) % wordQueue.length;
 
-              if (activeMode === "both") {
-                bothTurn = "numbers";
-              }
-
               nextGroundSet();
             } else {
               updatePromptBanner(false);
@@ -586,13 +578,10 @@
           }
         });
       } else {
-        const activeTubeRef = tubes[0];
-        const r = activeTubeRef.ballR;
-        const ballsPerTube = 5;
-        if (tubeBalls.length >= ballsPerTube * tubes.length) tubeBalls = [];
-        const tubeIdx = Math.min(tubes.length - 1, Math.floor(tubeBalls.length / ballsPerTube));
-        const activeTube = tubes[tubeIdx];
-        const rowInTube = Math.min(tubeBalls.length % ballsPerTube, activeTube.rows - 1);
+        const activeTube = tubes[0];
+        const r = activeTube.ballR;
+        if (currentNumIdx === 0 && tubeBalls.length === numberQueue.length) tubeBalls = [];
+        const rowInTube = Math.min(tubeBalls.length, activeTube.rows - 1);
         const stepH = r * 2;
 
         const targetX = activeTube.x + activeTube.w / 2;
@@ -619,10 +608,7 @@
             const finishedNumbers = currentNumIdx >= numberQueue.length;
             if (finishedNumbers) currentNumIdx = 0;
 
-            if (activeMode === "both") {
-              bothTurn = "letters";
-              nextGroundSet();
-            } else if (finishedNumbers) {
+            if (finishedNumbers) {
               nextGroundSet();
             } else {
               updatePromptBanner(true);
@@ -1055,16 +1041,15 @@
         }
       }
 
-      // 2. Green-Rim Parallel Vertical Number Tubes (Linearly proportional to ball diameter)
-      tubes.forEach((tube, tubeIdx) => {
+      // 2. The single green-rim number tube.
+      tubes.forEach(tube => {
         if (!tube.visible) return;
 
         drawGlassBody(tube, true);
         drawContainerOpening(tube, true);
 
         const r = tube.ballR;
-        const ballsPerTube = 5;
-        const slice = tubeBalls.slice(tubeIdx * ballsPerTube, (tubeIdx + 1) * ballsPerTube).slice(-tube.rows);
+        const slice = tubeBalls.slice(-tube.rows);
         const stepH = r * 2;
 
         slice.forEach((item, idx) => {
@@ -1159,10 +1144,29 @@
       clampGroundBallsToBounds();
     });
 
+    function selectMode(mode) {
+      if (activeMode === mode) return;
+      activeMode = mode;
+      activeRange = selectedRanges[mode];
+      updateModeButtons();
+      setupRound(true);
+    }
+    for (const tab of modeTabs) {
+      tab.addEventListener("click", () => selectMode(tab.dataset.pickdropTab));
+      tab.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? modeTabs[0] : event.key === "End" ? modeTabs[1] : modeTabs[tab === modeTabs[0] ? 1 : 0];
+        selectMode(next.dataset.pickdropTab);
+        next.focus();
+      });
+    }
+
     modeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         activeMode = btn.dataset.mode;
         activeRange = btn.dataset.range;
+        selectedRanges[activeMode] = activeRange;
         updateModeButtons();
 
         closeSequence();
@@ -1197,8 +1201,7 @@
       const elapsed = (now - demo.started) / 1000;
       const { basket, tubes } = getLayout();
       const ball = demo.ball;
-      const tubeIndex = Math.floor(tubeBalls.length / 5) % Math.max(1, tubes.length);
-      const destination = ball.kind === "letter" ? basket : tubes[tubeIndex];
+      const destination = ball.kind === "letter" ? basket : tubes[0];
       if (!destination || elapsed >= 3.4) { stopDemo(); return; }
       const x = destination.x + destination.w / 2;
       const y = destination.y - ball.r - 7;
