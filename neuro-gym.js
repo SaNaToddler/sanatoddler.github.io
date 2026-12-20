@@ -98,7 +98,7 @@
       [name,paths[left],paths[right ?? left],true,null,index >= 2])),
     ...carved.map(([name,path]) => [name,path,path,true,null,true])
   ];
-  const grooveWidths = [10,6.8,5.7,4.8];
+  const grooveWidths = [13,10,8.8,7.6];
   const ageGrowth = age => 1.2**(age-2);
   const ageCount = (base,age) => Math.max(base+age-2,Math.round(base*ageGrowth(age)));
 
@@ -1468,7 +1468,8 @@
       const {lane,stroke}=contact,fit=boardFit(lane.ink,lane.frame);
       if(!fit.scale)return;
       const x=(point.x-fit.x)/fit.scale,y=(point.y-fit.y)/fit.scale;
-      const tolerance=Math.max(lane.grooveWidth*(age===2?.93:.8),3.7);
+      const touchRadius=contact.pointerType==='touch' ? Math.min(12/fit.scale,lane.grooveWidth*1.4) : 0;
+      const tolerance=Math.max(lane.grooveWidth*(age===2?.93:.85),3.7,touchRadius);
       const current=contact.trailIndex,end=lane.geometry.length-1;
       const reach=Math.ceil(tolerance/.75)+4;
       const first=current==null?0:Math.max(0,current-reach),last=current==null?end:Math.min(end,current+reach);
@@ -1580,7 +1581,7 @@
         if (demo || tapping() || event.button !== 0 || [...contacts.values()].some(contact => contact.lane === lane)) return;
         if(!canTouchWritingGuide(lane,event))return;
         event.preventDefault();
-        const contact = {lane,stroke:null,last:null,trailIndex:null,beamBefore:lane.activeBeam};
+        const contact = {lane,stroke:null,last:null,trailIndex:null,pointerType:event.pointerType,beamBefore:lane.activeBeam};
         if (tracing()) {
           if (lane.progress === lane.geometry.length-1) return;
           const brush = {...makeBrush(lane),width:lane.grooveWidth*.72};
