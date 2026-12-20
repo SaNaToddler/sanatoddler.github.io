@@ -758,7 +758,7 @@
     await p.tap('#glossy-rotate-right','Turn the block right.');
     await p.tap('#glossy-flip','Flip the selected block left to right.');
     await p.tap('#glossy-grid','Turn off the grid lines.');
-    await p.tap('#glossy-grid','Turn the grid lines back on.');
+    await p.tap('#glossy-grid','Turn the automatic block-size grid lines back on.');
     await p.tap('#glossy-magnet','Turn on Magnet to dock nearby block edges.');
     const anchor=$('[data-glossy-placed="0"]'),extra=$('[data-glossy-item]');
     if(anchor&&extra){

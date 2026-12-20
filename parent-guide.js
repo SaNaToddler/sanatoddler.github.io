@@ -376,7 +376,7 @@
         ['Size', ['#glossy-size-toggle',preview('#glossy-axis',{hidden:true,options:true}),required('#glossy-decrease,#glossy-increase')], 'Select a piece and open Size. Choose Both, Width or Height and use − or + to change it.'],
         ['Rotate and Flip', '#glossy-rotate-left,#glossy-rotate-right,#glossy-flip', 'Rotate the selected block by 45° in either direction, or mirror it left to right.'],
         ['Magnet', '#glossy-magnet', 'Turn Magnet on and drag a block near another block. The edges snap together as you move and stay joined when released. Drag a joined block to move the group. Block sizes are locked in Magnet mode. Turn Magnet off to move and resize pieces separately.'],
-        ['Grid and block count', '#glossy-grid,#glossy-count', 'Show or hide the grid as a building guide. The count shows the blocks in Assemble.'],
+        ['Grid and block count', '#glossy-grid,#glossy-count', 'Show or hide the automatic grid. A cell matches the size of a standard block as it slides into Assemble. The grid adapts to the playroom and the count shows the blocks placed.'],
         ['Remove and Clear', '#glossy-remove,#glossy-clear', 'Remove the selected piece or clear the board to start a fresh build.'],
         ['Done, Edit and Save', '#glossy-finish,#glossy-snapshot', 'Finish the design, return to editing, or save a picture of the build.']
       ]

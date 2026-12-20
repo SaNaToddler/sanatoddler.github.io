@@ -178,18 +178,33 @@
     let W=360,H=360,drawingKey='';
     const stock=()=>stores($('category').value,age),current=()=>demoBoard||board;
     function dimensions(){drawingKey='';const n=gridSize(age);W=H=n*SIZE;pageSize=STORE_PAGE_SIZE;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);shelf.setAttribute('viewBox',`0 0 ${STORE_COLUMNS*SIZE} ${STORE_ROWS*SIZE}`);room.style.setProperty('--glossy-canvas-min',`${n*45}px`);}
-    // The SVG camera fills the complete pane. The source and board share a scale;
-    // a viewport change also fits existing free-positioned pieces without moving them.
+    // Match the Stores tile scale in Assemble. If a window is smaller than the
+    // existing design, fit the whole design without changing its block dimensions.
     function fitDrawing(){
-      const a=svg.getBoundingClientRect(),key=[a.width,a.height,W,H,board.columns,board.rows].map(n=>String(n)).join('/');
+      const a=svg.getBoundingClientRect(),store=shelf.getBoundingClientRect();
+      const key=[a.width,a.height,store.width,store.height,W,H,machineMode].join('/');
       if(!a.width||!a.height||key===drawingKey)return false;
-      drawingKey=key;let left=0,top=0,right=W,bottom=H;
-      const baseScale=Math.min(a.width/W,a.height/H),initialWidth=a.width/baseScale,initialHeight=a.height/baseScale;
-      left=(W-initialWidth)/2;top=(H-initialHeight)/2;right=left+initialWidth;bottom=top+initialHeight;
-      for(const b of board.blocks){const d=dimensionsOf(b),mx=(d.width-SIZE)/2,my=(d.height-SIZE)/2;left=Math.min(left,b.x-mx);top=Math.min(top,b.y-my);right=Math.max(right,b.x+SIZE+mx);bottom=Math.max(bottom,b.y+SIZE+my);}
-      const scale=Math.min(a.width/(right-left),a.height/(bottom-top)),width=a.width/scale,height=a.height/scale;
-      board.freeBounds={x:(left+right-width)/2,y:(top+bottom-height)/2,width,height};const v=board.freeBounds,n=gridSize(age),aspect=v.width/v.height;
-      const columns=aspect>=1?Math.max(n,Math.round(n*aspect)):n,rows=aspect>=1?n:Math.max(n,Math.round(n/aspect)),cell=Math.min(v.width/columns,v.height/rows),gridWidth=columns*cell,gridHeight=rows*cell;
+      drawingKey=key;
+      const storeScale=Math.min(store.width/(STORE_COLUMNS*SIZE),store.height/(STORE_ROWS*SIZE));
+      const ageScale=Math.min(a.width/W,a.height/H);
+      const baseScale=machineMode||!storeScale?ageScale:Math.min(storeScale,a.width/SIZE,a.height/SIZE);
+      const bounds=board.blocks.map(block=>blockBounds(block));
+      const occupied=bounds.length?{
+        left:Math.min(...bounds.map(b=>b.left)),right:Math.max(...bounds.map(b=>b.right)),
+        top:Math.min(...bounds.map(b=>b.top)),bottom:Math.max(...bounds.map(b=>b.bottom))
+      }:null;
+      const scale=occupied?Math.min(baseScale,a.width/(occupied.right-occupied.left),a.height/(occupied.bottom-occupied.top)):baseScale;
+      const width=a.width/scale,height=a.height/scale,previous=board.freeBounds;
+      const left=(previous&&occupied?previous.x+previous.width/2:W/2)-width/2;
+      const top=(previous&&occupied?previous.y+previous.height/2:H/2)-height/2;
+      board.freeBounds={
+        x:occupied?Math.max(occupied.right-width,Math.min(occupied.left,left)):left,
+        y:occupied?Math.max(occupied.bottom-height,Math.min(occupied.top,top)):top,width,height
+      };
+      const v=board.freeBounds,n=gridSize(age),aspect=v.width/v.height;
+      const columns=machineMode?(aspect>=1?Math.max(n,Math.round(n*aspect)):n):Math.max(1,Math.floor(v.width/SIZE+1e-6));
+      const rows=machineMode?(aspect>=1?n:Math.max(n,Math.round(n/aspect))):Math.max(1,Math.floor(v.height/SIZE+1e-6));
+      const cell=machineMode?Math.min(v.width/columns,v.height/rows):SIZE,gridWidth=columns*cell,gridHeight=rows*cell;
       board.columns=columns;board.rows=rows;board.gridBounds={x:v.x+(v.width-gridWidth)/2,y:v.y+(v.height-gridHeight)/2,width:gridWidth,height:gridHeight};
       svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.width} ${v.height}`);svg.dataset.gridSize=String(W/SIZE);return true;
     }function syncCategoryTab(){const option=$('category').selectedOptions[0];$('category-name').textContent=option?.textContent||'Shapes';room.querySelector('.glossy-category-label').textContent=machineMode?'Parts':'Blocks';$('category-toggle').setAttribute('aria-label',`${machineMode?'Parts':'Blocks'}: ${$('category-name').textContent}. Choose category.`);for(const button of room.querySelectorAll('[data-glossy-category-option]'))button.setAttribute('aria-selected',String(button.dataset.glossyCategoryOption===$('category').value));}
@@ -198,13 +213,20 @@
     function stopDemo(){const showing=!!demoBoard;clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoTimer=null;demoFrame=0;demoGuide?.remove();demoGuide=null;if(demoSource)demoSource.setAttribute('aria-pressed','false');demoSource=null;demoBoard=null;if(showing){room.dataset.demo='false';document.getElementById('show-me').setAttribute('aria-pressed','false');}}
     function releasePointer(){const held=pointer;pointer=null;held?.sourceNode?.removeAttribute('visibility');if(held&&room.hasPointerCapture?.(held.id)){try{room.releasePointerCapture(held.id);}catch{/* The browser may already have cancelled this pointer. */}}return !!held;}
     function cancel(){const dragging=releasePointer(),showing=!!demoBoard;clearDragGhost();stopDemo();if(active&&(dragging||showing))renderBoard();}
-    function showDragGhost(item,source,x,y){clearDragGhost();dragGhost=document.createElement('div');dragGhost.className='glossy-drag-ghost';dragGhost.setAttribute('aria-hidden','true');const box=source.getBoundingClientRect(),store=shelf.getBoundingClientRect(),width=Math.max(1,Math.min(box.width,store.width/STORE_COLUMNS)),height=Math.max(1,Math.min(box.height,store.height/STORE_ROWS));dragGhost.style.width=`${width}px`;dragGhost.style.height=`${height}px`;dragGhost.innerHTML=`<svg viewBox="0 0 180 180" preserveAspectRatio="xMidYMid meet">${tile(item,'drag')}</svg>`;document.body.append(dragGhost);moveDragGhost(x,y);}
+    function showDragGhost(item,source,x,y){
+      clearDragGhost();dragGhost=document.createElement('div');dragGhost.className='glossy-drag-ghost';dragGhost.setAttribute('aria-hidden','true');
+      const box=source.getBoundingClientRect(),store=shelf.getBoundingClientRect(),matrix=svg.getScreenCTM();
+      const size=matrix&&!machineMode?SIZE*Math.hypot(matrix.a,matrix.b):0;
+      const width=Math.max(1,size||Math.min(box.width,store.width/STORE_COLUMNS)),height=Math.max(1,size||Math.min(box.height,store.height/STORE_ROWS));
+      dragGhost.style.width=`${width}px`;dragGhost.style.height=`${height}px`;dragGhost.innerHTML=`<svg viewBox="0 0 180 180" preserveAspectRatio="xMidYMid meet">${tile(item,'drag')}</svg>`;document.body.append(dragGhost);moveDragGhost(x,y);
+    }
     function moveDragGhost(x,y){if(!dragGhost)return;const box=dragGhost.getBoundingClientRect();dragGhost.style.left=`${x-box.width/2}px`;dragGhost.style.top=`${y-box.height/2}px`;}
     function clearDragGhost(){dragGhost?.remove();dragGhost=null;}
     function renderBoard(){
       fitDrawing();const area=board.freeBounds||{x:0,y:0,width:W,height:H},gridArea=board.gridBounds||area;
       const columns=board.columns||W/SIZE,rows=board.rows||columns,cellWidth=gridArea.width/columns,cellHeight=gridArea.height/rows;
-      svg.innerHTML=`<rect x="${area.x+2}" y="${area.y+2}" width="${area.width-4}" height="${area.height-4}" rx="14" fill="#fffaf0" stroke="#8aa67a" stroke-width="4"/>`+(grid?`<g data-glossy-grid="" aria-hidden="true" fill="none" stroke="#9bb18f" stroke-width="1" vector-effect="non-scaling-stroke">${Array.from({length:columns+1},(_,i)=>`<path d="M${gridArea.x+i*cellWidth} ${gridArea.y}V${gridArea.y+gridArea.height}"/>`).join('')}${Array.from({length:rows+1},(_,i)=>`<path d="M${gridArea.x} ${gridArea.y+i*cellHeight}H${gridArea.x+gridArea.width}"/>`).join('')}</g>`:'')+current().blocks.map((item,i)=>`<g transform="translate(${item.x} ${item.y})" data-glossy-placed="${i}" role="button" tabindex="0" aria-label="${esc(item.name)} ${item.kind==='machine-part'?'part':'block'} ${i+1}${i===selected?', selected':''}" aria-pressed="${i===selected}">${turned(item,tile(item)+(item.kind==='machine-part'?`<ellipse data-glossy-placed-focus="" cx="90" cy="90" rx="78" ry="68" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`:`<rect data-glossy-placed-focus="" x="10" y="10" width="160" height="160" rx="8" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`))}</g>`).join('');
+      const guideArea=machineMode?gridArea:area;
+      svg.innerHTML=`<rect x="${area.x+2}" y="${area.y+2}" width="${area.width-4}" height="${area.height-4}" rx="14" fill="#fffaf0" stroke="#8aa67a" stroke-width="4"/>`+(grid?`<g data-glossy-grid="" aria-hidden="true" fill="none" stroke="#9bb18f" stroke-width="1" vector-effect="non-scaling-stroke">${Array.from({length:columns+1},(_,i)=>`<path d="M${gridArea.x+i*cellWidth} ${guideArea.y}V${guideArea.y+guideArea.height}"/>`).join('')}${Array.from({length:rows+1},(_,i)=>`<path d="M${guideArea.x} ${gridArea.y+i*cellHeight}H${guideArea.x+guideArea.width}"/>`).join('')}</g>`:'')+current().blocks.map((item,i)=>`<g transform="translate(${item.x} ${item.y})" data-glossy-placed="${i}" role="button" tabindex="0" aria-label="${esc(item.name)} ${item.kind==='machine-part'?'part':'block'} ${i+1}${i===selected?', selected':''}" aria-pressed="${i===selected}">${turned(item,tile(item)+(item.kind==='machine-part'?`<ellipse data-glossy-placed-focus="" cx="90" cy="90" rx="78" ry="68" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`:`<rect data-glossy-placed-focus="" x="10" y="10" width="160" height="160" rx="8" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`))}</g>`).join('');
       syncColour();svg.dataset.blocks=JSON.stringify(board.blocks);const noun=machineMode?'Part':'Block';$('count').textContent=board.blocks.length+' '+noun+(board.blocks.length===1?'':'s');$('remove').disabled=selected<0||done||!!demoBoard;$('rotate-left').disabled=selected<0||done||!!demoBoard;$('rotate-right').disabled=selected<0||done||!!demoBoard;$('flip').disabled=selected<0||done||!!demoBoard||['numbers','letters'].includes(board.blocks[selected]?.kind);$('flip').setAttribute('aria-pressed',String(!!board.blocks[selected]?.flipX));$('size-toggle').disabled=selected<0||done||!!demoBoard||usingMagnet();syncSize();$('clear').disabled=board.blocks.length===0||!!demoBoard;$('finish').disabled=board.blocks.length===0||done||!!demoBoard;$('snapshot').disabled=board.blocks.length===0||!!demoBoard;
     }
     function syncColour(){
@@ -364,7 +386,7 @@ async function snapshot(){
     $('flip').addEventListener('click',flipSelected);
     $('magnet').addEventListener('click',()=>{cancel();magnet=!magnet;syncMagnet();closeSize();renderBoard();hint(magnet?'Magnet on. Size locked. Dock blocks.':'Magnet off. Place and resize blocks freely.');});
     $('rotate-left').addEventListener('click',()=>rotateSelected(-45));$('rotate-right').addEventListener('click',()=>rotateSelected(45));
-    $('grid').addEventListener('click',()=>{cancel();grid=!grid;room.dataset.grid=String(grid);drawingKey='';$('grid').setAttribute('aria-pressed',String(grid));renderBoard();updatePanHint();hint(grid?'Grid on. Your assembled blocks stay in place.':'Grid off. Your assembled blocks stay in place.');});
+    $('grid').addEventListener('click',()=>{cancel();grid=!grid;room.dataset.grid=String(grid);drawingKey='';$('grid').setAttribute('aria-pressed',String(grid));renderBoard();updatePanHint();hint(grid?'Auto grid on. Cells match the block size.':'Grid off. Your assembled blocks stay in place.');});
     $('remove').addEventListener('click',()=>{if(done||demoBoard)return;remove(board,selected);selected=-1;renderBoard();hint('Block removed. Keep creating!');});
     $('clear').addEventListener('click',()=>{reset();hint('Fresh board. Pick a block.');});$('finish').addEventListener('click',finish);$('snapshot').addEventListener('click',snapshot);
     function demo(){
