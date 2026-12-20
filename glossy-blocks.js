@@ -168,6 +168,8 @@
     const readCategory=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
     let board=create(2),age=2,level=1,active=false,machineMode=false,page=0,pageSize=STORE_PAGE_SIZE,selected=-1,picked=null,pickedKey=null,pointer=null,demoTimer=null,demoFrame=0,demoBoard=null,demoGuide=null,demoSource=null,done=false,grid=true,magnet=false,layoutFrame=0,dragGhost=null,lastCategory=readCategory(categoryStorageKey,'mixed'),lastMachineCategory=readCategory(machineCategoryStorageKey,'machine-robots');
     const usingMagnet=()=>magnet&&!machineMode;
+    let alternateWorkspace=null;
+    const lockedCategory=()=>usingMagnet()&&board.blocks.length?board.blocks[0].kind:null;
     function syncMagnet(){
       $('magnet').hidden=machineMode;
       $('magnet').setAttribute('aria-pressed',String(usingMagnet()));
@@ -176,7 +178,43 @@
     }
     function configureCategories(){const options=machineMode?machineCategoryOptions:categories.filter(c=>!['plain','shapes','colors'].includes(c.id));$('category').innerHTML=options.map(option=>`<option value="${option.id}">${option.name}</option>`).join('');$('category-menu').innerHTML=options.map((option,index)=>`<button type="button" role="option" data-glossy-category-option="${option.id}" aria-selected="${index===0}">${option.name}</button>`).join('');}
     let W=360,H=360,drawingKey='';
-    const stock=()=>stores($('category').value,age),current=()=>demoBoard||board;
+    const stock=()=>{
+      const collection=stores($('category').value,age);
+      return usingMagnet()?collection.filter(item=>!board.blocks.some(block=>block.id===item.id)):collection;
+    },current=()=>demoBoard||board;
+    function validMagnetBuild(){
+      if(!board.blocks.length)return true;
+      const category=board.blocks[0].kind;
+      const ids=new Set(stores(category,age).map(item=>item.id));
+      return board.blocks.every(block=>block.kind===category&&ids.has(block.id))&&
+        new Set(board.blocks.map(block=>block.id)).size===board.blocks.length;
+    }
+    function workspace(){
+      return {board,category:$('category').value,page,selected,done};
+    }
+    function switchWorkspace(next){
+      board=next.board;$('category').value=next.category;page=next.page;selected=next.selected;done=next.done;
+      drawingKey='';picked=null;pickedKey=null;updateLookReference();
+    }
+    function toggleMagnet(){
+      cancel();closeSize();closeCategoryMenu();
+      const entering=!magnet;
+      let separate=false;
+      if(alternateWorkspace){
+        const previous=workspace();switchWorkspace(alternateWorkspace);alternateWorkspace=previous;
+        separate=true;
+      }else if(entering&&!validMagnetBuild()){
+        alternateWorkspace=workspace();
+        switchWorkspace({board:create(age),category:alternateWorkspace.category,page:0,selected:-1,done:false});
+        separate=true;
+      }
+      magnet=entering;picked=null;pickedKey=null;
+      if(lockedCategory()&&$('category').value!==lockedCategory()){ $('category').value=lockedCategory();page=0; }
+      syncMagnet();render();
+      hint(magnet
+        ?separate?'Magnet build ready. Your free build is saved.':'Magnet on. One of each block. Size locked.'
+        :separate?'Free build restored. Mix and repeat blocks freely.':'Magnet off. Mix and repeat blocks freely.');
+    }
     function dimensions(){drawingKey='';const n=gridSize(age);W=H=n*SIZE;pageSize=STORE_PAGE_SIZE;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);shelf.setAttribute('viewBox',`0 0 ${STORE_COLUMNS*SIZE} ${STORE_ROWS*SIZE}`);room.style.setProperty('--glossy-canvas-min',`${n*45}px`);}
     // Match the Stores tile scale in Assemble. If a window is smaller than the
     // existing design, fit the whole design without changing its block dimensions.
@@ -207,7 +245,19 @@
       const cell=machineMode?Math.min(v.width/columns,v.height/rows):SIZE,gridWidth=columns*cell,gridHeight=rows*cell;
       board.columns=columns;board.rows=rows;board.gridBounds={x:v.x+(v.width-gridWidth)/2,y:v.y+(v.height-gridHeight)/2,width:gridWidth,height:gridHeight};
       svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.width} ${v.height}`);svg.dataset.gridSize=String(W/SIZE);return true;
-    }function syncCategoryTab(){const option=$('category').selectedOptions[0];$('category-name').textContent=option?.textContent||'Shapes';room.querySelector('.glossy-category-label').textContent=machineMode?'Parts':'Blocks';$('category-toggle').setAttribute('aria-label',`${machineMode?'Parts':'Blocks'}: ${$('category-name').textContent}. Choose category.`);for(const button of room.querySelectorAll('[data-glossy-category-option]'))button.setAttribute('aria-selected',String(button.dataset.glossyCategoryOption===$('category').value));}
+    }function syncCategoryTab(){
+      const locked=lockedCategory();
+      if(locked)$('category').value=locked;
+      const option=$('category').selectedOptions[0],toggle=$('category-toggle');
+      $('category-name').textContent=option?.textContent||'Shapes';room.querySelector('.glossy-category-label').textContent=machineMode?'Parts':'Blocks';
+      toggle.disabled=!!locked;$('category').disabled=!!locked;
+      toggle.title=locked?'Collection locked in Magnet. Clear the build or turn Magnet off to change it.':'Choose block category';
+      toggle.setAttribute('aria-label',`${machineMode?'Parts':'Blocks'}: ${$('category-name').textContent}. ${locked?'Collection locked in Magnet.':'Choose category.'}`);
+      if(locked)closeCategoryMenu();
+      for(const button of room.querySelectorAll('[data-glossy-category-option]')){
+        button.disabled=!!locked;button.setAttribute('aria-selected',String(button.dataset.glossyCategoryOption===$('category').value));
+      }
+    }
     function updateLookReference(){const family=machineFamilies[$('category').value];$('look').hidden=!machineMode;const panel=$('look-panel');panel.hidden=true;$('look').textContent='Look';$('look').setAttribute('aria-pressed','false');if(family){const style=age<=3?'toy':'real';$('look-image').src=`./glossy-art/v198/machines/${style}/${family.family}/assembled.svg`;$('look-image').alt=`Completed ${family.label.replace(' parts','')} reference`;}}
     function closeCategoryMenu(restore=false){const wasOpen=!$('category-menu').hidden;$('category-menu').hidden=true;$('category-toggle').setAttribute('aria-expanded','false');if(restore&&wasOpen)$('category-toggle').focus({preventScroll:true});}
     function stopDemo(){const showing=!!demoBoard;clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoTimer=null;demoFrame=0;demoGuide?.remove();demoGuide=null;if(demoSource)demoSource.setAttribute('aria-pressed','false');demoSource=null;demoBoard=null;if(showing){room.dataset.demo='false';document.getElementById('show-me').setAttribute('aria-pressed','false');}}
@@ -242,14 +292,16 @@
       render();hint('Colour changed. Keep creating!');
     }
     function renderShelf(){
-      const all=stock(),pages=Math.ceil(all.length/pageSize);page=Math.max(0,Math.min(page,pages-1));const columns=STORE_COLUMNS;
+      syncCategoryTab();
+      const all=stock(),pages=Math.max(1,Math.ceil(all.length/pageSize));page=Math.max(0,Math.min(page,pages-1));const columns=STORE_COLUMNS;
       shelf.innerHTML=all.slice(page*pageSize,(page+1)*pageSize).map((item,slot)=>{const key=page+'/'+slot,shown=pickedKey===key&&picked?picked:item;return `<g transform="translate(${slot%columns*SIZE} ${Math.floor(slot/columns)*SIZE})" data-glossy-item="${item.id}" data-glossy-key="${key}" data-glossy-kind="${item.kind}" role="button" tabindex="0" aria-label="${esc(shown.name)} ${machineMode?'part':'block'}" aria-pressed="${pickedKey===key}"><title>${esc(shown.name)}</title>${tile(shown,'store')}${item.kind==='machine-part'?`<ellipse data-glossy-source-focus="" cx="90" cy="82" rx="78" ry="68" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`:`<rect data-glossy-source-focus="" x="10" y="10" width="160" height="160" rx="8" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`}</g>`;}).join('');
-      const noun=machineMode?'Parts':'Blocks';$('inventory').innerHTML=`${all.length}<span>${noun}</span>`;$('inventory').disabled=pages<=1;$('inventory').setAttribute('aria-label',`${all.length} ${noun}. Page ${page+1} of ${pages}. Use Previous or Next below to browse.`);$('store-pager').hidden=pages<=1;$('store-prev').disabled=page<=0;$('store-next').disabled=page>=pages-1;$('store-page-label').textContent=`Page ${page+1} of ${pages}`;syncCategoryTab();
+      if(!all.length&&usingMagnet())shelf.innerHTML='<text x="270" y="270" text-anchor="middle" fill="#286b57" font-size="25" font-weight="800">All blocks placed!</text>';
+      const noun=machineMode?'Parts':'Blocks';$('inventory').innerHTML=`${all.length}<span>${noun}</span>`;$('inventory').disabled=pages<=1;$('inventory').setAttribute('aria-label',`${all.length} ${noun}${usingMagnet()?' remaining':''}. Page ${page+1} of ${pages}. Use Previous or Next below to browse.`);$('store-pager').hidden=pages<=1;$('store-prev').disabled=page<=0;$('store-next').disabled=page>=pages-1;$('store-page-label').textContent=`Page ${page+1} of ${pages}`;
     }
     function updatePanHint(){if(!active)return;const canvas=room.querySelector('.glossy-canvas');$('pan-hint').hidden=canvas.scrollHeight<=canvas.clientHeight+1;}
     room.querySelector('.glossy-canvas').addEventListener('scroll',updatePanHint,{passive:true});
     let inventorySwipe=null,inventorySwipeAt=0;
-    function changeStorePage(delta){const pages=Math.ceil(stock().length/pageSize),next=Math.max(0,Math.min(pages-1,page+delta));if(next===page)return;page=next;renderShelf();hint(`Showing Blocks page ${page+1} of ${pages}.`);}
+    function changeStorePage(delta){const pages=Math.max(1,Math.ceil(stock().length/pageSize)),next=Math.max(0,Math.min(pages-1,page+delta));if(next===page)return;page=next;renderShelf();hint(`Showing Blocks page ${page+1} of ${pages}.`);}
     $('store-prev').addEventListener('click',()=>changeStorePage(-1));$('store-next').addEventListener('click',()=>changeStorePage(1));
     $('inventory').addEventListener('pointerdown',event=>{if(event.isPrimary===false)return;inventorySwipe={id:event.pointerId,x:event.clientX,y:event.clientY};});
     $('inventory').addEventListener('pointerup',event=>{if(!inventorySwipe||inventorySwipe.id!==event.pointerId)return;const dx=event.clientX-inventorySwipe.x,dy=event.clientY-inventorySwipe.y;inventorySwipe=null;if(Math.abs(dx)<24||Math.abs(dx)<Math.abs(dy)*1.2)return;inventorySwipeAt=performance.now();event.preventDefault();page+=dx<0?1:-1;renderShelf();hint(`Showing Blocks page ${page+1}.`);});
@@ -257,7 +309,7 @@
     $('inventory').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const pages=Math.ceil(stock().length/pageSize);if(pages<=1)return;page=(page+(event.key==='ArrowRight'?1:-1)+pages)%pages;renderShelf();hint(`Showing Blocks page ${page+1} of ${pages}.`);});
     function render(){renderShelf();renderBoard();requestAnimationFrame(updatePanHint);}
     function reset(){cancel();closeSize();$('axis').value='both';onReset();done=false;$('look-panel').hidden=true;$('look').textContent='Look';$('look').setAttribute('aria-pressed','false');board=create(Number(age)||2);drawingKey='';selected=-1;picked=null;pickedKey=null;$('colours').open=false;render();room.querySelector('.glossy-canvas').scrollTop=0;}
-    function start(nextAge,nextLevel,mode='blocks'){if(!active)magnet=false;active=true;age=nextAge;level=nextLevel;machineMode=mode==='machines';syncMagnet();$('colours').hidden=machineMode;shelf.setAttribute('aria-label',machineMode?'Available machine parts':'Available blocks');configureCategories();dimensions();room.hidden=false;room.setAttribute('aria-label',machineMode?'Kids Assemble Exploring build room':'Glossy Blocks playroom');page=0;$('category').value=machineMode?lastMachineCategory:lastCategory;if(![...$('category').options].some(option=>option.value===$('category').value))$('category').value=machineMode?'machine-robots':'mixed';syncCategoryTab();updateLookReference();closeCategoryMenu();grid=true;room.dataset.grid='true';$('grid').setAttribute('aria-pressed','true');reset();layout();if(machineMode)hint(`Choose ${age<=3?'toy':'mechanical'} ${$('category-name').textContent.toLowerCase()}, then drag or tap each cutout part into Assemble.`);}
+    function start(nextAge,nextLevel,mode='blocks'){if(!active)magnet=false;alternateWorkspace=null;active=true;age=nextAge;level=nextLevel;machineMode=mode==='machines';syncMagnet();$('colours').hidden=machineMode;shelf.setAttribute('aria-label',machineMode?'Available machine parts':'Available blocks');configureCategories();dimensions();room.hidden=false;room.setAttribute('aria-label',machineMode?'Kids Assemble Exploring build room':'Glossy Blocks playroom');page=0;$('category').value=machineMode?lastMachineCategory:lastCategory;if(![...$('category').options].some(option=>option.value===$('category').value))$('category').value=machineMode?'machine-robots':'mixed';syncCategoryTab();updateLookReference();closeCategoryMenu();grid=true;room.dataset.grid='true';$('grid').setAttribute('aria-pressed','true');reset();layout();if(machineMode)hint(`Choose ${age<=3?'toy':'mechanical'} ${$('category-name').textContent.toLowerCase()}, then drag or tap each cutout part into Assemble.`);}
     function leave(){cancel();closeSize();$('colours').open=false;active=false;room.hidden=true;}
     function layout(){
       layoutFrame=0;if(!active)return;
@@ -294,15 +346,19 @@ async function snapshot(){
       return magneticPlan(board,item,x,y,index,tolerance);
     }
     function added(item,x,y,index=-1){
+      if(!item)return false;
       const block={...item};
       let docked=false;
       if(usingMagnet()){
+        if(index<0&&!stock().some(available=>available.id===block.id)){
+          hint('Choose an unused block from this collection.');render();return false;
+        }
         const plan=planPlacement(block,x,y,index);
         if(!plan){hint('That space is full. Try an empty spot.');renderBoard();return false;}
         for(const entry of plan.entries){if(entry.index<0)board.blocks.push(entry.block);else board.blocks[entry.index]=entry.block;}
         docked=plan.docked;
       }else if(!place(board,block,x,y,index,{grid:false})){hint('That space is full. Try an empty spot.');renderBoard();return false;}
-      selected=index<0?board.blocks.length-1:index;picked=null;pickedKey=null;renderShelf();renderBoard();feedback();hint(docked?'Docked! Move joined blocks together.':'Block placed! Keep building.');return true;
+      selected=index<0?board.blocks.length-1:index;picked=null;pickedKey=null;renderShelf();renderBoard();feedback();hint(usingMagnet()&&!stock().length?'All blocks placed! Tap Done.':docked?'Docked! Move joined blocks together.':'Block placed! Keep building.');return true;
     }
     function autoAdd(item){const columns=board.columns||W/SIZE,rows=board.rows||H/SIZE,area=board.gridBounds||board.freeBounds||{x:0,y:0,width:W,height:H},cellWidth=area.width/columns,cellHeight=area.height/rows;for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){const x=area.x+column*cellWidth+(cellWidth-SIZE)/2,y=area.y+row*cellHeight+(cellHeight-SIZE)/2;if(!board.blocks.some(b=>overlap({x,y},b))){added(item,x,y);svg.querySelector(`[data-glossy-placed="${selected}"]`)?.focus({preventScroll:true});return;}}added(item,area.x+(area.width-SIZE)/2,area.y+(area.height-SIZE)/2);}
     function point(event){const matrix=svg.getScreenCTM();return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;}
@@ -363,13 +419,13 @@ async function snapshot(){
       if(done||demoBoard)return;const target=event.target.closest('[data-glossy-placed]'),index=target?Number(target.dataset.glossyPlaced):-1;
       if(index<0&&['Enter',' '].includes(event.key)&&picked){event.preventDefault();autoAdd(picked);return;}
       if(index<0)return;selected=index;
-      if(['Delete','Backspace'].includes(event.key)){event.preventDefault();remove(board,index);selected=-1;renderBoard();svg.focus();}
+      if(['Delete','Backspace'].includes(event.key)){event.preventDefault();remove(board,index);selected=-1;render();svg.focus();}
       else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();const b=board.blocks[index];added(b,b.x+({'ArrowLeft':-SIZE,'ArrowRight':SIZE}[event.key]||0),b.y+({'ArrowUp':-SIZE,'ArrowDown':SIZE}[event.key]||0),index);svg.querySelector(`[data-glossy-placed="${index}"]`)?.focus();}
       else if(['Enter',' '].includes(event.key)){event.preventDefault();$('colour').value=board.blocks[index].color;renderBoard();svg.querySelector(`[data-glossy-placed="${index}"]`)?.focus();}
     });
-    $('category').addEventListener('change',()=>{cancel();if(machineMode){lastMachineCategory=$('category').value;try{if(!window.SaNaTour?.isSample)localStorage.setItem(machineCategoryStorageKey,lastMachineCategory);}catch{/* The in-memory choice still survives age and game changes. */}}else{lastCategory=$('category').value;try{if(!window.SaNaTour?.isSample)localStorage.setItem(categoryStorageKey,lastCategory);}catch{/* The in-memory choice still survives age and game changes. */}}page=0;picked=null;pickedKey=null;selected=-1;closeCategoryMenu();syncCategoryTab();updateLookReference();render();hint(machineMode?`Choose ${$('category-name').textContent.toLowerCase()} and place each loose part in Assemble.`:'Pick a block. Build stays.');});
-    $('category-toggle').addEventListener('click',()=>{const menu=$('category-menu'),open=menu.hidden;menu.hidden=!open;$('category-toggle').setAttribute('aria-expanded',String(open));if(open)menu.querySelector('[aria-selected="true"]')?.focus({preventScroll:true});});
-    $('category-menu').addEventListener('click',event=>{const option=event.target.closest('[data-glossy-category-option]');if(!option)return;$('category').value=option.dataset.glossyCategoryOption;$('category').dispatchEvent(new Event('change',{bubbles:true}));$('category-toggle').focus({preventScroll:true});});
+    $('category').addEventListener('change',()=>{if(lockedCategory()){$('category').value=lockedCategory();syncCategoryTab();hint('Collection locked. Clear the build or turn Magnet off to change it.');return;}cancel();if(machineMode){lastMachineCategory=$('category').value;try{if(!window.SaNaTour?.isSample)localStorage.setItem(machineCategoryStorageKey,lastMachineCategory);}catch{/* The in-memory choice still survives age and game changes. */}}else{lastCategory=$('category').value;try{if(!window.SaNaTour?.isSample)localStorage.setItem(categoryStorageKey,lastCategory);}catch{/* The in-memory choice still survives age and game changes. */}}page=0;picked=null;pickedKey=null;selected=-1;closeCategoryMenu();syncCategoryTab();updateLookReference();render();hint(machineMode?`Choose ${$('category-name').textContent.toLowerCase()} and place each loose part in Assemble.`:'Pick a block. Build stays.');});
+    $('category-toggle').addEventListener('click',()=>{if(lockedCategory())return;const menu=$('category-menu'),open=menu.hidden;menu.hidden=!open;$('category-toggle').setAttribute('aria-expanded',String(open));if(open)menu.querySelector('[aria-selected="true"]')?.focus({preventScroll:true});});
+    $('category-menu').addEventListener('click',event=>{const option=event.target.closest('[data-glossy-category-option]');if(!option||lockedCategory())return;$('category').value=option.dataset.glossyCategoryOption;$('category').dispatchEvent(new Event('change',{bubbles:true}));$('category-toggle').focus({preventScroll:true});});
     $('look').addEventListener('click',()=>{const show=$('look-panel').hidden;$('look-panel').hidden=!show;$('look').textContent=show?'Back to build':'Look';$('look').setAttribute('aria-pressed',String(show));if(show)hint(`Look at the completed ${$('category-name').textContent.toLowerCase()} reference. Press Back to build when ready.`);else hint('Your Assemble room is ready. Place the loose parts where you want them.');});
     $('colour').addEventListener('input',event=>setColour(event.target.value));
     room.querySelector('.glossy-swatches').addEventListener('click',event=>{const button=event.target.closest('[data-glossy-colour]');if(button){setColour(button.dataset.glossyColour);$('colours').open=false;$('colour-toggle').focus({preventScroll:true});}});
@@ -384,10 +440,10 @@ async function snapshot(){
     function rotateSelected(degrees=45){if(done||demoBoard||selected<0)return;cancel();if(rotate(board,selected,degrees,{grid:false})){renderBoard();feedback();hint(degrees<0?'Turned 45° counterclockwise.':'Turned 45° clockwise.');}}
     function flipSelected(){if(done||demoBoard||selected<0)return;cancel();if(flip(board,selected)){renderBoard();feedback();hint(board.blocks[selected].flipX?'Block flipped left to right.':'Block flipped back.');}}
     $('flip').addEventListener('click',flipSelected);
-    $('magnet').addEventListener('click',()=>{cancel();magnet=!magnet;syncMagnet();closeSize();renderBoard();hint(magnet?'Magnet on. Size locked. Dock blocks.':'Magnet off. Place and resize blocks freely.');});
+    $('magnet').addEventListener('click',toggleMagnet);
     $('rotate-left').addEventListener('click',()=>rotateSelected(-45));$('rotate-right').addEventListener('click',()=>rotateSelected(45));
     $('grid').addEventListener('click',()=>{cancel();grid=!grid;room.dataset.grid=String(grid);drawingKey='';$('grid').setAttribute('aria-pressed',String(grid));renderBoard();updatePanHint();hint(grid?'Auto grid on. Cells match the block size.':'Grid off. Your assembled blocks stay in place.');});
-    $('remove').addEventListener('click',()=>{if(done||demoBoard)return;remove(board,selected);selected=-1;renderBoard();hint('Block removed. Keep creating!');});
+    $('remove').addEventListener('click',()=>{if(done||demoBoard)return;remove(board,selected);selected=-1;render();hint('Block removed. Keep creating!');});
     $('clear').addEventListener('click',()=>{reset();hint('Fresh board. Pick a block.');});$('finish').addEventListener('click',finish);$('snapshot').addEventListener('click',snapshot);
     function demo(){
       if(!active||done)return;if(demoBoard){cancel();hint('Your turn! Your building is still here.');return;}

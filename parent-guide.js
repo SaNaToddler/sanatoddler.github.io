@@ -354,7 +354,7 @@
       tools: [
         ['SaNa, your pictures and thumbnails', ['#puzzle-default','#puzzle-upload',sample('#puzzle-gallery [data-puzzle-choice]')], 'Switch between the built-in puzzle and photos from your device. Scroll the thumbnail row for more.'],
         ['Look and Play', '#puzzle-preview', 'Look shows the full picture. Tap Play to return to the pieces.'],
-        ['Magnet', '#puzzle-magnet', 'Turn Magnet on and slide a piece near its own matching pocket. It docks automatically at the correct position. Turn Magnet off to drop pieces manually.'],
+        ['Magnet', '#puzzle-magnet', 'Turn Magnet on and slide a piece into Your picture. It automatically fits its own matching pocket as soon as it reaches the picture window. Turn Magnet off to match and place each piece manually.'],
         ['Numbers', '#puzzle-numbers', 'Show or hide matching numbers on the pieces and pockets.'],
         ['Grid and Placed', '#puzzle-grid-label,#puzzle-placed', 'Ages 2–5 use grids from 2×2 to 5×5. Placed shows how many pieces have been fitted.'],
         ['Again', '#puzzle-again', 'Reshuffle the current picture and return its pieces to the tray.'],
@@ -375,7 +375,7 @@
         ['Colour', ['#glossy-colour-toggle',required('#glossy-colour'),required('[data-glossy-colour]')], 'Pick a swatch or custom color for a selected block or for the next block you place.'],
         ['Size', ['#glossy-size-toggle',preview('#glossy-axis',{hidden:true,options:true}),required('#glossy-decrease,#glossy-increase')], 'Select a piece and open Size. Choose Both, Width or Height and use − or + to change it.'],
         ['Rotate and Flip', '#glossy-rotate-left,#glossy-rotate-right,#glossy-flip', 'Rotate the selected block by 45° in either direction, or mirror it left to right.'],
-        ['Magnet', '#glossy-magnet', 'Turn Magnet on and drag a block near another block. The edges snap together as you move and stay joined when released. Drag a joined block to move the group. Block sizes are locked in Magnet mode. Turn Magnet off to move and resize pieces separately.'],
+        ['Magnet', '#glossy-magnet', 'Choose one collection and use each block once. Placed blocks leave Stores. The collection remains locked until the board is empty or Magnet is off. Block sizes stay locked throughout Magnet mode. Slide blocks together to dock them and move the joined group. Magnet off allows free building with repeated blocks from any collection. A mixed or repeated free build is saved separately when you enter Magnet.'],
         ['Grid and block count', '#glossy-grid,#glossy-count', 'Show or hide the automatic grid. A cell matches the size of a standard block as it slides into Assemble. The grid adapts to the playroom and the count shows the blocks placed.'],
         ['Remove and Clear', '#glossy-remove,#glossy-clear', 'Remove the selected piece or clear the board to start a fresh build.'],
         ['Done, Edit and Save', '#glossy-finish,#glossy-snapshot', 'Finish the design, return to editing, or save a picture of the build.']

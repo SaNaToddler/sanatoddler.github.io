@@ -155,7 +155,7 @@
         strip.querySelector('#puzzle-upload').addEventListener('click',()=>{removing=false;renderGallery();stopDemo();cancelDrag();file.click();});
         strip.querySelector('#puzzle-preview').addEventListener('click',()=>{if(!picture||busy)return;removing=false;stopDemo();cancelDrag();preview=!preview;render();});
         strip.querySelector('#puzzle-numbers').insertAdjacentHTML('beforebegin','<button class="item-chip" type="button" id="puzzle-magnet" aria-label="Magnet placement" aria-pressed="false"><span>Magnet</span></button>');
-        strip.querySelector('#puzzle-magnet').addEventListener('click',()=>{if(busy)return;removing=false;stopDemo();cancelDrag();magnet=!magnet;render();say(magnet?'Magnet on. Bring a piece near its pocket.':'Magnet off. Drop each piece into its matching picture box.');});
+        strip.querySelector('#puzzle-magnet').addEventListener('click',()=>{if(busy)return;removing=false;stopDemo();cancelDrag();magnet=!magnet;render();say(magnet?'Magnet on. Slide into Your picture to auto-fit.':'Magnet off. Drop each piece into its matching picture box.');});
         strip.querySelector('#puzzle-numbers').addEventListener('click',()=>{removing=false;stopDemo();cancelDrag();numbers=!numbers;render();});
         strip.querySelector('#puzzle-again').addEventListener('click',()=>{if(!busy&&picture){stopDemo();shuffle();}});
         strip.querySelector('#puzzle-default').addEventListener('click',()=>{if(!busy)void activate('sana');});
@@ -211,13 +211,13 @@
       for(const node of targetNode.children){const value=Number(node.dataset.puzzleTarget),filled=board.placed[value-1];positionPiece(node,value-1);node.dataset.filled=String(filled);node.dataset.highlight=String(selected===value&&!filled);node.setAttribute('aria-label',filled?`Piece ${value} placed`:`Place picture piece ${value} here`);node.tabIndex=selected===value&&!filled?0:-1;node.disabled=busy||done||filled;}
       reference.src=picture.src;reference.alt=picture.custom?'Your complete picture':'Curious SaNa eating a banana';reference.hidden=!(preview||won);boardNode.inert=targetNode.inert=preview||done||busy;syncStrip();fit();readyChanged();
     }
-    function shuffle(){removing=false;clearTimeout(winTimer);cancelDrag();onReset();won=false;preview=false;selected=null;board=create(age);rounds.set(roundKey(),board);boardNode.replaceChildren();targetNode.replaceChildren();render();say(magnet?'Magnet on. Bring a piece near its pocket.':'Picture ready. Move the pieces on the left onto the picture grid.');}
+    function shuffle(){removing=false;clearTimeout(winTimer);cancelDrag();onReset();won=false;preview=false;selected=null;board=create(age);rounds.set(roundKey(),board);boardNode.replaceChildren();targetNode.replaceChildren();render();say(magnet?'Magnet on. Slide into Your picture to auto-fit.':'Picture ready. Move the pieces on the left onto the picture grid.');}
     async function activate(id,{fresh=false,remember=true,retryLoad=false}={}){
       if(!active||(!fresh&&!retryLoad&&id===activeImage&&picture&&board&&!busy))return;
       removing=false;retry.hidden=true;stopDemo();cancelDrag();clearTimeout(winTimer);const token=++generation;busy=true;onReset();syncStrip();boardNode.dataset.ready='false';readyChanged();
       try{
         const next=id==='sana'?await loadDefaultPicture():pictures.find(image=>image.id===id);if(!next)throw Error('Picture unavailable');await imageFrom(next.src);if(!active||token!==generation)return;
-        activeImage=id;picture=next;board=fresh?create(age):(rounds.get(roundKey())||create(age));rounds.set(roundKey(),board);won=solved(board);preview=false;selected=null;boardNode.replaceChildren();targetNode.replaceChildren();busy=false;render();showSelectedThumbnail();if(remember)void rememberSelection(id);say(magnet?'Magnet on. Bring a piece near its pocket.':'Picture ready. Choose a piece for your picture.');
+        activeImage=id;picture=next;board=fresh?create(age):(rounds.get(roundKey())||create(age));rounds.set(roundKey(),board);won=solved(board);preview=false;selected=null;boardNode.replaceChildren();targetNode.replaceChildren();busy=false;render();showSelectedThumbnail();if(remember)void rememberSelection(id);say(magnet?'Magnet on. Slide into Your picture to auto-fit.':'Picture ready. Choose a piece for your picture.');
       }catch{if(active&&token===generation){busy=false;retry.dataset.image=id;retry.hidden=false;if(picture&&board)render();else syncStrip();say('This picture could not be opened. Try picture again or choose another.');readyChanged();}}
     }
     async function start(value){
@@ -266,12 +266,9 @@
       if(solved(board)){const token=generation;winTimer=setTimeout(()=>{if(!active||token!==generation)return;won=true;render();complete('You made the whole picture! Well done!');},matchMedia('(prefers-reduced-motion:reduce)').matches?0:220);}
       else say('Lovely! Choose another piece for your picture.');
     }
-    function nearPocket(value,event){
-      const pocket=targetNode.querySelector(`[data-puzzle-target="${value}"]:not(:disabled)`);
-      const r=pocket?.getBoundingClientRect();
-      if(!r?.width||!r.height)return false;
-      const dx=(event.clientX-r.left-r.width/2)/r.width,dy=(event.clientY-r.top-r.height/2)/r.height;
-      return Math.hypot(dx,dy)<=.64;
+    function insidePicture(event){
+      const r=targetNode.closest('.puzzle-canvas').getBoundingClientRect();
+      return r.width>0&&r.height>0&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;
     }
     function localPoint(event){const r=stage.getBoundingClientRect();return app.classList.contains('rotated')?{x:(event.clientY-r.top)/r.height*stage.clientWidth,y:(r.right-event.clientX)/r.width*stage.clientHeight}:{x:(event.clientX-r.left)/r.width*stage.clientWidth,y:(event.clientY-r.top)/r.height*stage.clientHeight};}
     function centre(node){const r=node.getBoundingClientRect();return localPoint({clientX:r.left+r.width/2,clientY:r.top+r.height/2});}
@@ -290,13 +287,13 @@
       const pocket=event.target.closest('[data-puzzle-target]');
       if(!pocket||selected===null)return;
       const target=Number(pocket.dataset.puzzleTarget);
-      if(target===selected)put(selected);
+      if(target===selected||magnet)put(selected);
       else say(numbers?`This piece fits in pocket ${selected}.`:'Try another pocket for this piece.');
     });
     boardNode.addEventListener('keydown',event=>{const node=event.target.closest('[data-puzzle-tile]'),directions={ArrowLeft:-1,ArrowRight:1,ArrowUp:-age,ArrowDown:age};if(!node||!(event.key in directions))return;event.preventDefault();const nodes=[...boardNode.children],index=nodes.indexOf(node);let next=index+directions[event.key];while(next>=0&&next<nodes.length&&nodes[next].hidden)next+=directions[event.key];nodes[next]?.focus({preventScroll:true});});
     boardNode.addEventListener('pointerdown',event=>{ignoreClick=false;const node=event.target.closest('[data-puzzle-tile]');if(!node||event.button>0||event.isPrimary===false||!canPlay())return;const value=Number(node.dataset.puzzleTile);select(value);drag={id:event.pointerId,node,value,start:localPoint(event),moving:false};try{node.setPointerCapture(event.pointerId);}catch{}event.preventDefault();});
-    boardNode.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const point=localPoint(event);if(!drag.moving&&Math.hypot(point.x-drag.start.x,point.y-drag.start.y)<5)return;event.preventDefault();if(magnet&&nearPocket(drag.value,event)){put(drag.value);return;}if(!ghost){ghost=pieceGhost(drag.node);drag.node.classList.add('is-dragging');}drag.moving=true;ghost.style.left=point.x+'px';ghost.style.top=(point.y-10)+'px';});
-    boardNode.addEventListener('pointerup',event=>{if(!drag||drag.id!==event.pointerId)return;const current=drag;drag=null;if(!current.moving)return;ignoreClick=true;const pocket=targetNode.querySelector(`[data-puzzle-target="${current.value}"]`),r=pocket?.getBoundingClientRect(),inside=!!r&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;cancelDrag(false);if(inside||magnet&&nearPocket(current.value,event))put(current.value);else{render();say(magnet?'Slide the piece near its matching pocket.':'Drop the piece in its matching picture box.');}});
+    boardNode.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const point=localPoint(event);if(!drag.moving&&Math.hypot(point.x-drag.start.x,point.y-drag.start.y)<5)return;event.preventDefault();if(magnet&&insidePicture(event)){put(drag.value);return;}if(!ghost){ghost=pieceGhost(drag.node);drag.node.classList.add('is-dragging');}drag.moving=true;ghost.style.left=point.x+'px';ghost.style.top=(point.y-10)+'px';});
+    boardNode.addEventListener('pointerup',event=>{if(!drag||drag.id!==event.pointerId)return;const current=drag;drag=null;const autoFit=magnet&&insidePicture(event);if(!current.moving&&!autoFit)return;ignoreClick=true;const pocket=targetNode.querySelector(`[data-puzzle-target="${current.value}"]`),r=pocket?.getBoundingClientRect(),inside=!!r&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;cancelDrag(false);if(inside||autoFit)put(current.value);else{render();say(magnet?'Slide the piece into Your picture.':'Drop the piece in its matching picture box.');}});
     boardNode.addEventListener('pointercancel',()=>{cancelDrag();render();});
     function pause(ms,token){return new Promise(resolve=>{demoResolve=resolve;demoTimer=setTimeout(()=>{demoResolve=null;resolve(token===demoToken&&active);},ms);});}
     function stopDemo(){

@@ -708,7 +708,7 @@
         await p.tap(tile,'Tap a piece to pick it up.',{hold:300,after:180});
         await p.tap(pocket,'Tap its matching space to place it.',{hold:300,after:350});
       } else {
-        await p.drag(tile,[p.center(pocket)],i===0?'Bring the piece near its matching pocket. Magnet docks it automatically.':'Slide picture piece '+number+' into pocket '+number+'.',{after:300});
+        await p.drag(tile,[p.center(pocket)],i===0?'Slide the piece into Your picture. Magnet fits it in the correct pocket automatically.':'Slide picture piece '+number+' into pocket '+number+'.',{after:300});
       }
     }
     await p.tap('#puzzle-placed','Placed counts the pieces in the picture.',{explain:true});
@@ -759,14 +759,14 @@
     await p.tap('#glossy-flip','Flip the selected block left to right.');
     await p.tap('#glossy-grid','Turn off the grid lines.');
     await p.tap('#glossy-grid','Turn the automatic block-size grid lines back on.');
-    await p.tap('#glossy-magnet','Turn on Magnet to dock nearby block edges.');
+    await p.tap('#glossy-magnet','Turn on Magnet to dock blocks from this collection. Each block can be placed once.');
     const anchor=$('[data-glossy-placed="0"]'),extra=$('[data-glossy-item]');
     if(anchor&&extra){
       const r=anchor.getBoundingClientRect(),b=board.getBoundingClientRect();
       const direction=r.right+r.width*.45<b.right?1:-1;
       await p.drag(extra,[{x:r.left+r.width/2+direction*r.width*.95,y:r.top+r.height/2}],'Bring another block close to a built block and release to dock it.',{owner:board});
     }
-    await p.tap('#glossy-magnet','Turn Magnet off to move each block freely.');
+    await p.tap('#glossy-magnet','Turn Magnet off to move, repeat or mix blocks from different collections.');
     await p.tap('#glossy-count','The count shows how many blocks are on the board.',{explain:true});
     await p.tap('#glossy-remove','Remove takes away the selected block.');
     await p.tap('#glossy-finish','Done finishes your design.');
