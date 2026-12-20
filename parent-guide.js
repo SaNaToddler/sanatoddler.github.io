@@ -60,6 +60,23 @@
   });
 
   const rooms = {
+    pickdrop: {
+      title: 'Pick & Drop',
+      intro: 'Spell words and practice numbers using glossy balls in a sunny kindergarten classroom.',
+      play: [
+        ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
+        ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack in rows.'],
+        ['Count numbers', '.pickdrop-range[aria-label="Numbers"]', 'Collect numbers in order in the green tubes. Both combines spelling and numbers.']
+      ],
+      tools: [
+        ['Letters, Numbers, Both', '.pickdrop-tools .mode-btn', 'Choose an alphabet range, a number range, or both.'],
+        ['Speed, Bouncing and Size', '.pickdrop-slider', 'Adjust how quickly and how high the balls bounce and how big they are.']
+      ],
+      roundButtons: [
+        ['Demo', required('#show-me'), 'Watch the requested ball travel to its container. Tap Stop or touch the playroom to return to your round.'],
+        ['New', required('#again'), 'Start the selected activity again.']
+      ]
+    },
     'slide-centre': {
       title: 'Chess Game',
       intro: 'Play against a person or the computer. Ages 2, 3, 4 and 5 use 4 × 4, 5 × 5, 7 × 7 and 8 × 8 boards.',

@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v541-bright-birds-crane-flight">
+<meta name="sana-release" content="sana-toddler-public-v542-pickdrop-book-12">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1210,6 +1210,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
 <link rel="stylesheet" href="slide-centre.css?v509">
+<link rel="stylesheet" href="pickdrop.css?v542">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1466,6 +1467,29 @@ body .sana-touch-wave {
   <canvas id="puppy-parade-field" tabindex="0" aria-label="Puppy Parade. Drag a ball to lead the puppies. Drag Mama or use the arrow keys to move her. Press Space to gather. Use F to feed, B for a ball, T for a tunnel, K for the puppy home, S for the bed, W for the pool, or E for a treat.">Drag Mama or a ball. Tap a play spot.</canvas>
   <div class="puppy-parade-load"><span role="status" hidden></span><button type="button" class="soft-button" hidden>Try again</button></div>
 </section>
+<section id="pickdrop-room" aria-label="Pick &amp; Drop" hidden>
+  <div class="pickdrop-tools" role="group" aria-label="Pick and Drop controls">
+    <div class="pickdrop-slider"><label for="pickdrop-speedSlider">Speed</label><input type="range" id="pickdrop-speedSlider" min="0.4" max="2.5" step="0.1" value="1.0"><output id="pickdrop-speedVal">1.0x</output></div>
+    <div class="pickdrop-slider"><label for="pickdrop-bounceSlider">Bouncing</label><input type="range" id="pickdrop-bounceSlider" min="0.4" max="1.4" step="0.1" value="1.0"><output id="pickdrop-bounceVal">1.0x</output></div>
+    <div class="pickdrop-slider"><label for="pickdrop-sizeSlider">Size</label><input type="range" id="pickdrop-sizeSlider" min="1.0" max="1.5" step="0.05" value="1.0"><output id="pickdrop-sizeVal">1.00x</output></div>
+    <div class="pickdrop-range" role="group" aria-label="Letters"><span>Letters</span>
+      <button type="button" class="soft-button mode-btn active-red" data-mode="letters" data-range="A-I" aria-pressed="true">A–I</button>
+      <button type="button" class="soft-button mode-btn" data-mode="letters" data-range="J-R" aria-pressed="false">J–R</button>
+      <button type="button" class="soft-button mode-btn" data-mode="letters" data-range="S-Z" aria-pressed="false">S–Z</button>
+    </div>
+    <div class="pickdrop-range" role="group" aria-label="Numbers"><span>Numbers</span>
+      <button type="button" class="soft-button mode-btn" data-mode="numbers" data-range="1-10" aria-pressed="false">1–10</button>
+      <button type="button" class="soft-button mode-btn" data-mode="numbers" data-range="11-20" aria-pressed="false">11–20</button>
+      <button type="button" class="soft-button mode-btn" data-mode="numbers" data-range="21-30" aria-pressed="false">21–30</button>
+    </div>
+    <button type="button" class="soft-button mode-btn" data-mode="both" data-range="ALL" aria-pressed="false">Both</button>
+  </div>
+  <div id="pickdrop-promptBanner" class="pickdrop-prompt" role="status" aria-live="polite">
+    <div class="pickdrop-word"><span id="pickdrop-promptIcon" aria-hidden="true">🍎</span><strong id="pickdrop-promptTitle">A for APPLE</strong><div id="pickdrop-wordSlots"></div></div>
+    <strong id="pickdrop-promptSub">Drop A into the top of the red basket!</strong>
+  </div>
+  <div class="pickdrop-stage"><canvas id="pickdrop-field" aria-label="Glossy letter and number balls. Drag the requested ball above the matching colored rim and lower it into the container."></canvas></div>
+</section>
 <section id="slide-centre-room" aria-label="Chess Game · two players" hidden>
   <div id="slide-centre-toolbar"></div>
   <div class="centre-stage">
@@ -1572,8 +1596,9 @@ body .sana-touch-wave {
 <script src="chess-board-rules.js?v509"></script>
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
-<script src="app.js?v541"></script>
-<script src="parent-guide.js?v541"></script>
+<script src="pickdrop.js?v542"></script>
+<script src="app.js?v542"></script>
+<script src="parent-guide.js?v542"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
