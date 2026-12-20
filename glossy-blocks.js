@@ -71,22 +71,36 @@
     const moved=(sx,sy)=>members.map(({index,block})=>({index,block:{...block,x:block.x+sx,y:block.y+sy}}));
     const moving=moved(dx,dy).map(({block})=>blockBounds(block,true));
     const stationary=board.blocks.filter((_,i)=>!indices.includes(i)).map(block=>blockBounds(block,true));
-    let best=null;
-    function consider(sx,sy){
-      const distance=Math.hypot(sx,sy);
-      if(distance>tolerance||best&&distance>=best.distance||dx+sx<minX-.01||dx+sx>maxX+.01||dy+sy<minY-.01||dy+sy>maxY+.01)return;
-      if(moving.some(a=>stationary.some(b=>intersection(a.left+sx,a.right+sx,b.left,b.right)>1&&intersection(a.top+sy,a.bottom+sy,b.top,b.bottom)>1)))return;
-      best={sx,sy,distance};
-    }
-    const align=values=>{const nearest=values.sort((a,b)=>Math.abs(a)-Math.abs(b))[0];return Math.abs(nearest)<=tolerance*.8?nearest:0;};
+    // Build candidate offsets from every nearby edge. Combining the horizontal
+    // edge of one block with the vertical edge of another fills a corner exactly.
+    const nearby=[];
+    const horizontal=new Set([0]),vertical=new Set([0]);
+    const addOffset=(offsets,value)=>{if(Math.abs(value)<=tolerance)offsets.add(value);};
     for(const a of moving)for(const b of stationary){
-      const sy=align([b.cy-a.cy,b.top-a.top,b.bottom-a.bottom]);
-      if(intersection(a.top+sy,a.bottom+sy,b.top,b.bottom)>1){
-        consider(b.left-a.right,sy);consider(b.right-a.left,sy);
+      if(intersection(a.left,a.right,b.left,b.right)<-tolerance||intersection(a.top,a.bottom,b.top,b.bottom)<-tolerance)continue;
+      nearby.push({a,b});
+      for(const value of [b.left-a.right,b.right-a.left,b.cx-a.cx,b.left-a.left,b.right-a.right])addOffset(horizontal,value);
+      for(const value of [b.top-a.bottom,b.bottom-a.top,b.cy-a.cy,b.top-a.top,b.bottom-a.bottom])addOffset(vertical,value);
+    }
+    let best=null;
+    for(const sx of horizontal)for(const sy of vertical){
+      if(dx+sx<minX-.01||dx+sx>maxX+.01||dy+sy<minY-.01||dy+sy>maxY+.01)continue;
+      // Prefer a full aligned edge over the same length split across neighbours.
+      let contact=0,blocked=false;
+      for(const {a,b} of nearby){
+        const width=intersection(a.left+sx,a.right+sx,b.left,b.right),height=intersection(a.top+sy,a.bottom+sy,b.top,b.bottom);
+        if(width>1&&height>1){blocked=true;break;}
+        if(height>1&&Math.min(Math.abs(a.right+sx-b.left),Math.abs(a.left+sx-b.right))<.01){
+          contact+=(height/Math.min(a.bottom-a.top,b.bottom-b.top))**2;
+        }
+        if(width>1&&Math.min(Math.abs(a.bottom+sy-b.top),Math.abs(a.top+sy-b.bottom))<.01){
+          contact+=(width/Math.min(a.right-a.left,b.right-b.left))**2;
+        }
       }
-      const sx=align([b.cx-a.cx,b.left-a.left,b.right-a.right]);
-      if(intersection(a.left+sx,a.right+sx,b.left,b.right)>1){
-        consider(sx,b.top-a.bottom);consider(sx,b.bottom-a.top);
+      if(blocked||contact<=0)continue;
+      const distance=Math.hypot(sx,sy);
+      if(!best||contact>best.contact+.00001||Math.abs(contact-best.contact)<=.00001&&distance<best.distance){
+        best={sx,sy,contact,distance};
       }
     }
     return {entries:moved(dx+(best?.sx||0),dy+(best?.sy||0)),docked:!!best};
@@ -342,7 +356,7 @@ async function snapshot(){
     }
     function planPlacement(item,x,y,index){
       const matrix=svg.getScreenCTM(),scale=matrix?Math.hypot(matrix.a,matrix.b):1;
-      const tolerance=Math.max(28,Math.min(72,24/Math.max(.01,scale)));
+      const tolerance=Math.max(38,Math.min(80,34/Math.max(.01,scale)));
       return magneticPlan(board,item,x,y,index,tolerance);
     }
     function added(item,x,y,index=-1){
