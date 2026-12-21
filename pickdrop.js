@@ -248,16 +248,32 @@
       return Math.round(38 * sizeMult);
     }
 
+    function containerRimMetrics(radius) {
+      return {
+        depth:Math.max(8,radius*1.25),
+        thickness:Math.max(2,radius*.20),
+        lipHeight:Math.max(2,radius*.30)
+      };
+    }
+
+    function storagePadding(radius) {
+      const {depth,lipHeight}=containerRimMetrics(radius);
+      return {top:Math.ceil(depth/2+lipHeight)+4,bottom:Math.ceil(Math.max(5,radius*.38)+3)};
+    }
+
     function getLayout() {
       const w = canvas.width, h = canvas.height;
-      const basketCols = maxWordLength;
-      const jumping = activeMode === "jump";
-      const letters = activeMode === "letters";
-      const historyCount = letters ? lockedWordRows.length : tubeBalls.length;
-      const spawnCount = jumping ? jumpCount : letters ? maxWordLength + 3 : itemsForRange(activeRange).length;
+      const jumping=activeMode==="jump";
+      const letters=activeMode==="letters";
+      const rangeItems=itemsForRange(activeRange);
+      const basketCols=letters?Math.max(1,...rangeItems.map(key=>wordBank[key].word.length)):maxWordLength;
+      const historyCount=letters?lockedWordRows.length:tubeBalls.length;
+      const sequenceLength=jumping?0:rangeItems.length;
+      const sequenceComplete=sequenceLength>0&&historyCount>=sequenceLength;
+      const spawnCount=jumping?jumpCount:letters?basketCols+3:rangeItems.length;
       const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const margin = 14;
-      const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,spawnCount,sizeMult,historyCount,collectionPage].join("|");
+      const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,spawnCount,sequenceLength,sizeMult,historyCount,collectionPage].join("|");
       if (layoutCache?.key === key) return layoutCache.layout;
 
       // Match the wooden floor in the background image, including on narrow screens.
@@ -268,7 +284,7 @@
       const floorTop = Math.max(0, 658 * imageScale - imageOffset);
 
       function geometry(ballR) {
-        const pitch = ballR * 2 + (jumping ? Math.max(2, Math.round(ballR * .16)) : 7);
+        const pitch=ballR*2+Math.max(jumping?2:3,Math.round(ballR*.16));
         const floorMinY = Math.max(ballR + 10, floorTop - ballR * .75);
         const ground = {minX:ballR+margin,maxX:w-ballR-54,minY:floorMinY,maxY:h-ballR-margin};
         const floorRows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
@@ -280,52 +296,87 @@
 
         // Preserve a spacious floor and a clear path above the tallest glass rim.
         const requiredRows = Math.ceil(spawnCount/Math.max(1,fullColumns));
-        const topClearance = ballR + 20;
+        const topClearance=ballR+Math.max(20,Math.ceil(ballR*.65)+8);
         if (stacked) ground.minY = ground.maxY - (requiredRows-1)*pitch;
         const containerBottomY = stacked ? ground.minY-ballR-12 : h-margin;
         const regionHeight = containerBottomY-topClearance;
         const minGroundColumns = Math.ceil(spawnCount/Math.max(1,floorRows));
         const regionLeft = stacked ? margin : Math.max(w*(letters ? .40 : .32),
           ground.minX+(minGroundColumns-1)*pitch+ballR+14);
-        const regionRight = w-(stacked || letters ? margin : 54);
+        const regionRight=w-(stacked?margin:54);
         const regionWidth = regionRight-regionLeft;
-        const capacity = Math.max(1,Math.min(letters ? 5 : 10,
-          Math.floor((regionHeight-18)/(2*Math.max(9,Math.round(ballR*.8))))));
-        const groupCount = Math.floor(historyCount/capacity)+1;
-        const gap = 10;
-        const containerWidth = r => (letters ? basketCols : 1)*2*r+(letters ? 16 : 12);
-        const containerHeight = r => capacity*2*r+18;
-
-        // Grow the collection across the room, fitting all the glass containers
-        // at a readable size. Keep the loose pieces at their touch-friendly size.
-        const minimumR = Math.min(ballR,12);
-        let storedR = ballR;
-        let maxGroups = 0;
-        for (; storedR >= minimumR; storedR--) {
-          const columns = Math.floor((regionWidth+gap)/(containerWidth(storedR)+gap));
-          maxGroups = containerHeight(storedR)<=regionHeight ? Math.max(0,columns) : 0;
-          if (maxGroups >= groupCount) break;
+        const preferredRadius=Math.max(9,Math.round(ballR*.8));
+        const padding=storagePadding(preferredRadius);
+        const rowLimit=letters?5:10;
+        const preferredCapacity=Math.max(1,Math.min(rowLimit,
+          Math.floor((regionHeight-padding.top-padding.bottom)/(2*preferredRadius))));
+        const gap=10;
+        // Leave room between tiers for a child's finger to reach the lower rim.
+        const tierGap=Math.max(18,ballR+12);
+        const containerWidth=r=>(letters?basketCols:1)*2*r+(letters?16:12);
+        const containerHeight=(r,capacity)=>{
+          const inset=storagePadding(r);
+          return capacity*2*r+inset.top+inset.bottom;
+        };
+        function gridFor(radius,capacity) {
+          const cols=Math.max(0,Math.floor((regionWidth+gap)/(containerWidth(radius)+gap)));
+          const tiers=Math.max(0,Math.floor((regionHeight+tierGap)/(containerHeight(radius,capacity)+tierGap)));
+          return {cols,groups:cols*tiers};
         }
-        if (storedR < minimumR) storedR = minimumR;
-        const pageCapacity = Math.max(1,maxGroups);
-        const pages = Math.ceil(groupCount/pageCapacity);
-        const pageIndex = Math.min(pages-1,collectionPage ?? pages-1);
-        const startGroup = pageIndex*pageCapacity;
-        const visibleGroups = Math.min(groupCount-startGroup,pageCapacity);
-        const boxW = containerWidth(storedR), boxH = containerHeight(storedR);
-        const totalWidth = visibleGroups*(boxW+gap)-gap;
-        const startX = stacked ? (w-totalWidth)/2 : regionRight-totalWidth;
-        const boxes = Array.from({length:visibleGroups},(_,i)=>{
-          const group = startGroup+i;
-          return {x:startX+i*(boxW+gap),y:containerBottomY-boxH,w:boxW,h:boxH,
-            cols:letters?basketCols:1,rows:capacity,ballR:storedR,visible:true,
-            itemStart:group*capacity,active:group===groupCount-1};
+
+        // Choose enough rows for the entire selected sequence before the
+        // first piece is played. On very small screens, the glass and its
+        // stored pieces scale down so earlier containers are still visible.
+        const minimumR=Math.min(ballR,4);
+        let capacity=preferredCapacity;
+        let futureFits=false;
+        for (let r=preferredRadius;r>=minimumR&&!futureFits;r--) {
+          for (let rows=preferredCapacity;rows<=rowLimit;rows++) {
+            if (gridFor(r,rows).groups>=Math.ceil(sequenceLength/rows)) {
+              capacity=rows;
+              futureFits=true;
+              break;
+            }
+          }
+        }
+        const groupCount=Math.max(1,Math.ceil((historyCount+(sequenceComplete?0:1))/capacity));
+        let storedR=ballR;
+        let maxCols=0,maxGroups=0;
+        for (;storedR>=minimumR;storedR--) {
+          const grid=gridFor(storedR,capacity);
+          maxCols=grid.cols;
+          maxGroups=grid.groups;
+          if (maxGroups>=groupCount) break;
+        }
+        if (storedR<minimumR) storedR=minimumR;
+        const pageCapacity=Math.max(1,maxGroups);
+        const pages=Math.ceil(groupCount/pageCapacity);
+        const pageIndex=Math.min(pages-1,collectionPage??pages-1);
+        const startGroup=pageIndex*pageCapacity;
+        const visibleGroups=Math.min(groupCount-startGroup,pageCapacity);
+        const boxW=containerWidth(storedR),boxH=containerHeight(storedR,capacity);
+        const inset=storagePadding(storedR);
+        const gridCols=Math.max(1,Math.min(maxCols,visibleGroups));
+        const gridRows=Math.ceil(visibleGroups/gridCols);
+        const totalWidth=gridCols*(boxW+gap)-gap;
+        const totalHeight=gridRows*(boxH+tierGap)-tierGap;
+        const startX=stacked?(w-totalWidth)/2:regionRight-totalWidth;
+        const startY=containerBottomY-totalHeight;
+        const boxes=Array.from({length:visibleGroups},(_,i)=>{
+          const group=startGroup+i;
+          const row=Math.floor(i/gridCols),col=i%gridCols;
+          const rowCount=Math.min(gridCols,visibleGroups-row*gridCols);
+          const rowWidth=rowCount*(boxW+gap)-gap;
+          const rowX=stacked?(w-rowWidth)/2:regionRight-rowWidth;
+          return {x:rowX+col*(boxW+gap),y:startY+row*(boxH+tierGap),w:boxW,h:boxH,
+            cols:letters?basketCols:1,rows:capacity,ballR:storedR,topInset:inset.top,bottomInset:inset.bottom,
+            visible:true,itemStart:group*capacity,active:group===groupCount-1&&!sequenceComplete};
         });
         const activeContainer = boxes.find(box=>box.active) || null;
         if (!stacked) ground.maxX = startX-ballR-14;
         const columns = Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
         const rows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
-        return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,
+        return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,futureFits,
           basket:letters && activeContainer ? activeContainer : base.basket,
           baskets:letters?boxes:[],tubes:letters?[]:boxes,activeContainer,
           fits:maxGroups>0 && ground.minY>=floorMinY && columns*rows>=spawnCount &&
@@ -333,52 +384,68 @@
       }
 
       // Keep the largest practical loose pieces, even as the collection grows.
-      let layout;
+      let layout,firstFit=null;
       // Short landscape rooms need room for multiple storage rows and at
       // least two depths of loose pieces. Scale pieces to the usable height.
       const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
       for (let r=maxRadius;r>=(jumping ? 3 : 9);r--) {
         layout=geometry(r);
-        if (layout.fits) break;
+        if (layout.fits) {
+          if (!firstFit) firstFit=layout;
+          if (layout.pages===1&&(jumping||layout.futureFits)) break;
+        }
       }
+      // Prefer to show every container throughout the finite age-range
+      // sequence. Retain a usable view on exceptionally small screens.
+      if (!layout.fits||layout.pages>1||(!jumping&&!layout.futureFits)) layout=firstFit||layout;
       layoutCache={key,layout};
       return layout;
     }
 
-    function arrangeGroundBalls() {
+    // Compact, balanced rows keep neighboring shapes one small gap apart.
+    // In matching modes the group sits at the far left and bottom of the floor,
+    // leaving the maximum practical distance from the right-hand glass.
+    function compactFloorSlots(count,layout,rows,anchorX,anchorY) {
+      const {ground,pitch}=layout;
+      const cols=Math.ceil(count/rows);
+      const spareX=Math.max(0,ground.maxX-ground.minX-(cols-1)*pitch);
+      const spareY=Math.max(0,ground.maxY-ground.minY-(rows-1)*pitch);
+      const left=ground.minX+spareX*anchorX;
+      const top=ground.minY+spareY*anchorY;
+      const slots=[];
+      for (let row=0;row<rows;row++) {
+        const rowCount=Math.floor(count/rows)+(row<count%rows?1:0);
+        const indent=(cols-rowCount)*pitch/2;
+        for (let col=0;col<rowCount;col++) {
+          slots.push({x:left+indent+col*pitch,y:top+row*pitch});
+        }
+      }
+      return slots;
+    }
+
+    function arrangeGroundBalls(preserveMotion=false) {
       if (!groundBalls.length) return;
-      const {ground,ballR,columns,rows:availableRows}=getLayout();
-      const cols=Math.max(1,Math.min(groundBalls.length,columns));
-      const pitch=ballR*2+7;
-      if (activeMode === "jump") {
-        jumpFloorSlots = makeJumpFloorSlots(false);
+      const layout=getLayout();
+      const {ballR,columns,rows:availableRows,stacked}=layout;
+      if (activeMode==="jump") {
+        jumpFloorSlots=makeJumpFloorSlots(false);
         groundBalls.forEach((ball,index)=>{
           const {x,y}=jumpFloorSlots[index];
-          Object.assign(ball,{x,y,groundY:y,r:ballR,slot:index,vx:0,vy:0,isFlying:false,jump:null});
+          Object.assign(ball,{x,y,groundX:x,groundY:y,r:ballR,slot:index,vx:0,vy:0,isFlying:false,jump:null});
         });
         return;
       }
-      // Spread pieces across the real floor depth, balancing rows so nothing
-      // overlaps and the front and back of the classroom are both used.
       const count=groundBalls.length;
-      const rows=Math.max(Math.ceil(count/cols),Math.min(availableRows,3,Math.ceil(count/3)));
-      let index=0;
-      for (let row=0;row<rows;row++) {
-        const rowCount=Math.floor(count/rows)+(row<count%rows?1:0);
-        const width=Math.max(0,ground.maxX-ground.minX);
-        const depth=Math.max(0,ground.maxY-ground.minY);
-        const yStep=rows===1?0:depth/(rows-1);
-        const xStep=rowCount===1?0:width/(rowCount-1);
-        const yJitter=Math.min(pitch*.5,Math.max(0,(yStep-pitch)/2));
-        const xJitter=Math.min(pitch*.65,Math.max(0,(xStep-pitch)/2));
-        for (let col=0;col<rowCount;col++) {
-          const x=rowCount===1?ground.minX+width*(.15+Math.random()*.7):
-            Math.max(ground.minX,Math.min(ground.maxX,ground.minX+xStep*col+(Math.random()*2-1)*xJitter));
-          const y=rows===1?ground.maxY:
-            Math.max(ground.minY,Math.min(ground.maxY,ground.minY+yStep*row+(Math.random()*2-1)*yJitter));
-          Object.assign(groundBalls[index++],{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false,jump:null});
+      const minimumRows=Math.ceil(count/Math.max(1,columns));
+      const rows=stacked?minimumRows:Math.max(minimumRows,Math.min(availableRows,Math.ceil(Math.sqrt(count))));
+      const slots=compactFloorSlots(count,layout,rows,0,1);
+      groundBalls.forEach((ball,index)=>{
+        const {x,y}=slots[index];
+        Object.assign(ball,{groundX:x,groundY:y,r:ballR});
+        if (!preserveMotion||(ball!==draggedBall&&!ball.isFlying)) {
+          Object.assign(ball,{x,y,vx:0,vy:0,isFlying:false,jump:null});
         }
-      }
+      });
     }
 
     function syncCollectionControls(layout) {
@@ -662,12 +729,18 @@
       }
     }
 
-    function nextGroundSet() {
+    function nextGroundSet(sequenceFinished=false) {
       transitioning = true;
       clearTimeout(roundTimer);
       roundTimer = setTimeout(() => {
         roundTimer = null;
         transitioning = false;
+        if (sequenceFinished) {
+          lockedWordRows=[];
+          activeWordBalls=[];
+          tubeBalls=[];
+          collectionPage=null;
+        }
         spawnGroundSet();
         updatePromptBanner(true);
       }, 620);
@@ -682,6 +755,7 @@
 
       if (draggedBall === ball) draggedBall = null;
       groundBalls = groundBalls.filter((b) => b !== ball);
+      arrangeGroundBalls(true);
 
       if (target.kind === "letter") {
         const r = basket.ballR;
@@ -690,7 +764,7 @@
         const colIdx = activeWordBalls.length;
 
         const targetX = basket.x + 8 + colIdx * slotW + slotW / 2;
-        const targetY = basket.y + basket.h - 9 - r - (lockedWordRows.length - basket.itemStart) * layerH;
+        const targetY = basket.y + basket.h - basket.bottomInset - r - (lockedWordRows.length - basket.itemStart) * layerH;
 
         droppingBalls.push({
           x: ball.x,
@@ -714,11 +788,12 @@
             if (currentCharIdx >= target.word.length) {
               lockedWordRows.push([...activeWordBalls]);
               collectionPage = null;
+              arrangeGroundBalls(true);
               activeWordBalls = [];
               currentCharIdx = 0;
               currentWordIdx = (currentWordIdx + 1) % wordQueue.length;
 
-              nextGroundSet();
+              nextGroundSet(currentWordIdx===0);
             } else {
               updatePromptBanner(false);
             }
@@ -731,7 +806,7 @@
         const stepH = r * 2;
 
         const targetX = activeTube.x + activeTube.w / 2;
-        const targetY = activeTube.y + activeTube.h - 9 - r - rowInTube * stepH;
+        const targetY = activeTube.y + activeTube.h - activeTube.bottomInset - r - rowInTube * stepH;
 
         droppingBalls.push({
           x: targetX,
@@ -745,7 +820,7 @@
             tubeBalls.push({ num: ball.value, color: ball.color });
             collectionPage = null;
             // A newly opened tube may take up additional floor space.
-            if (getLayout().activeContainer?.itemStart !== activeTube.itemStart) arrangeGroundBalls();
+            if (getLayout().activeContainer?.itemStart !== activeTube.itemStart) arrangeGroundBalls(true);
             triggerCelebration(
               activeTube.x + activeTube.w / 2,
               activeTube.y,
@@ -758,7 +833,7 @@
             if (finishedNumbers) currentNumIdx = 0;
 
             if (finishedNumbers) {
-              nextGroundSet();
+              nextGroundSet(true);
             } else {
               updatePromptBanner(true);
             }
@@ -858,8 +933,7 @@
       }
       if (draggedBall) {
         if (cancelled) {
-          const {ground}=getLayout();
-          draggedBall.x=Math.max(ground.minX,Math.min(ground.maxX,draggedBall.x));
+          draggedBall.x=draggedBall.groundX;
           draggedBall.y=draggedBall.groundY;
           draggedBall.vx=draggedBall.vy=0;
           draggedBall.isFlying=false;
@@ -939,27 +1013,11 @@
     // Each resting ball has its own space on the illustrated wooden floor.
     // Reuse the available spaces when some balls are still in flight.
     function makeJumpFloorSlots(scattered) {
-      const {ground,columns,rows:availableRows,pitch}=getLayout();
+      const layout=getLayout();
       const count=groundBalls.length;
-      const minRows=Math.ceil(count/Math.max(1,columns));
-      const rows=scattered ? Math.max(minRows,Math.min(availableRows,3,Math.ceil(count/4))) : minRows;
-      const slots=[];
-      const width=Math.max(0,ground.maxX-ground.minX);
-      const depth=Math.max(0,ground.maxY-ground.minY);
-      const yStep=rows>1 ? (scattered ? depth/(rows-1) : pitch) : 0;
-      const yJitter=scattered ? Math.min(pitch*.45,Math.max(0,(yStep-pitch)/2)) : 0;
-      for (let row=0;row<rows;row++) {
-        const rowCount=Math.floor(count/rows)+(row<count%rows?1:0);
-        const xStep=rowCount>1 ? width/(rowCount-1) : 0;
-        const xJitter=scattered ? Math.min(pitch*.6,Math.max(0,(xStep-pitch)/2)) : 0;
-        for (let col=0;col<rowCount;col++) {
-          const x=rowCount===1?ground.minX+width*(scattered ? .2+Math.random()*.6 : .5):
-            Math.max(ground.minX,Math.min(ground.maxX,ground.minX+col*xStep+(Math.random()*2-1)*xJitter));
-          const y=Math.max(ground.minY,Math.min(ground.maxY,ground.maxY-(rows-1-row)*yStep+(Math.random()*2-1)*yJitter));
-          slots.push({x,y});
-        }
-      }
-      return slots;
+      const minRows=Math.ceil(count/Math.max(1,layout.columns));
+      const rows=scattered?Math.max(minRows,Math.min(layout.rows,3,Math.ceil(count/4))):minRows;
+      return compactFloorSlots(count,layout,rows,scattered?Math.random():.5,scattered?Math.random():1);
     }
 
     function clampJump(value,min,max) {
@@ -995,6 +1053,7 @@
           ? clampJump(ball.y+Math.sin(angle)*spread*(.65+.35*bounceMult),ballR+4,h-ballR-4)
           : clampJump(Math.min(ball.y,toY)-height,ballR+4,h-ballR-4);
         const started=now+Math.random()*55;
+        ball.groundX=toX;
         ball.groundY=toY;
         ball.jump={landing:released,fromX:ball.x,fromY:ball.y,toX,toY,apexX,apexY,
           started,lastTime:started,progress:0,duration:Math.max(400,1100/speedMult),
@@ -1174,7 +1233,7 @@
 
     // Physics Update Loop
     function updatePhysics() {
-      const { w, ground } = getLayout();
+      const {w}=getLayout();
       idleTimer += 1 / 60;
 
       for (let i = groundBalls.length - 1; i >= 0; i--) {
@@ -1214,7 +1273,7 @@
               b.vy = 0;
               b.vx = 0;
               b.isFlying = false;
-              b.x=Math.max(ground.minX,Math.min(ground.maxX,b.x));
+              b.x=b.groundX;
             }
           }
         }
@@ -1310,7 +1369,7 @@
       }
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = `900 ${Math.max(9,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
+      ctx.font = `900 ${Math.max(5,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -1395,9 +1454,7 @@
     }
 
     function drawContainerOpening(box, isTube) {
-      const depth = Math.max(23, box.ballR * 1.25);
-      const thickness = Math.max(5, box.ballR * .20);
-      const lipHeight = Math.max(5, box.ballR * .30);
+      const {depth,thickness,lipHeight}=containerRimMetrics(box.ballR);
       const left = box.x - 4, width = box.w + 8, top = box.y - depth / 2;
       const colours = isTube
         ? {light:"#a7f6d5", top:"#45c5a0", inner:"#167d64", dark:"#075143"}
@@ -1470,7 +1527,7 @@
         // Locked Word Rows (Bottom-Up)
         const completedRows = lockedWordRows.slice(basket.itemStart,basket.itemStart+basket.rows);
         completedRows.forEach((rowBalls, rowIdx) => {
-          const rowY = basket.y + basket.h - 9 - r - rowIdx * layerH;
+          const rowY = basket.y + basket.h - basket.bottomInset - r - rowIdx * layerH;
           rowBalls.forEach((item, colIdx) => {
             const bx = basket.x + 8 + colIdx * slotW + slotW / 2;
             draw3DBall(bx, rowY, r, item.color, item.char, false);
@@ -1479,7 +1536,7 @@
 
         // Active Word Row
         if (basket.active && activeWordBalls.length > 0) {
-          const rowY = basket.y + basket.h - 9 - r - (lockedWordRows.length - basket.itemStart) * layerH;
+          const rowY = basket.y + basket.h - basket.bottomInset - r - (lockedWordRows.length - basket.itemStart) * layerH;
           activeWordBalls.forEach((item, colIdx) => {
             const bx = basket.x + 8 + colIdx * slotW + slotW / 2;
             draw3DBall(bx, rowY, r, item.color, item.char, false);
@@ -1500,7 +1557,7 @@
 
         slice.forEach((item, idx) => {
           const bx = tube.x + tube.w / 2;
-          const by = tube.y + tube.h - 9 - r - idx * stepH;
+          const by = tube.y + tube.h - tube.bottomInset - r - idx * stepH;
           draw3DBall(bx, by, r, item.color, item.num, false);
         });
       });
@@ -1700,11 +1757,16 @@
       if (!destination || elapsed >= 3.4) { stopDemo(); return; }
       const x = destination.x + destination.w / 2;
       const y = destination.y - ball.r - 7;
-      const points = [[ball.x, ball.y], [ball.x, y], [x, y], [x, destination.y + destination.h - ball.r - 9]];
+      const r=destination.ballR;
+      const isLetter=ball.kind==="letter";
+      const row=(isLetter?lockedWordRows.length:tubeBalls.length)-destination.itemStart;
+      const endX=isLetter?destination.x+8+(activeWordBalls.length+.5)*(destination.w-16)/destination.cols:x;
+      const endY=destination.y+destination.h-destination.bottomInset-r-row*2*r;
+      const points=[[ball.x,ball.y],[ball.x,y],[x,y],[endX,endY]];
       const step = Math.min(2.999, Math.max(0, elapsed / .85));
       const segment = Math.floor(step), fraction = step - segment;
       const from = points[segment], to = points[segment + 1];
-      draw3DBall(from[0] + (to[0] - from[0]) * fraction, from[1] + (to[1] - from[1]) * fraction, ball.r, ball.color, ball.value, true);
+      draw3DBall(from[0] + (to[0] - from[0]) * fraction, from[1] + (to[1] - from[1]) * fraction, segment===2?ball.r+(r-ball.r)*fraction:ball.r, ball.color, ball.value, true);
     }
 
     function start(age) {
