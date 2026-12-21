@@ -132,27 +132,25 @@
 .find-asked-target {
   fill:transparent;
   stroke:transparent;
-  stroke-width:5;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-dasharray:1 4;
   vector-effect:non-scaling-stroke;
   cursor:pointer;
   outline:none;
 }
 .find-asked-target:focus-visible {
   stroke:#fff;
-  stroke-dasharray:5 4;
-  filter:drop-shadow(0 0 2px #16584d);
+  filter:drop-shadow(0 0 1px #16584d);
 }
 .find-asked-target.correct {
-  fill:#72e49a33;
   stroke:#fff;
-  filter:drop-shadow(0 0 5px #0c7e37);
+  filter:drop-shadow(0 0 1px #174d32);
 }
 .find-asked-target.incorrect { stroke:#ffbd72; }
 .find-asked-target.demo-target {
-  fill:#ffec7228;
   stroke:#ffe23f;
-  stroke-dasharray:8 5;
-  filter:drop-shadow(0 0 3px #835a0c);
+  filter:drop-shadow(0 0 1px #835a0c);
 }
 #find-asked-question {
   display:none;

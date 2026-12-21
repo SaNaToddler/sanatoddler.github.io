@@ -239,7 +239,10 @@
       nodes.get(current?.id)?.classList.remove('demo-target');
       demoState(false);
       stopSpeaking();
-      if (playable() && !advancing) say(questionWithTip(), false);
+      if (playable() && !advancing) {
+        say(question(), false);
+        tipTimer = setTimeout(showTip, 3000);
+      }
       return true;
     }
     function newRound() {
@@ -328,6 +331,7 @@
     function playDemo() {
       if (stopDemo() || !playable() || advancing || isBlocked()) return;
       objectList.open = false;
+      clearTip();
       demoActive = true;
       demoState(true);
       clearHighlights();
