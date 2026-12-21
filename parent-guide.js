@@ -65,8 +65,8 @@
       intro: 'Spell words and practice numbers using glossy balls in a sunny kindergarten classroom. Ages 2 through 5 gradually add words and numbers to the activity.',
       play: [
         ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
-        ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack in rows.'],
-        ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in one green-rim glass tube.'],
+        ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack in rows, and another basket opens when one fills.'],
+        ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in tall green-rim glass tubes. Another tube opens when one fills. All collected pieces stay until a new activity or round is selected. If the collection exceeds the room, use the collection arrows to view earlier containers.'],
         ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to jump. Hold a finger or mouse button and drag it across the classroom to lead the raised balls. Release to bounce back to the floor.']
       ],
       tools: [
@@ -77,7 +77,7 @@
       ],
       roundButtons: [
         ['Demo', required('#show-me'), 'Watch the requested piece travel to its container or see the balls jump toward a point. Tap Stop or touch the playroom to return to your round.'],
-        ['New', required('#again'), 'Start the selected activity again.']
+        ['New', required('#again'), 'Start the selected activity again and clear the collection.']
       ]
     },
     'slide-centre': {

@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v547-pickdrop-jump-up-shapes">
+<meta name="sana-release" content="sana-toddler-public-v548-pickdrop-cumulative-containers">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1210,7 +1210,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
 <link rel="stylesheet" href="slide-centre.css?v509">
-<link rel="stylesheet" href="pickdrop.css?v547">
+<link rel="stylesheet" href="pickdrop.css?v548">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1501,6 +1501,12 @@ body .sana-touch-wave {
   </div>
   <div class="pickdrop-stage">
     <canvas id="pickdrop-field" aria-label="Glossy letter and number balls. Drag the requested ball above the matching colored rim and lower it into the container."></canvas>
+    <div id="pickdrop-collection-nav" role="group" aria-label="Saved glass containers" hidden>
+      <button type="button" class="soft-button" id="pickdrop-collection-prev" aria-label="Previous containers">‹</button>
+      <span id="pickdrop-collection-label"></span>
+      <button type="button" class="soft-button" id="pickdrop-collection-next" aria-label="Next containers">›</button>
+      <button type="button" class="soft-button" id="pickdrop-collection-latest">Latest</button>
+    </div>
     <section id="pickdrop-sequence-panel" tabindex="-1" aria-labelledby="pickdrop-sequence-title" hidden>
       <div class="pickdrop-sequence-header">
         <h3 id="pickdrop-sequence-title">Words in order</h3>
@@ -1616,9 +1622,9 @@ body .sana-touch-wave {
 <script src="chess-board-rules.js?v509"></script>
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
-<script src="pickdrop.js?v547"></script>
+<script src="pickdrop.js?v548"></script>
 <script src="app.js?v544"></script>
-<script src="parent-guide.js?v547"></script>
+<script src="parent-guide.js?v548"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

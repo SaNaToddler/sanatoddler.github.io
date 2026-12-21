@@ -166,6 +166,13 @@
     let numberQueue = [];
     let currentNumIdx = 0;
     let tubeBalls = [];
+    let collectionPage = null;
+    let layoutCache = null;
+    const collectionNav = room.querySelector("#pickdrop-collection-nav");
+    const collectionLabel = room.querySelector("#pickdrop-collection-label");
+    const collectionPrevious = room.querySelector("#pickdrop-collection-prev");
+    const collectionNext = room.querySelector("#pickdrop-collection-next");
+    const collectionLatest = room.querySelector("#pickdrop-collection-latest");
 
     // Physics & Interaction
     let groundBalls = [];
@@ -230,15 +237,16 @@
     function getLayout() {
       const w = canvas.width, h = canvas.height;
       const basketCols = maxWordLength;
-      const preferredRows = h < 260 ? 2 : h < 400 ? 3 : 5;
       const jumping = activeMode === "jump";
-      const basketVisible = activeMode === "letters";
-      const spawnCount = jumping ? ballColors.length : basketVisible ? maxWordLength + 3 : itemsForRange(activeRange).length;
+      const letters = activeMode === "letters";
+      const historyCount = letters ? lockedWordRows.length : tubeBalls.length;
+      const spawnCount = jumping ? ballColors.length : letters ? maxWordLength + 3 : itemsForRange(activeRange).length;
       const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const margin = 14;
+      const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,sizeMult,historyCount,collectionPage].join("|");
+      if (layoutCache?.key === key) return layoutCache.layout;
 
-      // The illustrated floor starts below the activity shelves. Use the
-      // same cover scaling and vertical alignment as the playroom background.
+      // Match the wooden floor in the background image, including on narrow screens.
       const smallPortrait = window.innerWidth <= 360 && window.innerWidth < window.innerHeight;
       const imageScale = Math.max(w / 1672, h * (smallPortrait ? 1.55 : 1) / 941);
       const shortLandscape = window.innerHeight <= 530 && window.innerWidth > window.innerHeight;
@@ -246,66 +254,142 @@
       const floorTop = Math.max(0, 658 * imageScale - imageOffset);
 
       function geometry(ballR) {
-        const ballD = ballR * 2;
-        const pitch = ballD + 7;
-        const basketW = basketCols * ballD + 16;
-        const tubeW = ballD + 12;
-        const totalRightW = basketVisible ? basketW : tubeW;
-        const rightStartX = stacked ? (w - totalRightW) / 2 : w - totalRightW - (basketVisible ? margin : 54);
-        const ground = {
-          minX: ballR + margin,
-          maxX: jumping || stacked ? w - ballR - 54 : rightStartX - ballR - 14,
-          maxY: h - ballR - margin
-        };
-        const columns = Math.max(0, Math.floor((ground.maxX - ground.minX) / pitch) + 1);
-        const requiredRows = Math.ceil(spawnCount / Math.max(1, columns));
+        const pitch = ballR * 2 + 7;
         const floorMinY = Math.max(ballR + 10, floorTop - ballR * .75);
-        ground.minY = jumping ? floorMinY : stacked
-          ? ground.maxY - (requiredRows - 1) * pitch
-          : Math.max(floorMinY, h * (h < 340 ? .25 : .60) + ballR * .25);
-        const containerBottomY = stacked && !jumping ? ground.minY - ballR - 12 : h - margin;
-        const topClearance = 2 * ballR + 16;
-        const maxContainerRows = Math.floor((containerBottomY - topClearance - 18) / ballD);
-        const basketRows = Math.max(1, Math.min(preferredRows, maxContainerRows));
-        const tubeRows = Math.max(Math.min(2, spawnCount), Math.min(spawnCount, maxContainerRows));
-        const basketH = basketRows * ballD + 18;
-        const tubeH = tubeRows * ballD + 18;
-        const basket = {x:rightStartX,y:containerBottomY-basketH,w:basketW,h:basketH,
-          cols:basketCols,rows:basketRows,ballR,visible:basketVisible};
-        const tubes = basketVisible || jumping ? [] : [{
-          x:rightStartX,y:containerBottomY-tubeH,w:tubeW,h:tubeH,
-          rows:tubeRows,ballR,visible:true
-        }];
-        const containerTop = jumping ? 0 : basketVisible ? basket.y : tubes[0].y;
-        const rows = Math.max(0, Math.floor((ground.maxY - ground.minY) / pitch) + 1);
-        return {w,h,basket,tubes,ground,ballR,containerBottomY,columns,rows,stacked,floorTop,
-          fits:ground.minY>=floorMinY && columns*rows>=spawnCount && (jumping ||
-            (rightStartX>=margin-1 && containerTop>=topClearance && (!stacked || containerBottomY>=floorTop-4)))};
+        const ground = {minX:ballR+margin,maxX:w-ballR-54,minY:floorMinY,maxY:h-ballR-margin};
+        const floorRows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
+        const fullColumns = Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
+        const base = {w,h,ground,ballR,stacked,floorTop,basket:{visible:false},baskets:[],tubes:[],
+          activeContainer:null,groupCount:0,pages:1,pageIndex:0};
+        if (jumping) return {...base,columns:fullColumns,rows:floorRows,containerBottomY:h-margin,
+          fits:fullColumns*floorRows>=spawnCount};
+
+        // Preserve a spacious floor and a clear path above the tallest glass rim.
+        const requiredRows = Math.ceil(spawnCount/Math.max(1,fullColumns));
+        const topClearance = ballR + 20;
+        if (stacked) ground.minY = ground.maxY - (requiredRows-1)*pitch;
+        const containerBottomY = stacked ? ground.minY-ballR-12 : h-margin;
+        const regionHeight = containerBottomY-topClearance;
+        const minGroundColumns = Math.ceil(spawnCount/Math.max(1,floorRows));
+        const regionLeft = stacked ? margin : Math.max(w*(letters ? .40 : .32),
+          ground.minX+(minGroundColumns-1)*pitch+ballR+14);
+        const regionRight = w-(stacked || letters ? margin : 54);
+        const regionWidth = regionRight-regionLeft;
+        const capacity = Math.max(1,Math.min(letters ? 5 : 10,
+          Math.floor((regionHeight-18)/(2*Math.max(9,Math.round(ballR*.8))))));
+        const groupCount = Math.floor(historyCount/capacity)+1;
+        const gap = 10;
+        const containerWidth = r => (letters ? basketCols : 1)*2*r+(letters ? 16 : 12);
+        const containerHeight = r => capacity*2*r+18;
+
+        // Grow the collection across the room, fitting all the glass containers
+        // at a readable size. Keep the loose pieces at their touch-friendly size.
+        const minimumR = Math.min(ballR,12);
+        let storedR = ballR;
+        let maxGroups = 0;
+        for (; storedR >= minimumR; storedR--) {
+          const columns = Math.floor((regionWidth+gap)/(containerWidth(storedR)+gap));
+          maxGroups = containerHeight(storedR)<=regionHeight ? Math.max(0,columns) : 0;
+          if (maxGroups >= groupCount) break;
+        }
+        if (storedR < minimumR) storedR = minimumR;
+        const pageCapacity = Math.max(1,maxGroups);
+        const pages = Math.ceil(groupCount/pageCapacity);
+        const pageIndex = Math.min(pages-1,collectionPage ?? pages-1);
+        const startGroup = pageIndex*pageCapacity;
+        const visibleGroups = Math.min(groupCount-startGroup,pageCapacity);
+        const boxW = containerWidth(storedR), boxH = containerHeight(storedR);
+        const totalWidth = visibleGroups*(boxW+gap)-gap;
+        const startX = stacked ? (w-totalWidth)/2 : regionRight-totalWidth;
+        const boxes = Array.from({length:visibleGroups},(_,i)=>{
+          const group = startGroup+i;
+          return {x:startX+i*(boxW+gap),y:containerBottomY-boxH,w:boxW,h:boxH,
+            cols:letters?basketCols:1,rows:capacity,ballR:storedR,visible:true,
+            itemStart:group*capacity,active:group===groupCount-1};
+        });
+        const activeContainer = boxes.find(box=>box.active) || null;
+        if (!stacked) ground.maxX = startX-ballR-14;
+        const columns = Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
+        const rows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
+        return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,
+          basket:letters && activeContainer ? activeContainer : base.basket,
+          baskets:letters?boxes:[],tubes:letters?[]:boxes,activeContainer,
+          fits:maxGroups>0 && ground.minY>=floorMinY && columns*rows>=spawnCount &&
+            (!stacked || containerBottomY>=floorTop-4)};
       }
 
-      // Keep the largest practical balls while reserving real floor space
-      // for every resting ball and a clear path to the container opening.
-      for (let r=getBallRadius();r>=9;r--) {
-        const layout=geometry(r);
-        if (layout.fits) return layout;
+      // Keep the largest practical loose pieces, even as the collection grows.
+      let layout;
+      // Short landscape rooms need room for multiple storage rows and at
+      // least two depths of loose pieces. Scale pieces to the usable height.
+      const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
+      for (let r=maxRadius;r>=9;r--) {
+        layout=geometry(r);
+        if (layout.fits) break;
       }
-      return geometry(9);
+      layoutCache={key,layout};
+      return layout;
     }
 
     function arrangeGroundBalls() {
       if (!groundBalls.length) return;
-      const {ground,ballR,columns}=getLayout();
+      const {ground,ballR,columns,rows:availableRows}=getLayout();
       const cols=Math.max(1,Math.min(groundBalls.length,columns));
-      const rows=Math.ceil(groundBalls.length/cols);
       const pitch=ballR*2+7;
-      groundBalls.forEach((ball,index)=>{
-        const col=index%cols,row=Math.floor(index/cols);
-        const rowCount=Math.min(cols,groundBalls.length-row*cols);
-        const x=rowCount===1?(ground.minX+ground.maxX)/2:ground.minX+(ground.maxX-ground.minX)*col/(rowCount-1);
-        const y=ground.maxY-(rows-1-row)*pitch;
-        Object.assign(ball,{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false,jump:null});
-      });
+      if (activeMode === "jump") {
+        const rows=Math.ceil(groundBalls.length/cols);
+        groundBalls.forEach((ball,index)=>{
+          const col=index%cols,row=Math.floor(index/cols);
+          const rowCount=Math.min(cols,groundBalls.length-row*cols);
+          const x=rowCount===1?(ground.minX+ground.maxX)/2:ground.minX+(ground.maxX-ground.minX)*col/(rowCount-1);
+          const y=ground.maxY-(rows-1-row)*pitch;
+          Object.assign(ball,{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false,jump:null});
+        });
+        return;
+      }
+      // Spread pieces across the real floor depth, balancing rows so nothing
+      // overlaps and the front and back of the classroom are both used.
+      const count=groundBalls.length;
+      const rows=Math.max(Math.ceil(count/cols),Math.min(availableRows,3,Math.ceil(count/3)));
+      let index=0;
+      for (let row=0;row<rows;row++) {
+        const rowCount=Math.floor(count/rows)+(row<count%rows?1:0);
+        const width=Math.max(0,ground.maxX-ground.minX);
+        const depth=Math.max(0,ground.maxY-ground.minY);
+        const yStep=rows===1?0:depth/(rows-1);
+        const xStep=rowCount===1?0:width/(rowCount-1);
+        const yJitter=Math.min(pitch*.5,Math.max(0,(yStep-pitch)/2));
+        const xJitter=Math.min(pitch*.65,Math.max(0,(xStep-pitch)/2));
+        for (let col=0;col<rowCount;col++) {
+          const x=rowCount===1?ground.minX+width*(.15+Math.random()*.7):
+            Math.max(ground.minX,Math.min(ground.maxX,ground.minX+xStep*col+(Math.random()*2-1)*xJitter));
+          const y=rows===1?ground.maxY:
+            Math.max(ground.minY,Math.min(ground.maxY,ground.minY+yStep*row+(Math.random()*2-1)*yJitter));
+          Object.assign(groundBalls[index++],{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false,jump:null});
+        }
+      }
     }
+
+    function syncCollectionControls(layout) {
+      collectionNav.hidden=activeMode==="jump" || layout.pages<=1;
+      if (collectionNav.hidden) return;
+      const label= "Collection "+(layout.pageIndex+1)+" / "+layout.pages;
+      if (collectionLabel.textContent!==label) collectionLabel.textContent=label;
+      collectionPrevious.disabled=layout.pageIndex===0;
+      collectionNext.disabled=layout.pageIndex===layout.pages-1;
+      collectionLatest.disabled=collectionNext.disabled;
+    }
+
+    function showCollectionPage(page) {
+      if (droppingBalls.length || activePointerId!==null) return;
+      stopDemo();
+      collectionPage=page;
+      arrangeGroundBalls();
+      syncCollectionControls(getLayout());
+    }
+    collectionPrevious.addEventListener("click",()=>showCollectionPage(Math.max(0,getLayout().pageIndex-1)));
+    collectionNext.addEventListener("click",()=>showCollectionPage(Math.min(getLayout().pages-1,getLayout().pageIndex+1)));
+    collectionLatest.addEventListener("click",()=>showCollectionPage(null));
 
     function clampGroundBallsToBounds() {
       arrangeGroundBalls();
@@ -323,6 +407,7 @@
       lockedWordRows = [];
       activeWordBalls = [];
       tubeBalls = [];
+      collectionPage = null;
       groundBalls = [];
       droppingBalls = [];
       currentWordIdx = 0;
@@ -579,7 +664,9 @@
     // Animate ball falling smoothly to bottom slot after entering top rim
     function acceptBallThroughTopRim(ball) {
       const target = getCurrentTarget();
-      const { basket, tubes } = getLayout();
+      const { activeContainer } = getLayout();
+      if (!activeContainer) return;
+      const basket = activeContainer;
       idleTimer = 0;
 
       if (draggedBall === ball) draggedBall = null;
@@ -592,7 +679,7 @@
         const colIdx = activeWordBalls.length;
 
         const targetX = basket.x + 8 + colIdx * slotW + slotW / 2;
-        const targetY = basket.y + basket.h - 9 - r - Math.min(lockedWordRows.length, basket.rows - 1) * layerH;
+        const targetY = basket.y + basket.h - 9 - r - (lockedWordRows.length - basket.itemStart) * layerH;
 
         droppingBalls.push({
           x: ball.x,
@@ -615,9 +702,7 @@
 
             if (currentCharIdx >= target.word.length) {
               lockedWordRows.push([...activeWordBalls]);
-              if (lockedWordRows.length >= 5) {
-                lockedWordRows.shift();
-              }
+              collectionPage = null;
               activeWordBalls = [];
               currentCharIdx = 0;
               currentWordIdx = (currentWordIdx + 1) % wordQueue.length;
@@ -629,10 +714,9 @@
           }
         });
       } else {
-        const activeTube = tubes[0];
+        const activeTube = activeContainer;
         const r = activeTube.ballR;
-        if (currentNumIdx === 0 && tubeBalls.length === numberQueue.length) tubeBalls = [];
-        const rowInTube = Math.min(tubeBalls.length, activeTube.rows - 1);
+        const rowInTube = tubeBalls.length - activeTube.itemStart;
         const stepH = r * 2;
 
         const targetX = activeTube.x + activeTube.w / 2;
@@ -648,6 +732,9 @@
           label: ball.value,
           onComplete: () => {
             tubeBalls.push({ num: ball.value, color: ball.color });
+            collectionPage = null;
+            // A newly opened tube may take up additional floor space.
+            if (getLayout().activeContainer?.itemStart !== activeTube.itemStart) arrangeGroundBalls();
             triggerCelebration(
               activeTube.x + activeTube.w / 2,
               activeTube.y,
@@ -671,11 +758,11 @@
 
     // Solid Shell Collision Prevention (Blocks left, right, and bottom glass walls)
     function resolveSolidContainerWalls(ball, prevX, prevY, isDragging) {
-      const { basket, tubes, stacked } = getLayout();
+      const { baskets, tubes, stacked } = getLayout();
       const target = getCurrentTarget();
       const boxes = [];
 
-      if (basket.visible) boxes.push({ ...basket, type: "basket" });
+      baskets.forEach(basket => boxes.push({ ...basket, type:"basket" }));
       tubes.forEach((t) => {
         if (t.visible) boxes.push({ ...t, type: "tube" });
       });
@@ -691,7 +778,7 @@
         const withinOpeningX = ball.x > box.x - 10 && ball.x < box.x + box.w + 10;
         const crossedTopFromAbove = prevY <= topRim + 8 && ball.y >= topRim - 12 && ball.y > prevY + .1 && withinOpeningX;
 
-        if (crossedTopFromAbove) {
+        if (box.active && crossedTopFromAbove) {
           const ready = !transitioning && droppingBalls.length === 0;
           const isValidLetter = ready && box.type === "basket" && target.kind === "letter" && ball.kind === "letter" && ball.value === target.char;
           const isValidNumber = ready && box.type === "tube" && target.kind === "number" && ball.kind === "number" && ball.value === target.num;
@@ -711,9 +798,9 @@
           }
         }
 
-        // In the stacked playroom a held ball can travel in front of the glass.
-        // It is still accepted only when lowered through the top opening.
-        if (stacked && isDragging) continue;
+        // A held piece can pass in front of filled glass containers or
+        // the stacked layout. Only the active opening accepts a piece.
+        if (isDragging && (stacked || !box.active)) continue;
 
         // 2. Solid Left, Right, and Bottom Glass Walls
         const overlapsY = ball.y > topRim + 4 && ball.y < bottomWall;
@@ -789,6 +876,7 @@
         jumpHold = {point:pos,origin:pos,started:now,lastTime:now,following:false};
         return;
       }
+      if (!getLayout().activeContainer) { showCollectionPage(null); return; }
       const ball = groundBalls.map(b=>({ball:b,distance:pieceShape === "square"
         ? Math.max(Math.abs(pos.x-b.x),Math.abs(pos.y-b.y))
         : Math.hypot(pos.x-b.x,pos.y-b.y)}))
@@ -1085,7 +1173,7 @@
       }
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = `900 ${Math.max(16,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
+      ctx.font = `900 ${Math.max(9,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -1233,9 +1321,8 @@
       ctx.restore();
     }
 
-    function drawContainers(basket, tubes) {
-      // 1. Red-Rim Rectangular Word Basket (Linearly proportional to ball diameter)
-      if (basket.visible) {
+    function drawContainers({baskets,tubes,groupCount}) {
+      for (const basket of baskets) {
         drawGlassBody(basket, false);
         drawContainerOpening(basket, false);
         const r = basket.ballR;
@@ -1244,8 +1331,7 @@
         const slotW = (basket.w - 16) / basket.cols;
 
         // Locked Word Rows (Bottom-Up)
-        const visibleCompletedRows = Math.min(lockedWordRows.length, basket.rows - (activeWordBalls.length || droppingBalls.length ? 1 : 0));
-        const completedRows = visibleCompletedRows > 0 ? lockedWordRows.slice(-visibleCompletedRows) : [];
+        const completedRows = lockedWordRows.slice(basket.itemStart,basket.itemStart+basket.rows);
         completedRows.forEach((rowBalls, rowIdx) => {
           const rowY = basket.y + basket.h - 9 - r - rowIdx * layerH;
           rowBalls.forEach((item, colIdx) => {
@@ -1255,8 +1341,8 @@
         });
 
         // Active Word Row
-        if (activeWordBalls.length > 0) {
-          const rowY = basket.y + basket.h - 9 - r - Math.min(lockedWordRows.length, basket.rows - 1) * layerH;
+        if (basket.active && activeWordBalls.length > 0) {
+          const rowY = basket.y + basket.h - 9 - r - (lockedWordRows.length - basket.itemStart) * layerH;
           activeWordBalls.forEach((item, colIdx) => {
             const bx = basket.x + 8 + colIdx * slotW + slotW / 2;
             draw3DBall(bx, rowY, r, item.color, item.char, false);
@@ -1264,7 +1350,7 @@
         }
       }
 
-      // 2. The single green-rim number tube.
+      // Each tube holds its own consecutive segment of the collection.
       tubes.forEach(tube => {
         if (!tube.visible) return;
 
@@ -1272,7 +1358,7 @@
         drawContainerOpening(tube, true);
 
         const r = tube.ballR;
-        const slice = tubeBalls.slice(-tube.rows);
+        const slice = tubeBalls.slice(tube.itemStart,tube.itemStart+tube.rows);
         const stepH = r * 2;
 
         slice.forEach((item, idx) => {
@@ -1281,6 +1367,19 @@
           draw3DBall(bx, by, r, item.color, item.num, false);
         });
       });
+      const opening = [...baskets,...tubes].find(box=>box.active);
+      if (groupCount>1 && opening) {
+        ctx.save();
+        ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = "#173e35";
+        ctx.strokeStyle = "#fff6d8";
+        ctx.lineWidth=4;
+        ctx.strokeText("Drop here",opening.x+opening.w/2,opening.y-5);
+        ctx.fillText("Drop here",opening.x+opening.w/2,opening.y-5);
+        ctx.restore();
+      }
     }
 
     function drawCelebrations() {
@@ -1323,7 +1422,9 @@
       if (!active) return;
       frame = requestAnimationFrame(renderLoop);
       if (document.hidden || !canvas.width || !canvas.height) return;
-      const { w, h, basket, tubes } = getLayout();
+      const layout = getLayout();
+      const {w,h}=layout;
+      syncCollectionControls(layout);
       ctx.clearRect(0, 0, w, h);
 
       if (activeMode === "jump") {
@@ -1334,7 +1435,7 @@
         return;
       }
 
-      drawContainers(basket, tubes);
+      drawContainers(layout);
 
       droppingBalls.forEach((db) => {
         draw3DBall(db.x, db.y, db.r, db.color, db.label, false);
@@ -1374,6 +1475,7 @@
     sizeSlider.addEventListener("input", () => {
       stopDemo();
       releaseDrag(true);
+      droppingBalls.splice(0).forEach(ball=>ball.onComplete());
       sizeMult = parseFloat(sizeSlider.value);
       sizeVal.textContent = `${sizeMult.toFixed(2)}x`;
       clampGroundBallsToBounds();
@@ -1433,6 +1535,7 @@
         launchJump({x:canvas.width*.57,y:canvas.height*.25},now,true);
         return;
       }
+      if (!getLayout().activeContainer) showCollectionPage(null);
       const target = getCurrentTarget();
       const value = target.kind === "letter" ? target.char : target.num;
       const ball = groundBalls.find(b => b.kind === target.kind && b.value === value);
@@ -1445,9 +1548,8 @@
 
     function drawDemo(now) {
       const elapsed = (now - demo.started) / 1000;
-      const { basket, tubes } = getLayout();
+      const {activeContainer:destination} = getLayout();
       const ball = demo.ball;
-      const destination = ball.kind === "letter" ? basket : tubes[0];
       if (!destination || elapsed >= 3.4) { stopDemo(); return; }
       const x = destination.x + destination.w / 2;
       const y = destination.y - ball.r - 7;

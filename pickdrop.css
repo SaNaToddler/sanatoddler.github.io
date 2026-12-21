@@ -84,3 +84,10 @@
   #pickdrop-wordSlots { gap:2px; }
   #pickdrop-wordSlots .slot-box { min-width:1.08em; min-height:1.2em; }
 }
+
+#pickdrop-collection-nav:not([hidden]) {
+  position:absolute; top:4px; left:5px; z-index:2; display:flex; align-items:center; gap:5px;
+  background:#fff5dcf0; border:1px solid #96b6a5; border-radius:9px; padding:3px;
+  font-size:14px; font-weight:800; color:#143d42;
+}
+#pickdrop-collection-nav .soft-button { min-height:30px; padding:3px 7px; font-size:14px; }
