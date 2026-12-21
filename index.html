@@ -142,7 +142,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   --collage-height:min(29vh,290px);
   --cover-divider:#79c48a;
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-columns:repeat(7,minmax(0,1fr));
   gap:clamp(2px,.2vw,4px);
   width:min(100%,calc(3 * var(--collage-height)));
   min-width:0;
@@ -158,6 +158,9 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   border:clamp(2px,.2vw,4px) solid var(--cover-divider);
   border-radius:clamp(6px,.55vw,11px);
 }
+.welcome-town-cover{position:relative;min-width:0}
+.welcome-town-cover img{object-fit:cover}
+.welcome-town-cover span{position:absolute;left:5%;right:5%;top:6%;border-radius:999px;background:#0845b9;color:#ffe153;text-align:center;font-size:clamp(7px,1.05vw,15px);font-weight:900;line-height:1.2;padding:2px}
 .welcome-collage{display:grid;justify-items:center;gap:4px;min-width:0;margin:0}
 .welcome-collage figcaption{padding:2px 12px;border-radius:20px;background:#fff2d3;color:#402250;font-size:16px;font-weight:900;line-height:1.25;text-align:center}
 .copy{display:grid;gap:12px;justify-items:stretch}
@@ -245,7 +248,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v555-age-two-ten-numbers">
+<meta name="sana-release" content="sana-toddler-public-v556-find-asked-town">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v516">
 <link rel="stylesheet" href="play-lock.css?v517">
@@ -277,7 +280,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
     <div class="copy">
       <h1 id="welcome-title"><span>SaNa</span> Little Hands</h1>
       <figure class="welcome-collage">
-        <div class="welcome-books" role="group" aria-label="Twelve game books">
+        <div class="welcome-books" role="group" aria-label="Thirteen game books">
           <img src="game-book-art/v505/shape-picnic.webp" width="1024" height="1024" alt="Shape Picnic">
           <img src="game-book-art/v505/bubble-garden.webp" width="1024" height="1024" alt="Bubble Garden">
           <img src="game-book-art/v505/peek-a-boo-friends.webp" width="1024" height="1024" alt="Peek-a-boo Friends">
@@ -290,6 +293,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
           <img src="game-book-art/v505/jump-and-go.webp" width="1024" height="1024" alt="Jump and Go">
           <img src="game-book-art/v505/chess-game.webp" width="1024" height="1024" alt="Chess Game">
           <img src="game-book-art/v542/pickdrop.webp" width="1024" height="1024" alt="Pick &amp; Drop">
+          <div class="welcome-town-cover"><img src="game-book-art/v556/find-asked-town.webp" width="1792" height="1344" alt="Find Asked"><span aria-hidden="true">Find Asked</span></div>
         </div>
         <figcaption class="addition-lock-caption"><button type="button" id="parent-check-lock" aria-describedby="addition-lock-hint"></button><div class="addition-lock-copy"><strong id="addition-lock-state" role="status">Free Play</strong><span id="addition-lock-hint">Addition Lock · Hold 5s</span></div></figcaption>
       </figure>
@@ -376,7 +380,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
       <p>Hold the Welcome Addition Lock for 5 seconds to enable or disable the grown-up checks. Free Play is the default. Hold Play Lock in a game for 3 seconds to lock or unlock its controls.</p>
     </section>
     <section class="about-card about-library" aria-labelledby="about-library-title">
-      <h3 id="about-library-title">12 game books</h3>
+      <h3 id="about-library-title">13 game books</h3>
       <ul class="about-books">
         <li><strong>Shape Picnic</strong>Match glossy shapes to their matching pockets. Explore 10, 20, 30 or 40 unique shapes from ages 2 to 5.</li>
         <li><strong>Bubble Garden</strong>Pop plain, shape, number and letter bubbles. Numbers 1–20 and letters A–Z are available.</li>
@@ -390,6 +394,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
         <li><strong>Jump and Go</strong>Follow Mother Duck at age 2, Puppy Parade at age 3, Elephant Splash Trail at age 4, and Jump and Move at age 5.</li>
         <li><strong>Chess Game</strong>Play against a person or the computer on a 4×4, 5×5, 7×7 or 8×8 board. A trophy celebrates a win, and both players can see their wins and draws.</li>
         <li><strong>Pick &amp; Drop</strong>Lift glossy alphabet and number balls into the baskets to spell words and practice counting.</li>
+        <li><strong>Find Asked</strong>Explore My Town at age 3. Find and tap the object SaNa asks for.</li>
       </ul>
       <p>Open <strong>How to Play</strong> inside any game for its steps and controls.</p>
     </section>

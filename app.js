@@ -35,7 +35,7 @@
     const gameHome=$('game-home');
     const homeHost=fit&&view===slideCentre?$('playroom-fit-actions'):$('game-mid-controls');
     if(gameHome.parentElement!==homeHost)homeHost.prepend(gameHome);
-    const demoButton=$('show-me'),inFit=fit&&(habitatViews.includes(view)||view==="pickdrop");
+    const demoButton=$('show-me'),inFit=fit&&(habitatViews.includes(view)||view==="pickdrop"||view==="find-asked");
     const sessionActions=$('game-session-actions'),hintBox=$('hint'),boardTools=$('slide-centre-toolbar');
     const bookRoom=view===slideCentre;
     if(bookRoom){
@@ -215,6 +215,7 @@
     jump:{title:'Jump and Move',label:'Jump and Move',word:'Jump',caption:'climb banana trees with SaNa',note:'',hint:'Tap a tree, or use the arrows. Up jumps.'},
     [slideCentre]:{title:slideCentreTitle,caption:'Think Ahead, Play Smart',note:'',hint:''},
     pickdrop:{title:'Pick & Drop',caption:'Letters and Numbers',note:'',hint:'Lift the matching ball above the rim and drop it in.'},
+    'find-asked':{title:'Find Asked',caption:'Select Asked Concept',note:'',hint:'Where is the object?'},
     coming:{title:comingSoon,label:comingSoon,word:comingSoon,caption:comingSoon,note:'',hint:''},
     ducks:{title:'Follow Mother Duck',label:'Follow Mother Duck',word:'Follow',caption:'lead the ducklings around the pond',note:'',hint:'Drag Mother Duck. Tap to jump or fly.'},
     puppies:{title:'Puppy Parade',label:'Puppy Parade',word:'Puppies',caption:'lead the Shih Tzu puppies around the farm',note:'',hint:'Drag Mama or a ball. Tap a play spot.'},
@@ -336,6 +337,11 @@
   const pickDrop=window.SaNaPickDrop.mount({
     room:$('pickdrop-room'),hint,speak:words=>narrate(words,false),stopSpeaking,demoState:habitatDemoState,
     defaultHint:activities.pickdrop.hint,isBlocked:()=>playSettings.open||playIsBlocked(),
+    feedback:kind=>{tone(kind==='success'?590:240,kind==='success');haptic(kind==='success'?32:16);}
+  });
+  const findAsked=window.SaNaFindAsked.mount({
+    room:$('find-asked-room'),hint,speak:words=>narrate(words,false),stopSpeaking,demoState:habitatDemoState,
+    isBlocked:()=>playSettings.open||playIsBlocked(),
     feedback:kind=>{tone(kind==='success'?590:240,kind==='success');haptic(kind==='success'?32:16);}
   });
   const duckRoom=$('duck-pond-room');
@@ -1445,7 +1451,7 @@
     drag:'v505/shape-picnic.webp',bubbles:'v505/bubble-garden.webp',slide:'v505/peek-a-boo-friends.webp',
     brush:'v505/little-art-studio.webp',abacus:'v505/counting-adventures.webp',puzzle:'v505/picture-puzzle.webp',
     glossy:'v505/glossy-blocks.webp',machines:'v505/kids-assemble-exploring.webp',neuro:'v505/neuro-gym.webp',
-    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp'
+    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v556/find-asked-town.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1453,7 +1459,7 @@
     const detail=id==='neuro'?'Bilateral integration':'';
     const caption=detail?`${description}<br><strong>${detail}</strong>`:description;
     const label=detail?`${description}. ${detail}`:description;
-    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" width="1024" height="1024" alt="" draggable="false"><small>${caption}</small></button>`;
+    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" width="1024" height="1024" alt="" draggable="false">${id==='find-asked'?'<span class="find-asked-cover-title">Find Asked</span>':''}<small>${caption}</small></button>`;
   }
   const cardGrid=$('activity-grid'),homeButton=$('home'),gameHomeButton=$('game-home');
   const firstGamesButton=$('first-games'),moreGamesButton=$('more-games');
@@ -1592,7 +1598,7 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;slideCentreRoom?.leave();pickDrop.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
@@ -1629,6 +1635,7 @@
     if(state.activity!=='neuro')neuroGym.leave();
     if(state.activity!==slideCentre)slideCentreRoom?.leave();
     if(state.activity!=='pickdrop')pickDrop.leave();
+    if(state.activity!=='find-asked')findAsked.leave();
     if(state.activity!=='jump')monkeyClimb.leave();
     if(state.activity!=='ducks')duckPond?.leave();
     if(state.activity!=='puppies')puppyParade?.leave();
@@ -1701,6 +1708,16 @@
       artGeneration++;
       artState('ready');
       pickDrop.start(state.age);
+      updateGameNavigation();
+      return;
+    }
+    if(state.activity==='find-asked'){
+      scene.replaceChildren();
+      $('item-progress-strip').hidden=true;
+      progress(0,0);
+      artGeneration++;
+      artState('ready');
+      findAsked.start(state.age);
       updateGameNavigation();
       return;
     }
@@ -2715,6 +2732,7 @@
     for(const room of Object.values(habitatRooms))room?.stopDemo();
     slideCentreRoom?.stopDemo();
     pickDrop.stopDemo();
+    findAsked.stopDemo();
     neuroGym.stopDemo();
     monkeyClimb.stopDemo();
     closeStudioTours();
@@ -2951,6 +2969,7 @@
     stopSpeaking();
     if(state.activity===slideCentre)slideCentreRoom?.newRound();
     else if(state.activity==='pickdrop')pickDrop.newRound();
+    else if(state.activity==='find-asked')findAsked.newRound();
     else if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.newBoard?.();
     else if(onWhiteBoard())boardClear.click();
     else resetRound({nextPairSet:true});
@@ -2958,6 +2977,7 @@
   $('show-me').addEventListener('click',event=>{
     if(state.activity===slideCentre){slideCentreRoom?.toggleDemo();return;}
     if(state.activity==='pickdrop'){voice.prime();pickDrop.playDemo();return;}
+    if(state.activity==='find-asked'){voice.prime();findAsked.playDemo();return;}
     if(!window.SaNaTour?.isSample){
       if(state.activity==='brush')voice.prime('studio');
       if(!app.hasAttribute('data-creative-studio'))voice.prime(state.activity==='abacus'?'counting':'tour');
@@ -3124,18 +3144,19 @@
       return;
     }
     if(state.activity==='pickdrop'&&pickDrop.stopDemo()){event.preventDefault();return;}
+    if(state.activity==='find-asked'&&findAsked.stopDemo()){event.preventDefault();return;}
     if(habitatRooms[state.activity]?.stopDemo()){event.preventDefault();return;}
     if(app.classList.contains('playroom-fit'))fitPlayroom(false);
     else if(playSettings.open){playSettings.open=false;playSettings.querySelector('summary').focus({preventScroll:true});}
   });
   window.addEventListener('resize',scheduleFrameFit);window.visualViewport?.addEventListener('resize',scheduleFrameFit);window.addEventListener('orientationchange',scheduleFrameFit);
   window.addEventListener('pageshow',scheduleFrameFit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFrameFit();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){slideCentreRoom?.stopDemo();pickDrop.pause();stopBubbles();cancelGesture();stopAppSounds();stopSpeaking();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
-  window.addEventListener('pagehide',()=>{slideCentreRoom?.stopDemo();pickDrop.pause();monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){slideCentreRoom?.stopDemo();pickDrop.pause();findAsked.pause();stopBubbles();cancelGesture();stopAppSounds();stopSpeaking();}else if(state.activity==='bubbles'&&bubbleFrame===null)bubbleFrame=requestAnimationFrame(bubbleTick);});
+  window.addEventListener('pagehide',()=>{slideCentreRoom?.stopDemo();pickDrop.pause();findAsked.pause();monkeyClimb.pause();duckPond?.pause();puppyParade?.pause();elephantTrail?.pause();stopBubbles();cancelGesture();clearEffects();stopAppSounds();stopSpeaking();});
   app.addEventListener('sana-guide-open',()=>{
     stopDemo();
     monkeyClimb.pause();
-    pickDrop.pause();
+    pickDrop.pause();findAsked.pause();
     duckPond?.pause();
     puppyParade?.pause();
     elephantTrail?.pause();
