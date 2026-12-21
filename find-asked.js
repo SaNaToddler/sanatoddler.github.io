@@ -35,10 +35,18 @@
     {id:'ducklings', plural:true, name:'the yellow ducklings', region:[551,723,112,61], tip:'Look for the two little yellow ducks in the pond.', outline:'552,747 564,734 577,725 591,725 602,738 598,757 586,766 561,764 552,754 612,765 624,749 635,737 648,739 662,752 658,771 645,784 620,779 612,765'},
     {id:'dolphin', name:'the multicolored dolphin', region:[1649,578,169,132], tip:'Look for the colourful dolphin jumping in the sea.', asset:'./game-book-art/v558/dolphin.webp', motion:'leap'},
     {id:'whales', plural:true, name:'the whales', region:[1718,230,140,94], tip:'Look for the large whale and its baby in the sea.', asset:'./game-book-art/v558/whales.webp', motion:'swim'},
-    {id:'penguins', plural:true, name:'the penguins', region:[1659,702,111,108], tip:'Look for the black and white birds on the shore.', asset:'./game-book-art/v558/penguins.webp'},
-    {id:'turtles', plural:true, name:'the turtles', region:[1308,784,112,59], tip:'Look for the green shells on the beach.', asset:'./game-book-art/v558/turtles.webp'},
+    {id:'penguins', plural:true, name:'the penguins', region:[1718,718,95,95], tip:'Look for the black and white birds on the shore.', asset:'./game-book-art/v558/penguins.webp'},
+    {id:'turtles', plural:true, name:'the turtles', region:[1520,677,200,98], tip:'Look beside the palm tree where the sand meets the sea.', asset:'./game-book-art/v558/turtles.webp'},
     {id:'water-lilies', plural:true, name:'the pink water lilies', region:[957,718,155,91], tip:'Look for pink flowers floating in the pond.', outline:'958,745 969,722 987,727 1001,718 1015,734 1034,727 1045,750 1047,772 1066,755 1080,745 1096,759 1113,776 1101,802 1078,809 1049,799 1025,783 986,779'}
   ];
+  const questionRows = [
+    ['sun','parrot','bird','dove','eagle'],
+    ['whales','lighthouse','hospital','metro','school','pink-house','blue-house','yellow-house'],
+    ['blue-car','taxi','bus','green-car','ambulance','sailboat'],
+    ['dolphin','palm','gazebo','picnic-basket','slide','swings','bench','bridge'],
+    ['ducklings','swan','water-lilies','umbrella','bucket','starfish','turtles','penguins']
+  ];
+  const objectsById = new Map(objects.map(object => [object.id, object]));
   const svgNS = 'http://www.w3.org/2000/svg';
   const wideScene = {width:1859, height:846, artwork:'./game-book-art/v558/find-asked-town-wide.webp'};
   const portraitScene = {
@@ -52,7 +60,7 @@
       gazebo:[639,753,196,210],'picnic-basket':[461,888,87,80],umbrella:[615,998,238,108],palm:[813,944,222,240],
       bucket:[771,1149,97,125],starfish:[905,1275,105,73],sailboat:[875,688,206,218],swan:[331,1143,144,117],
       ducklings:[207,1168,112,73],'water-lilies':[456,1234,190,116],
-      dolphin:[919,575,165,110],whales:[952,478,133,93],penguins:[845,1326,124,118],turtles:[729,1278,132,72]
+      dolphin:[919,575,165,110],whales:[952,478,133,93],penguins:[845,1326,124,118],turtles:[875,1187,206,89]
     }
   };
   const ultraWideScene = {
@@ -66,7 +74,7 @@
       gazebo:[1380,418,179,142],'picnic-basket':[1234,515,63,54],umbrella:[1567,507,185,72],palm:[1737,435,167,187],
       bucket:[1714,605,79,71],starfish:[1846,654,87,58],sailboat:[1946,363,177,162],swan:[871,602,126,89],
       ducklings:[672,614,122,61],'water-lilies':[1128,615,158,76],
-      dolphin:[1909,519,167,108],whales:[1971,227,186,103],penguins:[1938,630,110,91],turtles:[1592,665,119,55]
+      dolphin:[1909,519,167,108],whales:[1971,227,186,103],penguins:[1938,630,110,91],turtles:[1763,574,146,78]
     }
   };
 
@@ -110,6 +118,7 @@
         art.setAttribute('preserveAspectRatio','xMidYMid meet');
         art.setAttribute('aria-hidden','true');
         art.setAttribute('class','find-asked-sea-art');
+        art.setAttribute('data-find-animal',object.id);
         if (object.motion) group.setAttribute('class','find-asked-motion-' + object.motion);
         group.append(art, node, outline);
         seaAnimals.append(group);
@@ -202,13 +211,15 @@
       if (aloud && !isBlocked() && !document.hidden) return speak(message);
       return 0;
     };
-    function shuffledQuestions() {
-      const result = objects.slice();
-      for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-      }
-      return result;
+    function orderedQuestions() {
+      const centerX = object => {
+        const [x,,width] = geometryFor(object).region;
+        return x + width / 2;
+      };
+      return questionRows.flatMap((row,index) => {
+        const direction = index % 2 === 0 ? 1 : -1;
+        return row.map(id => objectsById.get(id)).sort((a,b) => direction * (centerX(a) - centerX(b)));
+      });
     }
     function clearHighlights() {
       clearTimeout(wrongTimer);
@@ -249,9 +260,8 @@
       advancing = false;
       clearHighlights();
       if (!queue.length) {
-        const previous = current;
-        queue = shuffledQuestions();
-        if (queue[0] === previous) queue.push(queue.shift());
+        queue = orderedQuestions();
+        for (const object of queue) objectListItems.append(listItems.get(object.id));
         found = 0;
       }
       current = queue.shift();

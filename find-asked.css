@@ -105,6 +105,7 @@
   #find-asked-tip-art { animation:none; opacity:.7; }
 }
 .find-asked-sea-art { pointer-events:none; }
+.find-asked-sea-art[data-find-animal="turtles"] { filter:drop-shadow(0 2px 2px #173a3866); }
 .find-asked-motion-leap, .find-asked-motion-swim {
   transform-box:fill-box;
   transform-origin:center;
