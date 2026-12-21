@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v546-pickdrop-floor-balls">
+<meta name="sana-release" content="sana-toddler-public-v547-pickdrop-jump-up-shapes">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1210,7 +1210,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
 <link rel="stylesheet" href="slide-centre.css?v509">
-<link rel="stylesheet" href="pickdrop.css?v546">
+<link rel="stylesheet" href="pickdrop.css?v547">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1472,8 +1472,13 @@ body .sana-touch-wave {
     <div class="pickdrop-tabs" role="tablist" aria-label="Pick and Drop activity">
       <button type="button" class="soft-button pickdrop-tab" id="pickdrop-letters-tab" role="tab" data-pickdrop-tab="letters" aria-selected="true" aria-controls="pickdrop-letter-ranges">Letters</button>
       <button type="button" class="soft-button pickdrop-tab" id="pickdrop-numbers-tab" role="tab" data-pickdrop-tab="numbers" aria-selected="false" aria-controls="pickdrop-number-ranges" tabindex="-1">Numbers</button>
+      <button type="button" class="soft-button pickdrop-tab" id="pickdrop-jump-tab" role="tab" data-pickdrop-tab="jump" aria-selected="false" aria-controls="pickdrop-field" tabindex="-1">Jump Up</button>
     </div>
     <div class="pickdrop-tool-strip">
+    <select id="pickdrop-piece-shape" aria-label="Choose round balls or square boxes" title="Piece shape">
+      <option value="round">Round balls</option>
+      <option value="square">Square boxes</option>
+    </select>
     <button type="button" class="soft-button" id="pickdrop-sequence-button" aria-expanded="false" aria-controls="pickdrop-sequence-panel">Word list ▾</button>
     <div class="pickdrop-range" id="pickdrop-letter-ranges" role="tabpanel" aria-label="Letters" aria-labelledby="pickdrop-letters-tab">
       <button type="button" class="soft-button mode-btn active-red" data-mode="letters" data-range="A-I" aria-pressed="true">A–I</button>
@@ -1611,9 +1616,9 @@ body .sana-touch-wave {
 <script src="chess-board-rules.js?v509"></script>
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
-<script src="pickdrop.js?v546"></script>
+<script src="pickdrop.js?v547"></script>
 <script src="app.js?v544"></script>
-<script src="parent-guide.js?v545"></script>
+<script src="parent-guide.js?v547"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

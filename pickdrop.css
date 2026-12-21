@@ -12,6 +12,10 @@
 .pickdrop-tools .mode-btn.active-green { background:#176c47; color:#fff; border-color:#0b5232; }
 .pickdrop-tabs { display:flex; flex:0 0 auto; align-items:center; gap:4px; padding:2px; border:1px solid #99b8a9; background:#c6ddd3; border-radius:12px; }
 .pickdrop-tabs .pickdrop-tab { font-weight:850; min-width:76px; }
+#pickdrop-piece-shape { flex:0 0 auto; font-family:inherit; font-weight:750; font-size:16px; line-height:1.25; min-height:34px; padding:4px 7px; border:1px solid #99b8a9; border-radius:8px; color:#143d42; background:#edf6ee; }
+#pickdrop-piece-shape[hidden],#pickdrop-sequence-button[hidden] { display:none!important; }
+.pickdrop-prompt.jump-theme { color:#185d55; }
+.pickdrop-prompt.jump-theme #pickdrop-promptSub { color:#185d55; }
 .pickdrop-tabs .pickdrop-tab[aria-selected="true"] { background:#216b57; border-color:#174c3f; color:#fff; }
 .pickdrop-range[hidden] { display:none!important; }
 .pickdrop-prompt { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 16px; flex:0 0 auto; background:#fff5dc; border:1px solid #e7ad66; color:#143d42; padding:5px 8px; font-size:clamp(24px,3vw,48px); min-width:0; line-height:1.1; font-weight:900; }
@@ -32,6 +36,8 @@
   .pickdrop-stage { background-position:63% bottom; }
 }
 @media(max-width:740px) and (orientation:portrait) {
+  .pickdrop-tabs .pickdrop-tab { min-width:0; padding-inline:5px; }
+  #pickdrop-piece-shape { width:112px; }
   .pickdrop-prompt { font-size:clamp(24px,4.2vw,32px); gap:3px 6px; padding:3px 4px; }
   #pickdrop-promptSub { font-size:clamp(21px,3.6vw,26px); }
   .pickdrop-word { gap:3px; }

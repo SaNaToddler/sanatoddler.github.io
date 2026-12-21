@@ -66,15 +66,17 @@
       play: [
         ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
         ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack in rows.'],
-        ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in one green-rim glass tube.']
+        ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in one green-rim glass tube.'],
+        ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to jump. Hold a finger or mouse button and drag it across the classroom to lead the raised balls. Release to bounce back to the floor.']
       ],
       tools: [
-        ['Letters and Numbers tabs', '.pickdrop-tabs', 'Choose Letters for the red-rim word basket or Numbers for the green-rim tube. The available ranges grow with the selected age.'],
+        ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs', 'Choose Letters for the word basket, Numbers for the number tube, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age.'],
+        ['Round balls or square boxes', '#pickdrop-piece-shape', 'Choose the shape of the matching pieces in Letters or Numbers.'],
         ['Words and Numbers preview', '#pickdrop-sequence-button', 'Open the thumbnail list to see words and numbers in order, including each number’s spelling. The current item is highlighted. Close the list to continue the same round.'],
-        ['Speed, Bouncing and Size', '.pickdrop-slider', 'Adjust how quickly and how high the balls bounce and how big they are.']
+        ['Speed, Bouncing and Size', '.pickdrop-slider', 'Adjust movement speed, bounce height and ball or box size. The same sliders control Jump Up.']
       ],
       roundButtons: [
-        ['Demo', required('#show-me'), 'Watch the requested ball travel to its container. Tap Stop or touch the playroom to return to your round.'],
+        ['Demo', required('#show-me'), 'Watch the requested piece travel to its container or see the balls jump toward a point. Tap Stop or touch the playroom to return to your round.'],
         ['New', required('#again'), 'Start the selected activity again.']
       ]
     },

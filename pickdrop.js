@@ -11,6 +11,7 @@
     const bounceVal = room.querySelector("#pickdrop-bounceVal");
     const sizeSlider = room.querySelector("#pickdrop-sizeSlider");
     const sizeVal = room.querySelector("#pickdrop-sizeVal");
+    const shapeSelect = room.querySelector("#pickdrop-piece-shape");
     const modeButtons = room.querySelectorAll(".mode-btn");
     const modeTabs = room.querySelectorAll("[data-pickdrop-tab]");
     const rangePanels = {
@@ -33,6 +34,10 @@
     let bounceMult = 1.0;
     let sizeMult = 1.0; // 1.00x = Doubled Base Size (76px diameter), scales linearly up to 1.50x (114px diameter)
     let activeMode = "letters";
+    let pieceShape = "round";
+    const jumpHint = "Tap to jump. Hold and drag to lead the balls, then release.";
+    const currentHint = () => activeMode === "jump" ? jumpHint : pieceShape === "square" ? "Lift the matching box above the rim and drop it in." : defaultHint;
+    let lastJumpLaunch = -Infinity, jumpMarker = null, jumpHold = null;
     let activeRange = "A-I";
     const selectedRanges = {letters:"A-I", numbers:"1-10"};
     let active = false, frame = 0, demo = null;
@@ -121,7 +126,7 @@
       for (const mode of ["letters", "numbers"]) {
         if (!itemsForRange(selectedRanges[mode]).length) selectedRanges[mode] = mode === "letters" ? "A-I" : "1-10";
       }
-      activeRange = selectedRanges[activeMode];
+      activeRange = selectedRanges[activeMode] || "A-I";
       for (const button of modeButtons) {
         const values = itemsForRange(button.dataset.range);
         button.hidden = !values.length;
@@ -137,6 +142,12 @@
         tab.tabIndex = selected ? 0 : -1;
       }
       for (const [mode, panel] of Object.entries(rangePanels)) panel.hidden = mode !== activeMode;
+      const jumping = activeMode === "jump";
+      sequenceButton.hidden = jumping;
+      shapeSelect.hidden = jumping;
+      canvas.setAttribute("aria-label", jumping
+        ? "Jump Up. Tap or click to jump. Hold and drag to lead the raised balls, then release to bounce back to the floor."
+        : "Glossy matching pieces. Lift the requested piece above the matching glass rim and lower it inside.");
       for (const button of modeButtons) {
         const selected = button.dataset.mode === activeMode && button.dataset.range === activeRange;
         button.classList.toggle("active-red", selected && activeMode === "letters");
@@ -220,8 +231,9 @@
       const w = canvas.width, h = canvas.height;
       const basketCols = maxWordLength;
       const preferredRows = h < 260 ? 2 : h < 400 ? 3 : 5;
+      const jumping = activeMode === "jump";
       const basketVisible = activeMode === "letters";
-      const spawnCount = basketVisible ? maxWordLength + 3 : itemsForRange(activeRange).length;
+      const spawnCount = jumping ? ballColors.length : basketVisible ? maxWordLength + 3 : itemsForRange(activeRange).length;
       const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const margin = 14;
 
@@ -242,16 +254,16 @@
         const rightStartX = stacked ? (w - totalRightW) / 2 : w - totalRightW - (basketVisible ? margin : 54);
         const ground = {
           minX: ballR + margin,
-          maxX: stacked ? w - ballR - 54 : rightStartX - ballR - 14,
+          maxX: jumping || stacked ? w - ballR - 54 : rightStartX - ballR - 14,
           maxY: h - ballR - margin
         };
         const columns = Math.max(0, Math.floor((ground.maxX - ground.minX) / pitch) + 1);
         const requiredRows = Math.ceil(spawnCount / Math.max(1, columns));
         const floorMinY = Math.max(ballR + 10, floorTop - ballR * .75);
-        ground.minY = stacked
+        ground.minY = jumping ? floorMinY : stacked
           ? ground.maxY - (requiredRows - 1) * pitch
           : Math.max(floorMinY, h * (h < 340 ? .25 : .60) + ballR * .25);
-        const containerBottomY = stacked ? ground.minY - ballR - 12 : h - margin;
+        const containerBottomY = stacked && !jumping ? ground.minY - ballR - 12 : h - margin;
         const topClearance = 2 * ballR + 16;
         const maxContainerRows = Math.floor((containerBottomY - topClearance - 18) / ballD);
         const basketRows = Math.max(1, Math.min(preferredRows, maxContainerRows));
@@ -260,15 +272,15 @@
         const tubeH = tubeRows * ballD + 18;
         const basket = {x:rightStartX,y:containerBottomY-basketH,w:basketW,h:basketH,
           cols:basketCols,rows:basketRows,ballR,visible:basketVisible};
-        const tubes = basketVisible ? [] : [{
+        const tubes = basketVisible || jumping ? [] : [{
           x:rightStartX,y:containerBottomY-tubeH,w:tubeW,h:tubeH,
           rows:tubeRows,ballR,visible:true
         }];
-        const containerTop = basketVisible ? basket.y : tubes[0].y;
+        const containerTop = jumping ? 0 : basketVisible ? basket.y : tubes[0].y;
         const rows = Math.max(0, Math.floor((ground.maxY - ground.minY) / pitch) + 1);
         return {w,h,basket,tubes,ground,ballR,containerBottomY,columns,rows,stacked,floorTop,
-          fits:rightStartX>=margin-1 && containerTop>=topClearance &&
-            ground.minY>=floorMinY && (!stacked || containerBottomY>=floorTop-4) && columns*rows>=spawnCount};
+          fits:ground.minY>=floorMinY && columns*rows>=spawnCount && (jumping ||
+            (rightStartX>=margin-1 && containerTop>=topClearance && (!stacked || containerBottomY>=floorTop-4)))};
       }
 
       // Keep the largest practical balls while reserving real floor space
@@ -291,7 +303,7 @@
         const rowCount=Math.min(cols,groundBalls.length-row*cols);
         const x=rowCount===1?(ground.minX+ground.maxX)/2:ground.minX+(ground.maxX-ground.minX)*col/(rowCount-1);
         const y=ground.maxY-(rows-1-row)*pitch;
-        Object.assign(ball,{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false});
+        Object.assign(ball,{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false,jump:null});
       });
     }
 
@@ -317,20 +329,30 @@
       currentCharIdx = 0;
       currentNumIdx = 0;
       idleTimer = 0;
+      jumpMarker = null;
+      jumpHold = null;
+      lastJumpLaunch = -Infinity;
 
       if (activeMode === "letters") {
         wordQueue = itemsForRange(activeRange);
-      } else {
+      } else if (activeMode === "numbers") {
         numberQueue = itemsForRange(activeRange);
       }
 
       spawnGroundSet();
       updatePromptBanner(announce);
+      hint(currentHint());
     }
 
     function spawnGroundSet() {
       groundBalls = [];
       const itemsToSpawn = [];
+
+      if (activeMode === "jump") {
+        groundBalls = ballColors.map(color => ({value:"",kind:"jump",color}));
+        arrangeGroundBalls();
+        return;
+      }
 
       if (activeMode === "letters") {
         const wordObj = wordBank[wordQueue[currentWordIdx]];
@@ -359,6 +381,7 @@
       arrangeGroundBalls();
     }
     function getCurrentTarget() {
+      if (activeMode === "jump") return {kind:"jump"};
       if (activeMode === "letters") {
         const key = wordQueue[currentWordIdx];
         const wordObj = wordBank[key];
@@ -449,6 +472,21 @@
 
     function updatePromptBanner(announce = false) {
       const target = getCurrentTarget();
+      promptBanner.classList.toggle("jump-theme", activeMode === "jump");
+      if (activeMode === "jump") {
+        closeSequence();
+        promptBanner.classList.remove("number-theme");
+        promptSub.classList.remove("number-theme");
+        promptIcon.classList.remove("pickdrop-word-art");
+        promptIcon.style.backgroundImage = "";
+        promptIcon.style.clipPath = "";
+        promptIcon.textContent = "⬆";
+        promptTitle.textContent = "JUMP UP!";
+        wordSlotsEl.replaceChildren();
+        promptSub.textContent = "Tap to jump. Hold and drag, then release!";
+        if (announce) speakText("Jump up! Tap to jump. Hold and drag, then release.");
+        return;
+      }
       renderSequence();
 
       if (target.kind === "letter") {
@@ -714,6 +752,12 @@
     function releaseDrag(cancelled = false) {
       const id = activePointerId;
       activePointerId = null;
+      if (jumpHold) {
+        const held = jumpHold;
+        jumpHold = null;
+        if (cancelled) arrangeGroundBalls();
+        else if (held.following) landJump(held.point,performance.now());
+      }
       if (draggedBall) {
         if (cancelled) {
           const {ground}=getLayout();
@@ -736,7 +780,18 @@
       if (!sequencePanel.hidden) { closeSequence(); return; }
       if (demo) { stopDemo(); return; }
       const pos = getCanvasCoords(e);
-      const ball = groundBalls.map(b=>({ball:b,distance:Math.hypot(pos.x-b.x,pos.y-b.y)}))
+      if (activeMode === "jump") {
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        const now = performance.now();
+        launchJump(pos, now, true);
+        jumpHold = {point:pos,origin:pos,started:now,lastTime:now,following:false};
+        return;
+      }
+      const ball = groundBalls.map(b=>({ball:b,distance:pieceShape === "square"
+        ? Math.max(Math.abs(pos.x-b.x),Math.abs(pos.y-b.y))
+        : Math.hypot(pos.x-b.x,pos.y-b.y)}))
         .filter(hit=>hit.distance<=Math.max(22,hit.ball.r+10)).sort((a,b)=>a.distance-b.distance)[0]?.ball;
       if (!ball) return;
       e.preventDefault();
@@ -753,7 +808,20 @@
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (isBlocked()) { releaseDrag(true); return; }
+      if (!active || isBlocked()) { releaseDrag(true); return; }
+      if (activeMode === "jump") {
+        if (demo) return;
+        if (jumpHold && e.pointerId === activePointerId) {
+          e.preventDefault();
+          const point=getCanvasCoords(e);
+          if (Math.hypot(point.x-jumpHold.origin.x,point.y-jumpHold.origin.y)>=5) jumpHold.following=true;
+          jumpHold.point=point;
+          jumpMarker={x:point.x,y:point.y,started:performance.now()};
+        } else if (e.pointerType === "mouse" && !groundBalls.some(ball=>ball.jump?.landing)) {
+          launchJump(getCanvasCoords(e), performance.now(), false);
+        }
+        return;
+      }
       if (!draggedBall || e.pointerId!==activePointerId) return;
       e.preventDefault();
       const pos = getCanvasCoords(e);
@@ -771,6 +839,119 @@
     canvas.addEventListener("pointerup", e => {if(e.pointerId===activePointerId)releaseDrag();});
     canvas.addEventListener("pointercancel", e => {if(e.pointerId===activePointerId)releaseDrag(true);});
     canvas.addEventListener("lostpointercapture", e => {if(e.pointerId===activePointerId)releaseDrag(true);});
+    function jumpTargets(point, held = false) {
+      const {w,h,ground,columns,ballR} = getLayout();
+      const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
+      const cols = Math.max(1,Math.min(columns,groundBalls.length));
+      const rows = Math.ceil(groundBalls.length / cols);
+      const pitch = ballR * 2 + 7;
+      return groundBalls.map((ball,index) => {
+        const col = index % cols, row = Math.floor(index / cols);
+        const rowCount = Math.min(cols,groundBalls.length-row*cols);
+        const spread = (rowCount-1)*pitch;
+        const center = clamp(point.x,ground.minX+spread/2,ground.maxX-spread/2);
+        const toX = center + col*pitch-spread/2;
+        const toY = ground.maxY-(rows-1-row)*pitch;
+        const apexSpacing = ballR * 1.45;
+        const apexSpread = (rowCount-1)*apexSpacing;
+        const apexCenter = clamp(point.x,ballR+8+apexSpread/2,w-ballR-8-apexSpread/2);
+        const apexX = apexCenter + (col-(rowCount-1)/2)*apexSpacing;
+        const requestedHeight = held ? Math.max(ballR*1.25,h*.13*bounceMult) : Math.max(ballR*2,h*.42*bounceMult);
+        const apexY = clamp(Math.min(point.y,toY-requestedHeight)+(row-(rows-1)/2)*ballR*.8,ballR+8,toY-ballR);
+        return {toX,toY,apexX,apexY};
+      });
+    }
+
+    function launchJump(point, now, audible) {
+      if (!audible && now - lastJumpLaunch < 145) return;
+      lastJumpLaunch = now;
+      jumpMarker = {x:point.x,y:point.y,started:now};
+      const targets=jumpTargets(point);
+      groundBalls.forEach((ball,index) => {
+        const target=targets[index], started=now+index*15;
+        ball.groundY=target.toY;
+        ball.jump={...target,fromX:ball.x,fromY:ball.y,
+          started,lastTime:started,progress:0,duration:Math.max(400,1100/speedMult)};
+      });
+      if (audible) playBoingSound();
+    }
+
+    function landJump(point,now) {
+      const targets=jumpTargets(point);
+      const h=canvas.height;
+      groundBalls.forEach((ball,index)=>{
+        const {toX,toY}=targets[index], started=now+index*12;
+        ball.groundY=toY;
+        ball.jump={landing:true,fromX:ball.x,fromY:ball.y,toX,toY,started,lastTime:started,progress:0,
+          duration:Math.max(250,650/speedMult),rebound:Math.min(ball.r*.65*bounceMult,h*.10)};
+      });
+      jumpMarker=null;
+    }
+
+    function updateJumpMotion(now) {
+      if (jumpHold) {
+        if (now-jumpHold.started>=140) jumpHold.following=true;
+        if (jumpHold.following) {
+          const elapsed=Math.min(64,Math.max(0,now-jumpHold.lastTime));
+          jumpHold.lastTime=now;
+          const follow=1-Math.exp(-elapsed*.008*speedMult);
+          const targets=jumpTargets(jumpHold.point,true);
+          groundBalls.forEach((ball,index)=>{
+            const target=targets[index];
+            ball.jump=null;
+            ball.groundY=target.toY;
+            ball.x+=(target.apexX-ball.x)*follow;
+            ball.y+=(target.apexY-ball.y)*follow;
+          });
+          return;
+        }
+        jumpHold.lastTime=now;
+      }
+      for (const ball of groundBalls) {
+        const jump=ball.jump;
+        if (!jump) continue;
+        const elapsed=Math.max(0,now-jump.lastTime);
+        jump.lastTime=Math.max(jump.lastTime,now);
+        jump.duration=jump.landing ? Math.max(250,650/speedMult) : Math.max(400,1100/speedMult);
+        jump.progress=Math.min(1,jump.progress+elapsed/jump.duration);
+        const t=jump.progress;
+        if (jump.landing) {
+          const fall=Math.min(1,t/.74);
+          ball.x=jump.fromX+(jump.toX-jump.fromX)*fall;
+          ball.y=t<.74
+            ? jump.fromY+(jump.toY-jump.fromY)*fall*fall
+            : jump.toY-jump.rebound*Math.sin(Math.PI*(t-.74)/.26);
+        } else if (t < .5) {
+          const u=t*2, ease=1-(1-u)*(1-u);
+          ball.x=jump.fromX+(jump.apexX-jump.fromX)*u;
+          ball.y=jump.fromY+(jump.apexY-jump.fromY)*ease;
+        } else {
+          const u=(t-.5)*2;
+          ball.x=jump.apexX+(jump.toX-jump.apexX)*u;
+          ball.y=jump.apexY+(jump.toY-jump.apexY)*u*u;
+        }
+        if (t===1) {
+          ball.x=jump.toX;
+          ball.y=jump.toY;
+          ball.jump=null;
+        }
+      }
+      if (!jumpHold && jumpMarker && now-jumpMarker.started>750) jumpMarker=null;
+    }
+
+    function drawJumpMarker(now) {
+      if (!jumpMarker) return;
+      const fraction=jumpHold ? .22 : Math.min(1,Math.max(0,(now-jumpMarker.started)/750));
+      ctx.save();
+      ctx.globalAlpha=.8*(1-fraction);
+      ctx.strokeStyle="#fff6af";
+      ctx.lineWidth=4;
+      ctx.beginPath();
+      ctx.arc(jumpMarker.x,jumpMarker.y,12+fraction*30,0,Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Physics Update Loop
     function updatePhysics() {
       const { w, ground } = getLayout();
@@ -848,37 +1029,60 @@
       }
     }
 
-    function draw3DBall(x, y, r, color, label, highlight = false) {
+    function draw3DBall(x, y, r, color, label, highlight = false, shadowY = y) {
+      const square = activeMode !== "jump" && pieceShape === "square";
       ctx.save();
 
       ctx.beginPath();
-      ctx.ellipse(x, y + r * 0.9, r * 0.85, r * 0.28, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      ctx.ellipse(x, shadowY + r * 0.9, r * 0.85, r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0, 0, 0, " + (.22 / (1+Math.max(0,shadowY-y)/Math.max(1,r)*.12)) + ")";
       ctx.fill();
 
       if (highlight) {
         const pulse = 6 + Math.sin(performance.now() * 0.008) * 5;
         ctx.beginPath();
-        ctx.arc(x, y, r + pulse, 0, Math.PI * 2);
+        if (square) drawRoundRect(ctx,x-r-pulse,y-r-pulse,2*(r+pulse),2*(r+pulse),r*.24);
+        else ctx.arc(x, y, r + pulse, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(250, 204, 21, 0.5)";
         ctx.fill();
       }
 
-      const grad = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.15, x, y, r);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.30, color);
-      grad.addColorStop(0.76, color);
-      const rgb=color.match(/[0-9a-f]{2}/gi).map(c=>Math.round(parseInt(c,16)*.54));
-      grad.addColorStop(1, "rgb("+rgb.join(",")+")");
+      const rgb = color.match(/[0-9a-f]{2}/gi).map(c=>parseInt(c,16));
+      const dark = "rgb("+rgb.map(c=>Math.round(c*.54)).join(",")+")";
+      let grad;
+      if (square) {
+        const light = "rgb("+rgb.map(c=>Math.round(c*.66+255*.34)).join(",")+")";
+        grad=ctx.createLinearGradient(x-r,y-r,x+r,y+r);
+        grad.addColorStop(0,light);
+        grad.addColorStop(.31,color);
+        grad.addColorStop(.72,color);
+        grad.addColorStop(1,dark);
+      } else {
+        grad=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);
+        grad.addColorStop(0,"#ffffff");
+        grad.addColorStop(.30,color);
+        grad.addColorStop(.76,color);
+        grad.addColorStop(1,dark);
+      }
 
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (square) drawRoundRect(ctx,x-r,y-r,r*2,r*2,Math.max(3,r*.16));
+      else ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
 
       ctx.lineWidth = 2;
       ctx.strokeStyle = "rgba(255,255,255,0.65)";
       ctx.stroke();
+      if (square) {
+        ctx.save();
+        const inset = Math.max(2,r*.10);
+        drawRoundRect(ctx,x-r+inset,y-r+inset,2*(r-inset),2*(r-inset),r*.12);
+        ctx.strokeStyle = "rgba(255,255,255,.25)";
+        ctx.lineWidth = Math.max(1,r*.05);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.fillStyle = "#ffffff";
       ctx.font = `900 ${Math.max(16,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
@@ -1122,6 +1326,14 @@
       const { w, h, basket, tubes } = getLayout();
       ctx.clearRect(0, 0, w, h);
 
+      if (activeMode === "jump") {
+        if (!isBlocked()) updateJumpMotion(now);
+        groundBalls.forEach(ball => draw3DBall(ball.x,ball.y,ball.r,ball.color,"",false,ball.groundY));
+        drawJumpMarker(now);
+        if (demo && now-demo.started>=2600) stopDemo();
+        return;
+      }
+
       drawContainers(basket, tubes);
 
       droppingBalls.forEach((db) => {
@@ -1143,6 +1355,10 @@
     }
 
     // Control Panel Event Wiring
+    shapeSelect.addEventListener("change", () => {
+      pieceShape = shapeSelect.value;
+      hint(currentHint());
+    });
     speedSlider.addEventListener("input", () => {
       stopDemo();
       speedMult = parseFloat(speedSlider.value);
@@ -1166,7 +1382,7 @@
     function selectMode(mode) {
       if (activeMode === mode) return;
       activeMode = mode;
-      activeRange = selectedRanges[mode];
+      activeRange = selectedRanges[mode] || "A-I";
       updateModeButtons();
       setupRound(true);
     }
@@ -1175,7 +1391,9 @@
       tab.addEventListener("keydown", event => {
         if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
         event.preventDefault();
-        const next = event.key === "Home" ? modeTabs[0] : event.key === "End" ? modeTabs[1] : modeTabs[tab === modeTabs[0] ? 1 : 0];
+        const index = Array.from(modeTabs).indexOf(tab);
+        const next = event.key === "Home" ? modeTabs[0] : event.key === "End" ? modeTabs[modeTabs.length-1]
+          : modeTabs[(index+(event.key === "ArrowRight" ? 1 : -1)+modeTabs.length)%modeTabs.length];
         selectMode(next.dataset.pickdropTab);
         next.focus();
       });
@@ -1198,7 +1416,7 @@
       demo = null;
       demoState(false);
       stopSpeaking();
-      hint(defaultHint);
+      hint(currentHint());
       return true;
     }
 
@@ -1206,6 +1424,15 @@
       closeSequence();
       if (stopDemo() || transitioning || droppingBalls.length || !active) return;
       releaseDrag(true);
+      if (activeMode === "jump") {
+        const now=performance.now();
+        demo={started:now,jump:true};
+        demoState(true);
+        hint("Watch the balls jump towards the touch point.");
+        speak("Tap anywhere and watch the balls jump up!");
+        launchJump({x:canvas.width*.57,y:canvas.height*.25},now,true);
+        return;
+      }
       const target = getCurrentTarget();
       const value = target.kind === "letter" ? target.char : target.num;
       const ball = groundBalls.find(b => b.kind === target.kind && b.value === value);
@@ -1239,7 +1466,7 @@
       room.hidden = false;
       resizeCanvas();
       setupRound(false);
-      hint(defaultHint);
+      hint(currentHint());
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(renderLoop);
     }
