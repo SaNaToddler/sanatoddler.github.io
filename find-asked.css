@@ -132,23 +132,28 @@
 .find-asked-target {
   fill:transparent;
   stroke:transparent;
+  cursor:pointer;
+  outline:none;
+}
+.find-asked-outline {
+  fill:none;
+  stroke:transparent;
   stroke-width:1.7;
   stroke-linecap:round;
   stroke-dasharray:1 4;
   vector-effect:non-scaling-stroke;
-  cursor:pointer;
-  outline:none;
+  pointer-events:none;
 }
-.find-asked-target:focus-visible {
+.find-asked-target:focus-visible + .find-asked-outline {
   stroke:#fff;
   filter:drop-shadow(0 0 1px #16584d);
 }
-.find-asked-target.correct {
+.find-asked-target.correct + .find-asked-outline {
   stroke:#fff;
   filter:drop-shadow(0 0 1px #174d32);
 }
-.find-asked-target.incorrect { stroke:#ffbd72; }
-.find-asked-target.demo-target {
+.find-asked-target.incorrect + .find-asked-outline { stroke:#ffbd72; }
+.find-asked-target.demo-target + .find-asked-outline {
   stroke:#ffe23f;
   filter:drop-shadow(0 0 1px #835a0c);
 }

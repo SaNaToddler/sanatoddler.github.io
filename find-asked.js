@@ -87,6 +87,7 @@
     const townArt = map.querySelector('image');
     const seaAnimals = room.querySelector('#find-asked-sea-animals');
     const nodes = new Map();
+    const outlines = new Map();
     const listItems = new Map();
     const sprites = new Map();
     const roomyTargets = new Set(['swings','ducklings']);
@@ -100,6 +101,9 @@
       node.setAttribute('role','button');
       node.setAttribute('aria-label',object.name);
       node.setAttribute('tabindex','0');
+      const outline = document.createElementNS(svgNS, 'rect');
+      outline.setAttribute('class','find-asked-outline');
+      outline.setAttribute('aria-hidden','true');
       if (object.asset) {
         const group = document.createElementNS(svgNS, 'g');
         const art = document.createElementNS(svgNS, 'image');
@@ -107,11 +111,12 @@
         art.setAttribute('aria-hidden','true');
         art.setAttribute('class','find-asked-sea-art');
         if (object.motion) group.setAttribute('class','find-asked-motion-' + object.motion);
-        group.append(art, node);
+        group.append(art, node, outline);
         seaAnimals.append(group);
         sprites.set(object.id, art);
-      } else targets.append(node);
+      } else targets.append(node, outline);
       nodes.set(object.id,node);
+      outlines.set(object.id,outline);
       const item = document.createElement('li');
       const name = object.name.replace(/^the /, '');
       item.textContent = name[0].toUpperCase() + name.slice(1);
@@ -137,11 +142,33 @@
       }).join(' ');
       return {region, outline};
     }
+    function updateOutlines() {
+      if (!scene || !stage.clientWidth || !stage.clientHeight) return;
+      // A small gap in screen pixels keeps the dotted frame outside the hit shape.
+      const scaleX = scene.width / stage.clientWidth;
+      const scaleY = scene.height / stage.clientHeight;
+      const gapX = 3 * scaleX;
+      const gapY = 3 * scaleY;
+      for (const [id, node] of nodes) {
+        const bounds = node.getBBox();
+        const outline = outlines.get(id);
+        const x = Math.max(0, bounds.x - gapX);
+        const y = Math.max(0, bounds.y - gapY);
+        const right = Math.min(scene.width, bounds.x + bounds.width + gapX);
+        const bottom = Math.min(scene.height, bounds.y + bounds.height + gapY);
+        for (const [key, value] of Object.entries({
+          x, y, width:right-x, height:bottom-y, rx:5*scaleX, ry:5*scaleY
+        })) outline.setAttribute(key,value);
+      }
+    }
     function updateScene() {
       if (!playable() || !stage.clientWidth || !stage.clientHeight) return;
       const ratio = stage.clientWidth / stage.clientHeight;
       const nextScene = ratio < 1.15 ? portraitScene : ratio > 2.65 ? ultraWideScene : wideScene;
-      if (scene === nextScene) return;
+      if (scene === nextScene) {
+        updateOutlines();
+        return;
+      }
       scene = nextScene;
       map.setAttribute('viewBox', '0 0 ' + scene.width + ' ' + scene.height);
       for (const image of [townArt, tipArt]) {
@@ -164,6 +191,7 @@
           }
         } else node.setAttribute('points', geometry.outline);
       }
+      updateOutlines();
       if (tipVisible && current && !current.asset) tipShape.setAttribute('points', geometryFor(current).outline);
     }
     const question = () => current ? (current.plural ? 'Where are ' : 'Where is ') + current.name + '?' : '';
