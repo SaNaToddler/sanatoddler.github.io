@@ -92,8 +92,10 @@
     const stage = room.querySelector('#find-asked-stage');
     const toolbar = room.querySelector('#find-asked-toolbar');
     const tab = room.querySelector('#find-asked-town-tab');
+    const selectTab = room.querySelector('#find-asked-select-tab');
     const repeat = room.querySelector('#find-asked-repeat');
     const objectList = room.querySelector('#find-asked-object-list');
+    const listHeading = room.querySelector('#find-asked-list-heading');
     const objectListItems = room.querySelector('#find-asked-list-items');
     const counter = room.querySelector('#find-asked-counter');
     const localQuestion = room.querySelector('#find-asked-question');
@@ -147,7 +149,12 @@
     let wrongTimer = null, lastWrong = 0;
     let tipTimer = null, tipVisible = false;
     let scene = null;
+    let mode = 'find', identified = null;
+    const selectInstruction = 'Touch any object to hear its name.';
     const playable = () => active && age === 3;
+    const selecting = () => mode === 'select';
+    const identification = object => (object.plural ? 'These are ' : 'This is ') + object.name + '.';
+    const selectionMessage = () => identified ? identification(identified) : selectInstruction;
     function geometryFor(object) {
       const region = scene?.regions?.[object.id];
       const override = scene?.outlines?.[object.id];
@@ -234,7 +241,7 @@
     }
     function clearHighlights() {
       clearTimeout(wrongTimer);
-      for (const node of nodes.values()) node.classList.remove('correct','incorrect','demo-target');
+      for (const node of nodes.values()) node.classList.remove('correct','incorrect','demo-target','identified');
     }
     function clearTip() {
       clearTimeout(tipTimer);
@@ -244,7 +251,7 @@
       for (const sprite of sprites.values()) sprite.classList.remove('tip-active');
     }
     function showTip() {
-      if (!playable() || advancing || !current || tipVisible) return;
+      if (!playable() || selecting() || advancing || !current || tipVisible) return;
       if (demoActive || isBlocked() || objectList.open || document.hidden) {
         tipTimer = setTimeout(showTip, 500);
         return;
@@ -260,8 +267,9 @@
     }
     function updateCounter() {
       counter.textContent = found + ' / ' + objects.length + ' found';
+      const highlighted = selecting() ? identified : current;
       for (const [id, item] of listItems) {
-        if (id === current?.id) item.setAttribute('aria-current','true');
+        if (id === highlighted?.id) item.setAttribute('aria-current','true');
         else item.removeAttribute('aria-current');
       }
     }
@@ -281,14 +289,51 @@
       say(question(), aloud);
       tipTimer = setTimeout(showTip, 3000);
     }
+    function updateModeControls() {
+      const available = playable();
+      tab.disabled = selectTab.disabled = !available;
+      tab.setAttribute('aria-selected', String(available && !selecting()));
+      selectTab.setAttribute('aria-selected', String(available && selecting()));
+      tab.tabIndex = available && !selecting() ? 0 : -1;
+      selectTab.tabIndex = available && selecting() ? 0 : -1;
+      stage.setAttribute('aria-labelledby', selecting() ? selectTab.id : tab.id);
+      repeat.textContent = selecting() ? 'Repeat name' : 'Repeat question';
+      listHeading.textContent = selecting() ? 'Objects in My Town' : 'Objects to find';
+      counter.hidden = !available || selecting();
+    }
+    function showSelection(aloud = false) {
+      clearHighlights();
+      if (identified) nodes.get(identified.id).classList.add('identified');
+      updateCounter();
+      say(selectionMessage(), aloud);
+    }
+    function switchMode(nextMode) {
+      if (!playable() || isBlocked() || nextMode === mode) return;
+      stopDemo();
+      stopSpeaking();
+      if (!selecting() && advancing) nextQuestion(false);
+      clearTimeout(advanceTimer);
+      clearTip();
+      clearHighlights();
+      objectList.open = false;
+      mode = nextMode;
+      updateModeControls();
+      if (selecting()) showSelection(true);
+      else if (current) {
+        updateCounter();
+        say(question(), true);
+        tipTimer = setTimeout(showTip, 3000);
+      } else nextQuestion();
+    }
     function stopDemo() {
       if (!demoActive) return false;
       clearTimeout(demoTimer);
       demoActive = false;
-      nodes.get(current?.id)?.classList.remove('demo-target');
+      for (const node of nodes.values()) node.classList.remove('demo-target');
       demoState(false);
       stopSpeaking();
-      if (playable() && !advancing) {
+      if (playable() && selecting()) showSelection();
+      else if (playable() && !advancing) {
         say(question(), false);
         tipTimer = setTimeout(showTip, 3000);
       }
@@ -302,6 +347,11 @@
       clearTimeout(advanceTimer);
       clearTip();
       clearHighlights();
+      if (playable() && selecting()) {
+        identified = null;
+        showSelection(true);
+        return;
+      }
       advancing = false;
       queue = [];
       current = null;
@@ -317,14 +367,14 @@
       }
       active = true;
       age = nextAge;
+      mode = 'find';
+      identified = null;
       room.hidden = false;
       const available = playable();
       map.toggleAttribute('hidden', !available);
       repeat.hidden = !available;
       objectList.hidden = !available;
-      counter.hidden = !available;
-      tab.disabled = !available;
-      tab.setAttribute('aria-selected', String(available));
+      updateModeControls();
       stage.classList.toggle('has-town', available);
       toolbar.classList.toggle('has-town', available);
       if (available) updateScene();
@@ -343,10 +393,21 @@
     function pause() {
       objectList.open = false;
       stopDemo();
-      if (playable() && advancing) nextQuestion(false);
+      if (playable() && !selecting() && advancing) nextQuestion(false);
     }
     function select(id) {
-      if (!playable() || isBlocked() || advancing || !current) return;
+      if (!playable() || isBlocked()) return;
+      if (selecting()) {
+        objectList.open = false;
+        const object = objectsById.get(id);
+        if (!object) return;
+        stopDemo();
+        stopSpeaking();
+        identified = object;
+        showSelection(true);
+        return;
+      }
+      if (advancing || !current) return;
       if (objectList.open) { objectList.open = false; return; }
       stopDemo();
       if (id === current.id) {
@@ -384,9 +445,10 @@
       demoActive = true;
       demoState(true);
       clearHighlights();
-      nodes.get(current.id).classList.add('demo-target');
+      const object = selecting() ? identified || objectsById.get('sun') : current;
+      nodes.get(object.id).classList.add('demo-target');
       stopSpeaking();
-      const duration = say('Here is ' + current.name + '. Your turn!', true);
+      const duration = say(selecting() ? identification(object) : 'Here is ' + object.name + '. Your turn!', true);
       demoTimer = setTimeout(stopDemo, Math.max(2300, Number(duration) || 0));
     }
     function tappedObject(event) {
@@ -418,11 +480,20 @@
       if (!playable() || isBlocked() || advancing) return;
       stopDemo();
       stopSpeaking();
-      say(questionWithTip(), true);
+      say(selecting() ? selectionMessage() : questionWithTip(), true);
     });
     tab.addEventListener('click', () => {
+      if (selecting()) { switchMode('find'); return; }
       if (!playable() || isBlocked() || advancing) return;
       say(questionWithTip(), false);
+    });
+    selectTab.addEventListener('click', () => switchMode('select'));
+    tab.parentElement.addEventListener('keydown', event => {
+      if (!playable() || isBlocked() || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 'find' : event.key === 'End' ? 'select' : selecting() ? 'find' : 'select';
+      switchMode(next);
+      (selecting() ? selectTab : tab).focus();
     });
     if ('ResizeObserver' in window) new ResizeObserver(updateScene).observe(stage);
     else window.addEventListener('resize', updateScene);

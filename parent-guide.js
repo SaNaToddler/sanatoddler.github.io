@@ -62,20 +62,22 @@
   const rooms = {
     'find-asked': {
       title: 'Find Asked',
-      intro: 'Select Asked Concept. At age 3, explore an illustrated coastal town with 39 findable objects, including the metro, fire engine, children’s bicycle, black seven-seater car, Shih Tzu, sky birds, lighthouse and sea animals. Ages 2, 4 and 5 are reserved for future activities.',
+      intro: 'At age 3, explore My Town with 39 objects in two activities: Find Asked and Select Objects. Ages 2, 4 and 5 are reserved for future activities.',
       play: [
         ['Listen to SaNa', required('#hint'), 'Start at the sun, then follow SaNa across the town from left to right and back from right to left in an easy zigzag sequence.'],
         ['Look at the town traffic', '#find-asked-map', 'Vehicles face opposite directions on their own sides of the yellow road centerline.'],
-        ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.']
+        ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.'],
+        ['Explore freely', '#find-asked-select-tab', 'Select Objects lets children touch any of the 39 objects to hear SaNa identify it and see its name in the status bar.']
       ],
       tools: [
-        ['My Town', '#find-asked-town-tab', 'Open the town map at age 3.'],
-        ['Repeat question', '#find-asked-repeat', 'Hear the current question again.'],
-        ['Object list', '#find-asked-object-list', 'See the full list in play order. The requested object is highlighted in the list.']
+        ['Find Asked', '#find-asked-town-tab', 'Play the ordered object-finding questions.'],
+        ['Select Objects', '#find-asked-select-tab', 'Explore the same town in any order. Switch back to Find Asked to resume the questions.'],
+        ['Repeat question / name', '#find-asked-repeat', 'Hear the current question or object name again.'],
+        ['Object list', '#find-asked-object-list', 'See the full list and the current requested or selected object.']
       ],
       roundButtons: [
-        ['Demo', required('#show-me'), 'SaNa highlights the requested object. Then try it yourself.'],
-        ['New', required('#again'), 'Start again at the sun.']
+        ['Demo', required('#show-me'), 'SaNa highlights and names an object. Then try it yourself.'],
+        ['New', required('#again'), 'Start the questions again at the sun or clear the selection for free exploration.']
       ]
     },
     pickdrop: {

@@ -27,7 +27,12 @@
   font-weight:800;
 }
 #find-asked-toolbar .soft-button { min-height:34px; font-weight:850; }
-#find-asked-town-tab[aria-selected="true"] {
+#find-asked-toolbar [role="tablist"] {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+}
+#find-asked-toolbar [role="tab"][aria-selected="true"] {
   background:#a6e2cd;
   border-color:#3d8d75;
   color:#143d42;
@@ -149,7 +154,7 @@
   stroke:#fff;
   filter:drop-shadow(0 0 1px #16584d);
 }
-.find-asked-target.correct + .find-asked-outline {
+.find-asked-target:is(.correct,.identified) + .find-asked-outline {
   stroke:#fff;
   filter:drop-shadow(0 0 1px #174d32);
 }
