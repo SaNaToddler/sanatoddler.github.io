@@ -2,7 +2,7 @@
   'use strict';
 
   // Hit regions and brightness masks correspond to the generated wide artwork.
-  const objects = [
+  const townObjects = [
     {id:'sun', name:'the sun', region:[122,7,151,146], tip:'Look up in the sky.', outline:'192,8 220,12 231,25 255,40 269,59 270,83 258,98 259,117 245,137 223,127 201,151 187,151 179,132 155,144 144,124 153,108 125,94 123,73 141,67 131,44 149,36 162,50 167,18'},
     {id:'parrot', name:'the parrot', region:[412,4,149,129], tip:'Look for the red bird with colourful wings.', outline:'413,7 441,17 469,43 476,19 499,40 527,33 550,39 560,53 552,78 531,88 508,108 472,124 419,132 444,110 459,87 430,58 418,34'},
     {id:'bird', name:'the blue bird', region:[625,13,136,88], tip:'Look for the blue flying bird.', outline:'628,13 647,25 670,44 688,27 708,23 725,33 747,17 755,26 750,55 732,79 709,97 688,89 664,76 639,54'},
@@ -43,14 +43,13 @@
     {id:'turtles', plural:true, name:'the turtles', region:[1520,677,200,98], tip:'Look beside the palm tree where the sand meets the sea.', asset:'./game-book-art/v558/turtles.webp'},
     {id:'water-lilies', plural:true, name:'the pink water lilies', region:[957,718,155,91], tip:'Look for pink flowers floating in the pond.', outline:'958,745 969,722 987,727 1001,718 1015,734 1034,727 1045,750 1047,772 1066,755 1080,745 1096,759 1113,776 1101,802 1078,809 1049,799 1025,783 986,779'}
   ];
-  const questionRows = [
+  const townQuestionRows = [
     ['sun','parrot','bird','dove','eagle'],
     ['whales','lighthouse','hospital','metro','school','pink-house','blue-house','shih-tzu','yellow-house'],
     ['blue-car','taxi','bus','bicycle','green-car','black-car','fire-engine','ambulance','sailboat'],
     ['dolphin','palm','gazebo','picnic-basket','slide','swings','bench','bridge'],
     ['ducklings','swan','water-lilies','umbrella','bucket','starfish','turtles','penguins']
   ];
-  const objectsById = new Map(objects.map(object => [object.id, object]));
   const svgNS = 'http://www.w3.org/2000/svg';
   const wideScene = {width:1859, height:846, artwork:'./game-book-art/v565/find-asked-town-wide.webp'};
   const portraitScene = {
@@ -87,6 +86,73 @@
     }
   };
 
+  const parkObjects = [
+    {id:'sun', name:'the sun', tip:'Look up in the sky.'},
+    {id:'kite', name:'the kite', tip:'Look for the colourful kite in the sky.'},
+    {id:'tree', name:'the tree', tip:'Look for the tall leafy tree.'},
+    {id:'swings', name:'the swings', plural:true, tip:'Look for the hanging seats.'},
+    {id:'slide', name:'the slide', tip:'Look for the yellow slide.'},
+    {id:'climbing-frame', name:'the climbing frame', tip:'Look for the dome of climbing bars.'},
+    {id:'tunnel', name:'the play tunnel', tip:'Look for the colourful tunnel to crawl through.'},
+    {id:'seesaw', name:'the seesaw', tip:'Look for the long board that goes up and down.'},
+    {id:'roundabout', name:'the merry-go-round', tip:'Look for the round spinning ride.'},
+    {id:'spring-rider', name:'the rocking horse', tip:'Look for the little horse on a spring.'},
+    {id:'sandpit', name:'the sandpit', tip:'Look for the big box of sand.'},
+    {id:'bench', name:'the park bench', tip:'Look for the wooden seat.'},
+    {id:'fountain', name:'the drinking fountain', tip:'Look for the fountain where we can drink water.'},
+    {id:'bin', name:'the trash bin', tip:'Look for the green bin.'},
+    {id:'tricycle', name:'the tricycle', tip:'Look for the little bike with three wheels.'},
+    {id:'ball', name:'the ball', tip:'Look for the round colourful ball.'}
+  ];
+
+  const parkQuestionRows = [
+    ['sun','kite'],
+    ['tree','swings','slide','climbing-frame','tunnel'],
+    ['seesaw','roundabout','spring-rider','sandpit'],
+    ['bench','fountain','bin','tricycle','ball']
+  ];
+  const parkWide = {
+    width:1859, height:846, artwork:'./game-book-art/v570/play-park-wide.webp',
+    regions:{
+      sun:[394,4,164,153],kite:[1555,7,241,191],tree:[0,0,376,400],
+      swings:[319,181,351,208],slide:[703,147,345,242], 'climbing-frame':[1094,190,329,194],tunnel:[1475,210,279,185],
+      seesaw:[211,382,400,166],roundabout:[679,386,317,169],'spring-rider':[1068,354,234,216],sandpit:[1364,411,442,164],
+      bench:[110,551,439,267],fountain:[610,537,161,282],bin:[876,554,158,242],tricycle:[1155,549,314,253],ball:[1552,592,216,197]
+    },
+    outlines:{
+      tree:'0,0 349,0 376,89 354,145 269,187 224,220 180,308 201,357 239,381 204,400 0,400',
+      'spring-rider':'1068,428 1094,379 1103,356 1126,356 1155,379 1190,414 1234,425 1261,420 1293,447 1300,471 1292,521 1270,531 1231,525 1228,550 1204,569 1142,569 1129,550 1167,534 1134,510 1102,538 1075,516 1095,477 1070,463'
+    }
+  };
+  const parkPortrait = {
+    width:1086, height:1448, artwork:'./game-book-art/v570/play-park-portrait.webp',
+    questionRows:[['sun','kite'],['tree','swings','slide'],['climbing-frame','tunnel','seesaw'],['roundabout','spring-rider','sandpit'],['bench','fountain','bin','tricycle'],['ball']],
+    regions:{
+      sun:[175,5,220,200],kite:[645,6,335,200],tree:[0,150,324,333],
+      swings:[347,258,353,244],slide:[731,202,333,302],'climbing-frame':[31,518,297,203],tunnel:[382,528,308,187],
+      seesaw:[727,531,342,165],roundabout:[47,752,314,178],'spring-rider':[423,713,221,226],sandpit:[687,760,384,193],
+      bench:[31,965,335,244],fountain:[387,951,133,230],bin:[580,953,144,220],tricycle:[759,964,304,235],ball:[427,1188,237,229]
+    }
+  };
+  const parkUltraWide = {
+    width:2172, height:724, artwork:'./game-book-art/v570/play-park-ultrawide.webp',
+    regions:{
+      sun:[341,0,171,151],kite:[1860,0,248,197],tree:[0,13,383,423],
+      swings:[382,150,318,209],slide:[765,111,325,232],'climbing-frame':[1170,123,297,207],tunnel:[1560,193,267,162],
+      seesaw:[405,344,425,140],roundabout:[940,319,287,161],'spring-rider':[1324,304,210,211],sandpit:[1616,352,410,161],
+      bench:[186,474,342,223],fountain:[681,445,139,247],bin:[915,486,139,207],tricycle:[1168,469,278,222],ball:[1570,490,200,182]
+    },
+    outlines:{
+      tree:'0,15 280,15 336,60 383,154 373,231 280,281 227,306 201,371 240,421 204,436 0,436',
+      'spring-rider':'1324,365 1344,326 1365,305 1381,307 1402,332 1420,361 1451,374 1486,369 1527,392 1534,410 1526,456 1504,470 1471,466 1477,493 1493,507 1458,515 1372,513 1356,502 1373,487 1399,480 1398,463 1352,464 1333,443 1350,414 1325,389'
+    }
+  };
+
+  const ageScenes = {
+    2: {name:'My Play Park', objects:parkObjects, questionRows:parkQuestionRows, wide:parkWide, portrait:parkPortrait, ultrawide:parkUltraWide},
+    3: {name:'My Town', objects:townObjects, questionRows:townQuestionRows, wide:wideScene, portrait:portraitScene, ultrawide:ultraWideScene}
+  };
+
   function mount({room, hint, speak, stopSpeaking, demoState, feedback, isBlocked}) {
     const map = room.querySelector('#find-asked-map');
     const stage = room.querySelector('#find-asked-stage');
@@ -111,57 +177,76 @@
     const sprites = new Map();
     const roomyTargets = new Set(['swings','ducklings']);
 
-    for (const object of objects) {
-      const rectangular = Boolean(object.asset) || roomyTargets.has(object.id);
-      const node = document.createElementNS(svgNS, rectangular ? 'rect' : 'polygon');
-      if (rectangular) node.setAttribute('rx',14);
-      node.setAttribute('class','find-asked-target');
-      node.setAttribute('data-find-object',object.id);
-      node.setAttribute('role','button');
-      node.setAttribute('aria-label',object.name);
-      node.setAttribute('tabindex','0');
-      const outline = document.createElementNS(svgNS, 'rect');
-      outline.setAttribute('class','find-asked-outline');
-      outline.setAttribute('aria-hidden','true');
-      if (object.asset) {
-        const group = document.createElementNS(svgNS, 'g');
-        const art = document.createElementNS(svgNS, 'image');
-        art.setAttribute('preserveAspectRatio','xMidYMid meet');
-        art.setAttribute('aria-hidden','true');
-        art.setAttribute('class','find-asked-sea-art');
-        art.setAttribute('data-find-animal',object.id);
-        if (object.motion) group.setAttribute('class','find-asked-motion-' + object.motion);
-        group.append(art, node, outline);
-        seaAnimals.append(group);
-        sprites.set(object.id, art);
-      } else targets.append(node, outline);
-      nodes.set(object.id,node);
-      outlines.set(object.id,outline);
-      const item = document.createElement('li');
-      const name = object.name.replace(/^the /, '');
-      item.textContent = name[0].toUpperCase() + name.slice(1);
-      objectListItems.append(item);
-      listItems.set(object.id, item);
-    }
-
     let active = false, age = 0, queue = [], current = null, found = 0;
     let advancing = false, advanceTimer = null, demoTimer = null, demoActive = false;
     let wrongTimer = null, lastWrong = 0;
     let tipTimer = null, tipVisible = false;
-    let scene = null;
+    let content = null, scene = null, objects = [], objectsById = new Map();
     let mode = 'find', identified = null;
     const selectInstruction = 'Touch any object to hear its name.';
-    const playable = () => active && age === 3;
+    const playable = () => active && Boolean(content);
     const selecting = () => mode === 'select';
     const identification = object => (object.plural ? 'These are ' : 'This is ') + object.name + '.';
     const selectionMessage = () => identified ? identification(identified) : selectInstruction;
+
+    function loadContent(nextContent) {
+      if (content === nextContent) return;
+      content = nextContent;
+      scene = null;
+      objects = content?.objects || [];
+      objectsById = new Map(objects.map(object => [object.id, object]));
+      targets.replaceChildren();
+      seaAnimals.replaceChildren();
+      objectListItems.replaceChildren();
+      nodes.clear();
+      outlines.clear();
+      listItems.clear();
+      sprites.clear();
+      if (content) {
+        map.setAttribute('aria-label', 'Illustrated ' + content.name + ' map');
+        toolbar.querySelector('[role="tablist"]').setAttribute('aria-label', content.name + ' activities');
+      }
+      for (const object of objects) {
+        const rectangular = Boolean(object.asset) || roomyTargets.has(object.id);
+        const node = document.createElementNS(svgNS, rectangular ? 'rect' : 'polygon');
+        if (rectangular) node.setAttribute('rx',14);
+        node.setAttribute('class','find-asked-target');
+        node.setAttribute('data-find-object',object.id);
+        node.setAttribute('role','button');
+        node.setAttribute('aria-label',object.name);
+        node.setAttribute('tabindex','0');
+        const outline = document.createElementNS(svgNS, 'rect');
+        outline.setAttribute('class','find-asked-outline');
+        outline.setAttribute('aria-hidden','true');
+        if (object.asset) {
+          const group = document.createElementNS(svgNS, 'g');
+          const art = document.createElementNS(svgNS, 'image');
+          art.setAttribute('preserveAspectRatio','xMidYMid meet');
+          art.setAttribute('aria-hidden','true');
+          art.setAttribute('class','find-asked-sea-art');
+          art.setAttribute('data-find-animal',object.id);
+          if (object.motion) group.setAttribute('class','find-asked-motion-' + object.motion);
+          group.append(art, node, outline);
+          seaAnimals.append(group);
+          sprites.set(object.id, art);
+        } else targets.append(node, outline);
+        nodes.set(object.id,node);
+        outlines.set(object.id,outline);
+        const item = document.createElement('li');
+        const name = object.name.replace(/^the /, '');
+        item.textContent = name[0].toUpperCase() + name.slice(1);
+        objectListItems.append(item);
+        listItems.set(object.id, item);
+      }
+    }
     function geometryFor(object) {
-      const region = scene?.regions?.[object.id];
-      const override = scene?.outlines?.[object.id];
+      const layout = scene || content?.wide;
+      const region = layout?.regions?.[object.id];
+      const override = layout?.outlines?.[object.id];
       if (region && override) return {region, outline:override};
       if (!region) return object;
-      if (!object.outline) return {region};
       const [x,y,width,height] = region;
+      if (!object.outline) return {region, outline:`${x},${y} ${x+width},${y} ${x+width},${y+height} ${x},${y+height}`};
       const [sourceX,sourceY,sourceWidth,sourceHeight] = object.region;
       const outline = object.outline.split(' ').map(point => {
         const [px,py] = point.split(',').map(Number);
@@ -191,7 +276,7 @@
     function updateScene() {
       if (!playable() || !stage.clientWidth || !stage.clientHeight) return;
       const ratio = stage.clientWidth / stage.clientHeight;
-      const nextScene = ratio < 1.15 ? portraitScene : ratio > 2.65 ? ultraWideScene : wideScene;
+      const nextScene = ratio < 1.15 ? content.portrait : ratio > 2.65 ? content.ultrawide : content.wide;
       if (scene === nextScene) {
         updateOutlines();
         return;
@@ -210,7 +295,7 @@
         const node = nodes.get(object.id);
         const sprite = sprites.get(object.id);
         if (sprite) sprite.setAttribute('href', object.asset);
-        if (sprite || roomyTargets.has(object.id)) {
+        if (node.localName === 'rect') {
           const [x,y,width,height] = geometry.region;
           for (const [key,value] of Object.entries({x,y,width,height})) {
             node.setAttribute(key,value);
@@ -234,7 +319,7 @@
         const [x,,width] = geometryFor(object).region;
         return x + width / 2;
       };
-      return questionRows.flatMap((row,index) => {
+      return (scene?.questionRows || content.questionRows).flatMap((row,index) => {
         const direction = index % 2 === 0 ? 1 : -1;
         return row.map(id => objectsById.get(id)).sort((a,b) => direction * (centerX(a) - centerX(b)));
       });
@@ -299,7 +384,7 @@
       selectTab.tabIndex = available && selecting() ? 0 : -1;
       stage.setAttribute('aria-labelledby', selecting() ? selectTab.id : tab.id);
       repeat.textContent = selecting() ? 'Repeat name' : 'Repeat question';
-      listHeading.textContent = selecting() ? 'Objects in My Town' : 'Objects to find';
+      listHeading.textContent = selecting() ? 'Objects in ' + content.name : 'Objects to find';
       counter.hidden = !available || selecting();
     }
     function showSelection(aloud = false) {
@@ -366,10 +451,17 @@
         newRound();
         return;
       }
+      stopDemo();
+      clearTimeout(advanceTimer);
+      clearTip();
+      clearHighlights();
       active = true;
       age = nextAge;
       mode = 'find';
       identified = null;
+      current = null;
+      advancing = false;
+      loadContent(ageScenes[age] || null);
       room.hidden = false;
       const available = playable();
       map.toggleAttribute('hidden', !available);

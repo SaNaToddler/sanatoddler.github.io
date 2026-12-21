@@ -62,16 +62,16 @@
   const rooms = {
     'find-asked': {
       title: 'Find Asked',
-      intro: 'At age 3, explore My Town with 39 objects in two activities: Find Asked and Select Objects. Ages 2, 4 and 5 are reserved for future activities.',
+      intro: 'Age 2 explores My Play Park with 16 familiar playground objects. Age 3 explores My Town with 39 objects. Both ages have Find Asked and Select Objects. Ages 4 and 5 are reserved for future activities.',
       play: [
-        ['Listen to SaNa', required('#hint'), 'Start at the sun, then follow SaNa across the town from left to right and back from right to left in an easy zigzag sequence.'],
-        ['Look at the town traffic', '#find-asked-map', 'Vehicles face opposite directions on their own sides of the yellow road centerline.'],
+        ['Listen to SaNa', required('#hint'), 'Start at the sun, then follow SaNa across the play park or town from left to right and back from right to left in an easy zigzag sequence.'],
+        ['Look around', '#find-asked-map', 'Age 2 finds swings, slide, seesaw, climbing frame and other park objects. Age 3 explores the town, where vehicles face opposite directions on their own sides of the road centerline.'],
         ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.'],
-        ['Explore freely', '#find-asked-select-tab', 'Thin dotted outlines mark all 39 selectable objects. Touch any outlined object to hear SaNa identify it and see its name in the status bar. The selected outline lights up.']
+        ['Explore freely', '#find-asked-select-tab', 'Thin dotted outlines mark all selectable objects. Touch any outlined object to hear SaNa identify it and see its name in the status bar. The selected outline lights up.']
       ],
       tools: [
         ['Find Asked', '#find-asked-town-tab', 'Play the ordered object-finding questions.'],
-        ['Select Objects', '#find-asked-select-tab', 'Explore the same town in any order. Switch back to Find Asked to resume the questions.'],
+        ['Select Objects', '#find-asked-select-tab', 'Explore the same park or town in any order. Switch back to Find Asked to resume the questions.'],
         ['Repeat question / name', '#find-asked-repeat', 'Hear the current question or object name again.'],
         ['Object list', '#find-asked-object-list', 'See the full list and the current requested or selected object.']
       ],
