@@ -1,37 +1,74 @@
 (() => {
   'use strict';
 
-  // Hit regions use the coordinates of the original 1792 × 1344 town artwork.
+  // Hit regions and brightness masks correspond to the generated wide artwork.
   const objects = [
-    {id:'sun', name:'the sun', region:[25,12,235,230]},
-    {id:'bird', name:'the blue bird', region:[690,52,113,90]},
-    {id:'blue-house', name:'the blue house', region:[191,304,235,202]},
-    {id:'pink-house', name:'the pink house', region:[447,313,175,184]},
-    {id:'yellow-house', name:'the yellow house', region:[0,416,319,324]},
-    {id:'school', name:'the school', region:[735,293,386,351]},
-    {id:'hospital', name:'the hospital', region:[1303,385,410,237]},
-    {id:'bus', name:'the yellow school bus', region:[498,566,190,148]},
-    {id:'ambulance', name:'the ambulance', region:[1231,565,194,137]},
-    {id:'green-car', name:'the green car', region:[624,716,119,92]},
-    {id:'taxi', name:'the yellow taxi', region:[407,793,208,134]},
-    {id:'blue-car', name:'the blue car', region:[30,897,288,187]},
-    {id:'bridge', name:'the wooden bridge', region:[280,928,499,220]},
-    {id:'swings', name:'the swings', region:[900,710,169,129]},
-    {id:'slide', name:'the playground slide', region:[1025,676,180,186]},
-    {id:'bench', name:'the bench', region:[816,849,140,104]},
-    {id:'gazebo', name:'the garden gazebo', region:[1161,774,208,225]},
-    {id:'picnic-basket', name:'the picnic basket', region:[1031,942,77,72]},
-    {id:'umbrella', name:'the blue beach umbrella', region:[1235,999,248,112]},
-    {id:'palm', name:'the palm tree', region:[1480,914,163,252]},
-    {id:'bucket', name:'the red bucket', region:[1428,1167,106,109]},
-    {id:'starfish', name:'the starfish', region:[1550,1251,106,76]},
-    {id:'sailboat', name:'the big sailboat', region:[1605,742,162,185]},
-    {id:'swan', name:'the white swan', region:[723,1165,147,113]},
-    {id:'ducklings', name:'the yellow ducklings', region:[490,1167,145,83]},
-    {id:'water-lilies', name:'the pink water lilies', region:[964,1150,185,157]}
+    {id:'sun', name:'the sun', region:[122,7,151,146], tip:'Look up in the sky.', outline:'192,8 220,12 231,25 255,40 269,59 270,83 258,98 259,117 245,137 223,127 201,151 187,151 179,132 155,144 144,124 153,108 125,94 123,73 141,67 131,44 149,36 162,50 167,18'},
+    {id:'parrot', name:'the parrot', region:[412,4,149,129], tip:'Look for the red bird with colourful wings.', outline:'413,7 441,17 469,43 476,19 499,40 527,33 550,39 560,53 552,78 531,88 508,108 472,124 419,132 444,110 459,87 430,58 418,34'},
+    {id:'bird', name:'the blue bird', region:[625,13,136,88], tip:'Look for the blue flying bird.', outline:'628,13 647,25 670,44 688,27 708,23 725,33 747,17 755,26 750,55 732,79 709,97 688,89 664,76 639,54'},
+    {id:'dove', name:'the white dove', region:[976,5,116,119], tip:'Look for the white bird flying in the sky.', outline:'979,13 994,6 1009,28 1018,55 1035,56 1053,43 1076,42 1090,31 1080,57 1066,77 1035,99 1014,120 994,117 984,99 991,84 980,64'},
+    {id:'eagle', name:'the eagle', region:[1386,5,214,135], tip:'Look for the large brown bird with a white head.', outline:'1388,12 1403,5 1425,18 1450,52 1484,62 1505,54 1532,60 1559,49 1593,17 1598,35 1578,71 1545,100 1510,135 1476,139 1457,119 1438,135 1421,121 1434,98 1405,72'},
+    {id:'blue-house', name:'the blue house', region:[234,150,186,146], tip:'Look for the house with a blue roof.', outline:'240,215 271,167 275,150 296,151 296,166 342,161 417,227 412,291 252,294 239,260'},
+    {id:'pink-house', name:'the pink house', region:[442,153,123,132], tip:'Look for a pink house.', outline:'442,207 470,170 509,170 511,153 525,154 526,173 562,209 553,281 462,281'},
+    {id:'yellow-house', name:'the yellow house', region:[47,211,284,244], tip:'Look for the yellow house with the orange roof.', outline:'47,321 103,247 106,214 146,211 149,228 214,228 331,327 320,414 285,428 257,453 113,433 72,400'},
+    {id:'school', name:'the school', region:[747,137,308,253], tip:'Look for the big clock.', outline:'747,249 782,213 838,213 850,197 903,164 906,137 934,144 932,157 920,159 961,197 968,213 1025,214 1054,250 1044,369 1015,382 775,386 754,350'},
+    {id:'metro', name:'the metro train', region:[1006,125,406,98], tip:'Look for the red train on the raised railway.', outline:'1006,187 1020,156 1044,142 1091,135 1150,134 1175,129 1239,129 1264,128 1322,126 1389,129 1408,146 1412,174 1404,187 1364,197 1283,205 1180,214 1081,222 1025,218 1007,206'},
+    {id:'hospital', name:'the hospital', region:[1238,199,331,162], tip:'Look for the building with the red cross.', outline:'1240,228 1309,221 1311,203 1481,201 1481,230 1567,235 1565,337 1514,355 1328,359 1240,329'},
+    {id:'lighthouse', name:'the lighthouse', region:[1586,92,113,265], tip:'Look for the red and white tower by the sea.', outline:'1625,93 1640,97 1643,111 1665,127 1672,135 1664,156 1674,161 1670,182 1663,191 1680,326 1698,340 1693,352 1668,357 1603,357 1586,343 1596,329 1609,192 1597,182 1593,160 1605,156 1606,136 1600,131 1624,113'},
+    {id:'bus', name:'the yellow school bus', region:[503,319,154,112], tip:'Look for the yellow bus on the road.', outline:'507,339 533,321 590,327 629,337 650,363 657,399 641,422 599,430 540,416 510,398'},
+    {id:'ambulance', name:'the ambulance', region:[1173,329,160,95], tip:'Look for the white vehicle with a red cross.', outline:'1174,387 1192,354 1225,337 1295,329 1326,339 1333,388 1318,413 1295,418 1207,424 1175,408'},
+    {id:'green-car', name:'the green car', region:[630,422,111,72], tip:'Look for the green car on the road.', outline:'631,463 645,435 676,423 708,425 730,438 741,465 735,486 706,494 660,491 632,481'},
+    {id:'taxi', name:'the yellow taxi', region:[438,476,172,99], tip:'Look for the yellow car with the taxi sign.', outline:'441,540 456,513 487,486 523,475 551,485 585,503 607,525 609,552 593,568 548,575 466,572 438,560'},
+    {id:'blue-car', name:'the blue car', region:[129,548,222,137], tip:'Look for the blue car on the road.', outline:'132,641 157,598 198,560 253,548 291,552 325,577 344,612 351,642 329,666 294,679 192,685 142,671'},
+    {id:'bridge', name:'the wooden bridge', region:[352,563,416,170], tip:'Look for the wooden bridge above the water.', outline:'353,632 391,609 465,581 548,572 587,563 657,574 722,592 767,626 766,670 727,686 665,673 602,679 529,698 466,723 409,733 352,686'},
+    {id:'swings', plural:true, name:'the swings', region:[918,419,144,102], tip:'Look in the playground.', outline:'918,505 937,428 1038,421 1051,431 1062,506 1046,520 1033,440 947,444 933,521'},
+    {id:'slide', name:'the playground slide', region:[1020,399,155,139], tip:'Look for the yellow slide in the playground.', outline:'1021,521 1050,488 1078,440 1076,418 1103,399 1138,402 1151,414 1174,489 1172,519 1156,527 1139,453 1120,503 1084,533 1043,538'},
+    {id:'bench', name:'the bench', region:[833,523,120,75], tip:'Look for a wooden seat along the garden path.', outline:'835,543 930,525 950,538 950,575 938,596 850,596 835,580'},
+    {id:'gazebo', name:'the garden gazebo', region:[1144,478,180,157], tip:'Look for the purple roof in the garden.', outline:'1145,523 1234,479 1250,478 1320,522 1323,536 1305,546 1309,610 1294,632 1178,635 1155,619 1159,548'},
+    {id:'picnic-basket', name:'the picnic basket', region:[1018,577,65,61], tip:'Look on the picnic blanket.', outline:'1020,603 1037,581 1054,577 1066,590 1071,601 1083,604 1077,630 1052,638 1022,628'},
+    {id:'umbrella', name:'the blue beach umbrella', region:[1284,597,187,84], tip:'Look near the beach.', outline:'1283,651 1310,615 1350,602 1390,597 1434,611 1462,636 1471,651 1460,670 1430,670 1402,676 1345,678 1310,681 1286,666'},
+    {id:'palm', name:'the palm tree', region:[1451,523,163,207], tip:'Look for the tall palm near the beach.', outline:'1452,563 1475,547 1499,524 1518,527 1535,552 1565,531 1591,540 1611,555 1610,578 1593,584 1614,613 1598,630 1580,613 1559,630 1558,653 1512,729 1465,730 1490,680 1517,622 1495,617 1460,633 1450,602'},
+    {id:'bucket', name:'the red bucket', region:[1431,722,90,79], tip:'Look on the sand.', outline:'1432,739 1457,728 1481,723 1509,730 1521,740 1516,759 1505,795 1452,800 1435,767'},
+    {id:'starfish', name:'the starfish', region:[1551,776,92,58], tip:'Look for the orange star on the sand.', outline:'1552,800 1587,793 1596,777 1609,793 1642,797 1618,810 1628,833 1600,822 1578,833 1585,812'},
+    {id:'sailboat', name:'the big sailboat', region:[1619,399,178,177], tip:'Look on the blue sea for the large sailboat.', outline:'1620,548 1644,527 1673,465 1706,400 1712,401 1727,416 1741,414 1732,476 1776,527 1797,550 1783,568 1733,576 1669,571 1631,560'},
+    {id:'swan', name:'the white swan', region:[725,710,124,88], tip:'Look in the pond.', outline:'726,744 737,724 750,711 765,716 776,731 774,752 817,742 848,748 841,777 819,792 772,798 740,787 727,770'},
+    {id:'ducklings', plural:true, name:'the yellow ducklings', region:[551,723,112,61], tip:'Look for the two little yellow ducks in the pond.', outline:'552,747 564,734 577,725 591,725 602,738 598,757 586,766 561,764 552,754 612,765 624,749 635,737 648,739 662,752 658,771 645,784 620,779 612,765'},
+    {id:'dolphin', name:'the multicolored dolphin', region:[1649,578,169,132], tip:'Look for the colourful dolphin jumping in the sea.', asset:'./game-book-art/v558/dolphin.webp', motion:'leap'},
+    {id:'whales', plural:true, name:'the whales', region:[1718,230,140,94], tip:'Look for the large whale and its baby in the sea.', asset:'./game-book-art/v558/whales.webp', motion:'swim'},
+    {id:'penguins', plural:true, name:'the penguins', region:[1659,702,111,108], tip:'Look for the black and white birds on the shore.', asset:'./game-book-art/v558/penguins.webp'},
+    {id:'turtles', plural:true, name:'the turtles', region:[1308,784,112,59], tip:'Look for the green shells on the beach.', asset:'./game-book-art/v558/turtles.webp'},
+    {id:'water-lilies', plural:true, name:'the pink water lilies', region:[957,718,155,91], tip:'Look for pink flowers floating in the pond.', outline:'958,745 969,722 987,727 1001,718 1015,734 1034,727 1045,750 1047,772 1066,755 1080,745 1096,759 1113,776 1101,802 1078,809 1049,799 1025,783 986,779'}
   ];
   const svgNS = 'http://www.w3.org/2000/svg';
-  const artwork = './game-book-art/v556/find-asked-town.webp';
+  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v558/find-asked-town-wide.webp'};
+  const portraitScene = {
+    width:1086, height:1448, artwork:'./game-book-art/v558/find-asked-town-portrait.webp',
+    regions:{
+      sun:[18,17,184,167],parrot:[220,18,186,160],bird:[435,47,158,106],dove:[625,16,141,137],eagle:[813,14,253,154],
+      'blue-house':[151,249,169,126],'pink-house':[298,247,126,130],'yellow-house':[15,269,192,171],
+      school:[409,260,302,264],metro:[587,200,337,96],hospital:[729,309,241,159],lighthouse:[969,188,109,289],
+      bus:[163,452,194,139],ambulance:[742,483,159,109],'green-car':[568,571,131,81],taxi:[341,570,175,106],'blue-car':[108,605,199,116],
+      bridge:[23,976,459,185],swings:[338,722,182,129],slide:[464,673,188,188],bench:[185,832,179,121],
+      gazebo:[639,753,196,210],'picnic-basket':[461,888,87,80],umbrella:[615,998,238,108],palm:[813,944,222,240],
+      bucket:[771,1149,97,125],starfish:[905,1275,105,73],sailboat:[875,688,206,218],swan:[331,1143,144,117],
+      ducklings:[207,1168,112,73],'water-lilies':[456,1234,190,116],
+      dolphin:[919,575,165,110],whales:[952,478,133,93],penguins:[845,1326,124,118],turtles:[729,1278,132,72]
+    }
+  };
+  const ultraWideScene = {
+    width:2172, height:724, artwork:'./game-book-art/v558/find-asked-town-ultrawide.webp',
+    regions:{
+      sun:[198,10,149,140],parrot:[545,6,164,127],bird:[798,14,151,88],dove:[1197,5,123,115],eagle:[1608,4,229,132],
+      'blue-house':[313,153,189,124],'pink-house':[530,153,125,119],'yellow-house':[73,185,302,226],
+      school:[915,120,310,230],metro:[1222,120,372,86],hospital:[1455,195,339,141],lighthouse:[1857,92,108,243],
+      bus:[595,293,162,107],ambulance:[1390,305,161,89],'green-car':[764,378,116,65],taxi:[492,419,173,89],'blue-car':[170,485,216,117],
+      bridge:[459,498,406,131],swings:[1117,386,150,90],slide:[1216,365,169,125],bench:[1008,476,119,66],
+      gazebo:[1380,418,179,142],'picnic-basket':[1234,515,63,54],umbrella:[1567,507,185,72],palm:[1737,435,167,187],
+      bucket:[1714,605,79,71],starfish:[1846,654,87,58],sailboat:[1946,363,177,162],swan:[871,602,126,89],
+      ducklings:[672,614,122,61],'water-lilies':[1128,615,158,76],
+      dolphin:[1909,519,167,108],whales:[1971,227,186,103],penguins:[1938,630,110,91],turtles:[1592,665,119,55]
+    }
+  };
 
   function mount({room, hint, speak, stopSpeaking, demoState, feedback, isBlocked}) {
     const map = room.querySelector('#find-asked-map');
@@ -39,29 +76,98 @@
     const toolbar = room.querySelector('#find-asked-toolbar');
     const tab = room.querySelector('#find-asked-town-tab');
     const repeat = room.querySelector('#find-asked-repeat');
+    const objectList = room.querySelector('#find-asked-object-list');
+    const objectListItems = room.querySelector('#find-asked-list-items');
     const counter = room.querySelector('#find-asked-counter');
     const localQuestion = room.querySelector('#find-asked-question');
     const targets = room.querySelector('#find-asked-targets');
+    const tipArt = room.querySelector('#find-asked-tip-art');
+    const tipShape = room.querySelector('#find-asked-tip-shape');
+    const tipMask = room.querySelector('#find-asked-tip-mask');
+    const townArt = map.querySelector('image');
+    const seaAnimals = room.querySelector('#find-asked-sea-animals');
     const nodes = new Map();
+    const listItems = new Map();
+    const sprites = new Map();
+    const roomyTargets = new Set(['swings','ducklings']);
 
     for (const object of objects) {
-      const node = document.createElementNS(svgNS, 'rect');
-      const [x, y, width, height] = object.region;
-      for (const [key, value] of Object.entries({x,y,width,height,rx:14})) node.setAttribute(key, value);
+      const rectangular = Boolean(object.asset) || roomyTargets.has(object.id);
+      const node = document.createElementNS(svgNS, rectangular ? 'rect' : 'polygon');
+      if (rectangular) node.setAttribute('rx',14);
       node.setAttribute('class','find-asked-target');
       node.setAttribute('data-find-object',object.id);
       node.setAttribute('role','button');
       node.setAttribute('aria-label',object.name);
       node.setAttribute('tabindex','0');
-      targets.append(node);
+      if (object.asset) {
+        const group = document.createElementNS(svgNS, 'g');
+        const art = document.createElementNS(svgNS, 'image');
+        art.setAttribute('preserveAspectRatio','xMidYMid meet');
+        art.setAttribute('aria-hidden','true');
+        art.setAttribute('class','find-asked-sea-art');
+        if (object.motion) group.setAttribute('class','find-asked-motion-' + object.motion);
+        group.append(art, node);
+        seaAnimals.append(group);
+        sprites.set(object.id, art);
+      } else targets.append(node);
       nodes.set(object.id,node);
+      const item = document.createElement('li');
+      const name = object.name.replace(/^the /, '');
+      item.textContent = name[0].toUpperCase() + name.slice(1);
+      objectListItems.append(item);
+      listItems.set(object.id, item);
     }
 
     let active = false, age = 0, queue = [], current = null, found = 0;
     let advancing = false, advanceTimer = null, demoTimer = null, demoActive = false;
     let wrongTimer = null, lastWrong = 0;
+    let tipTimer = null, tipVisible = false;
+    let scene = null;
     const playable = () => active && age === 3;
-    const question = () => current ? 'Where is ' + current.name + '?' : '';
+    function geometryFor(object) {
+      const region = scene?.regions?.[object.id];
+      if (!region) return object;
+      if (!object.outline) return {region};
+      const [x,y,width,height] = region;
+      const [sourceX,sourceY,sourceWidth,sourceHeight] = object.region;
+      const outline = object.outline.split(' ').map(point => {
+        const [px,py] = point.split(',').map(Number);
+        return [x+(px-sourceX)*width/sourceWidth,y+(py-sourceY)*height/sourceHeight].join(',');
+      }).join(' ');
+      return {region, outline};
+    }
+    function updateScene() {
+      if (!playable() || !stage.clientWidth || !stage.clientHeight) return;
+      const ratio = stage.clientWidth / stage.clientHeight;
+      const nextScene = ratio < 1.15 ? portraitScene : ratio > 2.65 ? ultraWideScene : wideScene;
+      if (scene === nextScene) return;
+      scene = nextScene;
+      map.setAttribute('viewBox', '0 0 ' + scene.width + ' ' + scene.height);
+      for (const image of [townArt, tipArt]) {
+        image.setAttribute('href', scene.artwork);
+        image.setAttribute('width', scene.width);
+        image.setAttribute('height', scene.height);
+      }
+      tipMask.setAttribute('width', scene.width);
+      tipMask.setAttribute('height', scene.height);
+      for (const object of objects) {
+        const geometry = geometryFor(object);
+        const node = nodes.get(object.id);
+        const sprite = sprites.get(object.id);
+        if (sprite) sprite.setAttribute('href', object.asset);
+        if (sprite || roomyTargets.has(object.id)) {
+          const [x,y,width,height] = geometry.region;
+          for (const [key,value] of Object.entries({x,y,width,height})) {
+            node.setAttribute(key,value);
+            if (sprite) sprite.setAttribute(key,value);
+          }
+        } else node.setAttribute('points', geometry.outline);
+      }
+      if (tipVisible && current && !current.asset) tipShape.setAttribute('points', geometryFor(current).outline);
+    }
+    const question = () => current ? (current.plural ? 'Where are ' : 'Where is ') + current.name + '?' : '';
+    const questionWithTip = () => question() + (tipVisible ? ' Tip: ' + current.tip : '');
     const say = (message, aloud) => {
       localQuestion.textContent = message;
       hint(message);
@@ -80,11 +186,38 @@
       clearTimeout(wrongTimer);
       for (const node of nodes.values()) node.classList.remove('correct','incorrect','demo-target');
     }
+    function clearTip() {
+      clearTimeout(tipTimer);
+      tipVisible = false;
+      tipArt.setAttribute('hidden','');
+      tipShape.removeAttribute('points');
+      for (const sprite of sprites.values()) sprite.classList.remove('tip-active');
+    }
+    function showTip() {
+      if (!playable() || advancing || !current || tipVisible) return;
+      if (demoActive || isBlocked() || objectList.open || document.hidden) {
+        tipTimer = setTimeout(showTip, 500);
+        return;
+      }
+      tipVisible = true;
+      if (current.asset) sprites.get(current.id).classList.add('tip-active');
+      else {
+        tipShape.setAttribute('points', geometryFor(current).outline);
+        tipArt.removeAttribute('hidden');
+      }
+      say(questionWithTip(), false);
+      speak(current.tip);
+    }
     function updateCounter() {
       counter.textContent = found + ' / ' + objects.length + ' found';
+      for (const [id, item] of listItems) {
+        if (id === current?.id) item.setAttribute('aria-current','true');
+        else item.removeAttribute('aria-current');
+      }
     }
     function nextQuestion(aloud = true) {
       clearTimeout(advanceTimer);
+      clearTip();
       advancing = false;
       clearHighlights();
       if (!queue.length) {
@@ -97,6 +230,7 @@
       updateCounter();
       lastWrong = 0;
       say(question(), aloud);
+      tipTimer = setTimeout(showTip, 3000);
     }
     function stopDemo() {
       if (!demoActive) return false;
@@ -105,14 +239,16 @@
       nodes.get(current?.id)?.classList.remove('demo-target');
       demoState(false);
       stopSpeaking();
-      if (playable() && !advancing) say(question(), false);
+      if (playable() && !advancing) say(questionWithTip(), false);
       return true;
     }
     function newRound() {
       if (!active) return;
       stopDemo();
       stopSpeaking();
+      objectList.open = false;
       clearTimeout(advanceTimer);
+      clearTip();
       clearHighlights();
       advancing = false;
       queue = [];
@@ -133,33 +269,37 @@
       const available = playable();
       map.toggleAttribute('hidden', !available);
       repeat.hidden = !available;
+      objectList.hidden = !available;
       counter.hidden = !available;
       tab.disabled = !available;
       tab.setAttribute('aria-selected', String(available));
       stage.classList.toggle('has-town', available);
       toolbar.classList.toggle('has-town', available);
-      if (available) {
-        map.querySelector('image').setAttribute('href', artwork);
-      }
+      if (available) updateScene();
       newRound();
     }
     function leave() {
       stopDemo();
       clearTimeout(advanceTimer);
+      clearTip();
       clearHighlights();
       active = false;
       advancing = false;
+      objectList.open = false;
       room.hidden = true;
     }
     function pause() {
+      objectList.open = false;
       stopDemo();
       if (playable() && advancing) nextQuestion(false);
     }
     function select(id) {
       if (!playable() || isBlocked() || advancing || !current) return;
+      if (objectList.open) { objectList.open = false; return; }
       stopDemo();
       if (id === current.id) {
         advancing = true;
+        clearTip();
         clearHighlights();
         nodes.get(id).classList.add('correct');
         found++;
@@ -182,11 +322,12 @@
           lastWrong = now;
           feedback('retry');
         }
-        say('Try again. ' + question(), aloud);
+        say('Try again. ' + questionWithTip(), aloud);
       }
     }
     function playDemo() {
       if (stopDemo() || !playable() || advancing || isBlocked()) return;
+      objectList.open = false;
       demoActive = true;
       demoState(true);
       clearHighlights();
@@ -224,12 +365,14 @@
       if (!playable() || isBlocked() || advancing) return;
       stopDemo();
       stopSpeaking();
-      say(question(), true);
+      say(questionWithTip(), true);
     });
     tab.addEventListener('click', () => {
       if (!playable() || isBlocked() || advancing) return;
-      say(question(), false);
+      say(questionWithTip(), false);
     });
+    if ('ResizeObserver' in window) new ResizeObserver(updateScene).observe(stage);
+    else window.addEventListener('resize', updateScene);
     return {start, leave, newRound, pause, playDemo, stopDemo};
   }
   window.SaNaFindAsked = {mount};

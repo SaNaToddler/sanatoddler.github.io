@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v557-find-asked-full-playroom">
+<meta name="sana-release" content="sana-toddler-public-v558-find-asked-coastal-town">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1211,7 +1211,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="screen-export.css?v465">
 <link rel="stylesheet" href="slide-centre.css?v509">
 <link rel="stylesheet" href="pickdrop.css?v553">
-<link rel="stylesheet" href="find-asked.css?v556">
+<link rel="stylesheet" href="find-asked.css?v558">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1538,13 +1538,28 @@ body .sana-touch-wave {
       <button type="button" class="soft-button" id="find-asked-town-tab" role="tab" aria-selected="true" aria-controls="find-asked-stage">My Town</button>
     </div>
     <button type="button" class="soft-button" id="find-asked-repeat">Repeat question</button>
+    <details id="find-asked-object-list">
+      <summary class="soft-button">Object list</summary>
+      <div id="find-asked-list-panel">
+        <strong>Objects to find</strong>
+        <ul id="find-asked-list-items"></ul>
+      </div>
+    </details>
     <span id="find-asked-counter" aria-live="polite"></span>
   </div>
   <div id="find-asked-question" role="status" aria-live="polite"></div>
   <div id="find-asked-stage" role="tabpanel" aria-labelledby="find-asked-town-tab">
-    <svg id="find-asked-map" viewBox="0 0 1792 1344" preserveAspectRatio="none" aria-label="Illustrated My Town map" hidden>
-      <image x="0" y="0" width="1792" height="1344" preserveAspectRatio="none" aria-hidden="true"></image>
+    <svg id="find-asked-map" viewBox="0 0 1859 846" preserveAspectRatio="none" aria-label="Illustrated My Town map" hidden>
+      <image x="0" y="0" width="1859" height="846" preserveAspectRatio="none" aria-hidden="true"></image>
+      <defs>
+        <filter id="find-asked-tip-feather"><feGaussianBlur stdDeviation="3"/></filter>
+        <mask id="find-asked-tip-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1859" height="846">
+          <polygon id="find-asked-tip-shape" fill="white" filter="url(#find-asked-tip-feather)"/>
+        </mask>
+      </defs>
+      <image id="find-asked-tip-art" x="0" y="0" width="1859" height="846" preserveAspectRatio="none" mask="url(#find-asked-tip-mask)" aria-hidden="true" hidden></image>
       <g id="find-asked-targets"></g>
+      <g id="find-asked-sea-animals"></g>
     </svg>
   </div>
 </section>
@@ -1655,9 +1670,9 @@ body .sana-touch-wave {
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
 <script src="pickdrop.js?v555"></script>
-<script src="find-asked.js?v556"></script>
-<script src="app.js?v556"></script>
-<script src="parent-guide.js?v556"></script>
+<script src="find-asked.js?v558"></script>
+<script src="app.js?v558"></script>
+<script src="parent-guide.js?v558"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

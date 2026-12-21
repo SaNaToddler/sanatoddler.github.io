@@ -62,14 +62,15 @@
   const rooms = {
     'find-asked': {
       title: 'Find Asked',
-      intro: 'Select Asked Concept. At age 3, explore an illustrated town and find the object SaNa asks for. Ages 2, 4 and 5 are reserved for future activities.',
+      intro: 'Select Asked Concept. At age 3, explore an illustrated coastal town with 35 findable objects, including the metro, sky birds, lighthouse and sea animals. Ages 2, 4 and 5 are reserved for future activities.',
       play: [
         ['Listen to SaNa', required('#hint'), 'Listen or read the question. Look for the requested object in the town.'],
-        ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place.']
+        ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.']
       ],
       tools: [
         ['My Town', '#find-asked-town-tab', 'Open the town map at age 3.'],
-        ['Repeat question', '#find-asked-repeat', 'Hear the current question again.']
+        ['Repeat question', '#find-asked-repeat', 'Hear the current question again.'],
+        ['Object list', '#find-asked-object-list', 'See the full list of objects in My Town. The requested object is highlighted in the list.']
       ],
       roundButtons: [
         ['Demo', required('#show-me'), 'SaNa highlights the requested object. Then try it yourself.'],
