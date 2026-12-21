@@ -65,12 +65,12 @@
       intro: 'Spell words and practice numbers using glossy balls in a sunny kindergarten classroom. Ages 2 through 5 gradually add words and numbers to the activity.',
       play: [
         ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
-        ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack below the rim, and another basket opens when one fills. Complete the full letter range to start again with an empty basket.'],
+        ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack below the rim, and another basket opens when one fills. Complete the selected letter range to start again with an empty basket. In A–Z mode, a repeated letter reappears when the word needs another copy.'],
         ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in tall green-rim glass tubes. Another tube opens when one fills. Collected pieces remain visible until the selected number range is completed. The next sequence starts with an empty tube.'],
         ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to make resting balls jump high and scatter. Hold and drag in any direction to lead all the balls. Release to scatter them across the floor.']
       ],
       tools: [
-        ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs', 'Choose Letters for the word basket, Numbers for the number tube, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age.'],
+        ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs', 'Choose Letters for the word basket, Numbers for the number tube, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age. Age 5 includes A–Z and 1–30 full-sequence choices with every letter or number on the classroom floor.'],
         ['Round balls or square boxes', '#pickdrop-piece-shape', 'Choose the shape of the matching pieces in Letters or Numbers.'],
         ['Words and Numbers preview', '#pickdrop-sequence-button', 'Open the thumbnail list to see words and numbers in order, including each number’s spelling. The current item is highlighted. Close the list to continue the same round.'],
         ['Ball count', '#pickdrop-jump-count-control', 'Jump Up offers 10 balls at age 2, up to 20 at age 3, up to 30 at age 4 and up to 40 at age 5. Choose an available count. More rows appear automatically.'],

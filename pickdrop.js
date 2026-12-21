@@ -108,12 +108,20 @@
 
     const fullLetters = Object.keys(wordBank);
     const fullNumbers = rangeLists["1-10"].concat(rangeLists["11-20"], rangeLists["21-30"]);
+    rangeLists["A-Z"]=fullLetters;
+    rangeLists["1-30"]=fullNumbers;
     let availableLetters = fullLetters, availableNumbers = fullNumbers;
     let maxWordLength = Math.max(...fullLetters.map(key => wordBank[key].word.length));
 
+    function isFullRange(range) {
+      return range==="A-Z"||range==="1-30";
+    }
+
     function itemsForRange(range) {
-      const available = typeof rangeLists[range]?.[0] === "number" ? availableNumbers : availableLetters;
-      return (rangeLists[range] || []).filter(value => available.includes(value));
+      const values=rangeLists[range]||[];
+      const available=typeof values[0]==="number"?availableNumbers:availableLetters;
+      if (isFullRange(range)&&available.length<values.length) return [];
+      return values.filter(value=>available.includes(value));
     }
 
     function rangeLabel(values) {
@@ -270,7 +278,8 @@
       const historyCount=letters?lockedWordRows.length:tubeBalls.length;
       const sequenceLength=jumping?0:rangeItems.length;
       const sequenceComplete=sequenceLength>0&&historyCount>=sequenceLength;
-      const spawnCount=jumping?jumpCount:letters?basketCols+3:rangeItems.length;
+      const fullRange=isFullRange(activeRange);
+      const spawnCount=jumping?jumpCount:letters&&!fullRange?basketCols+3:rangeItems.length;
       const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const margin = 14;
       const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,spawnCount,sequenceLength,sizeMult,historyCount,collectionPage].join("|");
@@ -307,8 +316,8 @@
         const regionWidth = regionRight-regionLeft;
         const preferredRadius=Math.max(9,Math.round(ballR*.8));
         const padding=storagePadding(preferredRadius);
-        const rowLimit=letters?5:10;
-        const preferredCapacity=Math.max(1,Math.min(rowLimit,
+        const rowLimit=letters?(fullRange?13:5):10;
+        const preferredCapacity=Math.max(1,Math.min(letters?5:10,
           Math.floor((regionHeight-padding.top-padding.bottom)/(2*preferredRadius))));
         const gap=10;
         // Leave room between tiers for a child's finger to reach the lower rim.
@@ -327,14 +336,15 @@
         // Choose enough rows for the entire selected sequence before the
         // first piece is played. On very small screens, the glass and its
         // stored pieces scale down so earlier containers are still visible.
-        const minimumR=Math.min(ballR,4);
+        const minimumR=Math.min(ballR,fullRange?2:4);
         let capacity=preferredCapacity;
-        let futureFits=false;
+        let futureFits=false,futureRadius=0;
         for (let r=preferredRadius;r>=minimumR&&!futureFits;r--) {
           for (let rows=preferredCapacity;rows<=rowLimit;rows++) {
             if (gridFor(r,rows).groups>=Math.ceil(sequenceLength/rows)) {
               capacity=rows;
               futureFits=true;
+              futureRadius=r;
               break;
             }
           }
@@ -376,7 +386,7 @@
         if (!stacked) ground.maxX = startX-ballR-14;
         const columns = Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
         const rows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
-        return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,futureFits,
+        return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,futureFits,futureRadius,
           basket:letters && activeContainer ? activeContainer : base.basket,
           baskets:letters?boxes:[],tubes:letters?[]:boxes,activeContainer,
           fits:maxGroups>0 && ground.minY>=floorMinY && columns*rows>=spawnCount &&
@@ -384,20 +394,28 @@
       }
 
       // Keep the largest practical loose pieces, even as the collection grows.
-      let layout,firstFit=null;
+      let layout,firstFit=null,bestFullFit=null;
       // Short landscape rooms need room for multiple storage rows and at
       // least two depths of loose pieces. Scale pieces to the usable height.
       const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
-      for (let r=maxRadius;r>=(jumping ? 3 : 9);r--) {
+      const minimumGroundRadius=jumping?3:fullRange?5:9;
+      for (let r=maxRadius;r>=minimumGroundRadius;r--) {
         layout=geometry(r);
         if (layout.fits) {
           if (!firstFit) firstFit=layout;
-          if (layout.pages===1&&(jumping||layout.futureFits)) break;
+          if (layout.pages===1&&(jumping||layout.futureFits)) {
+            if (!fullRange||jumping) break;
+            // On compact screens, balance floor size with the readability of
+            // the complete collection instead of shrinking storage alone.
+            if (!bestFullFit||layout.futureRadius>bestFullFit.futureRadius) bestFullFit=layout;
+            if (layout.futureRadius>=6) break;
+          }
         }
       }
       // Prefer to show every container throughout the finite age-range
       // sequence. Retain a usable view on exceptionally small screens.
-      if (!layout.fits||layout.pages>1||(!jumping&&!layout.futureFits)) layout=firstFit||layout;
+      if (bestFullFit) layout=bestFullFit;
+      else if (!layout.fits||layout.pages>1||(!jumping&&!layout.futureFits)) layout=firstFit||layout;
       layoutCache={key,layout};
       return layout;
     }
@@ -517,7 +535,9 @@
         return;
       }
 
-      if (activeMode === "letters") {
+      if (activeMode==="letters"&&activeRange==="A-Z") {
+        wordQueue.forEach(value=>itemsToSpawn.push({value,kind:"letter"}));
+      } else if (activeMode === "letters") {
         const wordObj = wordBank[wordQueue[currentWordIdx]];
         if (wordObj) {
           const needed = wordObj.word.split("");
@@ -610,8 +630,8 @@
           sequenceList.append(group);
         }
       }
-      if (letters) appendRanges(["A-I", "J-R", "S-Z"], true);
-      else appendRanges(["1-10", "11-20", "21-30"], false);
+      if (letters) appendRanges(activeRange==="A-Z"?["A-Z"]:["A-I","J-R","S-Z"],true);
+      else appendRanges(activeRange==="1-30"?["1-30"]:["1-10","11-20","21-30"],false);
     }
 
     sequenceButton.addEventListener("click", () => {
@@ -755,6 +775,13 @@
 
       if (draggedBall === ball) draggedBall = null;
       groundBalls = groundBalls.filter((b) => b !== ball);
+      // A full alphabet begins with one of each letter. Replace a letter
+      // only when the current word needs another copy (APPLE, EGG, etc.).
+      if (activeMode==="letters"&&activeRange==="A-Z"&&
+          target.word.slice(currentCharIdx+1).includes(ball.value)&&
+          !groundBalls.some(piece=>piece.value===ball.value)) {
+        groundBalls.push({value:ball.value,kind:"letter",color:ball.color});
+      }
       arrangeGroundBalls(true);
 
       if (target.kind === "letter") {
@@ -1369,7 +1396,7 @@
       }
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = `900 ${Math.max(5,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
+      ctx.font = `900 ${Math.max(r>=4?5:2,Math.round(r * 1.08))}px "Trebuchet MS", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -1706,6 +1733,7 @@
 
     modeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (!itemsForRange(btn.dataset.range).length) return;
         activeMode = btn.dataset.mode;
         activeRange = btn.dataset.range;
         selectedRanges[activeMode] = activeRange;
