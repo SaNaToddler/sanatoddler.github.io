@@ -17,7 +17,8 @@
     {id:'hospital', name:'the hospital', region:[1238,199,331,162], tip:'Look for the building with the red cross.', outline:'1240,228 1309,221 1311,203 1481,201 1481,230 1567,235 1565,337 1514,355 1328,359 1240,329'},
     {id:'lighthouse', name:'the lighthouse', region:[1586,92,113,265], tip:'Look for the red and white tower by the sea.', outline:'1625,93 1640,97 1643,111 1665,127 1672,135 1664,156 1674,161 1670,182 1663,191 1680,326 1698,340 1693,352 1668,357 1603,357 1586,343 1596,329 1609,192 1597,182 1593,160 1605,156 1606,136 1600,131 1624,113'},
     {id:'bus', name:'the yellow school bus', region:[1020,308,173,106], tip:'Look for the yellow bus on the road.', outline:'1020,369 1038,330 1059,316 1123,309 1172,309 1186,318 1193,360 1181,393 1159,410 1065,414 1020,395'},
-    {id:'electric-bike', name:'the electric bike', region:[710,334,92,69], tip:'Look beside the school near the yellow school bus.', outline:'711,359 721,345 737,341 750,335 767,344 781,338 792,347 802,372 800,391 785,403 767,399 754,388 734,396 718,391 710,375'},
+    {id:'bicycle', name:"the children's bicycle", region:[710,334,92,69], tip:'Look beside the school for the small pedal bicycle.', outline:'711,359 721,345 737,341 750,335 767,344 781,338 792,347 802,372 800,391 785,403 767,399 754,388 734,396 718,391 710,375'},
+    {id:'fire-engine', name:'the fire engine', region:[582,216,132,100], tip:'Look behind the school for the red truck with the ladder.', outline:'583,286 585,255 606,245 609,234 660,217 699,218 712,229 713,273 703,292 680,305 652,314 607,315 583,303'},
     {id:'ambulance', name:'the ambulance', region:[1245,327,155,95], tip:'Look for the white vehicle with a red cross.', outline:'1246,335 1279,329 1351,328 1376,337 1396,356 1400,383 1387,405 1360,418 1270,422 1246,407'},
     {id:'green-car', name:'the green car', region:[496,325,104,94], tip:'Look for the green car on the road.', outline:'496,381 506,357 520,334 556,325 580,328 593,350 600,385 591,406 568,419 517,414 496,401'},
     {id:'taxi', name:'the yellow taxi', region:[366,487,174,116], tip:'Look for the yellow car with the taxi sign.', outline:'366,547 382,521 411,508 431,489 471,487 485,503 520,516 538,539 540,566 522,588 497,603 406,598 370,582'},
@@ -45,15 +46,15 @@
   const questionRows = [
     ['sun','parrot','bird','dove','eagle'],
     ['whales','lighthouse','hospital','metro','school','pink-house','blue-house','shih-tzu','yellow-house'],
-    ['blue-car','taxi','bus','electric-bike','green-car','black-car','ambulance','sailboat'],
+    ['blue-car','taxi','bus','bicycle','green-car','black-car','fire-engine','ambulance','sailboat'],
     ['dolphin','palm','gazebo','picnic-basket','slide','swings','bench','bridge'],
     ['ducklings','swan','water-lilies','umbrella','bucket','starfish','turtles','penguins']
   ];
   const objectsById = new Map(objects.map(object => [object.id, object]));
   const svgNS = 'http://www.w3.org/2000/svg';
-  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v563/find-asked-town-wide.webp'};
+  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v564/find-asked-town-wide.webp'};
   const portraitScene = {
-    width:1086, height:1448, artwork:'./game-book-art/v563/find-asked-town-portrait.webp',
+    width:1086, height:1448, artwork:'./game-book-art/v564/find-asked-town-portrait.webp',
     outlines:{
       'blue-car':'425,620 435,598 454,578 485,571 513,574 542,590 559,610 560,636 547,651 523,655 448,650 424,640',
       bus:'121,569 135,518 150,494 192,479 260,474 288,484 290,548 277,588 256,614 229,624 145,618 121,602',
@@ -61,9 +62,9 @@
     },
     regions:{
       sun:[18,17,184,167],parrot:[220,18,186,160],bird:[435,47,158,106],dove:[625,16,141,137],eagle:[813,14,253,154],
-      'blue-house':[151,249,169,126],'pink-house':[298,247,126,130],'yellow-house':[15,269,192,171],'shih-tzu':[164,396,94,81],
+      'blue-house':[151,249,169,126],'pink-house':[298,247,126,130],'yellow-house':[15,269,192,171],'shih-tzu':[151,396,66,75],
       school:[409,260,302,264],metro:[587,200,337,96],hospital:[729,309,241,159],lighthouse:[969,188,109,289],
-      bus:[121,474,170,151],'electric-bike':[305,486,134,99],'black-car':[595,609,157,88],ambulance:[794,521,124,107],'green-car':[626,530,112,73],taxi:[214,650,158,95],'blue-car':[423,572,138,84],
+      bus:[121,474,170,151],'fire-engine':[269,368,126,94],'bicycle':[309,477,126,107],'black-car':[595,609,157,88],ambulance:[794,521,124,107],'green-car':[626,530,112,73],taxi:[214,650,158,95],'blue-car':[423,572,138,84],
       bridge:[23,976,459,185],swings:[338,722,182,129],slide:[464,673,188,188],bench:[185,832,179,121],
       gazebo:[639,753,196,210],'picnic-basket':[461,888,87,80],umbrella:[615,998,238,108],palm:[813,944,222,240],
       bucket:[771,1149,97,125],starfish:[905,1275,105,73],sailboat:[875,688,206,218],swan:[331,1143,144,117],
@@ -72,12 +73,12 @@
     }
   };
   const ultraWideScene = {
-    width:2172, height:724, artwork:'./game-book-art/v563/find-asked-town-ultrawide.webp',
+    width:2172, height:724, artwork:'./game-book-art/v564/find-asked-town-ultrawide.webp',
     regions:{
       sun:[198,10,149,140],parrot:[545,6,164,127],bird:[798,14,151,88],dove:[1197,5,123,115],eagle:[1608,4,229,132],
       'blue-house':[313,153,189,124],'pink-house':[530,153,125,119],'yellow-house':[73,185,302,226],'shih-tzu':[223,380,94,90],
       school:[915,120,310,230],metro:[1222,120,372,86],hospital:[1455,195,339,141],lighthouse:[1857,92,108,243],
-      bus:[705,239,117,87],'electric-bike':[900,315,85,62],'black-car':[717,355,153,96],ambulance:[1482,307,149,89],'green-car':[562,310,109,73],taxi:[492,432,164,92],'blue-car':[215,486,187,112],
+      bus:[655,258,114,80],'fire-engine':[751,201,112,77],'bicycle':[905,314,89,61],'black-car':[717,355,153,96],ambulance:[1482,307,149,89],'green-car':[562,310,109,73],taxi:[492,432,164,92],'blue-car':[215,486,187,112],
       bridge:[459,498,406,131],swings:[1117,386,150,90],slide:[1216,365,169,125],bench:[1008,476,119,66],
       gazebo:[1380,418,179,142],'picnic-basket':[1234,515,63,54],umbrella:[1567,507,185,72],palm:[1737,435,167,187],
       bucket:[1714,605,79,71],starfish:[1846,654,87,58],sailboat:[1946,363,177,162],swan:[871,602,126,89],
