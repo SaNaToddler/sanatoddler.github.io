@@ -243,7 +243,7 @@
       const spawnCount = jumping ? ballColors.length : letters ? maxWordLength + 3 : itemsForRange(activeRange).length;
       const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const margin = 14;
-      const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,sizeMult,historyCount,collectionPage].join("|");
+      const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,spawnCount,sizeMult,historyCount,collectionPage].join("|");
       if (layoutCache?.key === key) return layoutCache.layout;
 
       // Match the wooden floor in the background image, including on narrow screens.
