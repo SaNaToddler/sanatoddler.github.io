@@ -4,7 +4,7 @@
 #pickdrop-room:not([hidden]) { display:flex; flex-direction:column; flex:1 1 0; min-height:0; min-width:0; overflow:hidden; border-radius:12px; }
 .pickdrop-tools { flex:0 0 auto; display:flex; align-items:center; gap:5px; padding:4px; background:#dcebe1; min-width:0; white-space:nowrap; }
 .pickdrop-tool-strip { display:flex; flex:1 1 0; min-width:0; align-items:center; gap:5px; overflow-x:auto; scrollbar-width:thin; touch-action:pan-x; }
-.pickdrop-slider,.pickdrop-range { display:flex; flex:0 0 auto; align-items:center; gap:5px; color:#143d42; font-size:16px; font-weight:750; }
+.pickdrop-slider,.pickdrop-range,#pickdrop-jump-count-control { display:flex; flex:0 0 auto; align-items:center; gap:5px; color:#143d42; font-size:16px; font-weight:750; }
 .pickdrop-slider input { width:clamp(65px,6vw,120px); accent-color:#226b59; }
 .pickdrop-slider output { min-width:3.3em; font-variant-numeric:tabular-nums; }
 .pickdrop-tools .soft-button { flex:0 0 auto; font-size:16px; min-height:34px; padding:4px 8px; }
@@ -12,8 +12,8 @@
 .pickdrop-tools .mode-btn.active-green { background:#176c47; color:#fff; border-color:#0b5232; }
 .pickdrop-tabs { display:flex; flex:0 0 auto; align-items:center; gap:4px; padding:2px; border:1px solid #99b8a9; background:#c6ddd3; border-radius:12px; }
 .pickdrop-tabs .pickdrop-tab { font-weight:850; min-width:76px; }
-#pickdrop-piece-shape { flex:0 0 auto; font-family:inherit; font-weight:750; font-size:16px; line-height:1.25; min-height:34px; padding:4px 7px; border:1px solid #99b8a9; border-radius:8px; color:#143d42; background:#edf6ee; }
-#pickdrop-piece-shape[hidden],#pickdrop-sequence-button[hidden] { display:none!important; }
+#pickdrop-piece-shape,#pickdrop-jump-count { flex:0 0 auto; font-family:inherit; font-weight:750; font-size:16px; line-height:1.25; min-height:34px; padding:4px 7px; border:1px solid #99b8a9; border-radius:8px; color:#143d42; background:#edf6ee; }
+#pickdrop-piece-shape[hidden],#pickdrop-sequence-button[hidden],#pickdrop-jump-count-control[hidden] { display:none!important; }
 .pickdrop-prompt.jump-theme { color:#185d55; }
 .pickdrop-prompt.jump-theme #pickdrop-promptSub { color:#185d55; }
 .pickdrop-tabs .pickdrop-tab[aria-selected="true"] { background:#216b57; border-color:#174c3f; color:#fff; }

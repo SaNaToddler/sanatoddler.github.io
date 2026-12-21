@@ -12,6 +12,8 @@
     const sizeSlider = room.querySelector("#pickdrop-sizeSlider");
     const sizeVal = room.querySelector("#pickdrop-sizeVal");
     const shapeSelect = room.querySelector("#pickdrop-piece-shape");
+    const jumpCountControl = room.querySelector("#pickdrop-jump-count-control");
+    const jumpCountSelect = room.querySelector("#pickdrop-jump-count");
     const modeButtons = room.querySelectorAll(".mode-btn");
     const modeTabs = room.querySelectorAll("[data-pickdrop-tab]");
     const rangePanels = {
@@ -35,9 +37,10 @@
     let sizeMult = 1.0; // 1.00x = Doubled Base Size (76px diameter), scales linearly up to 1.50x (114px diameter)
     let activeMode = "letters";
     let pieceShape = "round";
-    const jumpHint = "Tap to jump. Hold and drag to lead the balls, then release.";
+    const jumpHint = "Tap to jump and scatter. Hold and drag in any direction, then release.";
     const currentHint = () => activeMode === "jump" ? jumpHint : pieceShape === "square" ? "Lift the matching box above the rim and drop it in." : defaultHint;
-    let lastJumpLaunch = -Infinity, jumpMarker = null, jumpHold = null;
+    let jumpCount = 10, jumpAge = null;
+    let jumpMarker = null, jumpHold = null, jumpFloorSlots = [];
     let activeRange = "A-I";
     const selectedRanges = {letters:"A-I", numbers:"1-10"};
     let active = false, frame = 0, demo = null;
@@ -119,7 +122,17 @@
     }
 
     function configureAge(age) {
-      const fraction = Math.max(1, Math.min(4, (Number(age) || 2) - 1)) / 4;
+      const level = Math.max(1, Math.min(4, (Number(age) || 2) - 1));
+      const fraction = level / 4;
+      if (jumpAge !== level) {
+        jumpAge = level;
+        jumpCount = level * 10;
+      }
+      for (const option of jumpCountSelect.options) {
+        option.disabled = Number(option.value) > level * 10;
+        option.hidden = option.disabled;
+      }
+      jumpCountSelect.value = String(jumpCount);
       availableLetters = fullLetters.slice(0, Math.ceil(fullLetters.length * fraction));
       availableNumbers = fullNumbers.slice(0, Math.ceil(fullNumbers.length * fraction));
       maxWordLength = Math.max(...availableLetters.map(key => wordBank[key].word.length));
@@ -145,8 +158,9 @@
       const jumping = activeMode === "jump";
       sequenceButton.hidden = jumping;
       shapeSelect.hidden = jumping;
+      jumpCountControl.hidden = !jumping;
       canvas.setAttribute("aria-label", jumping
-        ? "Jump Up. Tap or click to jump. Hold and drag to lead the raised balls, then release to bounce back to the floor."
+        ? "Jump Up. Tap or click to jump and scatter. Hold and drag in any direction to lead the balls. Release to scatter onto the floor."
         : "Glossy matching pieces. Lift the requested piece above the matching glass rim and lower it inside.");
       for (const button of modeButtons) {
         const selected = button.dataset.mode === activeMode && button.dataset.range === activeRange;
@@ -240,7 +254,7 @@
       const jumping = activeMode === "jump";
       const letters = activeMode === "letters";
       const historyCount = letters ? lockedWordRows.length : tubeBalls.length;
-      const spawnCount = jumping ? ballColors.length : letters ? maxWordLength + 3 : itemsForRange(activeRange).length;
+      const spawnCount = jumping ? jumpCount : letters ? maxWordLength + 3 : itemsForRange(activeRange).length;
       const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
       const margin = 14;
       const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,spawnCount,sizeMult,historyCount,collectionPage].join("|");
@@ -254,12 +268,12 @@
       const floorTop = Math.max(0, 658 * imageScale - imageOffset);
 
       function geometry(ballR) {
-        const pitch = ballR * 2 + 7;
+        const pitch = ballR * 2 + (jumping ? Math.max(2, Math.round(ballR * .16)) : 7);
         const floorMinY = Math.max(ballR + 10, floorTop - ballR * .75);
         const ground = {minX:ballR+margin,maxX:w-ballR-54,minY:floorMinY,maxY:h-ballR-margin};
         const floorRows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
         const fullColumns = Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
-        const base = {w,h,ground,ballR,stacked,floorTop,basket:{visible:false},baskets:[],tubes:[],
+        const base = {w,h,ground,ballR,pitch,stacked,floorTop,basket:{visible:false},baskets:[],tubes:[],
           activeContainer:null,groupCount:0,pages:1,pageIndex:0};
         if (jumping) return {...base,columns:fullColumns,rows:floorRows,containerBottomY:h-margin,
           fits:fullColumns*floorRows>=spawnCount};
@@ -323,7 +337,7 @@
       // Short landscape rooms need room for multiple storage rows and at
       // least two depths of loose pieces. Scale pieces to the usable height.
       const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
-      for (let r=maxRadius;r>=9;r--) {
+      for (let r=maxRadius;r>=(jumping ? 3 : 9);r--) {
         layout=geometry(r);
         if (layout.fits) break;
       }
@@ -337,13 +351,10 @@
       const cols=Math.max(1,Math.min(groundBalls.length,columns));
       const pitch=ballR*2+7;
       if (activeMode === "jump") {
-        const rows=Math.ceil(groundBalls.length/cols);
+        jumpFloorSlots = makeJumpFloorSlots(false);
         groundBalls.forEach((ball,index)=>{
-          const col=index%cols,row=Math.floor(index/cols);
-          const rowCount=Math.min(cols,groundBalls.length-row*cols);
-          const x=rowCount===1?(ground.minX+ground.maxX)/2:ground.minX+(ground.maxX-ground.minX)*col/(rowCount-1);
-          const y=ground.maxY-(rows-1-row)*pitch;
-          Object.assign(ball,{x,y,groundY:y,r:ballR,vx:0,vy:0,isFlying:false,jump:null});
+          const {x,y}=jumpFloorSlots[index];
+          Object.assign(ball,{x,y,groundY:y,r:ballR,slot:index,vx:0,vy:0,isFlying:false,jump:null});
         });
         return;
       }
@@ -416,7 +427,7 @@
       idleTimer = 0;
       jumpMarker = null;
       jumpHold = null;
-      lastJumpLaunch = -Infinity;
+      jumpFloorSlots = [];
 
       if (activeMode === "letters") {
         wordQueue = itemsForRange(activeRange);
@@ -434,7 +445,7 @@
       const itemsToSpawn = [];
 
       if (activeMode === "jump") {
-        groundBalls = ballColors.map(color => ({value:"",kind:"jump",color}));
+        groundBalls = Array.from({length:jumpCount},(_,index)=>({value:"",kind:"jump",color:ballColors[index%ballColors.length]}));
         arrangeGroundBalls();
         return;
       }
@@ -568,8 +579,8 @@
         promptIcon.textContent = "⬆";
         promptTitle.textContent = "JUMP UP!";
         wordSlotsEl.replaceChildren();
-        promptSub.textContent = "Tap to jump. Hold and drag, then release!";
-        if (announce) speakText("Jump up! Tap to jump. Hold and drag, then release.");
+        promptSub.textContent = "Tap to scatter! Hold and drag anywhere, then release.";
+        if (announce) speakText("Jump up! Tap to scatter. Hold and drag anywhere, then release.");
         return;
       }
       renderSequence();
@@ -843,7 +854,7 @@
         const held = jumpHold;
         jumpHold = null;
         if (cancelled) arrangeGroundBalls();
-        else if (held.following) landJump(held.point,performance.now());
+        else if (held.following) scatterJump(groundBalls,performance.now(),true);
       }
       if (draggedBall) {
         if (cancelled) {
@@ -873,7 +884,7 @@
         canvas.setPointerCapture(e.pointerId);
         const now = performance.now();
         launchJump(pos, now, true);
-        jumpHold = {point:pos,origin:pos,started:now,lastTime:now,following:false};
+        jumpHold = {point:pos,origin:pos,lastTime:now,following:false,slots:null};
         return;
       }
       if (!getLayout().activeContainer) { showCollectionPage(null); return; }
@@ -905,8 +916,6 @@
           if (Math.hypot(point.x-jumpHold.origin.x,point.y-jumpHold.origin.y)>=5) jumpHold.following=true;
           jumpHold.point=point;
           jumpMarker={x:point.x,y:point.y,started:performance.now()};
-        } else if (e.pointerType === "mouse" && !groundBalls.some(ball=>ball.jump?.landing)) {
-          launchJump(getCanvasCoords(e), performance.now(), false);
         }
         return;
       }
@@ -927,96 +936,218 @@
     canvas.addEventListener("pointerup", e => {if(e.pointerId===activePointerId)releaseDrag();});
     canvas.addEventListener("pointercancel", e => {if(e.pointerId===activePointerId)releaseDrag(true);});
     canvas.addEventListener("lostpointercapture", e => {if(e.pointerId===activePointerId)releaseDrag(true);});
-    function jumpTargets(point, held = false) {
-      const {w,h,ground,columns,ballR} = getLayout();
-      const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
-      const cols = Math.max(1,Math.min(columns,groundBalls.length));
-      const rows = Math.ceil(groundBalls.length / cols);
-      const pitch = ballR * 2 + 7;
-      return groundBalls.map((ball,index) => {
-        const col = index % cols, row = Math.floor(index / cols);
-        const rowCount = Math.min(cols,groundBalls.length-row*cols);
-        const spread = (rowCount-1)*pitch;
-        const center = clamp(point.x,ground.minX+spread/2,ground.maxX-spread/2);
-        const toX = center + col*pitch-spread/2;
-        const toY = ground.maxY-(rows-1-row)*pitch;
-        const apexSpacing = ballR * 1.45;
-        const apexSpread = (rowCount-1)*apexSpacing;
-        const apexCenter = clamp(point.x,ballR+8+apexSpread/2,w-ballR-8-apexSpread/2);
-        const apexX = apexCenter + (col-(rowCount-1)/2)*apexSpacing;
-        const requestedHeight = held ? Math.max(ballR*1.25,h*.13*bounceMult) : Math.max(ballR*2,h*.42*bounceMult);
-        const apexY = clamp(Math.min(point.y,toY-requestedHeight)+(row-(rows-1)/2)*ballR*.8,ballR+8,toY-ballR);
-        return {toX,toY,apexX,apexY};
-      });
+    // Each resting ball has its own space on the illustrated wooden floor.
+    // Reuse the available spaces when some balls are still in flight.
+    function makeJumpFloorSlots(scattered) {
+      const {ground,columns,rows:availableRows,pitch}=getLayout();
+      const count=groundBalls.length;
+      const minRows=Math.ceil(count/Math.max(1,columns));
+      const rows=scattered ? Math.max(minRows,Math.min(availableRows,3,Math.ceil(count/4))) : minRows;
+      const slots=[];
+      const width=Math.max(0,ground.maxX-ground.minX);
+      const depth=Math.max(0,ground.maxY-ground.minY);
+      const yStep=rows>1 ? (scattered ? depth/(rows-1) : pitch) : 0;
+      const yJitter=scattered ? Math.min(pitch*.45,Math.max(0,(yStep-pitch)/2)) : 0;
+      for (let row=0;row<rows;row++) {
+        const rowCount=Math.floor(count/rows)+(row<count%rows?1:0);
+        const xStep=rowCount>1 ? width/(rowCount-1) : 0;
+        const xJitter=scattered ? Math.min(pitch*.6,Math.max(0,(xStep-pitch)/2)) : 0;
+        for (let col=0;col<rowCount;col++) {
+          const x=rowCount===1?ground.minX+width*(scattered ? .2+Math.random()*.6 : .5):
+            Math.max(ground.minX,Math.min(ground.maxX,ground.minX+col*xStep+(Math.random()*2-1)*xJitter));
+          const y=Math.max(ground.minY,Math.min(ground.maxY,ground.maxY-(rows-1-row)*yStep+(Math.random()*2-1)*yJitter));
+          slots.push({x,y});
+        }
+      }
+      return slots;
     }
 
-    function launchJump(point, now, audible) {
-      if (!audible && now - lastJumpLaunch < 145) return;
-      lastJumpLaunch = now;
-      jumpMarker = {x:point.x,y:point.y,started:now};
-      const targets=jumpTargets(point);
-      groundBalls.forEach((ball,index) => {
-        const target=targets[index], started=now+index*15;
-        ball.groundY=target.toY;
-        ball.jump={...target,fromX:ball.x,fromY:ball.y,
-          started,lastTime:started,progress:0,duration:Math.max(400,1100/speedMult)};
-      });
+    function clampJump(value,min,max) {
+      return Math.max(min,Math.min(max,value));
+    }
+
+    function launchJump(point,now,audible) {
+      jumpMarker={x:point.x,y:point.y,started:now};
+      const grounded=groundBalls.filter(ball=>!ball.jump);
+      if (!grounded.length) return;
+      scatterJump(grounded,now,false);
       if (audible) playBoingSound();
     }
 
-    function landJump(point,now) {
-      const targets=jumpTargets(point);
-      const h=canvas.height;
-      groundBalls.forEach((ball,index)=>{
-        const {toX,toY}=targets[index], started=now+index*12;
+    function scatterJump(balls,now,released) {
+      const {w,h,ballR}=getLayout();
+      const all=balls.length===groundBalls.length;
+      if (all) jumpFloorSlots=makeJumpFloorSlots(true);
+      const slots=all ? jumpFloorSlots.map((_,index)=>index) : balls.map(ball=>ball.slot);
+      for (let i=slots.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*(i+1));
+        [slots[i],slots[j]]=[slots[j],slots[i]];
+      }
+      const angleOffset=Math.random()*Math.PI*2;
+      balls.forEach((ball,index)=>{
+        ball.slot=slots[index];
+        const {x:toX,y:toY}=jumpFloorSlots[ball.slot];
+        const angle=angleOffset+index*Math.PI*2/balls.length+(Math.random()-.5)*.3;
+        const spread=Math.max(ballR*2,Math.min(w,h)*.26)*(.65+Math.random()*.35);
+        const height=Math.max(ballR*1.8,h*.42*bounceMult)*(.8+Math.random()*.2);
+        const apexX=clampJump(ball.x+Math.cos(angle)*spread,ballR+4,w-ballR-54);
+        const apexY=released
+          ? clampJump(ball.y+Math.sin(angle)*spread*(.65+.35*bounceMult),ballR+4,h-ballR-4)
+          : clampJump(Math.min(ball.y,toY)-height,ballR+4,h-ballR-4);
+        const started=now+Math.random()*55;
         ball.groundY=toY;
-        ball.jump={landing:true,fromX:ball.x,fromY:ball.y,toX,toY,started,lastTime:started,progress:0,
-          duration:Math.max(250,650/speedMult),rebound:Math.min(ball.r*.65*bounceMult,h*.10)};
+        ball.jump={landing:released,fromX:ball.x,fromY:ball.y,toX,toY,apexX,apexY,
+          started,lastTime:started,progress:0,duration:Math.max(400,1100/speedMult),
+          rebound:Math.min(ball.r*.65*bounceMult,h*.10)};
       });
-      jumpMarker=null;
+      if (released) {
+        jumpMarker=null;
+        playBoingSound();
+      }
+    }
+
+    // Keep a spacious, non-overlapping group centred as close to the pointer
+    // as possible. Both axes follow the pointer, including near the floor.
+    function followTargets(point) {
+      const {w,h,ballR,pitch}=getLayout();
+      const count=groundBalls.length;
+      const maxCols=Math.max(1,Math.floor((w-2*ballR-58)/pitch)+1);
+      const maxRows=Math.max(1,Math.floor((h-2*ballR-8)/pitch)+1);
+      const preferredCols=Math.ceil(Math.sqrt(count*(w-54)/Math.max(1,h)));
+      const cols=Math.min(maxCols,Math.max(Math.ceil(count/maxRows),preferredCols));
+      const rows=Math.ceil(count/cols);
+      const spreadX=(cols-1)*pitch/2,spreadY=(rows-1)*pitch/2;
+      const centerX=clampJump(point.x,ballR+4+spreadX,w-ballR-54-spreadX);
+      const centerY=clampJump(point.y,ballR+4+spreadY,h-ballR-4-spreadY);
+      return groundBalls.map((_,index)=>{
+        const row=Math.floor(index/cols),col=index%cols;
+        const rowCount=Math.min(cols,count-row*cols);
+        return {x:centerX+(col-(rowCount-1)/2)*pitch,y:centerY+(row-(rows-1)/2)*pitch};
+      });
+    }
+
+    function separateJumpBalls() {
+      const {w,h}=getLayout();
+      const following=!!jumpHold?.following;
+      if (!following && !groundBalls.some(ball=>ball.jump)) return;
+      // Resolve crossings during flight as well as during pointer following.
+      // Grounded balls retain their assigned spaces while other balls move.
+      for (let pass=0;pass<10;pass++) {
+        let separated=false;
+        for (let i=0;i<groundBalls.length;i++) {
+          const a=groundBalls[i],movingA=following||!!a.jump;
+          for (let j=i+1;j<groundBalls.length;j++) {
+            const b=groundBalls[j],movingB=following||!!b.jump;
+            if (!movingA&&!movingB) continue;
+            let dx=b.x-a.x,dy=b.y-a.y;
+            let distance=Math.hypot(dx,dy);
+            const minimum=a.r+b.r+1;
+            if (distance>=minimum-.1) continue;
+            if (distance<.001) {
+              dx=Math.cos(i+j);
+              dy=Math.sin(i+j);
+              distance=1;
+            }
+            const push=(minimum-distance+.1)/(movingA&&movingB?2:1);
+            const ux=dx/distance,uy=dy/distance;
+            if (movingA) {
+              a.x=clampJump(a.x-ux*push,a.r+3,w-a.r-54);
+              a.y=clampJump(a.y-uy*push,a.r+3,h-a.r-3);
+            }
+            if (movingB) {
+              b.x=clampJump(b.x+ux*push,b.r+3,w-b.r-54);
+              b.y=clampJump(b.y+uy*push,b.r+3,h-b.r-3);
+            }
+            separated=true;
+          }
+        }
+        if (!separated) break;
+      }
+
+      // At a busy crossing, the iterative separation can leave two edges
+      // overlapping near a wall. Find the nearest free space for each moving
+      // ball so every circle remains fully visible, including with 40 balls.
+      const moving=groundBalls.filter(ball=>following||ball.jump);
+      const placed=groundBalls.filter(ball=>!following&&!ball.jump);
+      for (const ball of moving) {
+        const fits=(x,y)=>placed.every(other=>Math.hypot(x-other.x,y-other.y)>=ball.r+other.r+.5);
+        if (!fits(ball.x,ball.y)) {
+          const desiredX=ball.x,desiredY=ball.y;
+          let free=null;
+          const step=Math.max(2,ball.r*.3);
+          for (let distance=step; distance<=Math.hypot(w,h)&&!free;distance+=step) {
+            for (let direction=0;direction<24;direction++) {
+              const angle=direction*Math.PI/12;
+              const x=clampJump(desiredX+Math.cos(angle)*distance,ball.r+3,w-ball.r-54);
+              const y=clampJump(desiredY+Math.sin(angle)*distance,ball.r+3,h-ball.r-3);
+              if (fits(x,y)) { free={x,y}; break; }
+            }
+          }
+          if (!free) {
+            // The reserved floor slots always form a valid, separate layout.
+            for (const piece of moving) {
+              const slot=jumpFloorSlots[piece.slot];
+              piece.x=slot.x;
+              piece.y=slot.y;
+            }
+            return;
+          }
+          ball.x=free.x;
+          ball.y=free.y;
+        }
+        placed.push(ball);
+      }
     }
 
     function updateJumpMotion(now) {
       if (jumpHold) {
-        if (now-jumpHold.started>=140) jumpHold.following=true;
+        const elapsed=Math.min(64,Math.max(0,now-jumpHold.lastTime));
+        jumpHold.lastTime=now;
         if (jumpHold.following) {
-          const elapsed=Math.min(64,Math.max(0,now-jumpHold.lastTime));
-          jumpHold.lastTime=now;
-          const follow=1-Math.exp(-elapsed*.008*speedMult);
-          const targets=jumpTargets(jumpHold.point,true);
+          const targets=followTargets(jumpHold.point);
+          if (!jumpHold.slots) {
+            const unused=targets.map((_,index)=>index);
+            jumpHold.slots=groundBalls.map(ball=>{
+              let nearest=0;
+              for (let i=1;i<unused.length;i++) {
+                const a=targets[unused[i]],b=targets[unused[nearest]];
+                if (Math.hypot(a.x-ball.x,a.y-ball.y)<Math.hypot(b.x-ball.x,b.y-ball.y)) nearest=i;
+              }
+              return unused.splice(nearest,1)[0];
+            });
+          }
+          const follow=1-Math.exp(-elapsed*.012*speedMult);
           groundBalls.forEach((ball,index)=>{
-            const target=targets[index];
+            const target=targets[jumpHold.slots[index]];
             ball.jump=null;
-            ball.groundY=target.toY;
-            ball.x+=(target.apexX-ball.x)*follow;
-            ball.y+=(target.apexY-ball.y)*follow;
+            ball.x+=(target.x-ball.x)*follow;
+            ball.y+=(target.y-ball.y)*follow;
           });
+          separateJumpBalls();
           return;
         }
-        jumpHold.lastTime=now;
       }
       for (const ball of groundBalls) {
         const jump=ball.jump;
         if (!jump) continue;
         const elapsed=Math.max(0,now-jump.lastTime);
         jump.lastTime=Math.max(jump.lastTime,now);
-        jump.duration=jump.landing ? Math.max(250,650/speedMult) : Math.max(400,1100/speedMult);
+        jump.duration=Math.max(400,1100/speedMult);
         jump.progress=Math.min(1,jump.progress+elapsed/jump.duration);
         const t=jump.progress;
-        if (jump.landing) {
-          const fall=Math.min(1,t/.74);
-          ball.x=jump.fromX+(jump.toX-jump.fromX)*fall;
-          ball.y=t<.74
-            ? jump.fromY+(jump.toY-jump.fromY)*fall*fall
-            : jump.toY-jump.rebound*Math.sin(Math.PI*(t-.74)/.26);
-        } else if (t < .5) {
-          const u=t*2, ease=1-(1-u)*(1-u);
-          ball.x=jump.fromX+(jump.apexX-jump.fromX)*u;
+        const apexTime=jump.landing ? .26 : .5;
+        const fallEnd=jump.landing ? .86 : 1;
+        if (t<apexTime) {
+          const u=t/apexTime,ease=1-(1-u)*(1-u);
+          ball.x=jump.fromX+(jump.apexX-jump.fromX)*ease;
           ball.y=jump.fromY+(jump.apexY-jump.fromY)*ease;
-        } else {
-          const u=(t-.5)*2;
+        } else if (t<fallEnd) {
+          const u=(t-apexTime)/(fallEnd-apexTime);
           ball.x=jump.apexX+(jump.toX-jump.apexX)*u;
           ball.y=jump.apexY+(jump.toY-jump.apexY)*u*u;
+        } else {
+          ball.x=jump.toX;
+          ball.y=jump.landing?jump.toY-jump.rebound*Math.sin(Math.PI*(t-fallEnd)/(1-fallEnd)):jump.toY;
         }
         if (t===1) {
           ball.x=jump.toX;
@@ -1024,6 +1155,7 @@
           ball.jump=null;
         }
       }
+      separateJumpBalls();
       if (!jumpHold && jumpMarker && now-jumpMarker.started>750) jumpMarker=null;
     }
 
@@ -1117,14 +1249,19 @@
       }
     }
 
+    function drawBallShadow(x,y,r,shadowY) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x, shadowY+r*.9, r*.85, r*.28, 0, 0, Math.PI*2);
+      ctx.fillStyle="rgba(0, 0, 0, "+(.22/(1+Math.max(0,shadowY-y)/Math.max(1,r)*.12))+")";
+      ctx.fill();
+      ctx.restore();
+    }
+
     function draw3DBall(x, y, r, color, label, highlight = false, shadowY = y) {
       const square = activeMode !== "jump" && pieceShape === "square";
+      if (shadowY!==null) drawBallShadow(x,y,r,shadowY);
       ctx.save();
-
-      ctx.beginPath();
-      ctx.ellipse(x, shadowY + r * 0.9, r * 0.85, r * 0.28, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0, 0, 0, " + (.22 / (1+Math.max(0,shadowY-y)/Math.max(1,r)*.12)) + ")";
-      ctx.fill();
 
       if (highlight) {
         const pulse = 6 + Math.sin(performance.now() * 0.008) * 5;
@@ -1429,8 +1566,11 @@
 
       if (activeMode === "jump") {
         if (!isBlocked()) updateJumpMotion(now);
-        groundBalls.forEach(ball => draw3DBall(ball.x,ball.y,ball.r,ball.color,"",false,ball.groundY));
+        // Draw every floor shadow first so no airborne ball is darkened
+        // by another ball's shadow or marker.
+        groundBalls.forEach(ball=>drawBallShadow(ball.x,ball.y,ball.r,Math.max(ball.y,ball.groundY)));
         drawJumpMarker(now);
+        groundBalls.forEach(ball=>draw3DBall(ball.x,ball.y,ball.r,ball.color,"",false,null));
         if (demo && now-demo.started>=2600) stopDemo();
         return;
       }
@@ -1456,6 +1596,12 @@
     }
 
     // Control Panel Event Wiring
+    jumpCountSelect.addEventListener("change", () => {
+      const count=Number(jumpCountSelect.value);
+      if (activeMode!=="jump" || ![10,20,30,40].includes(count) || count>jumpAge*10 || count===jumpCount) return;
+      jumpCount=count;
+      setupRound(false);
+    });
     shapeSelect.addEventListener("change", () => {
       pieceShape = shapeSelect.value;
       hint(currentHint());
@@ -1529,8 +1675,9 @@
       if (activeMode === "jump") {
         const now=performance.now();
         demo={started:now,jump:true};
+        arrangeGroundBalls();
         demoState(true);
-        hint("Watch the balls jump towards the touch point.");
+        hint("Watch the balls jump high and scatter across the floor.");
         speak("Tap anywhere and watch the balls jump up!");
         launchJump({x:canvas.width*.57,y:canvas.height*.25},now,true);
         return;

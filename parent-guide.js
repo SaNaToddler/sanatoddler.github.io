@@ -67,12 +67,13 @@
         ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
         ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack in rows, and another basket opens when one fills.'],
         ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in tall green-rim glass tubes. Another tube opens when one fills. All collected pieces stay until a new activity or round is selected. If the collection exceeds the room, use the collection arrows to view earlier containers.'],
-        ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to jump. Hold a finger or mouse button and drag it across the classroom to lead the raised balls. Release to bounce back to the floor.']
+        ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to make resting balls jump high and scatter. Hold and drag in any direction to lead all the balls. Release to scatter them across the floor.']
       ],
       tools: [
         ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs', 'Choose Letters for the word basket, Numbers for the number tube, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age.'],
         ['Round balls or square boxes', '#pickdrop-piece-shape', 'Choose the shape of the matching pieces in Letters or Numbers.'],
         ['Words and Numbers preview', '#pickdrop-sequence-button', 'Open the thumbnail list to see words and numbers in order, including each number’s spelling. The current item is highlighted. Close the list to continue the same round.'],
+        ['Ball count', '#pickdrop-jump-count-control', 'Jump Up offers 10 balls at age 2, up to 20 at age 3, up to 30 at age 4 and up to 40 at age 5. Choose an available count. More rows appear automatically.'],
         ['Speed, Bouncing and Size', '.pickdrop-slider', 'Adjust movement speed, bounce height and ball or box size. The same sliders control Jump Up.']
       ],
       roundButtons: [
