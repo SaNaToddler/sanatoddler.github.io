@@ -15,6 +15,8 @@
     const jumpCountControl = room.querySelector("#pickdrop-jump-count-control");
     const jumpCountSelect = room.querySelector("#pickdrop-jump-count");
     const modeButtons = room.querySelectorAll(".mode-btn");
+    const numberFillingControl=room.querySelector("#pickdrop-number-filling");
+    const numberFillingButtons=numberFillingControl.querySelectorAll("[data-fill-order]");
     const modeTabs = room.querySelectorAll("[data-pickdrop-tab]");
     const rangePanels = {
       letters: room.querySelector("#pickdrop-letter-ranges"),
@@ -32,6 +34,7 @@
     const sequenceList = room.querySelector("#pickdrop-sequence-list");
 
     // Game State
+    let numberFillOrder="vertical";
     let speedMult = 1.0;
     let bounceMult = 1.0;
     let sizeMult = 1.0; // 1.00x = Doubled Base Size (76px diameter), scales linearly up to 1.50x (114px diameter)
@@ -167,6 +170,12 @@
       sequenceButton.hidden = jumping;
       shapeSelect.hidden = jumping;
       jumpCountControl.hidden = !jumping;
+      numberFillingControl.hidden=activeMode!=="numbers";
+      for (const button of numberFillingButtons) {
+        const selected=button.dataset.fillOrder===numberFillOrder;
+        button.classList.toggle("active-green",selected);
+        button.setAttribute("aria-pressed",String(selected));
+      }
       canvas.setAttribute("aria-label", jumping
         ? "Jump Up. Tap or click to jump and scatter. Hold and drag in any direction to lead the balls. Release to scatter onto the floor."
         : "Glossy matching pieces. Lift the requested piece above the matching glass rim and lower it inside.");
@@ -187,7 +196,7 @@
 
     let numberQueue = [];
     let currentNumIdx = 0;
-    let tubeBalls = [];
+    let numberBalls = [];
     let collectionPage = null;
     let layoutCache = null;
     const collectionNav = room.querySelector("#pickdrop-collection-nav");
@@ -275,7 +284,7 @@
       const letters=activeMode==="letters";
       const rangeItems=itemsForRange(activeRange);
       const basketCols=letters?Math.max(1,...rangeItems.map(key=>wordBank[key].word.length)):maxWordLength;
-      const historyCount=letters?lockedWordRows.length:tubeBalls.length;
+      const historyCount=letters?lockedWordRows.length:numberBalls.length;
       const sequenceLength=jumping?0:rangeItems.length;
       const sequenceComplete=sequenceLength>0&&historyCount>=sequenceLength;
       const fullRange=isFullRange(activeRange);
@@ -298,7 +307,7 @@
         const ground = {minX:ballR+margin,maxX:w-ballR-54,minY:floorMinY,maxY:h-ballR-margin};
         const floorRows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
         const fullColumns = Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
-        const base = {w,h,ground,ballR,pitch,stacked,floorTop,basket:{visible:false},baskets:[],tubes:[],
+        const base = {w,h,ground,ballR,pitch,stacked,floorTop,basket:{visible:false},baskets:[],numberBaskets:[],
           activeContainer:null,groupCount:0,pages:1,pageIndex:0};
         if (jumping) return {...base,columns:fullColumns,rows:floorRows,containerBottomY:h-margin,
           fits:fullColumns*floorRows>=spawnCount};
@@ -318,14 +327,19 @@
         // Add full-size containers and collection pages instead of reducing
         // the size of pieces that have been placed inside.
         const inset=storagePadding(ballR);
-        const rowLimit=letters?(fullRange?13:5):10;
-        const capacity=Math.max(1,Math.min(sequenceLength,rowLimit,
+        // The number basket is narrower than the longest-word letter basket.
+        // Both filling directions use the same rectangular storage grid.
+        const containerCols=letters?basketCols:Math.max(1,Math.min(
+          5,Math.ceil(sequenceLength/2),Math.floor((regionWidth-16)/(2*ballR))));
+        const rowLimit=letters?(fullRange?13:5):Math.ceil(sequenceLength/containerCols);
+        const containerRows=Math.max(1,Math.min(sequenceLength,rowLimit,
           Math.floor((regionHeight-inset.top-inset.bottom)/(2*ballR))));
+        const capacity=letters?containerRows:containerRows*containerCols;
         const groupCount=Math.max(1,Math.ceil((historyCount+(sequenceComplete?0:1))/capacity));
         const gap=10;
         const tierGap=Math.max(18,ballR+12);
-        const boxW=(letters?basketCols:1)*2*ballR+(letters?16:12);
-        const boxH=capacity*2*ballR+inset.top+inset.bottom;
+        const boxW=containerCols*2*ballR+16;
+        const boxH=containerRows*2*ballR+inset.top+inset.bottom;
         const maxCols=Math.max(0,Math.floor((regionWidth+gap)/(boxW+gap)));
         const maxTiers=Math.max(0,Math.floor((regionHeight+tierGap)/(boxH+tierGap)));
         const maxGroups=maxCols*maxTiers;
@@ -347,7 +361,7 @@
           const rowWidth=rowCount*(boxW+gap)-gap;
           const rowX=stacked?(w-rowWidth)/2:regionRight-rowWidth;
           return {x:rowX+col*(boxW+gap),y:startY+row*(boxH+tierGap),w:boxW,h:boxH,
-            cols:letters?basketCols:1,rows:capacity,ballR,topInset:inset.top,bottomInset:inset.bottom,
+            cols:containerCols,rows:containerRows,capacity,ballR,topInset:inset.top,bottomInset:inset.bottom,
             visible:true,itemStart:group*capacity,active:group===groupCount-1&&!sequenceComplete};
         });
         const activeContainer = boxes.find(box=>box.active) || null;
@@ -356,7 +370,7 @@
         const rows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
         return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,
           basket:letters && activeContainer ? activeContainer : base.basket,
-          baskets:letters?boxes:[],tubes:letters?[]:boxes,activeContainer,
+          baskets:letters?boxes:[],numberBaskets:letters?[]:boxes,activeContainer,
           fits:maxGroups>0 && ground.minY>=floorMinY && columns*rows>=spawnCount &&
             (!stacked || containerBottomY>=floorTop-4)};
       }
@@ -366,10 +380,17 @@
       // many containers the child has already filled.
       const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
       const minimumGroundRadius=jumping?3:fullRange?3:5;
-      let layout;
+      let layout,firstFit=null;
       for (let r=maxRadius;r>=minimumGroundRadius;r--) {
         layout=geometry(r);
-        if (layout.fits) break;
+        if (!layout.fits) continue;
+        if (!firstFit) firstFit=layout;
+        if (jumping||letters||sequenceLength<3||
+            (layout.numberBaskets[0].cols>=2&&layout.numberBaskets[0].rows>=2)) break;
+      }
+      if (!layout.fits||(!jumping&&!letters&&sequenceLength>=3&&
+          (layout.numberBaskets[0].cols<2||layout.numberBaskets[0].rows<2))) {
+        layout=firstFit||layout;
       }
       layoutCache={key,layout};
       return layout;
@@ -425,8 +446,8 @@
       const wasHidden=collectionNav.hidden;
       collectionNav.hidden=activeMode==="jump"||layout.pages<=1;
       if (collectionNav.hidden) return;
-      const boxes=[...layout.baskets,...layout.tubes];
-      const first=boxes[0].itemStart/boxes[0].rows+1;
+      const boxes=[...layout.baskets,...layout.numberBaskets];
+      const first=boxes[0].itemStart/boxes[0].capacity+1;
       const last=first+boxes.length-1;
       const label=first===last?"Container "+first+" / "+layout.groupCount:
         "Containers "+first+"–"+last+" / "+layout.groupCount;
@@ -469,7 +490,7 @@
       splashPopup = null;
       lockedWordRows = [];
       activeWordBalls = [];
-      tubeBalls = [];
+      numberBalls = [];
       collectionPage = null;
       groundBalls = [];
       droppingBalls = [];
@@ -682,10 +703,10 @@
         numeral.textContent = target.num;
         promptTitle.append(numeral, " for ", numberWords[Number(target.num)]);
         wordSlotsEl.innerHTML = "";
-        promptSub.textContent = `Drop "${target.num}" into TOP of green tube!`;
+        promptSub.textContent = `Drop "${target.num}" into TOP of green basket!`;
 
         if (announce) {
-          speakText(`${target.num} for ${numberWords[Number(target.num)]}. Drop ${target.num} into the top of the green tube!`);
+          speakText(`${target.num} for ${numberWords[Number(target.num)]}. Drop ${target.num} into the top of the green basket!`);
         }
       }
     }
@@ -725,13 +746,24 @@
         if (sequenceFinished) {
           lockedWordRows=[];
           activeWordBalls=[];
-          tubeBalls=[];
+          numberBalls=[];
           collectionPage=null;
         }
         spawnGroundSet();
         updatePromptBanner(true);
       }, 620);
     }
+    function numberStorageSlot(box,index) {
+      const vertical=numberFillOrder==="vertical";
+      const col=vertical?Math.floor(index/box.rows):index%box.cols;
+      const row=vertical?index%box.rows:Math.floor(index/box.cols);
+      const diameter=box.ballR*2;
+      return {
+        x:box.x+8+(col+.5)*diameter,
+        y:box.y+box.h-box.bottomInset-(row+.5)*diameter
+      };
+    }
+
     // Animate ball falling smoothly to bottom slot after entering top rim
     function acceptBallThroughTopRim(ball) {
       const target = getCurrentTarget();
@@ -794,31 +826,27 @@
           }
         });
       } else {
-        const activeTube = activeContainer;
-        const r = activeTube.ballR;
-        const rowInTube = tubeBalls.length - activeTube.itemStart;
-        const stepH = r * 2;
-
-        const targetX = activeTube.x + activeTube.w / 2;
-        const targetY = activeTube.y + activeTube.h - activeTube.bottomInset - r - rowInTube * stepH;
+        const numberBasket=activeContainer;
+        const r=numberBasket.ballR;
+        const {x:targetX,y:targetY}=numberStorageSlot(numberBasket,numberBalls.length-numberBasket.itemStart);
 
         droppingBalls.push({
-          x: targetX,
-          y: activeTube.y + 12,
+          x: ball.x,
+          y: numberBasket.y + 12,
           targetX,
           targetY,
           r,
           color: ball.color,
           label: ball.value,
           onComplete: () => {
-            tubeBalls.push({ num: ball.value, color: ball.color });
+            numberBalls.push({ num: ball.value, color: ball.color });
             collectionPage = null;
-            // A newly opened tube may take up additional floor space.
-            if (getLayout().activeContainer?.itemStart !== activeTube.itemStart) arrangeGroundBalls(true);
+            // A newly opened basket may take up additional floor space.
+            if (getLayout().activeContainer?.itemStart !== numberBasket.itemStart) arrangeGroundBalls(true);
             triggerCelebration(
-              activeTube.x + activeTube.w / 2,
-              activeTube.y,
-              `GREAT JOB! Number "${ball.value}" in tube!`
+              numberBasket.x + numberBasket.w / 2,
+              numberBasket.y,
+              `GREAT JOB! Number "${ball.value}" in basket!`
             );
             speakText(`Great job! Number ${ball.value}!`);
 
@@ -838,14 +866,12 @@
 
     // Solid Shell Collision Prevention (Blocks left, right, and bottom glass walls)
     function resolveSolidContainerWalls(ball, prevX, prevY, isDragging) {
-      const { baskets, tubes, stacked } = getLayout();
+      const { baskets, numberBaskets, stacked } = getLayout();
       const target = getCurrentTarget();
       const boxes = [];
 
       baskets.forEach(basket => boxes.push({ ...basket, type:"basket" }));
-      tubes.forEach((t) => {
-        if (t.visible) boxes.push({ ...t, type: "tube" });
-      });
+      numberBaskets.forEach(basket=>boxes.push({...basket,type:"number"}));
 
       for (const box of boxes) {
         const pad = ball.r;
@@ -861,7 +887,7 @@
         if (box.active && crossedTopFromAbove) {
           const ready = !transitioning && droppingBalls.length === 0;
           const isValidLetter = ready && box.type === "basket" && target.kind === "letter" && ball.kind === "letter" && ball.value === target.char;
-          const isValidNumber = ready && box.type === "tube" && target.kind === "number" && ball.kind === "number" && ball.value === target.num;
+          const isValidNumber = ready && box.type === "number" && target.kind === "number" && ball.kind === "number" && ball.value === target.num;
 
           if (isValidLetter || isValidNumber) {
             acceptBallThroughTopRim(ball);
@@ -1374,7 +1400,7 @@
     }
 
     // Render clear glass with refractive edges, a thick base and a glossy open rim.
-    function drawGlassBody(box, isTube) {
+    function drawGlassBody(box) {
       const {x, y, w, h, ballR: r} = box;
       const bottom = y + h, depth = Math.max(5, r * .38);
       const edge = Math.max(2, r * .09);
@@ -1389,13 +1415,9 @@
       const body = new Path2D();
       body.moveTo(x, y);
       body.lineTo(x, bottom - depth / 2);
-      if (isTube) {
-        body.ellipse(x + w / 2, bottom - depth / 2, w / 2, depth / 2, 0, Math.PI, 0, true);
-      } else {
-        body.quadraticCurveTo(x, bottom, x + depth, bottom);
-        body.lineTo(x + w - depth, bottom);
-        body.quadraticCurveTo(x + w, bottom, x + w, bottom - depth / 2);
-      }
+      body.quadraticCurveTo(x,bottom,x+depth,bottom);
+      body.lineTo(x+w-depth,bottom);
+      body.quadraticCurveTo(x+w,bottom,x+w,bottom-depth/2);
       body.lineTo(x + w, y);
       body.closePath();
 
@@ -1432,8 +1454,7 @@
       ctx.stroke();
 
       const base = new Path2D();
-      if (isTube) base.ellipse(x + w / 2, bottom - depth / 2, w / 2, depth / 2, 0, 0, Math.PI * 2);
-      else base.roundRect(x + edge * .3, bottom - depth, w - edge * .6, depth, depth * .45);
+      base.roundRect(x+edge*.3,bottom-depth,w-edge*.6,depth,depth*.45);
       const baseGlass = ctx.createLinearGradient(0, bottom - depth, 0, bottom);
       baseGlass.addColorStop(0, "rgba(255,255,255,.62)");
       baseGlass.addColorStop(.48, "rgba(194,220,219,.29)");
@@ -1447,16 +1468,15 @@
       ctx.restore();
     }
 
-    function drawContainerOpening(box, isTube) {
+    function drawContainerOpening(box, isNumber) {
       const {depth,thickness,lipHeight}=containerRimMetrics(box.ballR);
       const left = box.x - 4, width = box.w + 8, top = box.y - depth / 2;
-      const colours = isTube
+      const colours = isNumber
         ? {light:"#a7f6d5", top:"#45c5a0", inner:"#167d64", dark:"#075143"}
         : {light:"#ffdfcc", top:"#f76c5e", inner:"#c93e38", dark:"#8e2527"};
       const shape = (path, inset, offset=0) => {
         const x = left + inset, y = top + inset + offset, w = width - 2 * inset, h = depth - 2 * inset;
-        if (isTube) path.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
-        else path.roundRect(x, y, w, h, h * .33);
+        path.roundRect(x,y,w,h,h*.33);
       };
       ctx.save();
 
@@ -1464,23 +1484,17 @@
       const lip = new Path2D();
       const midY = top + depth / 2, frontY = top + depth, right = left + width;
       lip.moveTo(left, midY);
-      if (isTube) {
-        lip.ellipse(left + width / 2, midY, width / 2, depth / 2, 0, Math.PI, 0, true);
-        lip.lineTo(right, midY + lipHeight);
-        lip.ellipse(left + width / 2, midY + lipHeight, width / 2, depth / 2, 0, 0, Math.PI);
-      } else {
-        const corner = depth * .33;
-        lip.lineTo(left, frontY - corner);
-        lip.quadraticCurveTo(left, frontY, left + corner, frontY);
-        lip.lineTo(right - corner, frontY);
-        lip.quadraticCurveTo(right, frontY, right, frontY - corner);
-        lip.lineTo(right, midY + lipHeight);
-        lip.lineTo(right, frontY + lipHeight - corner);
-        lip.quadraticCurveTo(right, frontY + lipHeight, right - corner, frontY + lipHeight);
-        lip.lineTo(left + corner, frontY + lipHeight);
-        lip.quadraticCurveTo(left, frontY + lipHeight, left, frontY + lipHeight - corner);
-        lip.lineTo(left, midY + lipHeight);
-      }
+      const corner=depth*.33;
+      lip.lineTo(left,frontY-corner);
+      lip.quadraticCurveTo(left,frontY,left+corner,frontY);
+      lip.lineTo(right-corner,frontY);
+      lip.quadraticCurveTo(right,frontY,right,frontY-corner);
+      lip.lineTo(right,midY+lipHeight);
+      lip.lineTo(right,frontY+lipHeight-corner);
+      lip.quadraticCurveTo(right,frontY+lipHeight,right-corner,frontY+lipHeight);
+      lip.lineTo(left+corner,frontY+lipHeight);
+      lip.quadraticCurveTo(left,frontY+lipHeight,left,frontY+lipHeight-corner);
+      lip.lineTo(left,midY+lipHeight);
       lip.closePath();
       const side = ctx.createLinearGradient(0, midY, 0, frontY + lipHeight);
       side.addColorStop(0, colours.top);
@@ -1509,9 +1523,9 @@
       ctx.restore();
     }
 
-    function drawContainers({baskets,tubes,groupCount}) {
+    function drawContainers({baskets,numberBaskets,groupCount}) {
       for (const basket of baskets) {
-        drawGlassBody(basket, false);
+        drawGlassBody(basket);
         drawContainerOpening(basket, false);
         const r = basket.ballR;
         const layerH = r * 2;
@@ -1538,24 +1552,18 @@
         }
       }
 
-      // Each tube holds its own consecutive segment of the collection.
-      tubes.forEach(tube => {
-        if (!tube.visible) return;
-
-        drawGlassBody(tube, true);
-        drawContainerOpening(tube, true);
-
-        const r = tube.ballR;
-        const slice = tubeBalls.slice(tube.itemStart,tube.itemStart+tube.rows);
-        const stepH = r * 2;
-
-        slice.forEach((item, idx) => {
-          const bx = tube.x + tube.w / 2;
-          const by = tube.y + tube.h - tube.bottomInset - r - idx * stepH;
-          draw3DBall(bx, by, r, item.color, item.num, false);
+      // A green rectangular basket holds consecutive numbers in the selected
+      // row-major or column-major order, starting at its bottom left.
+      for (const basket of numberBaskets) {
+        drawGlassBody(basket);
+        drawContainerOpening(basket,true);
+        const items=numberBalls.slice(basket.itemStart,basket.itemStart+basket.capacity);
+        items.forEach((item,index)=>{
+          const {x,y}=numberStorageSlot(basket,index);
+          draw3DBall(x,y,basket.ballR,item.color,item.num,false);
         });
-      });
-      const opening = [...baskets,...tubes].find(box=>box.active);
+      }
+      const opening = [...baskets,...numberBaskets].find(box=>box.active);
       if (groupCount>1 && opening) {
         ctx.save();
         ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
@@ -1653,6 +1661,18 @@
       jumpCount=count;
       setupRound(false);
     });
+    for (const button of numberFillingButtons) {
+      button.addEventListener("click",()=>{
+        const order=button.dataset.fillOrder;
+        if (activeMode!=="numbers"||order===numberFillOrder) return;
+        stopDemo();
+        releaseDrag(true);
+        droppingBalls.splice(0).forEach(ball=>ball.onComplete());
+        numberFillOrder=order;
+        updateModeButtons();
+        hint(order==="vertical"?"Fill each column from bottom to top.":"Fill each row from left to right.");
+      });
+    }
     shapeSelect.addEventListener("change", () => {
       pieceShape = shapeSelect.value;
       hint(currentHint());
@@ -1754,9 +1774,11 @@
       const y = destination.y - ball.r - 7;
       const r=destination.ballR;
       const isLetter=ball.kind==="letter";
-      const row=(isLetter?lockedWordRows.length:tubeBalls.length)-destination.itemStart;
-      const endX=isLetter?destination.x+8+(activeWordBalls.length+.5)*(destination.w-16)/destination.cols:x;
-      const endY=destination.y+destination.h-destination.bottomInset-r-row*2*r;
+      const slot=isLetter?{
+        x:destination.x+8+(activeWordBalls.length+.5)*2*r,
+        y:destination.y+destination.h-destination.bottomInset-r-(lockedWordRows.length-destination.itemStart)*2*r
+      }:numberStorageSlot(destination,numberBalls.length-destination.itemStart);
+      const endX=slot.x,endY=slot.y;
       const points=[[ball.x,ball.y],[ball.x,y],[x,y],[endX,endY]];
       const step = Math.min(2.999, Math.max(0, elapsed / .85));
       const segment = Math.floor(step), fraction = step - segment;

@@ -9,7 +9,7 @@
 .pickdrop-slider output { min-width:3.3em; font-variant-numeric:tabular-nums; }
 .pickdrop-tools .soft-button { flex:0 0 auto; font-size:16px; min-height:34px; padding:4px 8px; }
 .pickdrop-tools .mode-btn.active-red { background:#b72b37; color:#fff; border-color:#941d2c; }
-.pickdrop-tools .mode-btn.active-green { background:#176c47; color:#fff; border-color:#0b5232; }
+.pickdrop-tools :is(.mode-btn,.pickdrop-fill-btn).active-green { background:#176c47; color:#fff; border-color:#0b5232; }
 .pickdrop-tabs { display:flex; flex:0 0 auto; align-items:center; gap:4px; padding:2px; border:1px solid #99b8a9; background:#c6ddd3; border-radius:12px; }
 .pickdrop-tabs .pickdrop-tab { font-weight:850; min-width:76px; }
 #pickdrop-piece-shape,#pickdrop-jump-count { flex:0 0 auto; font-family:inherit; font-weight:750; font-size:16px; line-height:1.25; min-height:34px; padding:4px 7px; border:1px solid #99b8a9; border-radius:8px; color:#143d42; background:#edf6ee; }
