@@ -217,9 +217,88 @@
     }
   };
 
+  const zooObjects = [
+    {id:'elephant', name:'the elephant', tip:'Look for the big grey animal with a long trunk.'},
+    {id:'giraffe', name:'the giraffe', tip:'Look for the very tall animal with a long neck.'},
+    {id:'zebra', name:'the zebra', tip:'Look for the animal with black and white stripes.'},
+    {id:'rhino', name:'the rhinoceros', tip:'Look for the grey animal with horns on its nose.'},
+    {id:'hippo', name:'the hippopotamus', tip:'Look for the wide grey animal with a big mouth.'},
+    {id:'camel', name:'the camel', tip:'Look for the animal with humps on its back.'},
+    {id:'lion', name:'the lion', tip:'Look for the big cat with a golden mane.'},
+    {id:'tiger', name:'the tiger', tip:'Look for the orange big cat with black stripes.'},
+    {id:'leopard', name:'the leopard', tip:'Look for the sturdy golden cat with rosette shaped spots.'},
+    {id:'cheetah', name:'the cheetah', tip:'Look for the slender spotted cat with dark tear marks on its face.'},
+    {id:'brown-bear', name:'the brown bear', tip:'Look for the big furry brown bear.'},
+    {id:'polar-bear', name:'the polar bear', tip:'Look for the big white bear.'},
+    {id:'panda', name:'the panda', tip:'Look for the black and white bear.'},
+    {id:'gorilla', name:'the gorilla', tip:'Look for the large dark ape with broad shoulders.'},
+    {id:'chimpanzee', name:'the chimpanzee', tip:'Look for the smaller dark ape with a light face.'},
+    {id:'orangutan', name:'the orangutan', tip:'Look for the ape with long orange hair.'},
+    {id:'monkey', name:'the capuchin monkey', tip:'Look for the small monkey with a long tail.'},
+    {id:'kangaroo', name:'the kangaroo', tip:'Look for the animal with big back feet and a long strong tail.'},
+    {id:'koala', name:'the koala', tip:'Look for the little grey animal hugging a tree.'},
+    {id:'wolf', name:'the wolf', tip:'Look for the grey wild animal with pointed ears.'},
+    {id:'fox', name:'the fox', tip:'Look for the reddish animal with a bushy tail.'},
+    {id:'deer', name:'the deer', tip:'Look for the animal with branching antlers.'},
+    {id:'lemur', name:'the ring-tailed lemur', tip:'Look for the animal with a striped tail.'},
+    {id:'meerkat', name:'the meerkat', tip:'Look for the small tan animal standing upright.'},
+    {id:'crocodile', name:'the crocodile', tip:'Look for the long green reptile with a big snout.'},
+    {id:'flamingo', name:'the flamingo', tip:'Look for the pink bird with very long legs.'},
+    {id:'penguin', name:'the penguin', tip:'Look for the black and white bird that cannot fly.'},
+    {id:'tortoise', name:'the tortoise', tip:'Look for the reptile with a round domed shell.'}
+  ];
+
+  const zooQuestionRows = [
+    ['elephant','giraffe','zebra','rhino','hippo','camel'],
+    ['lion','tiger','leopard','cheetah','brown-bear','polar-bear','panda'],
+    ['gorilla','chimpanzee','orangutan','monkey','kangaroo','koala'],
+    ['wolf','fox','deer','lemur','meerkat','crocodile','flamingo','penguin','tortoise']
+  ];
+  const zooWide = {
+    width:1859, height:846, artwork:'./game-book-art/v573/zoo-wide.webp',
+    regions:{
+      elephant:[58,12,333,246],giraffe:[398,5,231,253],zebra:[617,46,209,216],rhino:[850,64,285,191],hippo:[1177,85,294,172],camel:[1523,32,281,226],
+      lion:[14,237,291,210],tiger:[302,255,272,192],leopard:[545,255,287,188],cheetah:[805,250,244,193],'brown-bear':[1060,252,240,193],'polar-bear':[1337,245,226,173],panda:[1599,266,204,178],
+      gorilla:[125,400,252,225],chimpanzee:[438,455,148,172],orangutan:[647,439,227,187],monkey:[930,469,175,161],kangaroo:[1096,422,289,207],koala:[1512,435,168,192],
+      wolf:[18,613,219,201],fox:[229,639,207,176],deer:[444,574,214,246],lemur:[646,635,165,187],meerkat:[805,631,115,188],crocodile:[918,690,349,117],flamingo:[1273,569,152,248],penguin:[1450,631,102,188],tortoise:[1568,644,259,165]
+    },
+    outlines:{
+      leopard:'545,395 565,390 585,403 602,400 614,345 638,304 705,282 754,277 777,258 812,255 831,271 832,306 816,341 797,361 790,441 766,443 743,397 728,396 717,441 689,443 679,394 659,393 637,441 613,442 602,411 581,422 545,418',
+      cheetah:'805,395 821,388 840,398 850,376 865,329 893,286 955,286 987,251 1034,250 1049,274 1046,315 1030,345 1017,373 1020,443 994,443 975,400 963,389 951,443 927,443 919,399 902,396 879,442 857,443 855,405 830,420 805,412',
+      deer:'444,668 553,664 551,574 658,574 658,698 621,712 621,820 444,820',
+      flamingo:'1273,678 1300,646 1361,637 1371,595 1384,573 1415,569 1424,589 1425,621 1403,624 1395,657 1410,698 1379,721 1390,817 1355,817 1344,722 1310,722 1300,715 1273,712'
+    }
+  };
+  const zooPortrait = {
+    width:1086, height:1448, artwork:'./game-book-art/v573/zoo-portrait.webp',
+    questionRows:[['elephant','giraffe','zebra','rhino'],['hippo','camel','lion','tiger'],['leopard','cheetah','brown-bear','polar-bear','panda'],['gorilla','chimpanzee','orangutan','monkey','kangaroo','koala'],['wolf','fox','deer','lemur','meerkat'],['crocodile','flamingo','penguin','tortoise']],
+    regions:{
+      elephant:[25,83,324,253],giraffe:[348,5,200,332],zebra:[545,112,234,226],rhino:[793,142,274,196],
+      hippo:[17,367,279,178],camel:[303,338,232,209],lion:[509,341,266,207],tiger:[766,373,292,177],
+      leopard:[7,566,221,183],cheetah:[205,552,220,196],'brown-bear':[424,555,219,195],'polar-bear':[636,563,232,163],panda:[874,583,202,162],
+      gorilla:[8,753,200,220],chimpanzee:[217,802,135,169],orangutan:[357,775,187,194],monkey:[549,795,143,168],kangaroo:[707,752,252,216],koala:[908,756,174,211],
+      wolf:[15,985,228,202],fox:[224,1004,225,181],deer:[469,961,216,232],lemur:[717,988,177,201],meerkat:[908,987,142,206],
+      crocodile:[18,1233,357,152],flamingo:[389,1189,160,229],penguin:[606,1194,126,214],tortoise:[777,1206,276,176]
+    }
+  };
+  const zooUltraWide = {
+    width:2172, height:724, artwork:'./game-book-art/v573/zoo-ultrawide.webp',
+    regions:{
+      elephant:[259,0,304,212],giraffe:[595,5,206,213],zebra:[812,42,196,176],rhino:[1030,55,271,158],hippo:[1360,69,280,145],camel:[1720,19,220,193],
+      lion:[111,199,245,185],tiger:[391,216,276,163],leopard:[677,224,260,156],cheetah:[945,211,231,171],'brown-bear':[1220,207,247,174],'polar-bear':[1515,198,241,154],panda:[1857,226,169,147],
+      gorilla:[234,348,220,184],chimpanzee:[548,376,169,155],orangutan:[784,360,238,168],monkey:[1094,371,191,160],kangaroo:[1298,344,284,195],koala:[1739,365,150,167],
+      wolf:[108,527,224,175],fox:[333,532,213,174],deer:[578,492,192,215],lemur:[806,525,184,181],meerkat:[991,527,123,175],crocodile:[1135,580,373,110],flamingo:[1520,490,137,214],penguin:[1688,529,113,176],tortoise:[1828,544,228,152]
+    },
+    outlines:{
+      deer:'578,563 662,562 666,493 770,492 770,605 735,625 735,707 578,707',
+      flamingo:'1520,599 1548,560 1603,544 1604,513 1620,491 1645,490 1657,515 1653,537 1636,537 1642,575 1633,612 1612,633 1619,704 1580,704 1575,634 1541,621 1520,613'
+    }
+  };
+
   const ageScenes = {
     2: {name:'My Play Park', objects:parkObjects, questionRows:parkQuestionRows, wide:parkWide, portrait:parkPortrait, ultrawide:parkUltraWide},
     3: {name:'My Farm', objects:farmObjects, questionRows:farmQuestionRows, wide:farmWide, portrait:farmPortrait, ultrawide:farmUltraWide},
+    4: {name:'My Zoo', objects:zooObjects, questionRows:zooQuestionRows, wide:zooWide, portrait:zooPortrait, ultrawide:zooUltraWide},
     5: {name:'My Town', objects:townObjects, questionRows:townQuestionRows, wide:wideScene, portrait:portraitScene, ultrawide:ultraWideScene}
   };
 
