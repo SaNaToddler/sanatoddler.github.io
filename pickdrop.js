@@ -278,30 +278,110 @@
       return {top:Math.ceil(depth/2+lipHeight)+4,bottom:Math.ceil(Math.max(5,radius*.38)+3)};
     }
 
+    let matchingPromptMeasure=null;
+
+    function matchingPromptHeight() {
+      const rect=promptBanner.getBoundingClientRect();
+      const key=[rect.width,window.innerWidth,window.innerHeight,availableLetters.length,availableNumbers.length].join("|");
+      if (matchingPromptMeasure?.key===key) return matchingPromptMeasure.height;
+
+      // Measure every age-appropriate prompt with its real typography and
+      // letter slots. This reserves a common virtual stage without adding
+      // empty space to the shorter number instructions.
+      const probe=promptBanner.cloneNode(true);
+      probe.removeAttribute("role");
+      probe.removeAttribute("aria-live");
+      probe.setAttribute("aria-hidden","true");
+      probe.classList.remove("jump-theme");
+      Object.assign(probe.style,{position:"absolute",left:"-10000px",top:"0",width:rect.width+"px",
+        boxSizing:"border-box",height:"auto",minHeight:"0",visibility:"hidden",pointerEvents:"none"});
+      const icon=probe.querySelector("#pickdrop-promptIcon");
+      const title=probe.querySelector("#pickdrop-promptTitle");
+      const slots=probe.querySelector("#pickdrop-wordSlots");
+      const instructions=probe.querySelector("#pickdrop-promptSub");
+      icon.removeAttribute("style");
+      room.append(probe);
+      let height=0;
+      const measure=()=>{height=Math.max(height,probe.getBoundingClientRect().height);};
+
+      icon.classList.add("pickdrop-word-art");
+      icon.textContent="";
+      probe.classList.remove("number-theme");
+      instructions.classList.remove("number-theme");
+      instructions.textContent='Drop "W" into TOP of red basket!';
+      for (const key of availableLetters) {
+        const word=wordBank[key].word;
+        title.replaceChildren();
+        const lead=document.createElement("span");
+        lead.className="word-letter";
+        lead.textContent=key;
+        title.append(lead," for ");
+        for (const char of word) {
+          const letter=document.createElement("span");
+          letter.className="word-letter";
+          letter.textContent=char;
+          title.append(letter);
+        }
+        slots.replaceChildren(...Array.from(word,(char,index)=>{
+          const slot=document.createElement("div");
+          slot.className=index===0?"slot-box current":"slot-box";
+          slot.textContent=char;
+          return slot;
+        }));
+        measure();
+      }
+
+      icon.classList.remove("pickdrop-word-art");
+      icon.textContent="🔢";
+      probe.classList.add("number-theme");
+      instructions.classList.add("number-theme");
+      slots.replaceChildren();
+      for (const number of availableNumbers) {
+        title.textContent=number+" for "+numberWords[number];
+        instructions.textContent='Drop "'+number+'" into TOP of green basket!';
+        measure();
+      }
+      probe.remove();
+      matchingPromptMeasure={key,height:Math.ceil(height)};
+      return matchingPromptMeasure.height;
+    }
+
     function getLayout() {
-      const w = canvas.width, h = canvas.height;
+      const w=canvas.width,actualH=canvas.height;
       const jumping=activeMode==="jump";
       const letters=activeMode==="letters";
       const rangeItems=itemsForRange(activeRange);
-      const basketCols=letters?Math.max(1,...rangeItems.map(key=>wordBank[key].word.length)):maxWordLength;
+      // Both matching activities share the age's longest-word basket.
+      const basketCols=maxWordLength;
       const historyCount=letters?lockedWordRows.length:numberBalls.length;
       const sequenceLength=jumping?0:rangeItems.length;
       const sequenceComplete=sequenceLength>0&&historyCount>=sequenceLength;
-      const fullRange=isFullRange(activeRange);
-      const spawnCount=jumping?jumpCount:letters&&!fullRange?basketCols+3:rangeItems.length;
-      const stacked = w < h * .92 || (w < 360 && window.innerHeight > window.innerWidth);
-      const margin = 14;
-      const key = [w,h,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,spawnCount,sequenceLength,sizeMult,historyCount,collectionPage].join("|");
+      const fullAge=availableNumbers.length===fullNumbers.length;
+      // Reserve the same floor capacity in either matching activity,
+      // including the full alphabet and number sequence at age five.
+      const matchingSpawnCount=Math.max(basketCols+3,fullAge?availableNumbers.length:Math.min(10,availableNumbers.length));
+      const spawnCount=jumping?jumpCount:matchingSpawnCount;
+      const margin=14;
+      const key=[w,actualH,window.innerWidth,window.innerHeight,activeMode,activeRange,basketCols,spawnCount,sequenceLength,sizeMult,historyCount,collectionPage].join("|");
       if (layoutCache?.key === key) return layoutCache.layout;
 
-      // Match the wooden floor in the background image, including on narrow screens.
-      const smallPortrait = window.innerWidth <= 360 && window.innerWidth < window.innerHeight;
-      const imageScale = Math.max(w / 1672, h * (smallPortrait ? 1.55 : 1) / 941);
-      const shortLandscape = window.innerHeight <= 530 && window.innerWidth > window.innerHeight;
-      const imageOffset = (941 * imageScale - h) * (shortLandscape ? .85 : 1);
-      const floorTop = Math.max(0, 658 * imageScale - imageOffset);
+      // The visible canvas follows the current instruction height. The common
+      // jar geometry instead uses the space available with the tallest prompt.
+      const toolsHeight=room.querySelector(".pickdrop-tools").getBoundingClientRect().height;
+      const referenceHeight=jumping?actualH:Math.max(1,Math.min(actualH,
+        Math.floor(room.getBoundingClientRect().height-toolsHeight-matchingPromptHeight())));
 
-      function geometry(ballR) {
+      function floorTopAt(h) {
+        const smallPortrait=window.innerWidth<=360&&window.innerWidth<window.innerHeight;
+        const imageScale=Math.max(w/1672,h*(smallPortrait?1.55:1)/941);
+        const shortLandscape=window.innerHeight<=530&&window.innerWidth>window.innerHeight;
+        const imageOffset=(941*imageScale-h)*(shortLandscape ? .85 : 1);
+        return Math.max(0,658*imageScale-imageOffset);
+      }
+
+      function geometry(ballR,h) {
+        const stacked=w<h*.92||(w<360&&window.innerHeight>window.innerWidth);
+        const floorTop=floorTopAt(h);
         const pitch=ballR*2+Math.max(jumping?2:3,Math.round(ballR*.16));
         const floorMinY = Math.max(ballR + 10, floorTop - ballR * .75);
         const ground = {minX:ballR+margin,maxX:w-ballR-54,minY:floorMinY,maxY:h-ballR-margin};
@@ -327,12 +407,11 @@
         // Add full-size containers and collection pages instead of reducing
         // the size of pieces that have been placed inside.
         const inset=storagePadding(ballR);
-        // The number basket is narrower than the longest-word letter basket.
-        // Both filling directions use the same rectangular storage grid.
-        const containerCols=letters?basketCols:Math.max(1,Math.min(
-          5,Math.ceil(sequenceLength/2),Math.floor((regionWidth-16)/(2*ballR))));
-        const rowLimit=letters?(fullRange?13:5):Math.ceil(sequenceLength/containerCols);
-        const containerRows=Math.max(1,Math.min(sequenceLength,rowLimit,
+        // Use one common glass grid for Letters and Numbers. Only the
+        // occupied slots and the order in which they fill differ.
+        const containerCols=basketCols;
+        const rowLimit=fullAge?13:5;
+        const containerRows=Math.max(1,Math.min(rowLimit,
           Math.floor((regionHeight-inset.top-inset.bottom)/(2*ballR))));
         const capacity=letters?containerRows:containerRows*containerCols;
         const groupCount=Math.max(1,Math.ceil((historyCount+(sequenceComplete?0:1))/capacity));
@@ -375,22 +454,33 @@
             (!stacked || containerBottomY>=floorTop-4)};
       }
 
-      // Fit both the complete loose set and one full-size glass container
-      // at the current room dimensions. The radius is independent of how
-      // many containers the child has already filled.
-      const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
-      const minimumGroundRadius=jumping?3:fullRange?3:5;
-      let layout,firstFit=null;
-      for (let r=maxRadius;r>=minimumGroundRadius;r--) {
-        layout=geometry(r);
-        if (!layout.fits) continue;
-        if (!firstFit) firstFit=layout;
-        if (jumping||letters||sequenceLength<3||
-            (layout.numberBaskets[0].cols>=2&&layout.numberBaskets[0].rows>=2)) break;
+      // Choose one responsive radius and the same glass grid in both
+      // matching modes. Use the real stage height only if an exceptionally
+      // small room cannot fit even the smallest shared geometry.
+      function fitLayout(h) {
+        const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
+        const minimumGroundRadius=jumping||fullAge?3:5;
+        let candidate,firstFit=null;
+        for (let r=maxRadius;r>=minimumGroundRadius;r--) {
+          candidate=geometry(r,h);
+          if (!candidate.fits) continue;
+          if (!firstFit) firstFit=candidate;
+          if (jumping||[...candidate.baskets,...candidate.numberBaskets][0].rows>=2) return candidate;
+        }
+        return firstFit||candidate;
       }
-      if (!layout.fits||(!jumping&&!letters&&sequenceLength>=3&&
-          (layout.numberBaskets[0].cols<2||layout.numberBaskets[0].rows<2))) {
-        layout=firstFit||layout;
+      let layout=fitLayout(referenceHeight);
+      if (!layout.fits&&referenceHeight<actualH) layout=fitLayout(actualH);
+      const extraHeight=actualH-layout.h;
+      if (extraHeight>0) {
+        // Align the common-sized jars and the compact ground set to the real
+        // bottom of the room. The additional space stays available for play.
+        layout.h=actualH;
+        layout.ground.minY+=extraHeight;
+        layout.ground.maxY+=extraHeight;
+        layout.containerBottomY+=extraHeight;
+        layout.floorTop=floorTopAt(actualH);
+        for (const box of [...layout.baskets,...layout.numberBaskets]) box.y+=extraHeight;
       }
       layoutCache={key,layout};
       return layout;
@@ -1670,7 +1760,7 @@
         droppingBalls.splice(0).forEach(ball=>ball.onComplete());
         numberFillOrder=order;
         updateModeButtons();
-        hint(order==="vertical"?"Fill each column from bottom to top.":"Fill each row from left to right.");
+        hint(currentHint());
       });
     }
     shapeSelect.addEventListener("change", () => {
