@@ -148,9 +148,79 @@
     }
   };
 
+  const farmObjects = [
+    {id:'cow', name:'the cow', tip:'Look for the black and white dairy cow.'},
+    {id:'buffalo', name:'the water buffalo', tip:'Look for the dark buffalo with broad curved horns.'},
+    {id:'horse', name:'the horse', tip:'Look for the tall brown horse.'},
+    {id:'donkey', name:'the donkey', tip:'Look for the grey animal with long ears.'},
+    {id:'alpaca', name:'the alpaca', tip:'Look for the fluffy animal with a long neck.'},
+    {id:'ostrich', name:'the ostrich', tip:'Look for the tall bird with a long bare neck and black and white feathers.'},
+    {id:'emu', name:'the emu', tip:'Look for the tall shaggy brown bird.'},
+    {id:'sheep', name:'the sheep', tip:'Look for the animal with thick white wool.'},
+    {id:'goat', name:'the goat', tip:'Look for the animal with horns and a little beard.'},
+    {id:'pig', name:'the pig', tip:'Look for the pink animal with a round snout.'},
+    {id:'rabbit', name:'the rabbit', tip:'Look for the little white animal with long ears.'},
+    {id:'dog', name:'the dog', tip:'Look for the friendly farm dog.'},
+    {id:'cat', name:'the cat', tip:'Look for the ginger cat.'},
+    {id:'peacock', name:'the peacock', tip:'Look for the bird with the beautiful colourful fan tail.'},
+    {id:'turkey', name:'the turkey', tip:'Look for the bird with a red wattle and a broad brown tail.'},
+    {id:'duck', name:'the duck', tip:'Look for the bird with a flat orange bill.'},
+    {id:'goose', name:'the goose', tip:'Look for the water bird with a longer neck.'},
+    {id:'rooster', name:'the rooster', tip:'Look for the bright chicken with a red comb.'},
+    {id:'hen', name:'the chicken', tip:'Look for the brown hen, a female chicken.'},
+    {id:'chicks', name:'the chicks', plural:true, tip:'Look for the little yellow baby chickens.'},
+    {id:'guinea-fowl', name:'the guinea fowl', tip:'Look for the bird with spotted grey feathers.'},
+    {id:'quail', name:'the quail', tip:'Look for the small brown bird.'},
+    {id:'pigeon', name:'the pigeon', tip:'Look for the grey bird with a shiny blue green neck.'}
+  ];
+
+  const farmQuestionRows = [
+    ['cow','buffalo','horse','donkey','alpaca','ostrich','emu'],
+    ['sheep','goat','pig','rabbit','dog','cat'],
+    ['peacock','turkey','duck','goose'],
+    ['rooster','hen','chicks','guinea-fowl','quail','pigeon']
+  ];
+  const farmWide = {
+    width:1859, height:846, artwork:'./game-book-art/v571/farm-wide.webp',
+    regions:{
+      cow:[60,38,314,237],buffalo:[369,48,276,223],horse:[649,5,260,272],donkey:[907,26,222,249],
+      alpaca:[1141,33,200,241],ostrich:[1380,15,193,258],emu:[1639,63,168,211],
+      sheep:[145,251,245,186],goat:[432,234,223,200],pig:[714,283,258,156],rabbit:[1030,270,150,163],dog:[1264,251,140,181],cat:[1544,256,185,168],
+      peacock:[165,404,399,246],turkey:[598,414,253,238],duck:[1040,451,203,188],goose:[1452,382,232,254],
+      rooster:[65,590,273,240],hen:[444,620,188,209],chicks:[694,699,228,118],'guinea-fowl':[1023,614,223,215],quail:[1318,670,180,156],pigeon:[1581,625,218,198]
+    },
+    outlines:{
+      peacock:'166,566 179,506 226,439 310,405 395,406 477,430 534,495 564,586 490,608 427,606 421,622 413,648 359,649 346,624 340,606 167,608',
+      goose:'1452,405 1467,392 1491,383 1513,385 1527,410 1532,452 1548,483 1625,490 1684,542 1671,568 1631,590 1584,603 1582,633 1541,636 1518,626 1514,597 1486,579 1464,548 1476,482 1476,430 1452,424'
+    }
+  };
+  const farmPortrait = {
+    width:1086, height:1448, artwork:'./game-book-art/v571/farm-portrait.webp',
+    questionRows:[['cow','buffalo','horse','donkey'],['alpaca','sheep','goat','pig'],['rabbit','dog','cat','ostrich','emu'],['peacock','turkey','duck','goose'],['rooster','hen','chicks','guinea-fowl','quail','pigeon']],
+    regions:{
+      cow:[21,168,284,233],buffalo:[285,180,271,228],horse:[575,143,255,263],donkey:[842,175,217,234],
+      alpaca:[42,390,220,261],sheep:[297,436,234,201],goat:[560,415,216,216],pig:[817,467,242,167],
+      rabbit:[35,700,146,170],dog:[182,665,174,207],cat:[371,685,153,187],ostrich:[583,625,222,277],emu:[819,638,240,255],
+      peacock:[13,879,347,252],turkey:[376,909,211,220],duck:[626,935,175,189],goose:[853,897,215,228],
+      rooster:[13,1123,195,226],hen:[219,1160,148,185],chicks:[367,1226,173,116],'guinea-fowl':[547,1144,173,202],quail:[724,1188,146,152],pigeon:[885,1165,180,170]
+    }
+  };
+  const farmUltraWide = {
+    width:2172, height:724, artwork:'./game-book-art/v571/farm-ultrawide.webp',
+    questionRows:[['cow','buffalo','horse','donkey','alpaca','ostrich','emu'],['sheep','goat','pig','rabbit','dog','cat','peacock','turkey','duck','goose'],['rooster','hen','chicks','guinea-fowl','quail','pigeon']],
+    regions:{
+      cow:[183,44,284,255],buffalo:[473,62,292,231],horse:[746,7,252,285],donkey:[1006,16,212,276],
+      alpaca:[1273,22,183,267],ostrich:[1559,11,178,297],emu:[1840,59,172,246],
+      sheep:[52,280,213,201],goat:[278,268,205,217],pig:[497,312,203,172],rabbit:[714,297,138,183],dog:[864,286,181,194],cat:[1040,297,129,183],
+      peacock:[1171,277,221,207],turkey:[1392,272,193,212],duck:[1623,325,151,164],goose:[1772,279,179,209],
+      rooster:[247,466,234,236],hen:[542,482,174,215],chicks:[773,532,312,145],'guinea-fowl':[1145,480,212,209],quail:[1421,499,180,193],pigeon:[1658,495,223,200]
+    }
+  };
+
   const ageScenes = {
     2: {name:'My Play Park', objects:parkObjects, questionRows:parkQuestionRows, wide:parkWide, portrait:parkPortrait, ultrawide:parkUltraWide},
-    3: {name:'My Town', objects:townObjects, questionRows:townQuestionRows, wide:wideScene, portrait:portraitScene, ultrawide:ultraWideScene}
+    3: {name:'My Town', objects:townObjects, questionRows:townQuestionRows, wide:wideScene, portrait:portraitScene, ultrawide:ultraWideScene},
+    4: {name:'My Farm', objects:farmObjects, questionRows:farmQuestionRows, wide:farmWide, portrait:farmPortrait, ultrawide:farmUltraWide}
   };
 
   function mount({room, hint, speak, stopSpeaking, demoState, feedback, isBlocked}) {
@@ -538,7 +608,7 @@
       demoActive = true;
       demoState(true);
       clearHighlights();
-      const object = selecting() ? identified || objectsById.get('sun') : current;
+      const object = selecting() ? identified || orderedQuestions()[0] : current;
       nodes.get(object.id).classList.add('demo-target');
       stopSpeaking();
       const duration = say(selecting() ? identification(object) : (object.plural ? 'Here are ' : 'Here is ') + object.name + '. Your turn!', true);
