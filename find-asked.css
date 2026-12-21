@@ -150,6 +150,16 @@
   vector-effect:non-scaling-stroke;
   pointer-events:none;
 }
+#find-asked-room[data-mode="select"] .find-asked-outline {
+  stroke:#fff;
+  filter:drop-shadow(0 0 1px #183e49) drop-shadow(0 0 1px #183e49);
+  opacity:.88;
+}
+#find-asked-room[data-mode="select"] .find-asked-target:is(.identified,.demo-target,:focus-visible) + .find-asked-outline {
+  stroke:#ffed83;
+  filter:drop-shadow(0 0 1px #174d32) drop-shadow(0 0 1px #174d32);
+  opacity:1;
+}
 .find-asked-target:focus-visible + .find-asked-outline {
   stroke:#fff;
   filter:drop-shadow(0 0 1px #16584d);

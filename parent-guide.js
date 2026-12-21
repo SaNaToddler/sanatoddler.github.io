@@ -67,7 +67,7 @@
         ['Listen to SaNa', required('#hint'), 'Start at the sun, then follow SaNa across the town from left to right and back from right to left in an easy zigzag sequence.'],
         ['Look at the town traffic', '#find-asked-map', 'Vehicles face opposite directions on their own sides of the yellow road centerline.'],
         ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.'],
-        ['Explore freely', '#find-asked-select-tab', 'Select Objects lets children touch any of the 39 objects to hear SaNa identify it and see its name in the status bar.']
+        ['Explore freely', '#find-asked-select-tab', 'Thin dotted outlines mark all 39 selectable objects. Touch any outlined object to hear SaNa identify it and see its name in the status bar. The selected outline lights up.']
       ],
       tools: [
         ['Find Asked', '#find-asked-town-tab', 'Play the ordered object-finding questions.'],

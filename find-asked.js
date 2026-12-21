@@ -291,6 +291,7 @@
     }
     function updateModeControls() {
       const available = playable();
+      room.dataset.mode = mode;
       tab.disabled = selectTab.disabled = !available;
       tab.setAttribute('aria-selected', String(available && !selecting()));
       selectTab.setAttribute('aria-selected', String(available && selecting()));
