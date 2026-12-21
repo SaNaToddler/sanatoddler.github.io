@@ -86,8 +86,8 @@
 }
 
 #pickdrop-collection-nav:not([hidden]) {
-  position:absolute; top:4px; left:5px; z-index:2; display:flex; align-items:center; gap:5px;
-  background:#fff5dcf0; border:1px solid #96b6a5; border-radius:9px; padding:3px;
+  flex:0 0 auto; display:flex; align-items:center; gap:4px;
+  background:#fff5dc; border:1px solid #96b6a5; border-radius:9px; padding:2px;
   font-size:14px; font-weight:800; color:#143d42;
 }
 #pickdrop-collection-nav .soft-button { min-height:30px; padding:3px 7px; font-size:14px; }

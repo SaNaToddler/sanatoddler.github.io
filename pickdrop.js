@@ -310,62 +310,30 @@
         const containerBottomY = stacked ? ground.minY-ballR-12 : h-margin;
         const regionHeight = containerBottomY-topClearance;
         const minGroundColumns = Math.ceil(spawnCount/Math.max(1,floorRows));
-        const regionLeft = stacked ? margin : Math.max(w*(letters ? .40 : .32),
-          ground.minX+(minGroundColumns-1)*pitch+ballR+14);
+        const regionLeft=stacked?margin:Math.max(w*.23,
+          ground.minX+(minGroundColumns-1)*pitch+ballR+20);
         const regionRight=w-(stacked?margin:54);
         const regionWidth = regionRight-regionLeft;
-        const preferredRadius=Math.max(9,Math.round(ballR*.8));
-        const padding=storagePadding(preferredRadius);
+        // The glass uses the exact radius of the loose classroom pieces.
+        // Add full-size containers and collection pages instead of reducing
+        // the size of pieces that have been placed inside.
+        const inset=storagePadding(ballR);
         const rowLimit=letters?(fullRange?13:5):10;
-        const preferredCapacity=Math.max(1,Math.min(letters?5:10,
-          Math.floor((regionHeight-padding.top-padding.bottom)/(2*preferredRadius))));
-        const gap=10;
-        // Leave room between tiers for a child's finger to reach the lower rim.
-        const tierGap=Math.max(18,ballR+12);
-        const containerWidth=r=>(letters?basketCols:1)*2*r+(letters?16:12);
-        const containerHeight=(r,capacity)=>{
-          const inset=storagePadding(r);
-          return capacity*2*r+inset.top+inset.bottom;
-        };
-        function gridFor(radius,capacity) {
-          const cols=Math.max(0,Math.floor((regionWidth+gap)/(containerWidth(radius)+gap)));
-          const tiers=Math.max(0,Math.floor((regionHeight+tierGap)/(containerHeight(radius,capacity)+tierGap)));
-          return {cols,groups:cols*tiers};
-        }
-
-        // Choose enough rows for the entire selected sequence before the
-        // first piece is played. On very small screens, the glass and its
-        // stored pieces scale down so earlier containers are still visible.
-        const minimumR=Math.min(ballR,fullRange?2:4);
-        let capacity=preferredCapacity;
-        let futureFits=false,futureRadius=0;
-        for (let r=preferredRadius;r>=minimumR&&!futureFits;r--) {
-          for (let rows=preferredCapacity;rows<=rowLimit;rows++) {
-            if (gridFor(r,rows).groups>=Math.ceil(sequenceLength/rows)) {
-              capacity=rows;
-              futureFits=true;
-              futureRadius=r;
-              break;
-            }
-          }
-        }
+        const capacity=Math.max(1,Math.min(sequenceLength,rowLimit,
+          Math.floor((regionHeight-inset.top-inset.bottom)/(2*ballR))));
         const groupCount=Math.max(1,Math.ceil((historyCount+(sequenceComplete?0:1))/capacity));
-        let storedR=ballR;
-        let maxCols=0,maxGroups=0;
-        for (;storedR>=minimumR;storedR--) {
-          const grid=gridFor(storedR,capacity);
-          maxCols=grid.cols;
-          maxGroups=grid.groups;
-          if (maxGroups>=groupCount) break;
-        }
-        if (storedR<minimumR) storedR=minimumR;
+        const gap=10;
+        const tierGap=Math.max(18,ballR+12);
+        const boxW=(letters?basketCols:1)*2*ballR+(letters?16:12);
+        const boxH=capacity*2*ballR+inset.top+inset.bottom;
+        const maxCols=Math.max(0,Math.floor((regionWidth+gap)/(boxW+gap)));
+        const maxTiers=Math.max(0,Math.floor((regionHeight+tierGap)/(boxH+tierGap)));
+        const maxGroups=maxCols*maxTiers;
         const pageCapacity=Math.max(1,maxGroups);
         const pages=Math.ceil(groupCount/pageCapacity);
         const pageIndex=Math.min(pages-1,collectionPage??pages-1);
         const startGroup=pageIndex*pageCapacity;
         const visibleGroups=Math.min(groupCount-startGroup,pageCapacity);
-        const boxW=containerWidth(storedR),boxH=containerHeight(storedR,capacity);
-        const inset=storagePadding(storedR);
         const gridCols=Math.max(1,Math.min(maxCols,visibleGroups));
         const gridRows=Math.ceil(visibleGroups/gridCols);
         const totalWidth=gridCols*(boxW+gap)-gap;
@@ -379,43 +347,30 @@
           const rowWidth=rowCount*(boxW+gap)-gap;
           const rowX=stacked?(w-rowWidth)/2:regionRight-rowWidth;
           return {x:rowX+col*(boxW+gap),y:startY+row*(boxH+tierGap),w:boxW,h:boxH,
-            cols:letters?basketCols:1,rows:capacity,ballR:storedR,topInset:inset.top,bottomInset:inset.bottom,
+            cols:letters?basketCols:1,rows:capacity,ballR,topInset:inset.top,bottomInset:inset.bottom,
             visible:true,itemStart:group*capacity,active:group===groupCount-1&&!sequenceComplete};
         });
         const activeContainer = boxes.find(box=>box.active) || null;
         if (!stacked) ground.maxX = startX-ballR-14;
         const columns = Math.max(0,Math.floor((ground.maxX-ground.minX)/pitch)+1);
         const rows = Math.max(0,Math.floor((ground.maxY-ground.minY)/pitch)+1);
-        return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,futureFits,futureRadius,
+        return {...base,ground,columns,rows,containerBottomY,groupCount,pages,pageIndex,
           basket:letters && activeContainer ? activeContainer : base.basket,
           baskets:letters?boxes:[],tubes:letters?[]:boxes,activeContainer,
           fits:maxGroups>0 && ground.minY>=floorMinY && columns*rows>=spawnCount &&
             (!stacked || containerBottomY>=floorTop-4)};
       }
 
-      // Keep the largest practical loose pieces, even as the collection grows.
-      let layout,firstFit=null,bestFullFit=null;
-      // Short landscape rooms need room for multiple storage rows and at
-      // least two depths of loose pieces. Scale pieces to the usable height.
+      // Fit both the complete loose set and one full-size glass container
+      // at the current room dimensions. The radius is independent of how
+      // many containers the child has already filled.
       const maxRadius=jumping?getBallRadius():Math.min(getBallRadius(),Math.max(9,Math.floor(h/7)));
-      const minimumGroundRadius=jumping?3:fullRange?5:9;
+      const minimumGroundRadius=jumping?3:fullRange?3:5;
+      let layout;
       for (let r=maxRadius;r>=minimumGroundRadius;r--) {
         layout=geometry(r);
-        if (layout.fits) {
-          if (!firstFit) firstFit=layout;
-          if (layout.pages===1&&(jumping||layout.futureFits)) {
-            if (!fullRange||jumping) break;
-            // On compact screens, balance floor size with the readability of
-            // the complete collection instead of shrinking storage alone.
-            if (!bestFullFit||layout.futureRadius>bestFullFit.futureRadius) bestFullFit=layout;
-            if (layout.futureRadius>=6) break;
-          }
-        }
+        if (layout.fits) break;
       }
-      // Prefer to show every container throughout the finite age-range
-      // sequence. Retain a usable view on exceptionally small screens.
-      if (bestFullFit) layout=bestFullFit;
-      else if (!layout.fits||layout.pages>1||(!jumping&&!layout.futureFits)) layout=firstFit||layout;
       layoutCache={key,layout};
       return layout;
     }
@@ -467,13 +422,25 @@
     }
 
     function syncCollectionControls(layout) {
-      collectionNav.hidden=activeMode==="jump" || layout.pages<=1;
+      const wasHidden=collectionNav.hidden;
+      collectionNav.hidden=activeMode==="jump"||layout.pages<=1;
       if (collectionNav.hidden) return;
-      const label= "Collection "+(layout.pageIndex+1)+" / "+layout.pages;
+      const boxes=[...layout.baskets,...layout.tubes];
+      const first=boxes[0].itemStart/boxes[0].rows+1;
+      const last=first+boxes.length-1;
+      const label=first===last?"Container "+first+" / "+layout.groupCount:
+        "Containers "+first+"–"+last+" / "+layout.groupCount;
       if (collectionLabel.textContent!==label) collectionLabel.textContent=label;
       collectionPrevious.disabled=layout.pageIndex===0;
       collectionNext.disabled=layout.pageIndex===layout.pages-1;
       collectionLatest.disabled=collectionNext.disabled;
+      if (wasHidden) {
+        const strip=collectionNav.parentElement;
+        const navRect=collectionNav.getBoundingClientRect(),stripRect=strip.getBoundingClientRect();
+        if (navRect.left<stripRect.left||navRect.right>stripRect.right) {
+          strip.scrollLeft+=navRect.left-stripRect.left;
+        }
+      }
     }
 
     function showCollectionPage(page) {
@@ -1794,7 +1761,7 @@
       const step = Math.min(2.999, Math.max(0, elapsed / .85));
       const segment = Math.floor(step), fraction = step - segment;
       const from = points[segment], to = points[segment + 1];
-      draw3DBall(from[0] + (to[0] - from[0]) * fraction, from[1] + (to[1] - from[1]) * fraction, segment===2?ball.r+(r-ball.r)*fraction:ball.r, ball.color, ball.value, true);
+      draw3DBall(from[0] + (to[0] - from[0]) * fraction, from[1] + (to[1] - from[1]) * fraction, ball.r, ball.color, ball.value, true);
     }
 
     function start(age) {

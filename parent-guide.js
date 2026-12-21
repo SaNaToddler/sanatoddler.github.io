@@ -65,8 +65,8 @@
       intro: 'Spell words and practice numbers using glossy balls in a sunny kindergarten classroom. Ages 2 through 5 gradually add words and numbers to the activity.',
       play: [
         ['Choose a ball', '#pickdrop-field', 'Find the letter or number shown in the prompt. Lift the ball above the matching rim and lower it inside.'],
-        ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack below the rim, and another basket opens when one fills. Complete the selected letter range to start again with an empty basket. In A–Z mode, a repeated letter reappears when the word needs another copy.'],
-        ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in tall green-rim glass tubes. Another tube opens when one fills. Collected pieces remain visible until the selected number range is completed. The next sequence starts with an empty tube.'],
+        ['Spell a word', '#pickdrop-promptBanner', 'Collect letters in the requested order in the red basket. Completed words stack below the rim at the same size as the loose pieces. Each basket fits the longest word in the selected range, and another basket opens when one fills. Use the container arrows in the toolbar to view earlier full-size baskets. Complete the selected letter range to start again with an empty basket. In A–Z mode, a repeated letter reappears when the word needs another copy.'],
+        ['Count numbers', '#pickdrop-numbers-tab', 'Open the Numbers tab to collect numbers in order in tall green-rim glass tubes. Pieces keep their floor size, and another tube opens when one fills. Use the Collection arrows to view earlier full-size containers when the playroom fills. Collected pieces remain until the selected number range is completed. The next sequence starts with an empty tube.'],
         ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to make resting balls jump high and scatter. Hold and drag in any direction to lead all the balls. Release to scatter them across the floor.']
       ],
       tools: [

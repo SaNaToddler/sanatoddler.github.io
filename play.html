@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v551-age-five-full-ranges">
+<meta name="sana-release" content="sana-toddler-public-v552-full-size-container-pieces">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1210,7 +1210,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="toggle-states.css?v367">
 <link rel="stylesheet" href="screen-export.css?v465">
 <link rel="stylesheet" href="slide-centre.css?v509">
-<link rel="stylesheet" href="pickdrop.css?v549">
+<link rel="stylesheet" href="pickdrop.css?v552">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1501,6 +1501,12 @@ body .sana-touch-wave {
       <button type="button" class="soft-button mode-btn" data-mode="numbers" data-range="21-30" aria-pressed="false">21–30</button>
       <button type="button" class="soft-button mode-btn" data-mode="numbers" data-range="1-30" aria-pressed="false" hidden>1–30</button>
     </div>
+    <div id="pickdrop-collection-nav" role="group" aria-label="Saved glass containers" hidden>
+      <button type="button" class="soft-button" id="pickdrop-collection-prev" aria-label="Previous containers">‹</button>
+      <span id="pickdrop-collection-label"></span>
+      <button type="button" class="soft-button" id="pickdrop-collection-next" aria-label="Next containers">›</button>
+      <button type="button" class="soft-button" id="pickdrop-collection-latest">Latest</button>
+    </div>
     <div class="pickdrop-slider"><label for="pickdrop-speedSlider">Speed</label><input type="range" id="pickdrop-speedSlider" min="0.4" max="2.5" step="0.1" value="1.0"><output id="pickdrop-speedVal">1.0x</output></div>
     <div class="pickdrop-slider"><label for="pickdrop-bounceSlider">Bouncing</label><input type="range" id="pickdrop-bounceSlider" min="0.4" max="1.4" step="0.1" value="1.0"><output id="pickdrop-bounceVal">1.0x</output></div>
     <div class="pickdrop-slider"><label for="pickdrop-sizeSlider">Size</label><input type="range" id="pickdrop-sizeSlider" min="1.0" max="1.5" step="0.05" value="1.0"><output id="pickdrop-sizeVal">1.00x</output></div>
@@ -1512,12 +1518,6 @@ body .sana-touch-wave {
   </div>
   <div class="pickdrop-stage">
     <canvas id="pickdrop-field" aria-label="Glossy letter and number balls. Drag the requested ball above the matching colored rim and lower it into the container."></canvas>
-    <div id="pickdrop-collection-nav" role="group" aria-label="Saved glass containers" hidden>
-      <button type="button" class="soft-button" id="pickdrop-collection-prev" aria-label="Previous containers">‹</button>
-      <span id="pickdrop-collection-label"></span>
-      <button type="button" class="soft-button" id="pickdrop-collection-next" aria-label="Next containers">›</button>
-      <button type="button" class="soft-button" id="pickdrop-collection-latest">Latest</button>
-    </div>
     <section id="pickdrop-sequence-panel" tabindex="-1" aria-labelledby="pickdrop-sequence-title" hidden>
       <div class="pickdrop-sequence-header">
         <h3 id="pickdrop-sequence-title">Words in order</h3>
@@ -1633,9 +1633,9 @@ body .sana-touch-wave {
 <script src="chess-board-rules.js?v509"></script>
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
-<script src="pickdrop.js?v551"></script>
+<script src="pickdrop.js?v552"></script>
 <script src="app.js?v544"></script>
-<script src="parent-guide.js?v551"></script>
+<script src="parent-guide.js?v552"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
