@@ -70,7 +70,7 @@
         ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to make resting balls jump high and scatter. Hold and drag in any direction to lead all the balls. Release to scatter them across the floor.']
       ],
       tools: [
-        ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs', 'Choose Letters for the word basket, Numbers for the green number basket, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age. Age 5 includes A–Z and 1–30 full-sequence choices with every letter or number on the classroom floor.'],
+        ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs', 'Choose Letters for the word basket, Numbers for the green number basket, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age, starting with numbers 1–10 at age 2. Age 5 includes A–Z and 1–30 full-sequence choices with every letter or number on the classroom floor.'],
         ['Number filling direction', '#pickdrop-number-filling', 'Switch between Vertical Filling and Flat Filling in Numbers. Collected numbers rearrange in the selected order and the sequence continues.'],
         ['Round balls or square boxes', '#pickdrop-piece-shape', 'Choose the shape of the matching pieces in Letters or Numbers.'],
         ['Words and Numbers preview', '#pickdrop-sequence-button', 'Open the thumbnail list to see words and numbers in order, including each number’s spelling. The current item is highlighted. Close the list to continue the same round.'],

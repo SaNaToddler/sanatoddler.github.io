@@ -145,7 +145,7 @@
       }
       jumpCountSelect.value = String(jumpCount);
       availableLetters = fullLetters.slice(0, Math.ceil(fullLetters.length * fraction));
-      availableNumbers = fullNumbers.slice(0, Math.ceil(fullNumbers.length * fraction));
+      availableNumbers = fullNumbers.slice(0, Math.max(10, Math.ceil(fullNumbers.length * fraction)));
       maxWordLength = Math.max(...availableLetters.map(key => wordBank[key].word.length));
       for (const mode of ["letters", "numbers"]) {
         if (!itemsForRange(selectedRanges[mode]).length) selectedRanges[mode] = mode === "letters" ? "A-I" : "1-10";
