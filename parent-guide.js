@@ -62,7 +62,7 @@
   const rooms = {
     'find-asked': {
       title: 'Find Asked',
-      intro: 'Select Asked Concept. At age 3, explore an illustrated coastal town with 35 findable objects, including the metro, sky birds, lighthouse and sea animals. Ages 2, 4 and 5 are reserved for future activities.',
+      intro: 'Select Asked Concept. At age 3, explore an illustrated coastal town with 38 findable objects, including the metro, electric bike, black seven-seater car, Shih Tzu, sky birds, lighthouse and sea animals. Ages 2, 4 and 5 are reserved for future activities.',
       play: [
         ['Listen to SaNa', required('#hint'), 'Start at the sun, then follow SaNa across the town from left to right and back from right to left in an easy zigzag sequence.'],
         ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.']

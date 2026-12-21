@@ -11,15 +11,18 @@
     {id:'blue-house', name:'the blue house', region:[234,150,186,146], tip:'Look for the house with a blue roof.', outline:'240,215 271,167 275,150 296,151 296,166 342,161 417,227 412,291 252,294 239,260'},
     {id:'pink-house', name:'the pink house', region:[442,153,123,132], tip:'Look for a pink house.', outline:'442,207 470,170 509,170 511,153 525,154 526,173 562,209 553,281 462,281'},
     {id:'yellow-house', name:'the yellow house', region:[47,211,284,244], tip:'Look for the yellow house with the orange roof.', outline:'47,321 103,247 106,214 146,211 149,228 214,228 331,327 320,414 285,428 257,453 113,433 72,400'},
+    {id:'shih-tzu', name:'the Shih Tzu dog', region:[234,392,90,80], tip:'Look by the garden steps of the yellow house.', outline:'234,423 244,400 259,392 275,398 286,414 300,405 313,402 323,410 321,442 308,458 298,471 278,470 265,460 247,470 239,452'},
     {id:'school', name:'the school', region:[747,137,308,253], tip:'Look for the big clock.', outline:'747,249 782,213 838,213 850,197 903,164 906,137 934,144 932,157 920,159 961,197 968,213 1025,214 1054,250 1044,369 1015,382 775,386 754,350'},
     {id:'metro', name:'the metro train', region:[1006,125,406,98], tip:'Look for the red train on the raised railway.', outline:'1006,187 1020,156 1044,142 1091,135 1150,134 1175,129 1239,129 1264,128 1322,126 1389,129 1408,146 1412,174 1404,187 1364,197 1283,205 1180,214 1081,222 1025,218 1007,206'},
     {id:'hospital', name:'the hospital', region:[1238,199,331,162], tip:'Look for the building with the red cross.', outline:'1240,228 1309,221 1311,203 1481,201 1481,230 1567,235 1565,337 1514,355 1328,359 1240,329'},
     {id:'lighthouse', name:'the lighthouse', region:[1586,92,113,265], tip:'Look for the red and white tower by the sea.', outline:'1625,93 1640,97 1643,111 1665,127 1672,135 1664,156 1674,161 1670,182 1663,191 1680,326 1698,340 1693,352 1668,357 1603,357 1586,343 1596,329 1609,192 1597,182 1593,160 1605,156 1606,136 1600,131 1624,113'},
-    {id:'bus', name:'the yellow school bus', region:[503,319,154,112], tip:'Look for the yellow bus on the road.', outline:'507,339 533,321 590,327 629,337 650,363 657,399 641,422 599,430 540,416 510,398'},
-    {id:'ambulance', name:'the ambulance', region:[1173,329,160,95], tip:'Look for the white vehicle with a red cross.', outline:'1174,387 1192,354 1225,337 1295,329 1326,339 1333,388 1318,413 1295,418 1207,424 1175,408'},
-    {id:'green-car', name:'the green car', region:[630,422,111,72], tip:'Look for the green car on the road.', outline:'631,463 645,435 676,423 708,425 730,438 741,465 735,486 706,494 660,491 632,481'},
-    {id:'taxi', name:'the yellow taxi', region:[438,476,172,99], tip:'Look for the yellow car with the taxi sign.', outline:'441,540 456,513 487,486 523,475 551,485 585,503 607,525 609,552 593,568 548,575 466,572 438,560'},
-    {id:'blue-car', name:'the blue car', region:[129,548,222,137], tip:'Look for the blue car on the road.', outline:'132,641 157,598 198,560 253,548 291,552 325,577 344,612 351,642 329,666 294,679 192,685 142,671'},
+    {id:'bus', name:'the yellow school bus', region:[1040,312,149,92], tip:'Look for the yellow bus on the road.', outline:'1040,336 1060,318 1104,313 1165,312 1185,320 1189,371 1173,393 1148,404 1068,400 1041,385'},
+    {id:'electric-bike', name:'the electric bike', region:[710,334,92,69], tip:'Look beside the school near the yellow school bus.', outline:'711,359 721,345 737,341 750,335 767,344 781,338 792,347 802,372 800,391 785,403 767,399 754,388 734,396 718,391 710,375'},
+    {id:'ambulance', name:'the ambulance', region:[1230,328,148,96], tip:'Look for the white vehicle with a red cross.', outline:'1230,388 1246,357 1271,338 1345,328 1370,339 1378,387 1365,411 1335,421 1260,424 1231,410'},
+    {id:'green-car', name:'the green car', region:[496,325,104,94], tip:'Look for the green car on the road.', outline:'496,381 506,357 520,334 556,325 580,328 593,350 600,385 591,406 568,419 517,414 496,401'},
+    {id:'taxi', name:'the yellow taxi', region:[366,487,174,116], tip:'Look for the yellow car with the taxi sign.', outline:'366,547 382,521 411,508 431,489 471,487 485,503 520,516 538,539 540,566 522,588 497,603 406,598 370,582'},
+    {id:'blue-car', name:'the blue car', region:[87,548,215,148], tip:'Look for the blue car on the road.', outline:'88,647 111,610 151,559 207,548 251,549 280,577 298,615 302,659 283,683 254,695 121,685 88,673'},
+    {id:'black-car', name:'the black seven-seater car', region:[586,405,179,111], tip:'Look for the large black family car on the road.', outline:'587,454 603,424 631,410 674,405 718,414 750,438 764,466 756,490 732,511 689,516 619,510 589,491'},
     {id:'bridge', name:'the wooden bridge', region:[352,563,416,170], tip:'Look for the wooden bridge above the water.', outline:'353,632 391,609 465,581 548,572 587,563 657,574 722,592 767,626 766,670 727,686 665,673 602,679 529,698 466,723 409,733 352,686'},
     {id:'swings', plural:true, name:'the swings', region:[918,419,144,102], tip:'Look in the playground.', outline:'918,505 937,428 1038,421 1051,431 1062,506 1046,520 1033,440 947,444 933,521'},
     {id:'slide', name:'the playground slide', region:[1020,399,155,139], tip:'Look for the yellow slide in the playground.', outline:'1021,521 1050,488 1078,440 1076,418 1103,399 1138,402 1151,414 1174,489 1172,519 1156,527 1139,453 1120,503 1084,533 1043,538'},
@@ -41,21 +44,21 @@
   ];
   const questionRows = [
     ['sun','parrot','bird','dove','eagle'],
-    ['whales','lighthouse','hospital','metro','school','pink-house','blue-house','yellow-house'],
-    ['blue-car','taxi','bus','green-car','ambulance','sailboat'],
+    ['whales','lighthouse','hospital','metro','school','pink-house','blue-house','shih-tzu','yellow-house'],
+    ['blue-car','taxi','bus','electric-bike','green-car','black-car','ambulance','sailboat'],
     ['dolphin','palm','gazebo','picnic-basket','slide','swings','bench','bridge'],
     ['ducklings','swan','water-lilies','umbrella','bucket','starfish','turtles','penguins']
   ];
   const objectsById = new Map(objects.map(object => [object.id, object]));
   const svgNS = 'http://www.w3.org/2000/svg';
-  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v558/find-asked-town-wide.webp'};
+  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v562/find-asked-town-wide.webp'};
   const portraitScene = {
-    width:1086, height:1448, artwork:'./game-book-art/v558/find-asked-town-portrait.webp',
+    width:1086, height:1448, artwork:'./game-book-art/v562/find-asked-town-portrait.webp',
     regions:{
       sun:[18,17,184,167],parrot:[220,18,186,160],bird:[435,47,158,106],dove:[625,16,141,137],eagle:[813,14,253,154],
-      'blue-house':[151,249,169,126],'pink-house':[298,247,126,130],'yellow-house':[15,269,192,171],
+      'blue-house':[151,249,169,126],'pink-house':[298,247,126,130],'yellow-house':[15,269,192,171],'shih-tzu':[164,396,94,81],
       school:[409,260,302,264],metro:[587,200,337,96],hospital:[729,309,241,159],lighthouse:[969,188,109,289],
-      bus:[163,452,194,139],ambulance:[742,483,159,109],'green-car':[568,571,131,81],taxi:[341,570,175,106],'blue-car':[108,605,199,116],
+      bus:[121,474,170,151],'electric-bike':[305,486,134,99],'black-car':[595,609,157,88],ambulance:[802,491,126,106],'green-car':[626,530,112,73],taxi:[214,650,158,95],'blue-car':[423,572,138,84],
       bridge:[23,976,459,185],swings:[338,722,182,129],slide:[464,673,188,188],bench:[185,832,179,121],
       gazebo:[639,753,196,210],'picnic-basket':[461,888,87,80],umbrella:[615,998,238,108],palm:[813,944,222,240],
       bucket:[771,1149,97,125],starfish:[905,1275,105,73],sailboat:[875,688,206,218],swan:[331,1143,144,117],
@@ -64,12 +67,12 @@
     }
   };
   const ultraWideScene = {
-    width:2172, height:724, artwork:'./game-book-art/v558/find-asked-town-ultrawide.webp',
+    width:2172, height:724, artwork:'./game-book-art/v562/find-asked-town-ultrawide.webp',
     regions:{
       sun:[198,10,149,140],parrot:[545,6,164,127],bird:[798,14,151,88],dove:[1197,5,123,115],eagle:[1608,4,229,132],
-      'blue-house':[313,153,189,124],'pink-house':[530,153,125,119],'yellow-house':[73,185,302,226],
+      'blue-house':[313,153,189,124],'pink-house':[530,153,125,119],'yellow-house':[73,185,302,226],'shih-tzu':[223,380,94,90],
       school:[915,120,310,230],metro:[1222,120,372,86],hospital:[1455,195,339,141],lighthouse:[1857,92,108,243],
-      bus:[595,293,162,107],ambulance:[1390,305,161,89],'green-car':[764,378,116,65],taxi:[492,419,173,89],'blue-car':[170,485,216,117],
+      bus:[705,239,117,87],'electric-bike':[900,315,85,62],'black-car':[717,355,153,96],ambulance:[1448,306,142,80],'green-car':[562,310,109,73],taxi:[492,432,164,92],'blue-car':[193,485,189,112],
       bridge:[459,498,406,131],swings:[1117,386,150,90],slide:[1216,365,169,125],bench:[1008,476,119,66],
       gazebo:[1380,418,179,142],'picnic-basket':[1234,515,63,54],umbrella:[1567,507,185,72],palm:[1737,435,167,187],
       bucket:[1714,605,79,71],starfish:[1846,654,87,58],sailboat:[1946,363,177,162],swan:[871,602,126,89],
