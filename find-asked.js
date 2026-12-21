@@ -449,7 +449,7 @@
       const object = selecting() ? identified || objectsById.get('sun') : current;
       nodes.get(object.id).classList.add('demo-target');
       stopSpeaking();
-      const duration = say(selecting() ? identification(object) : 'Here is ' + object.name + '. Your turn!', true);
+      const duration = say(selecting() ? identification(object) : (object.plural ? 'Here are ' : 'Here is ') + object.name + '. Your turn!', true);
       demoTimer = setTimeout(stopDemo, Math.max(2300, Number(duration) || 0));
     }
     function tappedObject(event) {

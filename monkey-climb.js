@@ -65,12 +65,11 @@ window.SaNaMonkeyClimb = {
         function initAudio() {
           if(!canPlaySound())return;
           if(!audioCtx){
-            const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-            if(!AudioContextClass)return;
-            audioCtx=new AudioContextClass();
+            audioCtx=window.SaNaAudio.getContext();
+            if(!audioCtx)return;
             audioOutput=audioCtx.createGain();
             audioOutput.gain.value=masterVolume;
-            audioOutput.connect(audioCtx.destination);
+            audioOutput.connect(window.SaNaAudio.input());
           }
           if (audioCtx && audioCtx.state === 'suspended') {
             audioCtx.resume().catch(()=>{});

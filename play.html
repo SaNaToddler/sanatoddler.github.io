@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v568-find-asked-cover">
+<meta name="sana-release" content="sana-toddler-public-v569-auto-audio-levels">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1658,22 +1658,23 @@ body .sana-touch-wave {
 <script src="studio-beams.js?v364"></script>
 <script src="neuro-gym.js?v533"></script>
 <script src="monkey-forest.js?v464"></script>
-<script src="monkey-climb.js?v541"></script>
+<script src="sana-audio.js?v569"></script>
+<script src="monkey-climb.js?v569"></script>
 <script src="habitat-demo.js?v464"></script>
 <script src="duck-pond-wildlife.js?v541"></script>
 <script src="duck-pond.js?v541"></script>
 <script src="puppy-parade.js?v464"></script>
 <script src="elephant-trail.js?v541"></script>
-<script src="voice-audio/sana-cues-v3.js"></script>
-<script src="sana-voice.js?v464"></script>
+<script src="voice-audio/sana-cues-v4.js"></script>
+<script src="sana-voice.js?v569"></script>
 <script src="parent-check.js?v517"></script>
 <script src="chess-board-rules.js?v509"></script>
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
 <script src="pickdrop.js?v555"></script>
-<script src="find-asked.js?v567"></script>
-<script src="app.js?v568"></script>
-<script src="parent-guide.js?v567"></script>
+<script src="find-asked.js?v569"></script>
+<script src="app.js?v569"></script>
+<script src="parent-guide.js?v569"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
@@ -1707,9 +1708,7 @@ async function play(){
   if(source)return;
   const token=++generation;
   try{
-    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass)return;
-    if(!context){context=new AudioContextClass();gain=context.createGain();gain.gain.value=0.72;gain.connect(context.destination);}
+    if(!context){context=window.SaNaAudio.getContext();if(!context)return;gain=context.createGain();gain.gain.value=0.72;gain.connect(window.SaNaAudio.input());}
     await context.resume();
     await load();
     if(token!==generation||!desired()||source)return;

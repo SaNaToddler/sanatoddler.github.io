@@ -528,12 +528,10 @@
       try{source.stop();}catch{/* The source has already ended. */}
     }
     activeSounds.clear();
-    if(audio?.state==='running')audio.suspend().catch(()=>{});
   }
   function playAudioContext(){
     try{
-      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;
-      audio??=new Audio();
+      audio??=window.SaNaAudio.getContext();if(!audio)return null;
       if(audio.state!=='running')audio.resume().catch(()=>{});
       return audio;
     }catch{return null;}
@@ -548,7 +546,7 @@
         const oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+i*.12;
         oscillator.type='sine';oscillator.frequency.value=frequency*(win?[1,1.25,1.5][i]:1);
         gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.20,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.18);
-        oscillator.connect(gain);gain.connect(audio.destination);trackSound(oscillator,gain);oscillator.start(start);oscillator.stop(start+.2);
+        oscillator.connect(gain);gain.connect(window.SaNaAudio.input());trackSound(oscillator,gain);oscillator.start(start);oscillator.stop(start+.2);
       }
     }catch{/* Unsupported audio never blocks play. */}
   }
@@ -577,7 +575,7 @@
       for(let i=0;i<8;i++){
         const source=audio.createBufferSource(),gain=audio.createGain(),start=audio.currentTime+i*.16;
         source.buffer=buffer;gain.gain.setValueAtTime(.18,start);gain.gain.exponentialRampToValueAtTime(.001,start+.12);
-        source.connect(gain);gain.connect(audio.destination);trackSound(source,gain);source.start(start);
+        source.connect(gain);gain.connect(window.SaNaAudio.input());trackSound(source,gain);source.start(start);
       }
     }catch{/* Applause is optional when sound is unavailable. */}
   }

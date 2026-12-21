@@ -28,7 +28,7 @@
     ['New', required('#again'), 'Start a fresh round in the current game or mode.'],
     ['Back, Games and Front', required('#game-back,#game-home,#game-front'), 'Back and Front move through the games and modes. Games opens the other shelf of books.'],
     ['Play settings', required('#play-settings > summary'), 'Open Sound & vibration for the separate sound, background music and touch feedback controls.'],
-    ['Game sound', required('#sound'), 'Turn game sounds and the Demo voice on or off.'],
+    ['Game sound', required('#sound'), 'Turn game sounds and SaNa’s voice on or off. Automatic voice leveling and the shared audio preamp maintain clear, consistent volume across the games.'],
     ['Background music', required('#music-toggle'), 'Use Music to turn the background track on or off. It can play while game sounds are off.'],
     ['Touch feedback', required('#vibration-toggle'), 'Turn visual touch waves and haptic (touch) vibration on or off. Haptic vibration works on supported devices.'],
     ['Fit playroom and Normal view', [{selector:'#fit-playroom',hidden:true,label:'Fit playroom',icon:'#playroom-fit-icon'},{selector:'#fit-playroom',hidden:true,label:'Normal view',icon:'#exit-fullscreen-icon'}], 'Fit playroom gives the game more space. Normal view restores the regular controls.'],

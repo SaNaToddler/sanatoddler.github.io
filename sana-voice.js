@@ -67,7 +67,7 @@
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = 'en-US';
         utterance.rate = .86;
-        utterance.volume = .85;
+        utterance.volume = 1;
         const local = engine.getVoices().find(voice=>voice.localService&&/^en[-_]/i.test(voice.lang));
         if(local)utterance.voice = local;
         engine.speak(utterance);
@@ -162,11 +162,15 @@
         if(ticket!==sequence||!audible())return;
         if(!buffer||audio.state!=='running'){speakMedia(key,clip,ticket);return;}
         const node = audio.createBufferSource();
+        const gain = audio.createGain();
         node.buffer = buffer;
-        node.connect(audio.destination);
+        gain.gain.value = window.SaNaAudio.voiceGain(buffer);
+        node.connect(gain);
+        gain.connect(window.SaNaAudio.input());
         node.onended = ()=>{
           if(source===node)source = null;
           node.disconnect();
+          gain.disconnect();
         };
         node.start();
         source = node;
