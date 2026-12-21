@@ -1451,7 +1451,7 @@
     drag:'v505/shape-picnic.webp',bubbles:'v505/bubble-garden.webp',slide:'v505/peek-a-boo-friends.webp',
     brush:'v505/little-art-studio.webp',abacus:'v505/counting-adventures.webp',puzzle:'v505/picture-puzzle.webp',
     glossy:'v505/glossy-blocks.webp',machines:'v505/kids-assemble-exploring.webp',neuro:'v505/neuro-gym.webp',
-    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v565/find-asked-town-portrait.webp'
+    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v568/find-asked.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1459,7 +1459,7 @@
     const detail=id==='neuro'?'Bilateral integration':'';
     const caption=detail?`${description}<br><strong>${detail}</strong>`:description;
     const label=detail?`${description}. ${detail}`:description;
-    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" width="1024" height="1024" alt="" draggable="false">${id==='find-asked'?'<span class="find-asked-cover-title">Find Asked</span>':''}<small>${caption}</small></button>`;
+    return `<button class="activity-card" type="button" data-activity="${id}" aria-label="${title}: ${label}"><img class="card-art" src="./game-book-art/${bookCovers[id]}" width="1024" height="1024" alt="" draggable="false"><small>${caption}</small></button>`;
   }
   const cardGrid=$('activity-grid'),homeButton=$('home'),gameHomeButton=$('game-home');
   const firstGamesButton=$('first-games'),moreGamesButton=$('more-games');

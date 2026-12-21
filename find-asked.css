@@ -185,22 +185,3 @@
 #app:is(.short-play,.playroom-fit,.immersive) #find-asked-question:not(:empty) { display:block; }
 #app[data-view="find-asked"] #hint-copy { font-weight:900; }
 #app[data-view="find-asked"]:not(.short-play) #hint { font-size:clamp(16px,2vw,28px); }
-.activity-card[data-activity="find-asked"] .card-art { object-fit:cover; }
-.find-asked-cover-title {
-  position:absolute;
-  z-index:1;
-  top:3%;
-  left:6%;
-  right:6%;
-  padding:2% 3%;
-  background:linear-gradient(#1f91ff,#0743b2 65%,#062f86);
-  border:2px solid #a9d8ff;
-  border-radius:999px;
-  box-shadow:0 2px 4px #052f5caa;
-  color:#ffdf50;
-  font-size:clamp(16px,2vw,36px);
-  font-weight:950;
-  line-height:1.1;
-  text-shadow:1px 2px #133469;
-  pointer-events:none;
-}
