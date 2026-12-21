@@ -62,10 +62,10 @@
   const rooms = {
     'find-asked': {
       title: 'Find Asked',
-      intro: 'Age 2 explores My Play Park with 16 familiar playground objects. Age 3 explores My Town with 39 objects. Age 4 explores My Farm with 23 domestic animals and farm birds. These three ages have Find Asked and Select Objects. Age 5 is reserved for a future activity.',
+      intro: 'Age 2 explores My Play Park with 16 familiar playground objects. Age 3 explores My Farm with 23 domestic animals and farm birds. Age 5 explores My Town with 39 objects. These three ages have Find Asked and Select Objects. Age 4 is reserved for a future activity.',
       play: [
         ['Listen to SaNa', required('#hint'), 'Start at the sun in the park or town, or the cow on the farm. Follow SaNa from left to right and back again in an easy zigzag sequence.'],
-        ['Look around', '#find-asked-map', 'Age 2 finds familiar playground equipment. Age 3 explores the town and its two-way traffic. Age 4 finds farm animals and birds, including chickens, ducks, peacocks, ostriches and emus.'],
+        ['Look around', '#find-asked-map', 'Age 2 finds familiar playground equipment. Age 3 finds farm animals and birds, including chickens, ducks, peacocks, ostriches and emus. Age 5 explores the town and its two-way traffic.'],
         ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.'],
         ['Explore freely', '#find-asked-select-tab', 'Thin dotted outlines mark all selectable objects. Touch any outlined object to hear SaNa identify it and see its name in the status bar. The selected outline lights up.']
       ],

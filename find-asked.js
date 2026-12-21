@@ -219,8 +219,8 @@
 
   const ageScenes = {
     2: {name:'My Play Park', objects:parkObjects, questionRows:parkQuestionRows, wide:parkWide, portrait:parkPortrait, ultrawide:parkUltraWide},
-    3: {name:'My Town', objects:townObjects, questionRows:townQuestionRows, wide:wideScene, portrait:portraitScene, ultrawide:ultraWideScene},
-    4: {name:'My Farm', objects:farmObjects, questionRows:farmQuestionRows, wide:farmWide, portrait:farmPortrait, ultrawide:farmUltraWide}
+    3: {name:'My Farm', objects:farmObjects, questionRows:farmQuestionRows, wide:farmWide, portrait:farmPortrait, ultrawide:farmUltraWide},
+    5: {name:'My Town', objects:townObjects, questionRows:townQuestionRows, wide:wideScene, portrait:portraitScene, ultrawide:ultraWideScene}
   };
 
   function mount({room, hint, speak, stopSpeaking, demoState, feedback, isBlocked}) {
