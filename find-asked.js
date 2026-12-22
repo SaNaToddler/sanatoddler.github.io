@@ -308,6 +308,12 @@
     const toolbar = room.querySelector('#find-asked-toolbar');
     const tab = room.querySelector('#find-asked-town-tab');
     const selectTab = room.querySelector('#find-asked-select-tab');
+    const popToggle = room.querySelector('#find-asked-pop-toggle');
+    const popPreview = room.querySelector('#find-asked-pop-preview');
+    const popArt = room.querySelector('#find-asked-pop-art');
+    const popSprite = room.querySelector('#find-asked-pop-sprite');
+    const popClip = room.querySelector('#find-asked-pop-clip rect');
+    const popFrame = room.querySelector('#find-asked-pop-frame');
     const repeat = room.querySelector('#find-asked-repeat');
     const objectList = room.querySelector('#find-asked-object-list');
     const listHeading = room.querySelector('#find-asked-list-heading');
@@ -332,6 +338,8 @@
     let tipTimer = null, tipVisible = false;
     let content = null, scene = null, objects = [], objectsById = new Map();
     let mode = 'find', identified = null;
+    let popEnabled = false, popHold = null, suppressPopClick = false;
+    try { popEnabled = localStorage.getItem('sanaFindAskedPopV1') === 'on'; } catch {}
     const selectInstruction = 'Touch any object to hear its name.';
     const playable = () => active && Boolean(content);
     const selecting = () => mode === 'select';
@@ -430,6 +438,7 @@
         updateOutlines();
         return;
       }
+      clearPopHold();
       scene = nextScene;
       map.setAttribute('viewBox', '0 0 ' + scene.width + ' ' + scene.height);
       for (const image of [townArt, tipArt]) {
@@ -486,7 +495,7 @@
     }
     function showTip() {
       if (!playable() || selecting() || advancing || !current || tipVisible) return;
-      if (demoActive || isBlocked() || objectList.open || document.hidden) {
+      if (demoActive || popHold || isBlocked() || objectList.open || document.hidden) {
         tipTimer = setTimeout(showTip, 500);
         return;
       }
@@ -526,6 +535,9 @@
     function updateModeControls() {
       const available = playable();
       room.dataset.mode = mode;
+      room.dataset.pop = String(popEnabled);
+      popToggle.disabled = !available;
+      popToggle.setAttribute('aria-pressed', String(popEnabled));
       tab.disabled = selectTab.disabled = !available;
       tab.setAttribute('aria-selected', String(available && !selecting()));
       selectTab.setAttribute('aria-selected', String(available && selecting()));
@@ -544,6 +556,7 @@
     }
     function switchMode(nextMode) {
       if (!playable() || isBlocked() || nextMode === mode) return;
+      clearPopHold();
       stopDemo();
       stopSpeaking();
       if (!selecting() && advancing) nextQuestion(false);
@@ -576,6 +589,7 @@
     }
     function newRound() {
       if (!active) return;
+      clearPopHold();
       stopDemo();
       stopSpeaking();
       objectList.open = false;
@@ -600,6 +614,7 @@
         newRound();
         return;
       }
+      clearPopHold();
       stopDemo();
       clearTimeout(advanceTimer);
       clearTip();
@@ -623,6 +638,7 @@
       newRound();
     }
     function leave() {
+      clearPopHold();
       stopDemo();
       clearTimeout(advanceTimer);
       clearTip();
@@ -633,6 +649,7 @@
       room.hidden = true;
     }
     function pause() {
+      clearPopHold();
       objectList.open = false;
       stopDemo();
       if (playable() && !selecting() && advancing) nextQuestion(false);
@@ -681,6 +698,7 @@
       }
     }
     function playDemo() {
+      clearPopHold();
       if (stopDemo() || !playable() || advancing || isBlocked()) return;
       objectList.open = false;
       clearTip();
@@ -711,7 +729,78 @@
       }
       return nearest;
     }
-    map.addEventListener('click', event => select(tappedObject(event)));
+    function clearPopHold() {
+      clearTimeout(popHold?.timer);
+      popHold = null;
+      popPreview.setAttribute('hidden','');
+      popPreview.removeAttribute('data-object');
+    }
+    function showPopPreview(id) {
+      const bounds = outlines.get(id)?.getBBox();
+      if (!scene || !bounds?.width || !bounds.height) return false;
+      const {x,y,width,height} = bounds;
+      popPreview.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+      popArt.setAttribute('href', scene.artwork);
+      popArt.setAttribute('width', scene.width);
+      popArt.setAttribute('height', scene.height);
+      for (const rect of [popClip,popFrame]) {
+        for (const [key,value] of Object.entries({x,y,width,height})) rect.setAttribute(key,value);
+      }
+      const sprite = sprites.get(id);
+      popSprite.toggleAttribute('hidden', !sprite);
+      if (sprite) {
+        for (const key of ['href','x','y','width','height']) popSprite.setAttribute(key,sprite.getAttribute(key));
+      }
+      popPreview.dataset.object = id;
+      popPreview.removeAttribute('hidden');
+      return true;
+    }
+    function beginPopHold(event) {
+      suppressPopClick = false;
+      if (!popEnabled || popHold || !playable() || isBlocked() || advancing || demoActive || objectList.open || !event.isPrimary || event.button !== 0) return;
+      const id = tappedObject(event);
+      if (!id || !nodes.has(id)) return;
+      const hold = {id, pointerId:event.pointerId, x:event.clientX, y:event.clientY, opened:false, selected:false, timer:null};
+      popHold = hold;
+      hold.timer = setTimeout(() => {
+        if (popHold !== hold || !popEnabled || !playable() || isBlocked() || advancing || document.hidden) return;
+        hold.opened = showPopPreview(id);
+        if (hold.opened && selecting()) {
+          select(id);
+          hold.selected = true;
+        }
+      }, 1000);
+    }
+    function movePopHold(event) {
+      if (!popHold || popHold.pointerId !== event.pointerId) return;
+      if (event.pointerType === 'mouse' && !event.buttons) { clearPopHold(); return; }
+      if (!popHold.opened && Math.hypot(event.clientX-popHold.x,event.clientY-popHold.y) > 14) clearPopHold();
+    }
+    function endPopHold(event) {
+      if (!popHold || popHold.pointerId !== event.pointerId) return;
+      const {id,opened,selected} = popHold;
+      clearPopHold();
+      if (opened && event.type === 'pointerup') {
+        suppressPopClick = true;
+        if (!selected) select(id);
+      }
+    }
+    popToggle.addEventListener('click', () => {
+      if (!playable() || isBlocked()) return;
+      clearPopHold();
+      popEnabled = !popEnabled;
+      try { localStorage.setItem('sanaFindAskedPopV1',popEnabled ? 'on' : 'off'); } catch {}
+      updateModeControls();
+    });
+    map.addEventListener('pointerdown', beginPopHold);
+    window.addEventListener('pointermove', movePopHold);
+    window.addEventListener('pointerup', endPopHold, true);
+    window.addEventListener('pointercancel', endPopHold, true);
+    window.addEventListener('blur', clearPopHold);
+    map.addEventListener('click', event => {
+      if (suppressPopClick) { suppressPopClick = false; return; }
+      select(tappedObject(event));
+    });
     map.addEventListener('keydown', event => {
       const target = event.target.closest('[data-find-object]');
       if (!target || !['Enter',' '].includes(event.key)) return;

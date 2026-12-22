@@ -72,6 +72,7 @@
       tools: [
         ['Find Asked', '#find-asked-town-tab', 'Play the ordered object-finding questions.'],
         ['Select Objects', '#find-asked-select-tab', 'Explore the same park, farm, zoo or town in any order. Switch back to Find Asked to resume the questions.'],
+        ['Pop Select', '#find-asked-pop-toggle', 'Turn this on and hold an object for one second to enlarge its picture across the play area. Lift your finger or release the mouse to return to the scene. Turn Pop Select off for regular play.'],
         ['Repeat question / name', '#find-asked-repeat', 'Hear the current question or object name again.'],
         ['Object list', '#find-asked-object-list', 'See the full list and the current requested or selected object.']
       ],

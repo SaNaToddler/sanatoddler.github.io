@@ -32,7 +32,8 @@
   flex-wrap:wrap;
   gap:5px;
 }
-#find-asked-toolbar [role="tab"][aria-selected="true"] {
+#find-asked-toolbar [role="tab"][aria-selected="true"],
+#find-asked-pop-toggle[aria-pressed="true"] {
   background:#a6e2cd;
   border-color:#3d8d75;
   color:#143d42;
@@ -78,6 +79,7 @@
 }
 #find-asked-counter { margin-left:auto; color:#216b59; font-size:clamp(12px,1.5vw,18px); }
 #find-asked-stage {
+  position:relative;
   flex:1 1 0;
   min-height:0;
   min-width:0;
@@ -96,6 +98,27 @@
   user-select:none;
 }
 #find-asked-map[hidden] { display:none!important; }
+#find-asked-pop-preview {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  background:#152e30;
+  z-index:1;
+  pointer-events:none;
+  user-select:none;
+  overflow:hidden;
+}
+#find-asked-pop-preview[hidden],#find-asked-pop-sprite[hidden] { display:none!important; }
+#find-asked-pop-frame {
+  stroke:#fff;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-dasharray:1 4;
+  filter:drop-shadow(0 0 1px #173e36);
+}
+#find-asked-room[data-pop="true"] #find-asked-map { touch-action:none; }
 #find-asked-tip-art {
   pointer-events:none;
   filter:brightness(.65) saturate(.6);
