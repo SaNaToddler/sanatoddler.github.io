@@ -330,6 +330,7 @@
     const outlines = new Map();
     const listItems = new Map();
     const sprites = new Map();
+    const popDetails = new Map();
     const roomyTargets = new Set(['swings','ducklings']);
 
     let active = false, age = 0, queue = [], current = null, found = 0;
@@ -359,6 +360,7 @@
       outlines.clear();
       listItems.clear();
       sprites.clear();
+      popDetails.clear();
       if (content) {
         map.setAttribute('aria-label', 'Illustrated ' + content.name + ' map');
         toolbar.querySelector('[role="tablist"]').setAttribute('aria-label', content.name + ' activities');
@@ -535,6 +537,7 @@
         found = 0;
       }
       current = queue.shift();
+      primePopDetail(current.id);
       updateCounter();
       lastWrong = 0;
       say(question(), aloud);
@@ -810,24 +813,63 @@
       popHold = null;
       popPreview.setAttribute('hidden','');
       popPreview.removeAttribute('data-object');
+      popPreview.removeAttribute('data-quality');
+    }
+    function primePopDetail(id) {
+      if (popDetails.has(id)) {
+        const detail = popDetails.get(id);
+        popDetails.delete(id);
+        popDetails.set(id, detail);
+        return detail;
+      }
+      const detail = {age, id, image:new Image(), src:'./game-book-art/v585/pop/'+age+'/'+id+'.webp'};
+      detail.image.decoding = 'async';
+      detail.image.addEventListener('load', () => {
+        if (detail.age === age && popPreview.dataset.object === id) showPopDetail(detail);
+      });
+      detail.image.src = detail.src;
+      popDetails.set(id, detail);
+      if (popDetails.size > 6) popDetails.delete(popDetails.keys().next().value);
+      return detail;
+    }
+    function setPopFrame(x,y,width,height) {
+      popPreview.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+      for (const rect of [popClip,popFrame]) {
+        for (const [key,value] of Object.entries({x,y,width,height})) rect.setAttribute(key,value);
+      }
+    }
+    function showPopDetail(detail) {
+      const {naturalWidth:width,naturalHeight:height} = detail.image;
+      if (!width || !height || detail.age !== age || popPreview.dataset.object !== detail.id) return false;
+      setPopFrame(0,0,width,height);
+      popArt.setAttribute('href',detail.src);
+      popArt.setAttribute('width',width);
+      popArt.setAttribute('height',height);
+      popSprite.setAttribute('hidden','');
+      popPreview.dataset.quality = 'high';
+      return true;
     }
     function showPopPreview(id) {
       const bounds = outlines.get(id)?.getBBox();
       if (!scene || !bounds?.width || !bounds.height) return false;
       const {x,y,width,height} = bounds;
-      popPreview.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+      popPreview.dataset.object = id;
+      const detail = primePopDetail(id);
+      if (detail.image.complete && showPopDetail(detail)) {
+        popPreview.removeAttribute('hidden');
+        return true;
+      }
+      // Display the exact scene crop immediately while the dedicated detail loads.
+      setPopFrame(x,y,width,height);
       popArt.setAttribute('href', scene.artwork);
       popArt.setAttribute('width', scene.width);
       popArt.setAttribute('height', scene.height);
-      for (const rect of [popClip,popFrame]) {
-        for (const [key,value] of Object.entries({x,y,width,height})) rect.setAttribute(key,value);
-      }
       const sprite = sprites.get(id);
       popSprite.toggleAttribute('hidden', !sprite);
       if (sprite) {
         for (const key of ['href','x','y','width','height']) popSprite.setAttribute(key,sprite.getAttribute(key));
       }
-      popPreview.dataset.object = id;
+      popPreview.dataset.quality = 'base';
       popPreview.removeAttribute('hidden');
       return true;
     }
