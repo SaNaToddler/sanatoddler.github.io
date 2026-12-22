@@ -51,9 +51,9 @@
     ['ducklings','swan','water-lilies','umbrella','bucket','starfish','turtles','penguins']
   ];
   const svgNS = 'http://www.w3.org/2000/svg';
-  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v574/find-asked-town-wide.webp'};
+  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v575/find-asked-town-wide.webp'};
   const portraitScene = {
-    width:1086, height:1448, artwork:'./game-book-art/v574/find-asked-town-portrait.webp',
+    width:1086, height:1448, artwork:'./game-book-art/v575/find-asked-town-portrait.webp',
     outlines:{
       'blue-car':'425,620 435,598 454,578 485,571 513,574 542,590 559,610 560,636 547,651 523,655 448,650 424,640',
       bus:'121,569 135,518 150,494 192,479 260,474 288,484 290,548 277,588 256,614 229,624 145,618 121,602',
@@ -72,7 +72,7 @@
     }
   };
   const ultraWideScene = {
-    width:2172, height:724, artwork:'./game-book-art/v574/find-asked-town-ultrawide.webp',
+    width:2172, height:724, artwork:'./game-book-art/v575/find-asked-town-ultrawide.webp',
     regions:{
       sun:[198,10,149,140],parrot:[545,6,164,127],bird:[798,14,151,88],dove:[1197,5,123,115],eagle:[1608,4,229,132],
       'blue-house':[313,153,189,124],'pink-house':[530,153,125,119],'yellow-house':[73,185,302,226],'shih-tzu':[223,380,94,90],
