@@ -333,9 +333,9 @@
     const roomyTargets = new Set(['swings','ducklings']);
 
     let active = false, age = 0, queue = [], current = null, found = 0;
-    let advancing = false, advanceTimer = null, demoTimer = null, demoActive = false;
+    let advancing = false, advanceTimer = null, demoActive = false, demoMotion = null;
     let wrongTimer = null, lastWrong = 0;
-    let tipTimer = null, tipVisible = false;
+    let tipTimer = null, tipVisible = false, tipObject = null;
     let content = null, scene = null, objects = [], objectsById = new Map();
     let mode = 'find', identified = null;
     let popEnabled = true, popHold = null, suppressPopClick = false;
@@ -462,9 +462,10 @@
         } else node.setAttribute('points', geometry.outline);
       }
       updateOutlines();
-      if (tipVisible && current && !current.asset) tipShape.setAttribute('points', geometryFor(current).outline);
+      if (tipVisible && tipObject && !tipObject.asset) tipShape.setAttribute('points', geometryFor(tipObject).outline);
     }
-    const question = () => current ? (current.plural ? 'Where are ' : 'Where is ') + current.name + '?' : '';
+    const questionFor = object => (object.plural ? 'Where are ' : 'Where is ') + object.name + '?';
+    const question = () => current ? questionFor(current) : '';
     const questionWithTip = () => question() + (tipVisible ? ' Tip: ' + current.tip : '');
     const say = (message, aloud) => {
       localQuestion.textContent = message;
@@ -489,6 +490,7 @@
     function clearTip() {
       clearTimeout(tipTimer);
       tipVisible = false;
+      tipObject = null;
       tipArt.setAttribute('hidden','');
       tipShape.removeAttribute('points');
       for (const sprite of sprites.values()) sprite.classList.remove('tip-active');
@@ -499,22 +501,28 @@
         tipTimer = setTimeout(showTip, 500);
         return;
       }
-      tipVisible = true;
-      if (current.asset) sprites.get(current.id).classList.add('tip-active');
-      else {
-        tipShape.setAttribute('points', geometryFor(current).outline);
-        tipArt.removeAttribute('hidden');
-      }
+      paintTip(current);
       say(questionWithTip(), false);
       speak(current.tip);
     }
-    function updateCounter() {
-      counter.textContent = found + ' / ' + objects.length + ' found';
-      const highlighted = selecting() ? identified : current;
+    function paintTip(object) {
+      tipVisible = true;
+      tipObject = object;
+      if (object.asset) sprites.get(object.id).classList.add('tip-active');
+      else {
+        tipShape.setAttribute('points', geometryFor(object).outline);
+        tipArt.removeAttribute('hidden');
+      }
+    }
+    function highlightList(highlighted) {
       for (const [id, item] of listItems) {
         if (id === highlighted?.id) item.setAttribute('aria-current','true');
         else item.removeAttribute('aria-current');
       }
+    }
+    function updateCounter() {
+      counter.textContent = found + ' / ' + objects.length + ' found';
+      highlightList(selecting() ? identified : current);
     }
     function nextQuestion(aloud = true) {
       clearTimeout(advanceTimer);
@@ -576,15 +584,22 @@
     }
     function stopDemo() {
       if (!demoActive) return false;
-      clearTimeout(demoTimer);
       demoActive = false;
-      for (const node of nodes.values()) node.classList.remove('demo-target');
+      demoMotion?.stop();
+      demoMotion = null;
+      clearPopHold();
+      clearHighlights();
+      clearTip();
       demoState(false);
       stopSpeaking();
-      if (playable() && selecting()) showSelection();
-      else if (playable() && !advancing) {
-        say(question(), false);
-        tipTimer = setTimeout(showTip, 3000);
+      if (playable()) {
+        updateModeControls();
+        if (selecting()) showSelection();
+        else if (!advancing) {
+          updateCounter();
+          say(question(), false);
+          tipTimer = setTimeout(showTip, 3000);
+        }
       }
       return true;
     }
@@ -656,12 +671,11 @@
       if (playable() && !selecting() && advancing) nextQuestion(false);
     }
     function select(id) {
-      if (!playable() || isBlocked()) return;
+      if (!playable() || isBlocked() || stopDemo()) return;
       if (selecting()) {
         objectList.open = false;
         const object = objectsById.get(id);
         if (!object) return;
-        stopDemo();
         stopSpeaking();
         identified = object;
         showSelection(true);
@@ -669,7 +683,6 @@
       }
       if (advancing || !current) return;
       if (objectList.open) { objectList.open = false; return; }
-      stopDemo();
       if (id === current.id) {
         advancing = true;
         clearTip();
@@ -698,19 +711,81 @@
         say('Try again. ' + questionWithTip(), aloud);
       }
     }
-    function playDemo() {
+    async function playDemo() {
       clearPopHold();
       if (stopDemo() || !playable() || advancing || isBlocked()) return;
       objectList.open = false;
       clearTip();
+      clearHighlights();
+      stopSpeaking();
+      const demoObjects = orderedQuestions();
+      const exploring = selecting();
+      const motion = window.SaNaDemoMotion.start('find-asked');
+      demoMotion = motion;
       demoActive = true;
       demoState(true);
-      clearHighlights();
-      const object = selecting() ? identified || orderedQuestions()[0] : current;
-      nodes.get(object.id).classList.add('demo-target');
-      stopSpeaking();
-      const duration = say(selecting() ? identification(object) : (object.plural ? 'Here are ' : 'Here is ') + object.name + '. Your turn!', true);
-      demoTimer = setTimeout(stopDemo, Math.max(2300, Number(duration) || 0));
+      counter.hidden = false;
+      const progress = count => {
+        counter.textContent = 'Demo ' + count + ' / ' + demoObjects.length + (exploring ? ' named' : ' found');
+      };
+      let position = window.SaNaDemoMotion.center(stage);
+      motion.point(position);
+      progress(0);
+      const wait = async ms => await motion.pause(ms) && !isBlocked() && !document.hidden;
+      const narrate = async (words, minimum = 1000) => {
+        stopSpeaking();
+        const duration = say(words, true);
+        return wait(Math.max(minimum, Number(duration) || 0));
+      };
+      try {
+        if (exploring && !await narrate(selectInstruction)) return;
+        for (const [index, object] of demoObjects.entries()) {
+          clearHighlights();
+          highlightList(object);
+          if (!exploring) {
+            if (!await narrate(questionFor(object), index === 0 ? 3000 : 1000)) return;
+            if (index === 0) {
+              paintTip(object);
+              say(questionFor(object) + ' Tip: ' + object.tip, false);
+              const duration = speak(object.tip);
+              if (!await wait(Math.max(1100, Number(duration) || 0))) return;
+              clearTip();
+            }
+          }
+          const node = nodes.get(object.id);
+          if (!await motion.animate(450, fraction => {
+            const destination = window.SaNaDemoMotion.center(node);
+            motion.point({x:position.x+(destination.x-position.x)*fraction,
+              y:position.y+(destination.y-position.y)*fraction});
+          })) return;
+          if (isBlocked() || document.hidden) return;
+          position = window.SaNaDemoMotion.center(node);
+          node.classList.add('demo-target');
+          motion.press(position);
+          if (exploring) {
+            stopSpeaking();
+            const duration = say(identification(object), true);
+            progress(index+1);
+            const popped = popEnabled && showPopPreview(object.id);
+            if (!await wait(popped ? 1000 : 350)) return;
+            clearPopHold();
+            if (!await wait(Math.max(300, (Number(duration) || 0)-(popped ? 1000 : 350)))) return;
+          } else {
+            if (popEnabled && showPopPreview(object.id)) {
+              if (!await wait(1000)) return;
+              clearPopHold();
+            }
+            node.classList.add('correct');
+            progress(index+1);
+            feedback('success');
+            if (!await narrate('Well done! You found ' + object.name + '!', 1200)) return;
+          }
+        }
+        clearHighlights();
+        await narrate('Well done! Your turn!', 2000);
+      } finally {
+        if (demoMotion === motion) stopDemo();
+      }
     }
     function tappedObject(event) {
       const direct = event.target.closest('[data-find-object]');
@@ -817,6 +892,7 @@
     }
     popToggle.addEventListener('click', () => {
       if (!playable() || isBlocked()) return;
+      stopDemo();
       clearPopHold();
       popEnabled = !popEnabled;
       try { localStorage.setItem('sanaFindAskedPopV1',popEnabled ? 'on' : 'off'); } catch {}
@@ -844,6 +920,9 @@
       event.preventDefault();
       select(target.dataset.findObject);
     });
+    objectList.addEventListener('toggle', () => {
+      if (objectList.open) stopDemo();
+    });
     repeat.addEventListener('click', () => {
       if (!playable() || isBlocked() || advancing) return;
       stopDemo();
@@ -853,6 +932,7 @@
     tab.addEventListener('click', () => {
       if (selecting()) { switchMode('find'); return; }
       if (!playable() || isBlocked() || advancing) return;
+      stopDemo();
       say(questionWithTip(), false);
     });
     selectTab.addEventListener('click', () => switchMode('select'));

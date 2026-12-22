@@ -214,3 +214,6 @@
 #app:is(.short-play,.playroom-fit,.immersive) #find-asked-question:not(:empty) { display:block; }
 #app[data-view="find-asked"] #hint-copy { font-weight:900; }
 #app[data-view="find-asked"]:not(.short-play) #hint { font-size:clamp(16px,2vw,28px); }
+
+/* The Find Asked demo uses the normal question/status bar for every step. */
+#app[data-view="find-asked"][data-habitat-demo] #hint-copy { visibility:visible; }

@@ -66,18 +66,20 @@
       play: [
         ['Listen to SaNa', required('#hint'), 'Start at the sun in the park or town, the cow on the farm, or the elephant in the zoo. Follow SaNa from left to right and back again in an easy zigzag sequence.'],
         ['Look around', '#find-asked-map', 'Age 2 finds familiar playground equipment. Age 3 finds farm animals and birds. Age 4 recognizes wild animals such as elephants, giraffes, lions, tigers, primates and reptiles. Age 5 explores the town and its two-way traffic.'],
-        ['Find the object', '#find-asked-map', 'Tap or click the object. SaNa praises the correct answer and automatically asks for another object. Try again if you tap the wrong place. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens.'],
-        ['Explore freely', '#find-asked-select-tab', 'Thin dotted outlines mark all selectable objects. Touch any outlined object to hear SaNa identify it and see its name in the status bar. The selected outline lights up.']
+        ['Find the object', '#find-asked-map', 'Tap or click the requested object. SaNa says Well done, adds one to the found counter and automatically asks for the next object. A wrong choice prompts you to try again. After three seconds, SaNa gives a location tip and the requested object gently dims and brightens. Once all objects are found, the sequence starts again.'],
+        ['Explore freely', '#find-asked-select-tab', 'Thin dotted outlines always mark all selectable objects, keeping the original pictures clear inside the outlines. Touch any outlined object to hear SaNa identify it and see its name in the status bar. The selected outline lights up.']
       ],
       tools: [
         ['Find Asked', '#find-asked-town-tab', 'Play the ordered object-finding questions.'],
         ['Select Objects', '#find-asked-select-tab', 'Explore the same park, farm, zoo or town in any order. Switch back to Find Asked to resume the questions.'],
         ['Pop Select', '#find-asked-pop-toggle', 'This is on by default. Touch an object to enlarge its picture immediately for at least one second, or hold it longer. Lift your finger or release the mouse to return to the scene. Tap Pop Select to switch it off for regular play.'],
         ['Repeat question / name', '#find-asked-repeat', 'Hear the current question or object name again.'],
-        ['Object list', '#find-asked-object-list', 'See the full list and the current requested or selected object.']
+        ['Object list', '#find-asked-object-list', 'Open the dropdown to see every object in the current scene and the current requested or selected object highlighted. Close it to keep playing.'],
+        ['Found counter', required('#find-asked-counter'), 'See how many of the objects you have found. In Select Objects, explore freely at your own pace. During Demo, the counter shows the demo’s progress.']
       ],
       roundButtons: [
-        ['Demo', required('#show-me'), 'SaNa highlights and names an object. Then try it yourself.'],
+        ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose the age in the header to open its corresponding park, farm, zoo or town. Changing age starts a fresh game.'],
+        ['Demo — full sequence', required('#show-me'), 'Choose the age and either Find Asked or Select Objects, then tap Demo. The pointing hand visits every object in that scene. Find Asked demonstrates questions, the three-second tip, correct selections and praise. Select Objects names every object. Pop Select is demonstrated if enabled. Tap Stop, touch the scene or press Escape to return to your own progress.'],
         ['New', required('#again'), 'Start the questions again at the first object or clear the selection for free exploration.']
       ]
     },
@@ -810,11 +812,11 @@
       }
     }
     fill(tabs[0].page,play,source,{intro});
-    if(['ducks','puppies','elephants'].includes(key)){
+    if(['ducks','puppies','elephants','find-asked'].includes(key)){
       const demo=element('button','soft-button secondary guide-habitat-demo','Watch Demo');
       demo.type='button';
       demo.addEventListener('click',()=>{close();const control=app.querySelector('#show-me');control.focus({preventScroll:true});control.click();});
-      const help=element('p','guide-intro','Watch a practice round. Tap the playfield or press Escape to get back to your game.');
+      const help=element('p','guide-intro',key === 'find-asked' ? 'Watch the full sequence for this age and activity. Tap Stop, the scene or Escape to return to your game.' : 'Watch a practice round. Tap the playfield or press Escape to get back to your game.');
       const list=tabs[0].page.querySelector('.guide-list');
       list.before(demo,help);
     }
