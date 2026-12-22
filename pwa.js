@@ -116,7 +116,8 @@
   let pendingUpdate=null,applyingUpdate=false;
   let updateProgress=null,manualInstalling=false;
   const showUpdateProgress=()=>{
-    if(updateLabel&&manualInstalling)updateLabel.textContent=updateProgress ? 'Updating '+updateProgress.percent+'%' : 'Updating…';
+    const automaticallyUpdating=updateProgress&&(!app||app.dataset.view==='home');
+    if(updateLabel&&(manualInstalling||automaticallyUpdating))updateLabel.textContent=updateProgress ? 'Updating '+updateProgress.percent+'%' : 'Updating…';
   };
   navigator.serviceWorker?.addEventListener('message',event=>{
     const progress=event.data;
@@ -158,7 +159,13 @@
   function watchWorker(worker,registration){
     if(!worker||watchedWorkers.has(worker))return;
     watchedWorkers.add(worker);
-    const check=()=>{if(worker.state==='activated')void inspectActiveVersion(registration);};
+    const check=()=>{
+      if(worker.state==='activated')void inspectActiveVersion(registration);
+      if(worker.state==='redundant'&&!registration.installing&&!registration.waiting&&!manualInstalling){
+        updateProgress=null;
+        if(updateLabel&&!updateButton.disabled)updateLabel.textContent=normalUpdateLabel;
+      }
+    };
     worker.addEventListener('statechange',check);
     check();
   }

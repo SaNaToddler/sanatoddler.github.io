@@ -33,7 +33,7 @@ button:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:5px}
 #frame,#frame *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 #frame{--w:100vw;--h:100dvh;position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%);overflow:hidden;background:radial-gradient(58% 42% at 18% 16%,#ff5fa8 0,transparent 70%),radial-gradient(64% 46% at 84% 24%,#35d9f0 0,transparent 72%),radial-gradient(70% 50% at 26% 88%,#48e0f2 0,transparent 70%),radial-gradient(66% 48% at 88% 84%,#ff3d86 0,transparent 72%),linear-gradient(160deg,#c13fb0,#7e4bd4);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:25px 4.5% 20px;isolation:isolate}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:22px;font-weight:900;color:#fff5e8}
-.family{display:flex;align-items:center;gap:9px}.family span{font-size:34px}.preview-tag{padding:7px 13px;border:1px solid #ffffff50;border-radius:30px;background:#43307945;font-size:12px}
+.family{display:flex;align-items:center;gap:9px}.family span{font-size:34px}.preview-tag{white-space:nowrap;padding:7px 13px;border:1px solid #ffffff50;border-radius:30px;background:#43307945;font-size:12px}
 .release-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}.update-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:128px;padding:8px 13px;border:2px solid #fff4ca;border-radius:14px;background:#ffe17a;color:#422b17;font-size:16px;font-weight:900}.update-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.update-button:disabled{opacity:.8;cursor:progress}.compact .update-button{font-size:14px;min-width:116px;padding:7px 10px}.small .update-button{font-size:13px;min-width:110px}.small .release-tools{gap:5px}
 .hero{min-height:0;display:grid;grid-template-columns:43% 57%;align-items:center;gap:0;width:100%;max-width:1360px;margin:auto}
 .mascot-space{position:relative;min-width:0;align-self:stretch;display:grid;place-items:center;padding-right:22px}
@@ -125,7 +125,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 @keyframes welcomeDiceOrbit{to{transform:rotate(360deg)}}@keyframes welcomeDiceRoll{0%,100%{transform:rotate(0)}18%{transform:rotate(-24deg)}34%{transform:rotate(18deg)}50%{transform:rotate(-10deg)}66%{transform:rotate(6deg)}}
 @keyframes welcomeDieCorner{0%{opacity:0}16.667%,100%{opacity:1}}@keyframes welcomeDieFour{0%{opacity:0}50%,100%{opacity:1}}@keyframes welcomeDieSix{0%{opacity:0}83.334%,100%{opacity:1}}@keyframes welcomeDieCentre{0%{opacity:1}16.667%{opacity:0}33.334%{opacity:1}50%{opacity:0}66.667%{opacity:1}83.334%,100%{opacity:0}}
 .release-tools .welcome-share{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-height:44px;padding:10px;border:2px solid #fff7e9;border-radius:14px;background:#fff7e9;color:#483575;box-shadow:none}.welcome-share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
-#frame.portrait-welcome .release-tools{gap:8px}#frame.portrait-welcome .release-tools .welcome-share{width:40px;height:40px;min-height:40px;padding:8px}
+#frame.portrait-welcome .release-tools{gap:8px;flex-wrap:wrap}#frame.portrait-welcome .release-tools .welcome-share{width:40px;height:40px;min-height:40px;padding:8px}
 #frame.portrait-welcome .footer-actions{justify-content:center}#frame.portrait-welcome .footer-actions #about{flex:0 1 270px;width:100%;min-height:48px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #frame.portrait-welcome .mascot-space{height:clamp(115px,calc(var(--h) * .20),175px);max-height:175px}#frame.portrait-welcome.short-welcome .mascot-space{height:100px;max-height:100px}
@@ -245,7 +245,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="share.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v583-fast-offline-updates">
+<meta name="sana-release" content="sana-toddler-public-v584-welcome-install-update-advice">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v516">
 <link rel="stylesheet" href="play-lock.css?v517">
@@ -253,7 +253,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 </head>
 <body>
 <main id="frame">
-  <header class="topline"><div class="family"><span aria-hidden="true"><img src="sana-puppy-welcome-circle-v199.png" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:middle;border-radius:50%"></span> A little world with SaNa</div><div class="welcome-update-info"><div class="release-tools"><span class="preview-tag">Live</span><button class="update-button" id="update-app" type="button" aria-label="Update app" aria-busy="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7V3M20 7H16M20 7A8 8 0 1 0 21 14"/></svg><span data-update-label>Update app</span></button><button class="welcome-share" id="share-app" type="button" aria-label="Share app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="20" r="3"/><path d="M9 10L15 6M9 14L15 18"/></svg></button></div><p class="offline-tip"><strong>Offline Play</strong> · When possible, open SaNa online with strong Wi-Fi or mobile data to receive updates automatically. You can also tap <strong>Update app</strong>. Wait until ready, then play offline. Use <strong>Airplane Mode</strong> when the internet is weak.</p></div></header>
+  <header class="topline"><div class="family"><span aria-hidden="true"><img src="sana-puppy-welcome-circle-v199.png" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:middle;border-radius:50%"></span> A little world with SaNa</div><div class="welcome-update-info"><div class="release-tools"><span class="preview-tag" id="welcome-live-version" aria-live="polite">Live V-0.01</span><button class="update-button" id="update-app" type="button" aria-label="Update app" aria-busy="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7V3M20 7H16M20 7A8 8 0 1 0 21 14"/></svg><span data-update-label>Update app</span></button><button class="welcome-share" id="share-app" type="button" aria-label="Share app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="20" r="3"/><path d="M9 10L15 6M9 14L15 18"/></svg></button></div><p class="offline-tip"><strong>First Install &amp; Updates</strong> · Use strong Wi-Fi or mobile data and wait for “Ready for offline play.” Open SaNa online whenever possible for automatic updates, or tap <strong>Update app</strong>. <strong>Offline Play</strong> · When internet is weak or unavailable, switch off Wi-Fi and mobile data and turn on <strong>Airplane Mode</strong>.</p></div></header>
   <section class="hero" aria-labelledby="welcome-title">
     <div class="mascot-space">
       <p class="sana-says">Hello, little explorer!</p>
@@ -368,8 +368,37 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   let opener;
   function show(title,copy,source){const about=source?.id==='about';panel.classList.toggle('about-dialog',about);const closeButton=document.getElementById('close-dialog');closeButton.textContent=about?'×':'Got it';closeButton.setAttribute('aria-label',about?'Close About':'Got it');opener=source;document.getElementById('dialog-title').textContent=title;const content=document.getElementById('dialog-copy');content.innerHTML=copy;shade.hidden=false;content.scrollTop=0;panel.focus();}
   function close(){shade.hidden=true;opener?.focus();}
-  const releaseVersion=document.querySelector('meta[name="sana-release"]')?.content.match(/-v(\d+)(\d{2})(?:-|$)/);
-  const aboutVersion=releaseVersion?`v${releaseVersion[1]}.${releaseVersion[2]}`:'Unavailable';
+  const releaseNumber=Number(document.querySelector('meta[name="sana-release"]')?.content.match(/-v(\d+)(?:-|$)/)?.[1]||0);
+  // The public numbering starts at V-0.01 on internal release 584.
+  const publicVersionBase=583;
+  const aboutVersion=releaseNumber>publicVersionBase?'V-'+((releaseNumber-publicVersionBase)/100).toFixed(2):releaseNumber?'V'+(releaseNumber/100).toFixed(2):'Unavailable';
+  let connected=navigator.onLine, connectionCheck=0;
+  const displayVersion=()=> (connected?'Live':'Off Line')+' '+aboutVersion;
+  function renderConnection(next){
+    connected=next;
+    const label=displayVersion();
+    for(const node of document.querySelectorAll('#welcome-live-version,[data-app-version]')){
+      if(node.textContent!==label)node.textContent=label;
+    }
+  }
+  async function checkConnection(){
+    const check=++connectionCheck;
+    if(!navigator.onLine){renderConnection(false);return;}
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),5000);
+    try{
+      // HEAD bypasses the service worker's cached GET responses.
+      const response=await fetch(new URL('index.html',location.href),{method:'HEAD',cache:'no-store',signal:controller.signal});
+      if(check===connectionCheck)renderConnection(response.ok);
+    }catch{if(check===connectionCheck)renderConnection(false);}finally{clearTimeout(timer);}
+  }
+  renderConnection(connected);
+  window.addEventListener('online',checkConnection);
+  window.addEventListener('offline',checkConnection);
+  window.addEventListener('focus',checkConnection);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkConnection();});
+  setInterval(()=>{if(!document.hidden)void checkConnection();},60000);
+  void checkConnection();
   document.getElementById('about').addEventListener('click',event=>show('📜 About this project',`
     <section class="about-card"><h3><img class="about-mascot" src="sana-puppy-welcome-circle-v199.png" alt="">SaNa Little Hands</h3><p>Kids Puzzle Library · starting sets for ages 2–5</p><p class="about-quote">“Little hands, happy discoveries.”</p><p class="about-dedication"><strong>Created with love for my grandchildren, SeYon and SeYilai, in Everett, WA 98203, USA.</strong></p>
       <p>Grown-ups can choose any age and select Easy, Medium or Challenge where available. These are starting settings, never ability grades.</p>
@@ -396,7 +425,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
       <p>Open <strong>How to Play</strong> inside any game for its steps and controls.</p>
     </section>
     <section class="about-card safety">🛡️ Low brightness · short breaks · play with a parent</section>
-    <section class="about-card">Created by G.RajaPathamuthu · Kids Puzzle Library<br>Guided by : JNT<br>Code Coordinated by : AI-Assistances<br><i>(What we get is all we ask for.)</i><p>Found something odd? Send us your feedback.<br>Mail To : <a href="mailto:grajapm@gmail.com?subject=SaNa%20Little%20Hands%20Feedback%20%26%20Suggestion">✉️ Feedback &amp; Suggestion</a></p><span class="about-version">App version <span data-app-version>Live ${aboutVersion}</span></span></section>`,event.currentTarget));
+    <section class="about-card">Created by G.RajaPathamuthu · Kids Puzzle Library<br>Guided by : JNT<br>Code Coordinated by : AI-Assistances<br><i>(What we get is all we ask for.)</i><p>Found something odd? Send us your feedback.<br>Mail To : <a href="mailto:grajapm@gmail.com?subject=SaNa%20Little%20Hands%20Feedback%20%26%20Suggestion">✉️ Feedback &amp; Suggestion</a></p><span class="about-version">App version <span data-app-version>${displayVersion()}</span></span></section>`,event.currentTarget));
   document.getElementById('close-dialog').addEventListener('click',close);
   shade.addEventListener('click',event=>{if(event.target===shade)close();});
   document.addEventListener('keydown',event=>{
@@ -413,7 +442,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   window.sanaAppDialog=(title,copy,source)=>show(title,copy,source);
 })();
 </script>
-<script src="pwa.js?v583"></script>
+<script src="pwa.js?v584"></script>
 <script src="share.js"></script>
 <script src="screen-renderer.js?v371"></script>
 <script src="screen-export.js?v475"></script>
