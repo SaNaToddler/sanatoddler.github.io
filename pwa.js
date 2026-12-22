@@ -114,6 +114,16 @@
   }
   const canShowUpdate=()=>!app||!app.classList.contains('immersive');
   let pendingUpdate=null,applyingUpdate=false;
+  let updateProgress=null,manualInstalling=false;
+  const showUpdateProgress=()=>{
+    if(updateLabel&&manualInstalling)updateLabel.textContent=updateProgress ? 'Updating '+updateProgress.percent+'%' : 'Updating…';
+  };
+  navigator.serviceWorker?.addEventListener('message',event=>{
+    const progress=event.data;
+    if(progress?.type!=='SANA_UPDATE_PROGRESS'||versionNumber(progress.version)<=versionNumber(release)||!Number.isInteger(progress.percent)||progress.percent<0||progress.percent>100)return;
+    if(updateProgress?.version!==progress.version||progress.percent>=updateProgress.percent)updateProgress=progress;
+    showUpdateProgress();
+  });
   function applyUpdate(version,manual=false){
     if(applyingUpdate)return false;
     const pageVersion=versionNumber(release),workerVersion=versionNumber(version);
@@ -214,8 +224,11 @@
       // The active worker may still be the previous release while the new one installs.
       let worker=registration.installing||registration.waiting;
       if(worker){
-        updateLabel.textContent='Downloading…';
+        manualInstalling=true;
+        showUpdateProgress();
         await activated(worker);
+        manualInstalling=false;
+        updateLabel.textContent='Finishing…';
       }
       worker=registration.active||navigator.serviceWorker.controller||worker;
       if(!worker)throw new Error('No active service worker');
@@ -230,9 +243,11 @@
       }
       if(!app||app.dataset.view==='home'||requestedInGame)updateDialog('App is up to date','<p>You already have the latest SaNa app. Your downloaded games are ready to play.</p>');
     }catch(error){
+      updateProgress=null;
       const reason=String(error?.message||'Unknown update error').replace(/[<>&"']/g,'');
       if(!app||app.dataset.view==='home'||requestedInGame)updateDialog('Update unavailable','<p>Connect to the internet and try Update again. Your downloaded games, saved pictures and settings are still available.</p><p style="font-size:.8em">'+reason+'</p>');
     }finally{
+      manualInstalling=false;
       updateButton.disabled=false;updateButton.setAttribute('aria-busy','false');
       updateLabel.textContent=normalUpdateLabel;
     }
