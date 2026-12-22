@@ -8,9 +8,9 @@
     {id:'bird', name:'the blue bird', region:[625,13,136,88], tip:'Look for the blue flying bird.', outline:'628,13 647,25 670,44 688,27 708,23 725,33 747,17 755,26 750,55 732,79 709,97 688,89 664,76 639,54'},
     {id:'dove', name:'the white dove', region:[976,5,116,119], tip:'Look for the white bird flying in the sky.', outline:'979,13 994,6 1009,28 1018,55 1035,56 1053,43 1076,42 1090,31 1080,57 1066,77 1035,99 1014,120 994,117 984,99 991,84 980,64'},
     {id:'eagle', name:'the eagle', region:[1386,5,214,135], tip:'Look for the large brown bird with a white head.', outline:'1388,12 1403,5 1425,18 1450,52 1484,62 1505,54 1532,60 1559,49 1593,17 1598,35 1578,71 1545,100 1510,135 1476,139 1457,119 1438,135 1421,121 1434,98 1405,72'},
-    {id:'blue-house', name:'the blue house', region:[234,150,186,146], tip:'Look for the house with a blue roof.', outline:'240,215 271,167 275,150 296,151 296,166 342,161 417,227 412,291 252,294 239,260'},
+    {id:'blue-house', name:'the blue house', region:[234,150,186,146], tip:'Look for the house with blue walls.', outline:'240,215 271,167 275,150 296,151 296,166 342,161 417,227 412,291 252,294 239,260'},
     {id:'pink-house', name:'the pink house', region:[442,153,123,132], tip:'Look for a pink house.', outline:'442,207 470,170 509,170 511,153 525,154 526,173 562,209 553,281 462,281'},
-    {id:'yellow-house', name:'the yellow house', region:[47,211,284,244], tip:'Look for the yellow house with the orange roof.', outline:'47,321 103,247 106,214 146,211 149,228 214,228 331,327 320,414 285,428 257,453 113,433 72,400'},
+    {id:'yellow-house', name:'the yellow house', region:[47,211,284,244], tip:'Look for the house with yellow walls.', outline:'47,321 103,247 106,214 146,211 149,228 214,228 331,327 320,414 285,428 257,453 113,433 72,400'},
     {id:'shih-tzu', name:'the Shih Tzu dog', region:[234,392,90,80], tip:'Look by the garden steps of the yellow house.', outline:'234,423 244,400 259,392 275,398 286,414 300,405 313,402 323,410 321,442 308,458 298,471 278,470 265,460 247,470 239,452'},
     {id:'school', name:'the school', region:[747,137,308,253], tip:'Look for the big clock.', outline:'747,249 782,213 838,213 850,197 903,164 906,137 934,144 932,157 920,159 961,197 968,213 1025,214 1054,250 1044,369 1015,382 775,386 754,350'},
     {id:'metro', name:'the metro train', region:[1006,125,406,98], tip:'Look for the red train on the raised railway.', outline:'1006,187 1020,156 1044,142 1091,135 1150,134 1175,129 1239,129 1264,128 1322,126 1389,129 1408,146 1412,174 1404,187 1364,197 1283,205 1180,214 1081,222 1025,218 1007,206'},
@@ -51,9 +51,9 @@
     ['ducklings','swan','water-lilies','umbrella','bucket','starfish','turtles','penguins']
   ];
   const svgNS = 'http://www.w3.org/2000/svg';
-  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v565/find-asked-town-wide.webp'};
+  const wideScene = {width:1859, height:846, artwork:'./game-book-art/v574/find-asked-town-wide.webp'};
   const portraitScene = {
-    width:1086, height:1448, artwork:'./game-book-art/v565/find-asked-town-portrait.webp',
+    width:1086, height:1448, artwork:'./game-book-art/v574/find-asked-town-portrait.webp',
     outlines:{
       'blue-car':'425,620 435,598 454,578 485,571 513,574 542,590 559,610 560,636 547,651 523,655 448,650 424,640',
       bus:'121,569 135,518 150,494 192,479 260,474 288,484 290,548 277,588 256,614 229,624 145,618 121,602',
@@ -72,7 +72,7 @@
     }
   };
   const ultraWideScene = {
-    width:2172, height:724, artwork:'./game-book-art/v565/find-asked-town-ultrawide.webp',
+    width:2172, height:724, artwork:'./game-book-art/v574/find-asked-town-ultrawide.webp',
     regions:{
       sun:[198,10,149,140],parrot:[545,6,164,127],bird:[798,14,151,88],dove:[1197,5,123,115],eagle:[1608,4,229,132],
       'blue-house':[313,153,189,124],'pink-house':[530,153,125,119],'yellow-house':[73,185,302,226],'shih-tzu':[223,380,94,90],
