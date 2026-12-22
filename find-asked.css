@@ -38,6 +38,12 @@
   border-color:#3d8d75;
   color:#143d42;
 }
+#find-asked-pop-toggle [data-pop-state] { font-size:.8em; }
+@media (max-width:480px) {
+  #find-asked-toolbar { gap:4px; padding:4px 5px; }
+  #find-asked-toolbar [role="tablist"] { gap:4px; }
+  #find-asked-toolbar .soft-button { font-size:14px; padding:4px 7px; white-space:nowrap; }
+}
 #find-asked-object-list summary {
   display:list-item;
   cursor:pointer;

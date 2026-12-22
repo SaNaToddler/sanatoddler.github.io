@@ -71,7 +71,7 @@
   renderInstall();
   void confirmInstalledApp();
   function setOfflineStatus(text){if(status)status.textContent=text;}
-  const UPDATE_CHECK_TIMEOUT_MS=15000,INSTALL_TIMEOUT_MS=300000;
+  const UPDATE_CHECK_TIMEOUT_MS=30000,INSTALL_TIMEOUT_MS=300000;
   function withTimeout(promise,ms=UPDATE_CHECK_TIMEOUT_MS,message='The connection took too long. Please try Update again.'){
     return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(new Error(message)),ms);
@@ -98,7 +98,7 @@
     return new Promise(resolve=>{
       const channel=new MessageChannel();
       const finish=value=>{clearTimeout(timer);channel.port1.close();resolve(value);};
-      const timer=setTimeout(()=>finish(null),5000);
+      const timer=setTimeout(()=>finish(null),15000);
       channel.port1.onmessage=event=>finish(event.data);
       try{worker.postMessage({type:'OFFLINE_STATUS'},[channel.port2]);}catch{finish(null);}
     });
@@ -113,19 +113,21 @@
     });
   }
   const canShowUpdate=()=>!app||!app.classList.contains('immersive');
-  let pendingUpdate=null;
-  function applyUpdate(version){
+  let pendingUpdate=null,applyingUpdate=false;
+  function applyUpdate(version,manual=false){
+    if(applyingUpdate)return false;
     const pageVersion=versionNumber(release),workerVersion=versionNumber(version);
     if(!version||(pageVersion&&workerVersion&&workerVersion<pageVersion)){setOfflineStatus('Offline update is still preparing');return false;}
     try{
-      if(version!==release&&sessionStorage.getItem(reloadGuardKey)===version){setOfflineStatus('Update is still preparing. Keep using this page and try again soon.');return false;}
+      if(!manual&&version!==release&&sessionStorage.getItem(reloadGuardKey)===version){setOfflineStatus('Update is still preparing. Keep using this page and try again soon.');return false;}
       if(version!==release)sessionStorage.setItem(reloadGuardKey,version);
       sessionStorage.setItem('sana-update-complete',version);
     }catch{/* Version ordering still prevents stale-worker reload loops. */}
+    applyingUpdate=true;
     location.reload();return true;
   }
   if(app)new MutationObserver(()=>{if(pendingUpdate&&app.dataset.view==='home'&&canShowUpdate()){const version=pendingUpdate;pendingUpdate=null;applyUpdate(version);}}).observe(app,{attributes:true,attributeFilter:['data-view','class']});
-  const watchedWorkers=new WeakSet();
+  const watchedWorkers=new WeakSet(),watchedRegistrations=new WeakSet();
   let automaticCheckRunning=false;
   function applyDetectedVersion(version){
     if(!version||version===release)return;
@@ -151,7 +153,10 @@
     check();
   }
   function monitorRegistration(registration){
-    registration.addEventListener('updatefound',()=>watchWorker(registration.installing,registration));
+    if(!watchedRegistrations.has(registration)){
+      watchedRegistrations.add(registration);
+      registration.addEventListener('updatefound',()=>watchWorker(registration.installing,registration));
+    }
     watchWorker(registration.installing,registration);
     watchWorker(registration.waiting,registration);
   }
@@ -172,6 +177,12 @@
   window.addEventListener('focus',checkForAutomaticUpdate);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForAutomaticUpdate();});
   window.addEventListener('online',checkForAutomaticUpdate);
+  navigator.serviceWorker?.addEventListener('controllerchange',async()=>{
+    const worker=navigator.serviceWorker.controller;
+    if(!worker)return;
+    const ready=await workerStatus(worker);
+    if(ready?.ready)applyDetectedVersion(ready.version);
+  });
   function updateDialog(title,copy){
     if(!canShowUpdate())return;
     if(window.sanaAppDialog){window.sanaAppDialog(title,copy,updateButton);return;}
@@ -214,11 +225,8 @@
         const pageVersion=versionNumber(release),workerVersion=versionNumber(ready.version);
         if(!pageVersion||!workerVersion||workerVersion<=pageVersion){updateDialog('Update still preparing','<p>This page is newer than its saved offline copy. Keep using this page and try Update again later.</p>');return;}
         if(!canShowUpdate())return;
-        if(app&&app.dataset.view!=='home'){
-          if(requestedInGame){pendingUpdate=ready.version;updateDialog('Update ready','<p>The latest SaNa app has downloaded. Keep playing, then choose <strong>Games</strong> to apply it.</p>');}
-          return;
-        }
-        applyUpdate(ready.version);return;
+        // Pressing Update always applies a fully installed release, including in a game.
+        applyUpdate(ready.version,true);return;
       }
       if(!app||app.dataset.view==='home'||requestedInGame)updateDialog('App is up to date','<p>You already have the latest SaNa app. Your downloaded games are ready to play.</p>');
     }catch(error){

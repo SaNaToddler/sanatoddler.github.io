@@ -338,8 +338,8 @@
     let tipTimer = null, tipVisible = false;
     let content = null, scene = null, objects = [], objectsById = new Map();
     let mode = 'find', identified = null;
-    let popEnabled = false, popHold = null, suppressPopClick = false;
-    try { popEnabled = localStorage.getItem('sanaFindAskedPopV1') === 'on'; } catch {}
+    let popEnabled = true, popHold = null, suppressPopClick = false;
+    try { popEnabled = localStorage.getItem('sanaFindAskedPopV1') !== 'off'; } catch {}
     const selectInstruction = 'Touch any object to hear its name.';
     const playable = () => active && Boolean(content);
     const selecting = () => mode === 'select';
@@ -538,6 +538,7 @@
       room.dataset.pop = String(popEnabled);
       popToggle.disabled = !available;
       popToggle.setAttribute('aria-pressed', String(popEnabled));
+      popToggle.querySelector('[data-pop-state]').textContent = popEnabled ? 'ON' : 'OFF';
       tab.disabled = selectTab.disabled = !available;
       tab.setAttribute('aria-selected', String(available && !selecting()));
       selectTab.setAttribute('aria-selected', String(available && selecting()));
@@ -755,17 +756,42 @@
       popPreview.removeAttribute('hidden');
       return true;
     }
-    function beginPopHold(event) {
-      suppressPopClick = false;
-      if (popHold) { suppressPopClick = true; return; }
-      if (!popEnabled || !playable() || isBlocked() || advancing || demoActive || objectList.open || !event.isPrimary || event.button !== 0) return;
-      const id = tappedObject(event);
-      if (!id || !nodes.has(id) || !showPopPreview(id)) return;
-      const hold = {id, pointerId:event.pointerId, startedAt:performance.now(), released:false, selected:false, timer:null};
+    function canPop() {
+      return popEnabled && !popHold && playable() && !isBlocked() && !advancing && !demoActive && !objectList.open && !document.hidden;
+    }
+    function startPop(id, pointerId) {
+      if (!canPop() || !id || !nodes.has(id) || !showPopPreview(id)) return false;
+      const hold = {id, pointerId, startedAt:performance.now(), released:false, selected:false, timer:null};
       popHold = hold;
       if (selecting()) {
         select(id);
         hold.selected = true;
+      }
+      return true;
+    }
+    function beginPopHold(event) {
+      suppressPopClick = false;
+      if (popHold) { suppressPopClick = true; return; }
+      if (event.isPrimary === false || event.button > 0) return;
+      startPop(tappedObject(event), event.pointerId);
+    }
+    function beginTouchPop(event) {
+      // Safari and touch-only browsers can deliver touch events without a usable pointer event.
+      // A pointer-triggered pop takes priority when both event families are delivered.
+      if (popHold || event.touches.length !== 1 || !canPop()) return;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      suppressPopClick = false;
+      const id = tappedObject({target:touch.target || event.target,pointerType:'touch',clientX:touch.clientX,clientY:touch.clientY});
+      startPop(id, 'touch:' + touch.identifier);
+    }
+    function endTouchPop(event) {
+      if (!popHold) return;
+      for (const touch of Array.from(event.changedTouches)) {
+        if (popHold.pointerId !== 'touch:' + touch.identifier) continue;
+        if (event.type === 'touchend') releasePopHold();
+        else clearPopHold();
+        break;
       }
     }
     function releasePopHold() {
@@ -797,13 +823,20 @@
       updateModeControls();
     });
     map.addEventListener('pointerdown', beginPopHold);
+    map.addEventListener('touchstart', beginTouchPop, {passive:true});
     window.addEventListener('pointermove', movePopHold);
     window.addEventListener('pointerup', endPopHold, true);
     window.addEventListener('pointercancel', endPopHold, true);
+    window.addEventListener('touchend', endTouchPop, {capture:true,passive:true});
+    window.addEventListener('touchcancel', endTouchPop, {capture:true,passive:true});
     window.addEventListener('blur', clearPopHold);
     map.addEventListener('click', event => {
       if (suppressPopClick || popHold) { suppressPopClick = false; return; }
-      select(tappedObject(event));
+      const id = tappedObject(event);
+      if (startPop(id,null)) {
+        releasePopHold();
+        suppressPopClick = false;
+      } else select(id);
     });
     map.addEventListener('keydown', event => {
       const target = event.target.closest('[data-find-object]');
