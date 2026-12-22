@@ -757,33 +757,37 @@
     }
     function beginPopHold(event) {
       suppressPopClick = false;
-      if (!popEnabled || popHold || !playable() || isBlocked() || advancing || demoActive || objectList.open || !event.isPrimary || event.button !== 0) return;
+      if (popHold) { suppressPopClick = true; return; }
+      if (!popEnabled || !playable() || isBlocked() || advancing || demoActive || objectList.open || !event.isPrimary || event.button !== 0) return;
       const id = tappedObject(event);
-      if (!id || !nodes.has(id)) return;
-      const hold = {id, pointerId:event.pointerId, x:event.clientX, y:event.clientY, opened:false, selected:false, timer:null};
+      if (!id || !nodes.has(id) || !showPopPreview(id)) return;
+      const hold = {id, pointerId:event.pointerId, startedAt:performance.now(), released:false, selected:false, timer:null};
       popHold = hold;
-      hold.timer = setTimeout(() => {
-        if (popHold !== hold || !popEnabled || !playable() || isBlocked() || advancing || document.hidden) return;
-        hold.opened = showPopPreview(id);
-        if (hold.opened && selecting()) {
-          select(id);
-          hold.selected = true;
-        }
-      }, 1000);
+      if (selecting()) {
+        select(id);
+        hold.selected = true;
+      }
+    }
+    function releasePopHold() {
+      const hold = popHold;
+      if (!hold || hold.released) return;
+      hold.released = true;
+      suppressPopClick = true;
+      if (!hold.selected) select(hold.id);
+      const remaining = Math.max(0, 1000 - (performance.now() - hold.startedAt));
+      if (remaining) hold.timer = setTimeout(() => {
+        if (popHold === hold) clearPopHold();
+      }, remaining);
+      else clearPopHold();
     }
     function movePopHold(event) {
-      if (!popHold || popHold.pointerId !== event.pointerId) return;
-      if (event.pointerType === 'mouse' && !event.buttons) { clearPopHold(); return; }
-      if (!popHold.opened && Math.hypot(event.clientX-popHold.x,event.clientY-popHold.y) > 14) clearPopHold();
+      if (!popHold || popHold.released || popHold.pointerId !== event.pointerId) return;
+      if (event.pointerType === 'mouse' && !event.buttons) releasePopHold();
     }
     function endPopHold(event) {
       if (!popHold || popHold.pointerId !== event.pointerId) return;
-      const {id,opened,selected} = popHold;
-      clearPopHold();
-      if (opened && event.type === 'pointerup') {
-        suppressPopClick = true;
-        if (!selected) select(id);
-      }
+      if (event.type === 'pointerup') releasePopHold();
+      else clearPopHold();
     }
     popToggle.addEventListener('click', () => {
       if (!playable() || isBlocked()) return;
@@ -798,7 +802,7 @@
     window.addEventListener('pointercancel', endPopHold, true);
     window.addEventListener('blur', clearPopHold);
     map.addEventListener('click', event => {
-      if (suppressPopClick) { suppressPopClick = false; return; }
+      if (suppressPopClick || popHold) { suppressPopClick = false; return; }
       select(tappedObject(event));
     });
     map.addEventListener('keydown', event => {

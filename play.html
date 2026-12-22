@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v576-pop-select">
+<meta name="sana-release" content="sana-toddler-public-v577-instant-pop-select">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1538,7 +1538,7 @@ body .sana-touch-wave {
       <button type="button" class="soft-button" id="find-asked-town-tab" role="tab" aria-selected="true" aria-controls="find-asked-stage">Find Asked</button>
       <button type="button" class="soft-button" id="find-asked-select-tab" role="tab" aria-selected="false" aria-controls="find-asked-stage" tabindex="-1">Select Objects</button>
     </div>
-    <button type="button" class="soft-button" id="find-asked-pop-toggle" aria-pressed="false" title="Hold an object for one second to enlarge it">Pop Select</button>
+    <button type="button" class="soft-button" id="find-asked-pop-toggle" aria-pressed="false" title="Touch an object to enlarge it instantly; hold to keep it enlarged">Pop Select</button>
     <button type="button" class="soft-button" id="find-asked-repeat">Repeat question</button>
     <details id="find-asked-object-list">
       <summary class="soft-button">Object list</summary>
@@ -1683,9 +1683,9 @@ body .sana-touch-wave {
 <script src="slide-centre.js?v510"></script>
 <script src="play-lock.js?v517"></script>
 <script src="pickdrop.js?v555"></script>
-<script src="find-asked.js?v576"></script>
+<script src="find-asked.js?v577"></script>
 <script src="app.js?v569"></script>
-<script src="parent-guide.js?v576"></script>
+<script src="parent-guide.js?v577"></script>
 <script src="pwa.js?v450"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
