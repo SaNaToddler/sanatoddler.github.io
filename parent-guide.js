@@ -60,6 +60,19 @@
   });
 
   const rooms = {
+    'home-makeover': {
+      title: 'Home Makeover',
+      intro: 'Arrange Things in Their Rooms. This book is a preview of the upcoming household sorting activity.',
+      play: [
+        ['Explore the home', '#home-makeover-room', 'Enjoy the home preview. The room layout and matching household objects will arrive in a future update.']
+      ],
+      tools: [],
+      roundButtons: [
+        ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose an age to open the home preview.'],
+        ['Demo', required('#show-me'), 'Hear SaNa describe the upcoming room arranging activity.'],
+        ['New', required('#again'), 'Return to the blank home preview.']
+      ]
+    },
     'find-asked': {
       title: 'Find Asked',
       intro: 'Age 2 explores My Play Park with 16 playground objects. Age 3 explores My Farm with 23 domestic animals and farm birds. Age 4 explores My Zoo with 28 wild animals. Age 5 explores My Town with 39 objects. All four ages have Find Asked and Select Objects.',

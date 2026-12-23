@@ -1,0 +1,20 @@
+#app[data-view="home-makeover"] #activity-view {
+  grid-template-rows:minmax(0,1fr);
+  grid-template-areas:"board";
+  gap:0;
+}
+#app[data-view="home-makeover"] :is(#scene,.game-status-top) { display:none!important; }
+#home-makeover-room:not([hidden]) {
+  display:flex;
+  flex:1 1 0;
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+  background:#d6eff4;
+  border-radius:12px;
+}
+#home-makeover-room picture { display:flex; flex:1 1 0; min-width:0; min-height:0; }
+#home-makeover-room img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+#app.short-play[data-view="home-makeover"]:not(.immersive):not(.playroom-fit) { grid-template-rows:auto auto minmax(0,1fr); }
+#app.short-play[data-view="home-makeover"]:not(.playroom-fit)>.companion-bar { position:relative; inset:auto; height:auto; }
+#app[data-view="home-makeover"] .companion-bar #hint { min-width:0; white-space:normal; font-size:clamp(14px,2vw,22px); }

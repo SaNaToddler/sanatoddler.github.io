@@ -35,7 +35,7 @@
     const gameHome=$('game-home');
     const homeHost=fit&&view===slideCentre?$('playroom-fit-actions'):$('game-mid-controls');
     if(gameHome.parentElement!==homeHost)homeHost.prepend(gameHome);
-    const demoButton=$('show-me'),inFit=fit&&(habitatViews.includes(view)||view==="pickdrop"||view==="find-asked");
+    const demoButton=$('show-me'),inFit=fit&&(habitatViews.includes(view)||view==="pickdrop"||view==="find-asked"||view==="home-makeover");
     const sessionActions=$('game-session-actions'),hintBox=$('hint'),boardTools=$('slide-centre-toolbar');
     const bookRoom=view===slideCentre;
     if(bookRoom){
@@ -216,6 +216,7 @@
     [slideCentre]:{title:slideCentreTitle,caption:'Think Ahead, Play Smart',note:'',hint:''},
     pickdrop:{title:'Pick & Drop',caption:'Letters and Numbers',note:'',hint:'Lift the matching ball above the rim and drop it in.'},
     'find-asked':{title:'Find Asked',caption:'Select Asked Concept',note:'',hint:'Where is the object?'},
+    'home-makeover':{title:'Home Makeover',caption:'Arrange Things in Their Rooms',note:'',hint:'Coming soon'},
     coming:{title:comingSoon,label:comingSoon,word:comingSoon,caption:comingSoon,note:'',hint:''},
     ducks:{title:'Follow Mother Duck',label:'Follow Mother Duck',word:'Follow',caption:'lead the ducklings around the pond',note:'',hint:'Drag Mother Duck. Tap to jump or fly.'},
     puppies:{title:'Puppy Parade',label:'Puppy Parade',word:'Puppies',caption:'lead the Shih Tzu puppies around the farm',note:'',hint:'Drag Mama or a ball. Tap a play spot.'},
@@ -228,6 +229,7 @@
   comingTitle.textContent=comingSoon;
   comingPage.append(comingTitle);
   scene.before(comingPage);
+  const homeMakeoverRoom=$('home-makeover-room');
 
   const bookTenTitle='Jump and Go';
   const bookTenRooms=['jump','coming','ducks','puppies','elephants'];
@@ -1449,7 +1451,7 @@
     drag:'v505/shape-picnic.webp',bubbles:'v505/bubble-garden.webp',slide:'v505/peek-a-boo-friends.webp',
     brush:'v505/little-art-studio.webp',abacus:'v505/counting-adventures.webp',puzzle:'v505/picture-puzzle.webp',
     glossy:'v505/glossy-blocks.webp',machines:'v505/kids-assemble-exploring.webp',neuro:'v505/neuro-gym.webp',
-    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v568/find-asked.webp'
+    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v568/find-asked.webp','home-makeover':'v588/home-makeover.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1596,7 +1598,7 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;homeMakeoverRoom.hidden=true;slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
@@ -1650,6 +1652,17 @@
     $('clean-mode').setAttribute('aria-pressed',String(!state.paintMode));$('paint-mode').setAttribute('aria-pressed',String(state.paintMode));
     scene.style.background='transparent';
     comingPage.hidden=state.activity!=='coming';
+    homeMakeoverRoom.hidden=state.activity!=='home-makeover';
+    if(!homeMakeoverRoom.hidden){
+      scene.replaceChildren();
+      $('item-progress-strip').hidden=true;
+      progress(0,0);
+      artGeneration++;
+      artState('ready');
+      hint(activities['home-makeover'].hint);
+      updateGameNavigation();
+      return;
+    }
     if(!comingPage.hidden){
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
@@ -2976,6 +2989,13 @@
     if(state.activity===slideCentre){slideCentreRoom?.toggleDemo();return;}
     if(state.activity==='pickdrop'){voice.prime();pickDrop.playDemo();return;}
     if(state.activity==='find-asked'){voice.prime();findAsked.playDemo();return;}
+    if(state.activity==='home-makeover'){
+      const message='Coming soon! Pick household items from the shared store and place them in their matching rooms.';
+      hint(message);
+      voice.prime();
+      narrate(message,false);
+      return;
+    }
     if(!window.SaNaTour?.isSample){
       if(state.activity==='brush')voice.prime('studio');
       if(!app.hasAttribute('data-creative-studio'))voice.prime(state.activity==='abacus'?'counting':'tour');
