@@ -1,16 +1,16 @@
 (() => {
   const button=document.getElementById('share-app');
   if(!button)return;
-  const url='https://sanatoddler.github.io/index.html';
+  const url='https://sanatoddler.github.io/index.html?share=v003';
   const title='🐶 SaNaToddler · Little Hands';
   const summary='13 playful learning games for ages 2–5. Install once, then play offline.';
   const text=title+'\n'+summary;
   const invitation=text+'\n'+url;
   const whatsapp=new URL('https://wa.me/');
-  whatsapp.searchParams.set('text',invitation);
+  whatsapp.searchParams.set('text',url);
   function nativeShareData(){
     if(typeof navigator.share!=='function')return null;
-    const data={title:'SaNaToddler',text,url};
+    const data={url};
     if(typeof navigator.canShare!=='function')return data;
     try{
       if(navigator.canShare(data))return data;
@@ -20,7 +20,7 @@
   button.addEventListener('click',()=>{
     const nativeData=nativeShareData();
     const message=nativeData?'Choose where to invite your group to play SaNa.':'Device sharing is unavailable here. Use WhatsApp or Copy link.';
-    window.sanaAppDialog?.('Share SaNaToddler',`<div class="share-invite-preview"><img src="sana-puppy-green-r2-v199-512.png" alt="SaNa puppy"><p><strong>${title}</strong><br>${summary}</p></div><div class="share-options"><a class="share-option whatsapp" href="${whatsapp.href}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button class="share-option" type="button" id="copy-share-invitation">Copy invite</button><button class="share-option" type="button" id="copy-share-link">Copy link</button>${nativeData?'<button class="share-option more" type="button" id="native-share">More apps</button>':''}</div><label class="share-link">App link<input type="text" value="${url}" readonly inputmode="none"></label><p class="share-result" id="share-result" role="status">${message}</p>`,button);
+    window.sanaAppDialog?.('Share SaNaToddler',`<div class="share-invite-preview"><img src="sana-share-puppy-v586.jpg" alt="SaNa puppy"><p><strong>${title}</strong><br>${summary}</p></div><div class="share-options"><a class="share-option whatsapp" href="${whatsapp.href}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button class="share-option" type="button" id="copy-share-invitation">Copy invite</button><button class="share-option" type="button" id="copy-share-link">Copy link</button>${nativeData?'<button class="share-option more" type="button" id="native-share">More apps</button>':''}</div><label class="share-link">App link<input type="text" value="${url}" readonly inputmode="none"></label><p class="share-result" id="share-result" role="status">${message}</p>`,button);
     const result=document.getElementById('share-result');
     async function copyText(value,copyButton,kind){
       let copied=false;

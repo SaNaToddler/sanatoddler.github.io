@@ -19,8 +19,8 @@
 .compact .dialog-panel .share-result{font-size:12px;line-height:16px;margin-top:6px}
 .compact .dialog-panel:has(.share-options) #close-dialog{margin-top:8px;min-height:40px;padding:8px 24px}
 
-.share-invite-preview{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px;background:#f4eafc;border:1px solid #ded2ed;border-radius:12px;color:#423759}
-.share-invite-preview img{width:57px;height:57px;flex:none;object-fit:contain;border-radius:12px}
+.share-invite-preview{display:grid;justify-items:center;gap:10px;margin:0 0 12px;padding:12px;background:#f4eafc;border:1px solid #ded2ed;border-radius:12px;color:#423759;text-align:center}
+.share-invite-preview img{width:min(100%,240px,34vh);height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px}
 .dialog-panel .share-invite-preview p{margin:0;font-size:13px;line-height:1.35}
 .dialog-panel .share-invite-preview strong{font-size:15px}
 @media (max-width:600px){.share-options:has(#native-share){grid-template-columns:repeat(2,minmax(0,1fr))}}

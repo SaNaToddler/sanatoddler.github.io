@@ -822,7 +822,7 @@
         popDetails.set(id, detail);
         return detail;
       }
-      const detail = {age, id, image:new Image(), src:'./game-book-art/v585/pop/'+age+'/'+id+'.webp'};
+      const detail = {age, id, image:new Image(), src:'./game-book-art/v585/pop/'+age+'/'+id+'.webp?v586'};
       detail.image.decoding = 'async';
       detail.image.addEventListener('load', () => {
         if (detail.age === age && popPreview.dataset.object === id) showPopDetail(detail);
