@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v588-home-makeover-preview">
+<meta name="sana-release" content="sana-toddler-public-v589-kitchen-arrange">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1212,7 +1212,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="slide-centre.css?v509">
 <link rel="stylesheet" href="pickdrop.css?v553">
 <link rel="stylesheet" href="find-asked.css?v579">
-<link rel="stylesheet" href="home-makeover.css?v588">
+<link rel="stylesheet" href="home-makeover.css?v589">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1576,11 +1576,26 @@ body .sana-touch-wave {
     </svg>
   </div>
 </section>
-<section id="home-makeover-room" aria-label="Home Makeover preview" hidden>
-  <picture>
+<section id="home-makeover-room" aria-label="Home Makeover" hidden>
+  <div id="home-makeover-toolbar" role="group" aria-label="Home Makeover controls">
+    <label for="home-room-choice">Room</label>
+    <select id="home-room-choice" aria-label="Choose room">
+      <option value="kitchen">Kitchen</option><option value="hall">Hall / Living Room</option><option value="bedroom">Bedroom</option><option value="kids-room">Kids Room</option><option value="bathroom">Bathroom</option><option value="dining-room">Dining Room</option><option value="laundry">Laundry Room</option><option value="patio">Patio</option><option value="portico">Portico</option><option value="garage">Garage / Stores</option>
+    </select>
+    <button id="home-magnet" class="soft-button" type="button" aria-pressed="true" hidden>Magnet <span>ON</span></button>
+    <span id="home-kitchen-count" role="status" aria-live="polite" hidden></span>
+  </div>
+  <picture id="home-makeover-preview">
     <source media="(orientation: portrait)" srcset="game-book-art/v588/home-makeover-portrait.webp">
     <img src="game-book-art/v588/home-makeover-wide.webp" alt="A welcoming American home with a front porch, attached garage and garden" width="1860" height="845" draggable="false">
   </picture>
+  <div id="home-kitchen-stage" hidden>
+    <svg id="home-kitchen-map" viewBox="0 0 1855 848" preserveAspectRatio="xMidYMid meet" aria-label="Kitchen and common storage garage. Pick an item and carry it through the open doorway." role="group">
+      <image href="game-book-art/v589/kitchen/kitchen.webp" width="1855" height="848" aria-hidden="true"/>
+      <path id="home-kitchen-route" hidden aria-hidden="true"/>
+      <g id="home-kitchen-targets"></g><g id="home-kitchen-pieces"></g>
+    </svg>
+  </div>
 </section>
 <section id="slide-centre-room" aria-label="Chess Game · two players" hidden>
   <div id="slide-centre-toolbar"></div>
@@ -1691,8 +1706,10 @@ body .sana-touch-wave {
 <script src="play-lock.js?v517"></script>
 <script src="pickdrop.js?v555"></script>
 <script src="find-asked.js?v586"></script>
-<script src="app.js?v588"></script>
-<script src="parent-guide.js?v588"></script>
+<script src="home-makeover-art.js?v589"></script>
+<script src="home-makeover.js?v589"></script>
+<script src="app.js?v589"></script>
+<script src="parent-guide.js?v589"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

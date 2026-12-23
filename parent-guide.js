@@ -62,15 +62,21 @@
   const rooms = {
     'home-makeover': {
       title: 'Home Makeover',
-      intro: 'Arrange Things in Their Rooms. This book is a preview of the upcoming household sorting activity.',
+      intro: 'Arrange Things in Their Rooms. Age 5 starts with the kitchen, with 22 recognizable household items in the common garage. Other rooms and ages show the home preview until their activities are ready.',
       play: [
-        ['Explore the home', '#home-makeover-room', 'Enjoy the home preview. The room layout and matching household objects will arrive in a future update.']
+        ['Pick an item', '#home-kitchen-map', 'Touch a household item in the garage and hold it. SaNa names it and highlights its matching dotted outline.'],
+        ['Follow the open doorway', '#home-kitchen-map', 'Drag the item along the open floor, through the wide garage doorway and into the kitchen. The golden dots guide the route. Walls and partitions stop the movement. On a narrow screen, swipe the room to look around; holding an item near an edge scrolls the room.'],
+        ['Match and place', '#home-kitchen-map', 'Move the item near its matching outline. With Magnet on, it snaps into place. With Magnet off, release near the matching dot. Incorrect drops return to storage. Placed items stay visible until New.']
       ],
-      tools: [],
+      tools: [
+        ['Room list', options('#home-room-choice'), 'Select Kitchen at age 5. The other listed rooms will receive activities later.'],
+        ['Magnet', '#home-magnet', 'Turn automatic matching and snapping on or off.'],
+        ['Placed count', '#home-kitchen-count', 'See how many of the 22 items have been arranged.']
+      ],
       roundButtons: [
-        ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose an age to open the home preview.'],
-        ['Demo', required('#show-me'), 'Hear SaNa describe the upcoming room arranging activity.'],
-        ['New', required('#again'), 'Return to the blank home preview.']
+        ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Age 5 has the kitchen activity. Ages 2 to 4 show the home preview.'],
+        ['Demo', required('#show-me'), 'Watch SaNa carry an item through the doorway and match its outline. Tap the room or Stop to return to your own progress.'],
+        ['New', required('#again'), 'Return all items to the common garage and begin again.']
       ]
     },
     'find-asked': {

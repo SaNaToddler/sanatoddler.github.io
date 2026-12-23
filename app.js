@@ -346,6 +346,8 @@
     isBlocked:()=>playSettings.open||playIsBlocked(),
     feedback:kind=>{tone(kind==='success'?590:240,kind==='success');haptic(kind==='success'?32:16);}
   });
+  const homeMakeover=window.SaNaHomeMakeover.mount({room:homeMakeoverRoom,hint,speak:words=>narrate(words,false),praise:sanaPraise,stopSpeaking,demoState:habitatDemoState,
+    isBlocked:()=>playSettings.open||playIsBlocked(),feedback:kind=>{tone(kind==='success'?590:240,kind==='success');haptic(kind==='success'?32:16);}});
   const duckRoom=$('duck-pond-room');
   const duckPond=duckRoom&&window.SaNaDuckPond?.mount({room:duckRoom,app,speak:words=>narrate(words,false),stopSpeaking,praise:sanaPraise,demoState:habitatDemoState,isBlocked:()=>playSettings.open||playIsBlocked()});
   const puppyRoom=$('puppy-parade-room');
@@ -1552,6 +1554,7 @@
   function cancelGesture(){
     slideCentreRoom?.cancelDrag();
     pickDrop.cancelDrag();
+    homeMakeover.cancelDrag();
     glossy.cancel();
     releaseHeldObject();
     const pointer=state.pointer;state.pointer=null;
@@ -1598,7 +1601,7 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;homeMakeoverRoom.hidden=true;slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;homeMakeover.leave();slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
@@ -1636,6 +1639,7 @@
     if(state.activity!==slideCentre)slideCentreRoom?.leave();
     if(state.activity!=='pickdrop')pickDrop.leave();
     if(state.activity!=='find-asked')findAsked.leave();
+    if(state.activity!=='home-makeover')homeMakeover.leave();
     if(state.activity!=='jump')monkeyClimb.leave();
     if(state.activity!=='ducks')duckPond?.leave();
     if(state.activity!=='puppies')puppyParade?.leave();
@@ -1659,7 +1663,7 @@
       progress(0,0);
       artGeneration++;
       artState('ready');
-      hint(activities['home-makeover'].hint);
+      homeMakeover.start(state.age);
       updateGameNavigation();
       return;
     }
@@ -2744,6 +2748,7 @@
     slideCentreRoom?.stopDemo();
     pickDrop.stopDemo();
     findAsked.stopDemo();
+    homeMakeover.stopDemo();
     neuroGym.stopDemo();
     monkeyClimb.stopDemo();
     closeStudioTours();
@@ -2981,6 +2986,7 @@
     if(state.activity===slideCentre)slideCentreRoom?.newRound();
     else if(state.activity==='pickdrop')pickDrop.newRound();
     else if(state.activity==='find-asked')findAsked.newRound();
+    else if(state.activity==='home-makeover')homeMakeover.newRound();
     else if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.newBoard?.();
     else if(onWhiteBoard())boardClear.click();
     else resetRound({nextPairSet:true});
@@ -2989,13 +2995,7 @@
     if(state.activity===slideCentre){slideCentreRoom?.toggleDemo();return;}
     if(state.activity==='pickdrop'){voice.prime();pickDrop.playDemo();return;}
     if(state.activity==='find-asked'){voice.prime();findAsked.playDemo();return;}
-    if(state.activity==='home-makeover'){
-      const message='Coming soon! Pick household items from the shared store and place them in their matching rooms.';
-      hint(message);
-      voice.prime();
-      narrate(message,false);
-      return;
-    }
+    if(state.activity==='home-makeover'){voice.prime();homeMakeover.playDemo();return;}
     if(!window.SaNaTour?.isSample){
       if(state.activity==='brush')voice.prime('studio');
       if(!app.hasAttribute('data-creative-studio'))voice.prime(state.activity==='abacus'?'counting':'tour');
@@ -3163,6 +3163,7 @@
     }
     if(state.activity==='pickdrop'&&pickDrop.stopDemo()){event.preventDefault();return;}
     if(state.activity==='find-asked'&&findAsked.stopDemo()){event.preventDefault();return;}
+    if(state.activity==='home-makeover'&&homeMakeover.stopDemo()){event.preventDefault();return;}
     if(habitatRooms[state.activity]?.stopDemo()){event.preventDefault();return;}
     if(app.classList.contains('playroom-fit'))fitPlayroom(false);
     else if(playSettings.open){playSettings.open=false;playSettings.querySelector('summary').focus({preventScroll:true});}
