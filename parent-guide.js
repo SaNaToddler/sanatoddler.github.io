@@ -66,7 +66,7 @@
       play: [
         ['Pick an item', '#home-kitchen-map', 'Touch a household item in the garage and hold it. SaNa names it and highlights its matching dotted outline.'],
         ['Follow the open doorway', '#home-kitchen-map', 'Drag the item along the open floor, through the wide garage doorway and into the kitchen. Follow the golden dots all the way to the matching outline. Walls and partitions stop the movement. On a narrow screen, swipe the room to look around; holding an item near an edge scrolls the room.'],
-        ['Match and place', '#home-kitchen-map', 'Move the item near its matching outline. With Magnet on, the matching outline pulls the item into place as it gets close. Keep dragging until you see it move on its own. With Magnet off, release near the matching dot. Incorrect drops return to storage. Placed items stay visible until New.']
+        ['Match and place', '#home-kitchen-map', 'With Magnet on, let go anywhere inside the kitchen and watch the item move to its own outline. It also snaps into place if you drag close to the outline. With Magnet off, release near the matching dot to place the item. Placed items stay visible until New.']
       ],
       tools: [
         ['Room list', options('#home-room-choice'), 'Select Kitchen at age 5. The other listed rooms will receive activities later.'],

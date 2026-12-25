@@ -46,18 +46,30 @@
   const doorway=p=>inside(p,165,295,455,535);
   const floor=p=>inside(p,145,510,705,594)||inside(p,500,510,711,839)
     ||inside(p,704,618,1810,702)||inside(p,1340,618,1810,839);
+  const upperAisleY=540,lowerAisleY=665,connectingAisleX=620;
+  const upperDestination=item=>item.zone==='dining'||item.zone==='wall';
   function approach(item){
     const x=item.target.cx;
-    const y=item.zone==='dining'?550:item.zone==='wall'?546:665;
+    const y=item.zone==='dining'?550:item.zone==='wall'?546:lowerAisleY;
     return {x,y};
   }
   function waypoints(item){
-    const points=[{x:item.store.cx,y:275},{x:310,y:275},{x:310,y:540}];
+    const points=[{x:item.store.cx,y:275},{x:310,y:275},{x:310,y:upperAisleY}];
     const a=approach(item);
-    if(item.zone==='dining'||item.zone==='wall')points.push({x:a.x,y:540},a);
-    else points.push({x:620,y:540},{x:620,y:665},a);
-    points.push(center(item.target));
-    return points;
+    if(upperDestination(item))points.push({x:a.x,y:upperAisleY});
+    else points.push({x:connectingAisleX,y:upperAisleY},{x:connectingAisleX,y:lowerAisleY});
+    return [...points,a,center(item.target)];
+  }
+  function motionPath(points){
+    const lengths=points.slice(1).map((p,i)=>distance(points[i],p));
+    return {points,lengths,total:lengths.reduce((sum,length)=>sum+length,0)};
+  }
+  function pointAlongPath({points,lengths,total},progress){
+    let remaining=total*progress,i=0;
+    while(i<lengths.length-1&&remaining>lengths[i]){remaining-=lengths[i++];}
+    const fraction=lengths[i]?Math.min(1,remaining/lengths[i]):1;
+    const start=points[i],end=points[i+1];
+    return {x:start.x+(end.x-start.x)*fraction,y:start.y+(end.y-start.y)*fraction};
   }
   function mount({room,hint,speak,praise,feedback,demoState,stopSpeaking,isBlocked}){
     const app=room.closest('#app');
@@ -167,18 +179,43 @@
       const verticalGap=Math.max(0,Math.abs(point.y-target.cy)-target.h);
       return Math.hypot((point.x-target.cx)/alignment,verticalGap/24)<=1;
     }
-    function attract(session){
-      const {item,point}=session,dest=center(item.target);
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches){finishPlacement();return;}
+    function pullRoute(point,item){
+      const dest=center(item.target);
+      if(inApproach(point,item))return [point,dest];
+      // Join the open aisle on this side of the partition before crossing the room.
+      const sourceY=point.y<600?upperAisleY:lowerAisleY;
+      const destY=upperDestination(item)?upperAisleY:lowerAisleY;
+      const points=[point,{x:point.x,y:sourceY}];
+      if(sourceY!==destY)points.push({x:connectingAisleX,y:sourceY},{x:connectingAisleX,y:destY});
+      const a=approach(item);
+      return [...points,{x:a.x,y:destY},a,dest];
+    }
+    function followAcrossRoom(p){
+      if(field.scrollWidth<=field.clientWidth)return;
+      const screen=map.getScreenCTM();
+      if(!screen)return;
+      const point=map.createSVGPoint();point.x=p.x;point.y=p.y;
+      const client=point.matrixTransform(screen),rect=field.getBoundingClientRect();
+      field.scrollLeft+=client.x-(rect.left+rect.width/2);
+    }
+    function attract(session,afterRelease=false){
+      const {item,point}=session;
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+        followAcrossRoom(center(item.target));
+        finishPlacement();return;
+      }
       stopPan();
+      const path=motionPath(pullRoute(point,item));
+      const duration=afterRelease?Math.max(150,Math.min(850,path.total*.6)):150;
       item.slot.classList.add('near');
       const start=performance.now();
       function pull(now){
         if(drag!==session)return;
-        const progress=Math.min(1,(now-start)/150);
-        if(progress===1){finishPlacement();return;}
+        const progress=Math.min(1,(now-start)/duration);
         const eased=1-(1-progress)**3;
-        session.point={x:point.x+(dest.x-point.x)*eased,y:point.y+(dest.y-point.y)*eased};
+        session.point=pointAlongPath(path,eased);
+        if(afterRelease||progress===1)followAcrossRoom(session.point);
+        if(progress===1){finishPlacement();return;}
         setImage(item,item.target,session.point);
         session.pullFrame=requestAnimationFrame(pull);
       }
@@ -194,7 +231,7 @@
         if(!allowed(next,session.item,session.passed))break;
         if(next.y>307&&next.y<510&&doorway(next))session.entered=true;
         if(session.entered&&!session.passed&&next.y>=510&&next.x>=165&&next.x<=455){
-          session.passed=true;hint('Find the matching outline.');
+          session.passed=true;hint(magnet?'Let go inside the kitchen.':'Find the matching outline.');
         }
         if(next.y<296){session.entered=false;session.passed=false;}
         session.point=next;
@@ -260,10 +297,13 @@
       const words=done?'Well done! Kitchen ready!':'Well done! '+item.name.replace(/^the /,'').replace(/^./,letter=>letter.toUpperCase())+' placed.';
       hint(words);praise(words,done,true);
     }
-    function manualDrop(){
+    function drop(){
       if(!drag||drag.pullFrame)return;
-      const item=drag.item,valid=drag.passed&&distance(drag.point,center(item.target))<=snapRadius(item)*1.18;
-      if(valid)finishPlacement();else cancelDrag(true);
+      const {item,point,passed}=drag;
+      const insideKitchen=passed&&(floor(point)||inApproach(point,item));
+      if(magnet&&insideKitchen){attract(drag,true);return;}
+      if(passed&&distance(point,center(item.target))<=snapRadius(item)*1.18)finishPlacement();
+      else cancelDrag(true);
     }
     map.addEventListener('pointerdown',event=>{
       if(event.button!==0||!event.isPrimary||!playing()||drag?.pullFrame)return;
@@ -299,7 +339,7 @@
       if(drag?.pointer!==event.pointerId)return;
       const p=localPoint(event.clientX,event.clientY);
       if(p)advance(drag,{x:p.x+drag.offset.x,y:p.y+drag.offset.y});
-      if(drag)manualDrop();
+      drop();
     });
     for(const type of ['pointercancel','lostpointercapture'])map.addEventListener(type,event=>{
       if(viewPan?.pointer===event.pointerId)cancelViewPan();
@@ -311,7 +351,7 @@
       const node=event.target.closest('[data-home-item]'),item=items.find(i=>i.node===node);
       if((event.key==='Enter'||event.key===' ')&&item){
         event.preventDefault();
-        if(drag?.pointer===null)manualDrop();else if(!drag)begin(item);
+        if(drag?.pointer===null)drop();else if(!drag)begin(item);
       }else if(drag?.pointer===null){
         const moves={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]};
         if(moves[event.key]){event.preventDefault();const [dx,dy]=moves[event.key];advance(drag,{x:drag.point.x+dx,y:drag.point.y+dy});}
@@ -331,23 +371,16 @@
       cancelDrag(false);
       const item=items.find(i=>i.id==='rice-cooker'&&!completed.has(i.id))||items.find(i=>!completed.has(i.id));
       if(!item){hint('The kitchen is ready. Tap New to try again.');return;}
-      const points=[center(item.store),...waypoints(item)];
-      const lengths=points.slice(1).map((p,i)=>distance(points[i],p));
-      const total=lengths.reduce((a,b)=>a+b,0),duration=5500,startTime=performance.now();
+      const path=motionPath([center(item.store),...waypoints(item)]);
+      const duration=5500,startTime=performance.now();
       const session={item,frame:0,timer:0};demo=session;demoState(true);
       pieces.append(item.node);item.node.classList.add('held');showRoute(item);
       hint('Watch SaNa carry '+item.name+'.');speak('Take '+item.name+' through the doorway to its matching place.');
       function frame(now){
         if(demo!==session)return;
-        let remaining=total*Math.min(1,(now-startTime)/duration),i=0;
-        while(i<lengths.length-1&&remaining>lengths[i]){remaining-=lengths[i++];}
-        const f=lengths[i]?Math.min(1,remaining/lengths[i]):1;
-        const p={x:points[i].x+(points[i+1].x-points[i].x)*f,y:points[i].y+(points[i+1].y-points[i].y)*f};
+        const p=pointAlongPath(path,Math.min(1,(now-startTime)/duration));
         setImage(item,p.y>=510?item.target:item.store,p);
-        const screen=map.getScreenCTM();if(screen&&field.scrollWidth>field.clientWidth){
-          const point=map.createSVGPoint();point.x=p.x;point.y=p.y;const client=point.matrixTransform(screen);
-          const rect=field.getBoundingClientRect();field.scrollLeft+=client.x-(rect.left+rect.width/2);
-        }
+        followAcrossRoom(p);
         if(now-startTime<duration)session.frame=requestAnimationFrame(frame);
         else{
           setImage(item,item.target);clearRoute(item);item.slot.setAttribute('hidden','');
