@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v591-kitchen-magnet-drop">
+<meta name="sana-release" content="sana-toddler-public-v592-hall-arrange">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1212,7 +1212,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="slide-centre.css?v509">
 <link rel="stylesheet" href="pickdrop.css?v553">
 <link rel="stylesheet" href="find-asked.css?v579">
-<link rel="stylesheet" href="home-makeover.css?v589">
+<link rel="stylesheet" href="home-makeover.css?v592">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1591,9 +1591,12 @@ body .sana-touch-wave {
   </picture>
   <div id="home-kitchen-stage" hidden>
     <svg id="home-kitchen-map" viewBox="0 0 1855 848" preserveAspectRatio="xMidYMid meet" aria-label="Kitchen and common storage garage. Pick an item and carry it through the open doorway." role="group">
-      <image href="game-book-art/v589/kitchen/kitchen.webp" width="1855" height="848" aria-hidden="true"/>
-      <path id="home-kitchen-route" hidden aria-hidden="true"/>
-      <g id="home-kitchen-targets"></g><g id="home-kitchen-pieces"></g>
+      <g id="home-room-layout">
+        <image id="home-room-background" width="1855" height="848" aria-hidden="true"/>
+        <g id="home-room-furniture"></g>
+        <path id="home-kitchen-route" hidden aria-hidden="true"/>
+        <g id="home-kitchen-targets"></g><g id="home-kitchen-pieces"></g>
+      </g>
     </svg>
   </div>
 </section>
@@ -1707,9 +1710,10 @@ body .sana-touch-wave {
 <script src="pickdrop.js?v555"></script>
 <script src="find-asked.js?v586"></script>
 <script src="home-makeover-art.js?v589"></script>
-<script src="home-makeover.js?v591"></script>
+<script src="home-hall-art.js?v592"></script>
+<script src="home-makeover.js?v592"></script>
 <script src="app.js?v589"></script>
-<script src="parent-guide.js?v591"></script>
+<script src="parent-guide.js?v592"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

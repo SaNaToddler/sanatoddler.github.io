@@ -117,7 +117,7 @@
 @media(orientation:portrait) and (max-width:730px) {
   #app[data-view="home-makeover"] .companion-bar #hint { font-size:clamp(11px,3.3vw,14px); line-height:1.25; height:47px; min-height:47px; max-height:47px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
   #home-makeover-toolbar { gap:4px; font-size:13px; }
-  #home-room-choice { width:min(36vw,145px); max-width:40%; padding:3px 6px; font-size:13px; }
+  #home-room-choice { width:min(40vw,156px); max-width:44%; padding:3px 5px; font-size:12px; }
   #home-magnet { min-height:32px; padding:3px 5px; font-size:13px; }
   #home-kitchen-count { font-size:12px; margin-left:auto; }
 }

@@ -1,0 +1,36 @@
+# Artwork for assembly and disassembly
+
+When artwork is intended for assembly or disassembly, use realistic proportions and materials, a transparent background, and smooth, intact outer edges. Choose an angle that keeps the full object and the main parts visible. Show the fitted reference with distinct adjoining colors and seams at the real joints. For aircraft, use an elevated view that shows both wings and the tail surfaces. Distinguish the cockpit, main fuselage, rear tail body, wings, tail surfaces, and engines with contrasting colors.
+
+# SaNaToddler deployment
+
+Deploy SaNaToddler updates only to the [SaNaToddler organization repository](https://github.com/SaNaToddler/sanatoddler.github.io) on `main`. Verify the push remote before publishing and confirm the release at [the live site](https://sanatoddler.github.io/).
+
+Before publishing, verify the number of available game books. Update the share invitation and social preview count only when the number of books changes. Keep the plus sign, SaNa mascot image, share presentation, and remaining invitation wording unless the user requests a change. Increment the public version and refresh the share link for each release.
+
+# Home Makeover
+
+Age 4 opens the Hall / Living Room. Age 5 opens the Kitchen. Both rooms are activities within the Home Makeover book and share its room dropdown, Fit playroom, sound and haptics, Play Lock, Demo, and New controls.
+
+Follow the approved Hall sketch. In the play view, the tall Hall wall with crown molding and a clear glass roof is at the top, the Hall is in the middle, and the common storage floor is below it. Keep the Hall floor visibly deeper than the storage floor. Use a tall clear glass divider between the Hall and the storage floor, reaching the top of the opposite window, joining the side walls, and leaving the wide left doorway open. The long glass pane has no middle vertical frames. Keep the fireplace low and built into the far Hall wall, with the TV destination above the mantel and the showcase to the right. Put a window on the left above a raised plant stand. Every movable object starts on the garage floor with a clear path to the door.
+
+| Hall item | Matching spot |
+| --- | --- |
+| Sofa | Against the main wall |
+| Coffee table | In front of the sofa |
+| Floor lamp | Beside the sofa |
+| Cushions | On the sofa |
+| Wall clock | Above the media cabinet |
+| Woven basket | Beside the sofa |
+| Potted plant | By the window |
+| Armchair | At the open end of the seating area |
+| Rug | Under the coffee table |
+| TV cabinet | To the right of the fireplace |
+| Framed picture | Above the sofa |
+| TV | On the tall media wall above the fireplace |
+| Ceramic vase | In the showcase |
+| Trophy | In the showcase |
+| Pink flower pot | Left side of the plant stand below the window |
+| Yellow flower pot | Right side of the plant stand below the window |
+
+Use the same sprite for the floor item and its destination. Highlight its dotted outline and show a golden dotted route through the wide garage doorway. With Magnet on, an item released anywhere inside the room moves to its own destination. With Magnet off, the child releases the item near its matching dot. The completed rug stays beneath furniture and the cushions remain above the sofa, regardless of placement order.
