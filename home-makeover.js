@@ -56,6 +56,7 @@
     const a=approach(item);
     if(item.zone==='dining'||item.zone==='wall')points.push({x:a.x,y:540},a);
     else points.push({x:620,y:540},{x:620,y:665},a);
+    points.push(center(item.target));
     return points;
   }
   function mount({room,hint,speak,praise,feedback,demoState,stopSpeaking,isBlocked}){
@@ -146,19 +147,46 @@
       const point=map.createSVGPoint();point.x=x;point.y=y;
       return point.matrixTransform(matrix.inverse());
     }
-    function allowed(p,item,passed){
-      if(garage(p)||doorway(p)||floor(p))return true;
-      if(!passed)return false;
+    function inApproach(p,item){
       const dest=center(item.target),a=approach(item);
       const pad=Math.max(21,Math.min(65,item.target.w*.6));
       return inside(p,Math.min(a.x,dest.x)-pad,Math.max(322,Math.min(a.y,dest.y)-pad),
         Math.max(a.x,dest.x)+pad,Math.max(a.y,dest.y)+pad);
     }
+    function allowed(p,item,passed){
+      return garage(p)||doorway(p)||floor(p)||(passed&&inApproach(p,item));
+    }
     function dragBox(session){
       return session.passed?session.item.target:session.item.store;
     }
     function snapRadius(item){return Math.max(24,Math.min(50,Math.max(item.target.w,item.target.h)*.28));}
+    function nearPlacement(point,item){
+      if(!inApproach(point,item))return false;
+      const target=item.target;
+      const alignment=Math.max(18,Math.min(36,target.w*.4));
+      const verticalGap=Math.max(0,Math.abs(point.y-target.cy)-target.h);
+      return Math.hypot((point.x-target.cx)/alignment,verticalGap/24)<=1;
+    }
+    function attract(session){
+      const {item,point}=session,dest=center(item.target);
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){finishPlacement();return;}
+      stopPan();
+      item.slot.classList.add('near');
+      const start=performance.now();
+      function pull(now){
+        if(drag!==session)return;
+        const progress=Math.min(1,(now-start)/150);
+        if(progress===1){finishPlacement();return;}
+        const eased=1-(1-progress)**3;
+        session.point={x:point.x+(dest.x-point.x)*eased,y:point.y+(dest.y-point.y)*eased};
+        setImage(item,item.target,session.point);
+        session.pullFrame=requestAnimationFrame(pull);
+      }
+      setImage(item,item.target,point);
+      session.pullFrame=requestAnimationFrame(pull);
+    }
     function advance(session,desired){
+      if(session.pullFrame)return;
       const original=session.point;
       const steps=Math.max(1,Math.ceil(distance(original,desired)/7));
       for(let i=1;i<=steps;i++){
@@ -170,15 +198,15 @@
         }
         if(next.y<296){session.entered=false;session.passed=false;}
         session.point=next;
+        if(magnet&&session.passed&&nearPlacement(next,session.item)){attract(session);return;}
       }
       setImage(session.item,dragBox(session),session.point);
       const near=session.passed&&distance(session.point,center(session.item.target))<=snapRadius(session.item);
       session.item.slot.classList.toggle('near',near);
-      if(near&&magnet)finishPlacement();
     }
     function stopPan(){if(panFrame)cancelAnimationFrame(panFrame);panFrame=0;}
     function pan(){
-      panFrame=0;if(!drag?.client||!playing())return;
+      panFrame=0;if(!drag?.client||drag.pullFrame||!playing())return;
       const r=field.getBoundingClientRect(),{x,y}=drag.client;
       const dx=x<r.left+32?-10:x>r.right-32?10:0,dy=y<r.top+28?-8:y>r.bottom-28?8:0;
       if(dx||dy){
@@ -189,7 +217,7 @@
           if(p)advance(drag,{x:p.x+drag.offset.x,y:p.y+drag.offset.y});
         }
       }
-      if(drag)panFrame=requestAnimationFrame(pan);
+      if(drag&&!drag.pullFrame)panFrame=requestAnimationFrame(pan);
     }
     function begin(item,event=null){
       if(!playing()||drag||completed.has(item.id)||isBlocked())return;
@@ -208,6 +236,7 @@
     function takeDrag(){
       const previous=drag;drag=null;stopPan();
       if(!previous)return null;
+      if(previous.pullFrame)cancelAnimationFrame(previous.pullFrame);
       if(previous.pointer!==null&&map.hasPointerCapture(previous.pointer))map.releasePointerCapture(previous.pointer);
       previous.item.node.classList.remove('held');clearRoute(previous.item);
       return previous;
@@ -232,12 +261,12 @@
       hint(words);praise(words,done,true);
     }
     function manualDrop(){
-      if(!drag)return;
+      if(!drag||drag.pullFrame)return;
       const item=drag.item,valid=drag.passed&&distance(drag.point,center(item.target))<=snapRadius(item)*1.18;
       if(valid)finishPlacement();else cancelDrag(true);
     }
     map.addEventListener('pointerdown',event=>{
-      if(event.button!==0||!event.isPrimary||!playing())return;
+      if(event.button!==0||!event.isPrimary||!playing()||drag?.pullFrame)return;
       if(demo){stopDemo();event.preventDefault();return;}
       const node=event.target.closest('[data-home-item]');
       const item=items.find(i=>i.node===node);
@@ -272,7 +301,10 @@
       if(p)advance(drag,{x:p.x+drag.offset.x,y:p.y+drag.offset.y});
       if(drag)manualDrop();
     });
-    for(const type of ['pointercancel','lostpointercapture'])map.addEventListener(type,event=>{if(viewPan?.pointer===event.pointerId)cancelViewPan();if(drag?.pointer===event.pointerId)cancelDrag(false);});
+    for(const type of ['pointercancel','lostpointercapture'])map.addEventListener(type,event=>{
+      if(viewPan?.pointer===event.pointerId)cancelViewPan();
+      if(drag?.pointer===event.pointerId&&!drag.pullFrame)cancelDrag(false);
+    });
     map.addEventListener('keydown',event=>{
       if(!playing()||isBlocked())return;
       if(event.key==='Escape'){if(cancelDrag(false)||stopDemo())event.preventDefault();return;}
@@ -299,7 +331,7 @@
       cancelDrag(false);
       const item=items.find(i=>i.id==='rice-cooker'&&!completed.has(i.id))||items.find(i=>!completed.has(i.id));
       if(!item){hint('The kitchen is ready. Tap New to try again.');return;}
-      const points=[center(item.store),...waypoints(item),center(item.target)];
+      const points=[center(item.store),...waypoints(item)];
       const lengths=points.slice(1).map((p,i)=>distance(points[i],p));
       const total=lengths.reduce((a,b)=>a+b,0),duration=5500,startTime=performance.now();
       const session={item,frame:0,timer:0};demo=session;demoState(true);
