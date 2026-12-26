@@ -224,20 +224,21 @@
       title: 'Little Art Studio · White Board',
       intro: 'Draw on Blank Board, write on the illustrated Notebook page, or open a practice page for a letter, number or sign.',
       play: [
-        ['Choose a board', boardMenu, 'Blank Board and Notebook let you write anywhere. Uppercase and Lowercase use illustrated notebook pages for tracing. Numbers and Signs have their own guides. Each age has its own set.'],
+        ['Choose a board', boardMenu, 'Blank Board and Notebook let you write anywhere. Uppercase and Lowercase teach print letters. Choose Cursive for lowercase joined handwriting strokes. Numbers and Signs have their own guides. Each age has its own set.'],
         ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Brush anywhere inside the character, including the middle of a stroke. Follow the numbered strokes and arrows when you like. Ink follows the smooth centerline of the carved straight or curved stroke. On Blank Board or Notebook, choose Pen and drag to practise handwriting.'],
         ['Watch the current board', '#show-me', 'Tap Demo to watch drawing, erasing and tracing on a practice board. Tap anywhere to stop.']
       ],
       tools: [
         ['Uppercase and Lowercase', [boardCategory('upper'),boardCategory('lower'),'#white-board-example-image','#white-board-example[data-kind="letter"] figcaption'], 'Choose a letter tab. For example, uppercase A and lowercase a have their own tracing pages. The example picture gives a word for the letter.'],
+        ['Cursive', boardCategory('cursive'), 'Trace lowercase cursive letters. Follow the arrows to practise the entry and finishing strokes that let letters join.'],
         ['Numbers and apple examples', [boardCategory('numbers'),'#white-board-example[data-kind="quantity"] figcaption',sample('#white-board-quantity span',6)], 'Choose Numbers and a number tab. The apples beside the number show how many it stands for. Count them before tracing the number.'],
         ['Signs, Dot and Division', [boardCategory('signs'),sample('[data-board-guide]:is([data-board-guide="●"],[data-board-guide="÷"],[data-board-guide="+"])',3),'#white-board-sign-name,#white-board-sign-example'], 'Choose Signs for the current age. Read the name and example on the left. Trace the sign on the right. Tap inside Dot. For Division, trace the bar and tap once above and once below it.'],
         ['Direction marks', [required('#white-board-directions'),art('#white-board-order')], 'Turn numbered start marks and arrows on or off where they appear. Tap a numbered start to fill its stroke, or brush anywhere inside the carving in either direction.'],
         ['Eraser on a guide', '#erase-paint', 'Rub over your ink to remove it. The gray outline stays ready for tracing. Tap a color or Rainbow to draw again.'],
         ['Undo and Redo', '#white-board-undo,#white-board-redo', 'Undo removes your last mark, erasure or clear action. Redo reapplies it. Each practice page has its own ink and history while you play.'],
         ['Clear board', '#white-board-clear', 'Clear the current page’s ink. The guide and its example stay. Use Undo to bring the ink back.'],
-        ['Board color and grid', '#white-board-background button:not(#white-board-writing-lines)', 'Choose White or Black. Toggle Grid for squares on either background.'],
-        ['Writing Lines', [boardCategory('notebook'),required('#white-board-writing-lines')], 'Show or hide horizontal rules on Notebook, Blank Board and letter pages. Start tall letters at the top rule and sit letters on the blue baseline. Small lowercase letters start near the dashed line. Tails like g and y extend below the baseline toward the pink rule.'],
+        ['Board color and grid', '#white-board-background button:not(#white-board-writing-lines)', 'Choose White or Black. Square Grid shows squares. Use Horizontal Lines to switch to handwriting rules.'],
+        ['Horizontal Lines', [boardCategory('notebook'),required('#white-board-writing-lines')], 'Four evenly spaced rules show the writing bands. Capitals and tall lowercase letters reach the top red line. Short letters fit between the green lines. The lower green line is the baseline. Tails like g and y extend below it toward the bottom red line.'],
         ['New on White Board', '#again', 'New clears the ink from the active page. The selected guide stays, and Undo can restore the ink.'],
         ['White Board Demo', '#show-me', 'The tour shows free drawing, erasing, board controls and the letter, number and sign practice pages. Your marks and history stay ready to continue.'],
         ['Creative Studio', required('#white-board-studio-toggle'), 'Open Creative Studio to draw, add a photo, make a cutout or inspect it in 2.5D. Tap Creative Studio again to return to White Board.']

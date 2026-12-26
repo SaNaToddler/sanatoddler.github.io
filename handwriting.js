@@ -72,6 +72,35 @@
     '+':['M-35 -3H35','M0 -38V32'],'−':['M-35 -3H35'],'=':['M-35 -16H35','M-35 10H35'],
     '×':['M-28 -31L28 25','M28 -31L-28 25'],'÷':['M-35 -3H35',[0,-27,false],[0,21,false]]
   };
+  // Lowercase cursive follows the same four bands as the White Board ruled paper.
+  const cursiveHandwriting={
+    a:['M-35 34Q-20 23 -12 9C-5 -3 12 -3 12 9C11 22 1 34 -10 34C-26 34 -18 15 -12 9C-3 -1 6 -1 13 4Q8 17 5 27Q3 40 24 20'],
+    b:['M-34 34C-19 25 -12 2 -5 -17Q4 -39 11 -33C23 -23 4 2 -7 10C-18 22 -20 34 -8 34C2 34 9 20 11 8Q14 -2 19 2Q24 5 17 12Q17 20 33 15'],
+    c:['M-35 34Q-20 25 -13 11C-5 -2 13 -4 14 5Q14 11 8 9C6 1 -3 3 -10 14C-19 29 -12 37 -1 34Q9 32 24 19'],
+    d:['M-35 34Q-20 24 -12 10C-4 -3 13 -4 14 8C14 20 2 34 -9 34C-24 34 -20 17 -12 10Q-1 -3 14 5L24 -34Q12 2 5 27Q3 40 25 20'],
+    e:['M-34 34Q-18 26 -8 16C3 6 -1 -4 -9 1C-20 7 -23 34 -7 34Q4 34 25 19'],
+    f:['M-34 34C-20 25 -12 5 -5 -15Q6 -39 13 -33C23 -26 7 -3 -4 8Q-13 25 -21 48C-33 82 -7 62 -6 35Q-5 22 -13 19Q3 24 27 16'],
+    g:['M-35 34Q-20 24 -12 10C-4 -3 13 -4 14 8C14 20 2 34 -9 34C-24 34 -20 17 -12 10Q-1 -3 14 5L-1 50Q-8 68 -18 68C-32 67 -27 53 -13 45L26 20'],
+    h:['M-34 34C-20 24 -11 2 -3 -17Q7 -40 15 -32C25 -23 3 3 -10 13L-17 34Q-4 0 10 0Q23 1 14 17L10 27Q5 40 27 18'],
+    i:['M-28 34Q-14 25 0 0L-9 25Q-15 43 24 19', [4,-18,false]],
+    j:['M-27 34Q-15 24 3 0L-10 49Q-16 68 -24 68C-39 68 -31 52 -16 44L25 18', [6,-18,false]],
+    k:['M-35 34C-19 24 -10 0 -1 -20Q9 -39 15 -33C25 -23 3 3 -10 14L-17 34Q-2 9 8 4Q20 -3 20 5Q19 13 5 18Q15 16 13 24Q11 41 29 18'],
+    l:['M-34 34C-18 25 -10 5 -3 -15Q6 -39 14 -33C24 -24 2 5 -12 20Q-18 34 -8 34Q2 34 22 18'],
+    m:['M-41 34Q-29 24 -17 0L-28 34Q-12 0 0 0Q12 0 6 13L-2 34Q13 0 25 0Q38 0 29 17L25 26Q20 40 43 19'],
+    n:['M-36 34Q-24 24 -12 0L-23 34Q-6 0 7 0Q21 0 11 18L8 27Q3 41 26 19'],
+    o:['M-34 34Q-21 24 -13 11C-2 -5 17 -4 17 10C17 24 6 34 -7 34C-19 34 -21 22 -13 12Q-4 -2 9 1Q6 15 29 13'],
+    p:['M-35 34Q-21 24 -8 0L-28 68Q-19 37 -13 21C-7 6 2 0 10 0C25 0 21 20 8 30Q-1 34 -11 28Q4 41 31 19'],
+    q:['M-35 34Q-20 24 -12 10C-4 -3 13 -4 14 8C14 20 2 34 -9 34C-24 34 -20 17 -12 10Q-1 -3 14 5L-3 62Q-5 68 0 68C11 67 13 48 3 43Q15 34 27 20'],
+    r:['M-34 34Q-17 21 -12 5Q-9 -3 -5 0Q-2 4 -9 10Q-4 14 11 6L1 26Q-6 41 26 18'],
+    s:['M-34 34Q-15 21 -3 0Q2 11 8 20Q14 31 4 34Q-7 36 -16 27Q-5 39 12 30L27 18'],
+    t:['M-34 34Q-12 17 5 -18L-9 24Q-14 44 25 19','M-16 3H16'],
+    u:['M-34 34Q-23 24 -9 0L-17 23Q-24 47 -5 29Q4 21 12 0L3 26Q-2 42 25 19'],
+    v:['M-34 34Q-23 24 -12 4Q-7 -3 -4 1Q1 5 -9 23Q-16 39 -4 34C5 29 12 15 15 4Q17 -2 21 2Q24 6 17 12Q17 21 33 14'],
+    w:['M-42 34Q-31 24 -19 0L-28 22Q-36 41 -24 34Q-14 28 -2 1L-11 25Q-17 43 -3 34C7 28 14 16 17 4Q20 -3 24 2Q27 6 21 12Q20 21 38 13'],
+    x:['M-33 34Q-22 24 -15 9Q-9 -3 -2 2Q3 6 -2 21Q-7 38 4 34Q15 32 26 19','M-17 32Q-3 26 16 4'],
+    y:['M-36 34Q-24 24 -12 0L-21 23Q-27 45 -10 29Q0 20 10 0L-3 46Q-12 68 -23 68C-36 68 -32 54 -17 46L26 19'],
+    z:['M-35 34Q-20 25 -15 11Q-10 0 1 0Q14 0 11 10Q8 17 -5 19Q9 17 5 31L-3 54Q-9 68 -20 68C-35 67 -29 53 -14 45L26 19']
+  };
   const alphabetExamples=['Apple','Bee','Car','Duck','Elephant','Fish','Grapes','House','Ice cream','Jellyfish','Koala','Ladybug','Milk','Nest','Octopus','Pizza','Queen','Rabbit','Sun','Tree','Umbrella','Volcano','Watermelon','Xylophone','Yarn','Zebra'];
   function categoryPicker(guideSelect,label){
     let guideTrigger=null,guideMenu=null;
@@ -162,17 +191,18 @@
     exampleImage.style.backgroundSize='400% '+rows*100+'%';
     exampleImage.style.backgroundPosition=(tile%4)*100/3+'% '+Math.floor(tile/4)*100/(rows-1)+'%';
     exampleImage.setAttribute('aria-label',word);
-    caption.textContent=value.toUpperCase()+' · '+word;
+    caption.textContent=value+' · '+word;
   }
-  function tracingStrokes(value){
+  function tracingStrokes(value,cursive=false){
     if(!value)return [];
+    const alphabet=cursive?cursiveHandwriting:window.sanaHandwriting;
     return [...value].flatMap((character,i)=>{
       const x=(i-(value.length-1)/2)*68;
-      return (window.sanaHandwriting[character]||[]).map((stroke,i)=>({x,stroke,step:i+1,earlyArrow:i===0&&/^[OoQ]$/.test(character)}));
+      return (alphabet[character]||[]).map((stroke,i)=>({x,stroke,step:i+1,earlyArrow:i===0&&/^[OoQ]$/.test(character)}));
     });
   }
-  function renderGuide(value,guideArt,guideOrder){
-    const strokes=tracingStrokes(value);
+  function renderGuide(value,guideArt,guideOrder,cursive=false){
+    const strokes=tracingStrokes(value,cursive);
     const shape=({x,stroke},className)=>typeof stroke==='string'
       ?'<path class="'+className+'" transform="translate('+x+' 0)" d="'+stroke+'"/>'
       :'<circle cx="'+(x+stroke[0])+'" cy="'+stroke[1]+'" r="5.2"/>';
