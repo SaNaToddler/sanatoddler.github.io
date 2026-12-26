@@ -19,7 +19,9 @@ The Home Makeover room dropdown shows the rooms assigned to the selected age. Ea
 | 4 | Hall / Living Room, Dining Room, Portico |
 | 5 | Kitchen, Laundry Room, Garage / Stores |
 
-Age 4 opens the playable Hall. Age 5 opens the playable Kitchen. The other rooms show the home preview until their activities are ready. The common garage remains the source of items in the playable rooms. Home Makeover shares the usual Fit playroom, sound and haptics, Play Lock, Demo, and New controls.
+All ten rooms are playable. Each starts with movable items on the common garage floor. Age 2 has six items per room, Age 3 has eight per room, and the new Age 4 and 5 rooms have nine and ten respectively. The Hall has 20 items and the Kitchen has 22.
+
+The saved furnishing sheets are in the Downloads Animation InterActiveHome folder. The eight new room backdrops and the cutouts from the sheets are in game-book-art/v601/home-rooms. Movement through the left doorway and the front storage aisle follows the existing Hall layout. Use Fit playroom, sound and haptics, Play Lock, Demo, and New in all rooms.
 
 Follow the approved Hall sketch. In the play view, the tall Hall wall with crown molding and a clear glass roof is at the top, the Hall is in the middle, and the common storage floor is below it. Keep the Hall floor visibly deeper than the storage floor. Use a tall clear glass divider between the Hall and the storage floor, reaching the top of the opposite window, joining the side walls, and leaving the wide left doorway open. The long glass pane has no middle vertical frames. Keep the fireplace low and built into the far Hall wall, with the TV destination above the mantel and the showcase to the right. Put a window on the left above a raised plant stand. Every movable object starts on the garage floor with a clear path to the door.
 

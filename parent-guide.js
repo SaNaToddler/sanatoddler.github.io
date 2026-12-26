@@ -62,7 +62,7 @@
   const rooms = {
     'home-makeover': {
       title: 'Home Makeover',
-      intro: 'Choose an age to see its rooms. The Hall at age 4 and the Kitchen at age 5 are ready to play. In both rooms, items start on the common garage floor. The other rooms show a home preview.',
+      intro: 'Choose an age and a room to arrange. All ten rooms are playable. Pick up each item from the common garage floor, then match it to its place.',
       play: [
         ['Rooms by age', options('#home-room-choice'), 'Age 2 has Kids Room and Patio. Age 3 has Bedroom and Bathroom. Age 4 has Hall / Living Room, Dining Room and Portico. Age 5 has Kitchen, Laundry Room and Garage / Stores.'],
         ['Look at the finished room', '#home-look', 'See every item in its matching spot. Tap Look again to return to your arrangement, or choose Guided Route or Free Placement.'],
@@ -73,7 +73,7 @@
       ],
       tools: [
         ['Room list', options('#home-room-choice'), 'Choose a room from the list for the current age. Change the age at the top of the screen to see its rooms.'],
-        ['Placement mode', '#home-placement-mode', 'Choose the mode that suits your child. Each room remembers its mode, and switching keeps the items already placed.'],
+        ['Placement mode', '#home-placement-mode', 'Choose the mode that suits your child. Each room remembers its mode. Switch rooms within the same age and your items stay in place when you come back.'],
         ['Magnet', '#home-magnet', 'Turn automatic matching and snapping on or off in either mode.'],
         ['Placed count', '#home-kitchen-count', 'See how many items have been arranged in this room.']
       ],

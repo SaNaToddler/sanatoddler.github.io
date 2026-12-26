@@ -51,6 +51,92 @@
     ['table-lamp',[1494,681,67,56],[817,248,68,80],null,2],
     ['stool',[1354,677,79,55],[1530,496,83,64]]
   ];
+
+  // These rooms share the Hall's foreground storage and left doorway.
+  const extraRooms={
+    'kids-room':{name:'Kids Room',spots:[
+      ['bunk-bed',[470,219,340,249]],
+      ['desk',[1142,270,350,212]],
+      ['bookshelf',[878,246,188,184]],
+      ['beanbag',[1188,459,190,152]],
+      ['toy-box',[1501,402,198,132]],
+      ['play-rug',[650,500,425,121],0]
+    ]},
+    patio:{name:'Patio',spots:[
+      ['patio-set',[723,270,459,284]],
+      ['plant',[481,330,150,155]],
+      ['hose',[1336,303,185,128]],
+      ['wheelbarrow',[1235,425,314,164]],
+      ['flower-pot',[1576,346,142,149]],
+      ['garden-light',[535,462,75,119]]
+    ]},
+    bedroom:{name:'Bedroom',spots:[
+      ['bed',[469,240,499,329]],
+      ['wardrobe',[117,173,316,251]],
+      ['dresser',[1202,166,390,274]],
+      ['nightstand',[967,317,183,126]],
+      ['alarm-clock',[1045,299,79,43],2],
+      ['folded-blankets',[734,388,126,73],2],
+      ['mirror',[406,134,98,201]],
+      ['lamp',[977,246,83,96],2]
+    ]},
+    bathroom:{name:'Bathroom',spots:[
+      ['vanity',[458,138,280,299]],
+      ['bathtub',[740,291,354,201]],
+      ['shower',[1092,128,280,334]],
+      ['toilet',[1375,261,190,201]],
+      ['towels',[891,132,148,171]],
+      ['hamper',[1558,407,149,150]],
+      ['toothbrushes',[611,246,65,78],2],
+      ['bath-mat',[763,507,309,103],0]
+    ]},
+    'dining-room':{name:'Dining Room',spots:[
+      ['dining-table',[518,250,674,353]],
+      ['sideboard',[1236,257,430,205]],
+      ['pitcher',[1308,195,76,91],2],
+      ['plates',[910,295,100,45],2],
+      ['napkins',[1496,216,87,73],2],
+      ['place-mat',[752,331,112,46],2],
+      ['fruit-stand',[837,241,86,96],2],
+      ['salad',[689,295,92,57],2],
+      ['coasters',[1413,249,69,41],2]
+    ]},
+    portico:{name:'Portico',spots:[
+      ['doormat',[872,369,298,96],0],
+      ['mailbox',[111,278,311,216]],
+      ['lantern',[670,174,83,138]],
+      ['doorbell',[1164,223,54,90]],
+      ['planter',[492,333,148,182]],
+      ['swing',[1180,247,400,242]],
+      ['umbrella-stand',[1085,378,122,171]],
+      ['key-rack',[1420,143,165,104]],
+      ['shoe-rack',[1510,462,219,151]]
+    ]},
+    laundry:{name:'Laundry Room',spots:[
+      ['washing-machines',[200,264,420,218]],
+      ['ironing-board',[778,362,315,229]],
+      ['iron',[848,335,90,82],2],
+      ['drying-rack',[1131,276,228,270]],
+      ['hamper',[1400,420,148,163]],
+      ['hangers',[1210,270,104,57]],
+      ['steamer',[1522,303,84,130],2],
+      ['folded-towels',[1610,244,115,67],2],
+      ['cleaning-basket',[1587,382,142,104],2],
+      ['shelf',[1514,168,237,344]]
+    ]},
+    garage:{name:'Garage',spots:[
+      ['toolbox',[204,220,196,259]],
+      ['mower',[1040,340,330,236]],
+      ['ladder',[459,171,181,292]],
+      ['storage-tote',[684,368,188,108],2],
+      ['step-stool',[951,449,124,117]],
+      ['broom',[1549,254,182,229]],
+      ['shelf',[664,173,227,337]],
+      ['tape-measure',[242,224,67,50],2],
+      ['flashlight',[312,230,86,44],2],
+      ['gloves',[727,256,116,77],2]
+    ]}
+  };
   const svg=(tag,attrs={})=>{
     const n=document.createElementNS(NS,tag);
     Object.entries(attrs).forEach(([key,value])=>n.setAttribute(key,value));
@@ -67,7 +153,7 @@
   const garage=p=>p.y>=25&&p.y<=305&&p.x>=74+(305-p.y)*.24&&p.x<=1781-(305-p.y)*.19;
   const doorway=(p,scene)=>inside(p,...scene.door);
   const scenes={
-    4:{
+    hall:{
       id:'hall',name:'Hall',storeBelow:true,door:[174,163,449,237],entryY:212,
       doorX:347,storeAisleY:173,roomEntranceY:243,aisleY:323,example:'sofa',
       artPath:'game-book-art/v592/hall/',artwork:window.SaNaHallArtwork,layout:hallLayout,
@@ -75,7 +161,7 @@
       floor:p=>inside(p,79,212,1783,390)||inside(p,115,390,201,474)
         ||inside(p,465,390,924,474)||inside(p,924,390,1218,465)||inside(p,1218,390,1738,474)
     },
-    5:{
+    kitchen:{
       id:'kitchen',name:'Kitchen',door:[165,295,455,535],entryY:510,
       doorX:310,storeAisleY:275,roomEntranceY:540,freeRoomY:322,example:'rice-cooker',store:garage,
       artPath:'game-book-art/v589/kitchen/',artwork:window.SaNaKitchenArtwork,layout:kitchenLayout,
@@ -83,6 +169,15 @@
         ||inside(p,704,618,1810,702)||inside(p,1340,618,1810,839)
     }
   };
+
+  for(const [id,{name,spots}] of Object.entries(extraRooms)){
+    const layout=spots.map(([item,target,layer],index)=>[item,[86+index*168,691,146,132],target,null,layer]);
+    scenes[id]={
+      ...scenes.hall,id,name,layout,example:spots[0][0],
+      artPath:'game-book-art/v601/home-rooms/'+id+'/',artwork:window.SaNaExtraHomeArtwork[id],
+      floor:p=>inside(p,79,212,1783,475)
+    };
+  }
   const upperAisleY=540,lowerAisleY=665,connectingAisleX=620;
   const upperDestination=item=>item.zone==='dining'||item.zone==='wall';
   function approach(item,scene){
@@ -120,9 +215,9 @@
     const background=room.querySelector('#home-room-background'),targets=room.querySelector('#home-kitchen-targets');
     const pieces=room.querySelector('#home-kitchen-pieces'),furniture=room.querySelector('#home-room-furniture');
     const route=room.querySelector('#home-kitchen-route'),count=room.querySelector('#home-kitchen-count');
-    let active=false,age=0,magnet=true,drag=null,demo=null,panFrame=0,viewPan=null,scene=null,items=[];
-    let lookView=null;
-    const completed=new Set(),freeRooms=new Set();
+    let active=false,magnet=true,drag=null,demo=null,panFrame=0,viewPan=null,scene=null,items=[];
+    let lookView=null,completed=new Set();
+    const progress=new Map(),freeRooms=new Set();
     try{
       magnet=localStorage.getItem('sanaHomeMagnet')!=='off';
       for(const {id} of Object.values(scenes)){
@@ -142,7 +237,10 @@
       scene=next;
       targets.replaceChildren();pieces.replaceChildren();furniture.replaceChildren();
       items=[];
+
       if(!scene)return;
+      if(!progress.has(scene.id))progress.set(scene.id,new Set());
+      completed=progress.get(scene.id);
       background.setAttribute('href',scene.artPath+scene.id+'.webp');
       items=scene.layout.map(([id,storeBox,targetBox,zone,layer=1])=>{
         const art=scene.artwork[id],store=roomBox(storeBox,art),target=roomBox(targetBox,art);
@@ -163,8 +261,8 @@
     function showItem(item){
       const placed=completed.has(item.id),showDestination=placed||Boolean(lookView);
       setImage(item,showDestination?item.target:item.store);
-      if(scene.id==='hall'){
-        // Keep the rug below furniture, and the cushions on top of the stool.
+      if(scene.storeBelow){
+        // Keep floor coverings below furniture and small items above their supports.
         const parent=showDestination?furniture:pieces;
         if(item.node.parentNode!==parent){
           const above=showDestination?[...furniture.children].find(node=>Number(node.dataset.layer)>item.layer):null;
@@ -204,7 +302,7 @@
         select.options[select.selectedIndex].text+' · Coming soon');
     }
     function render(){
-      setupScene(scenes[age]??null);
+      setupScene(scenes[select.value]??null);
       const enabled=playing();
       preview.hidden=enabled;field.hidden=!enabled;magnetButton.hidden=!enabled;count.hidden=!enabled||Boolean(lookView);modeGroup.hidden=!enabled;
       items.forEach(showItem);updateCount();updateMagnet();updateMode();syncLock();defaultHint();
@@ -218,8 +316,9 @@
       stopDemo();cancelDrag(false);lookView=null;completed.clear();render();resetView();
     }
     function start(value){
-      active=true;age=Number(value);
-      select.replaceChildren(...roomOptions.filter(option=>option.dataset.age===String(age)));
+      active=true;
+      for(const placed of progress.values())placed.clear();
+      select.replaceChildren(...roomOptions.filter(option=>option.dataset.age===String(value)));
       select.selectedIndex=0;
       room.hidden=false;newRound();
     }
@@ -497,7 +596,7 @@
     }
     function playDemo(){
       if(demo){stopDemo();return;}
-      if(!playing()){const words='This room is coming soon. Choose Hall at age four or Kitchen at age five to arrange things.';hint(words);speak(words);return;}
+      if(!playing())return;
       if(lookView)exitLook();
       cancelDrag(false);
       const item=items.find(i=>i.id===scene.example&&!completed.has(i.id))||items.find(i=>!completed.has(i.id));
