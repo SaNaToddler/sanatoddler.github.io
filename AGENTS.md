@@ -17,14 +17,14 @@ Follow the approved Hall sketch. In the play view, the tall Hall wall with crown
 | Hall item | Matching spot |
 | --- | --- |
 | Sofa | Opposite the clock, facing the TV from the front of the Hall |
-| Coffee table | On the rug between the sofa and TV |
+| Coffee table | Centered on the rug in front of the fireplace |
 | Floor lamp | Beside the sofa |
 | Cushions | On the sofa |
 | Wall clock | Above the media cabinet |
 | Woven basket | Beside the rug on the left |
 | Potted plant | By the window |
 | Armchair | By the right wall, turned toward the TV with its footrest down |
-| Rug | Flat and square with the floorboards under the coffee table |
+| Rug | Flat in front of the fireplace and TV, leaving open floor between the rug and both seats |
 | TV cabinet | Straight and flush with the back wall to the right of the fireplace |
 | Framed picture | On the wall between the window and the TV |
 | TV | On the tall media wall above the fireplace |
@@ -32,5 +32,8 @@ Follow the approved Hall sketch. In the play view, the tall Hall wall with crown
 | Trophy | In the showcase |
 | Pink flower pot | Left side of the plant stand below the window |
 | Yellow flower pot | Right side of the plant stand below the window |
+| Low bookcase | Against the back wall to the left of the fireplace |
+| Side table | Between the bookcase and fireplace |
+| Table lamp | On top of the side table |
 
 Use the same sprite for the floor item and its destination. Highlight its dotted outline in both modes. Guided Route is the default and shows a golden dotted route through the wide garage doorway. Free Placement lets children drag straight to the outline without doorway or wall restrictions. Save the play mode per room and preserve placement progress when switching. The Look tab previews every item at its true destination. Tapping Look again restores the current play mode and the child's arrangement. The play mode buttons can also close the preview. With Magnet on, an item released anywhere inside the room moves to its own destination. With Magnet off, the child releases the item near its matching dot. The completed rug stays beneath furniture and the cushions remain above the sofa, regardless of placement order.
