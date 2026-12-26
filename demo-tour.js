@@ -597,17 +597,10 @@
     await p.choose('#white-board-guide','','Blank Board lets you draw anywhere.');
     const background='#white-board-background';
     const white=background+' [data-writing-paper="white"]', black=background+' [data-writing-paper="black"]';
-    const grid=background+' [data-writing-grid]';
     const initialPaper=$('#white-board').dataset.writingPaper;
-    const initialGrid=$('#white-board').hasAttribute('data-writing-grid');
-    await p.tap(white,'Choose White for a pure white drawing surface.');
-    if (!initialGrid) await p.tap(grid,'Turn Grid on to add lines to the white board.');
-    else await p.tap(grid,'Grid can be turned off independently of the board color.');
-    if (initialGrid) await p.tap(grid,'Turn the grid back on.');
-    await p.tap(black,'Choose Black. The same grid stays on the black board.');
-    await p.tap(grid,'Turn Grid off to draw on pure black.');
+    await p.tap(white,'Choose White for a plain white drawing surface.');
+    await p.tap(black,'Choose Black for a plain black drawing surface.');
     if (initialPaper==='white') await p.tap(white,'Return to the color you started with.');
-    if (initialGrid) await p.tap(grid,'Bring back your grid before drawing.');
     await p.tap('[data-brush-size="pen"]','Tap Pen for the thinnest writing stroke.');
     await p.tap('#brush-size','Move the slider for a wider line.',{action(node){
       node.value=19;
@@ -621,6 +614,10 @@
     await p.tap('#white-board-redo','Redo reapplies the erasure.');
     await p.tap('#white-board-clear','Clear removes the ink from this page.');
     await p.tap('#white-board-undo','Use Undo to bring the drawing back.');
+    await p.choose('#white-board-guide','notebook','Open Notebook for handwriting practice.');
+    const grid=background+' [data-writing-grid]',lines='#white-board-writing-lines';
+    if ($(grid)?.getAttribute('aria-pressed')!=='true') await p.tap(grid,'Square Grid shows squares across the page.');
+    await p.tap(lines,'Horizontal Lines shows writing rows with birds and flowers in the gaps.');
     await p.tap('[data-paint]','Pick a solid color for tracing.');
     for (const [mode,label] of [['upper','Uppercase'],['lower','Lowercase'],['numbers','Numbers'],['signs','Signs']]) {
       if (p.signal.aborted) return;

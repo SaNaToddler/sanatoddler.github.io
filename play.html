@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v609-wrapped-dropdowns">
+<meta name="sana-release" content="sana-toddler-public-v610-plain-board-notebook">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -732,7 +732,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 [data-writing-paper="white"] { --writing-paper:#fff; --writing-grid-line:#c1ced6; --writing-ink:#234d42; --writing-guide:#fff }
 [data-writing-paper="black"] { --writing-paper:#000; --writing-grid-line:#354451; --writing-ink:#e7f4ff; --writing-guide:#d8e6ef }
 #white-board[data-writing-paper], #white-board-surface { background-color:var(--writing-paper,#fff) }
-#white-board[data-writing-grid] .writing-surface, #neuro-room[data-mode="letters"] .neuro-pair[data-writing-grid] .writing-surface {
+#white-board[data-writing-grid]:not([data-plain-board]) .writing-surface, #neuro-room[data-mode="letters"] .neuro-pair[data-writing-grid] .writing-surface {
   background-image:linear-gradient(to right,var(--writing-grid-line) 1px,transparent 1px),
     linear-gradient(to bottom,var(--writing-grid-line) 1px,transparent 1px);
   background-size:24px 24px;
@@ -743,7 +743,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #white-board-practice { position:relative; width:100%; height:100%; min-width:0; min-height:0 }
 #white-board-background { flex-wrap:wrap; justify-content:center; max-width:100% }
 #app[data-white-board] { --notebook-corner:clamp(46px,min(13vw,19vh),190px) }
-#white-board-writing-lines[hidden], #white-board:not([data-notebook]) #white-board-notebook-frame,
+#white-board-background [data-writing-grid][hidden], #white-board-writing-lines[hidden],
+#white-board:not([data-notebook]) #white-board-notebook-frame,
 #app[data-creative-studio] #white-board-notebook-frame { display:none!important }
 #white-board[data-notebook][data-writing-paper="white"] { --writing-paper:#fffdf7; --writing-guide:#fffdf7; border-color:#b88b45 }
 #white-board-notebook-frame {
@@ -1747,7 +1748,7 @@ body .sana-touch-wave {
   <button type="button" data-studio-tour="cut">Photo, cut &amp; turn</button>
   <button type="button" data-studio-tour="beam">Light Beam</button>
 </div>
-<script src="demo-tour.js?v537"></script>
+<script src="demo-tour.js?v610"></script>
 <script src="age-profiles.js?v322"></script>
 <script src="paint-palette.js?v359"></script>
 <script src="picture-puzzle.js?v537"></script>
@@ -1783,8 +1784,8 @@ body .sana-touch-wave {
 <script src="home-hall-art.js?v599"></script>
 <script src="home-extra-art.js?v602"></script>
 <script src="home-makeover.js?v602"></script>
-<script src="app.js?v609"></script>
-<script src="parent-guide.js?v608"></script>
+<script src="app.js?v610"></script>
+<script src="parent-guide.js?v610"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

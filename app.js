@@ -668,7 +668,7 @@
   }
   const boardStyle=window.SaNaWriting.surfaceControls(boardBackground,whiteBoard,'white',style=>{
     saveBoardStyle(style);
-    if(style.grid&&writingLinesPreference!==false){
+    if(style.grid&&!whiteBoard.hasAttribute('data-plain-board')&&writingLinesPreference!==false){
       setWritingLinesPreference(false);
       syncNotebookPaper();
       positionTracingGuide();
@@ -682,6 +682,7 @@
   const guideSelect=$('white-board-guide'),guideArt=$('white-board-template');
   const guideBoundary=$('white-board-boundary');
   const writingLinesButton=$('white-board-writing-lines'),writingRules=$('white-board-rules');
+  const boardGridButton=boardBackground.querySelector('[data-writing-grid]');
   const writingLinesKey='sanaWhiteBoardWritingLines',notebookFrame=$('white-board-notebook-frame');
   const letterRules=[-34,0,34,68];
   const notebookGapArt=$('white-board-gap-art');
@@ -979,13 +980,15 @@
     const category=guideSelect.value;
     const freeNotebook=category==='notebook';
     const letterPage=category==='upper'||category==='lower'||category==='cursive';
-    whiteBoard.toggleAttribute('data-notebook',freeNotebook||letterPage);
-    const canShowLines=freeNotebook||letterPage||!category;
-    const showLines=canShowLines&&!whiteBoard.hasAttribute('data-writing-grid')&&(writingLinesPreference??(freeNotebook||letterPage));
+    const canShowLines=freeNotebook||letterPage;
+    whiteBoard.toggleAttribute('data-notebook',canShowLines);
+    whiteBoard.toggleAttribute('data-plain-board',!category);
+    boardGridButton.hidden=!category;
+    const showLines=canShowLines&&!whiteBoard.hasAttribute('data-writing-grid')&&(writingLinesPreference??true);
     writingLinesButton.hidden=!canShowLines;
     writingLinesButton.setAttribute('aria-pressed',String(showLines));
     writingRules.setAttribute('display',showLines?'inline':'none');
-    notebookGapArt.setAttribute('display',showLines&&!letterPage?'inline':'none');
+    notebookGapArt.setAttribute('display',showLines&&freeNotebook?'inline':'none');
   }
   function drawWritingRules(left,right,rows){
     if(writingRules.getAttribute('display')==='none')return;
@@ -994,23 +997,25 @@
     });
   }
   function drawNotebookStickers(left,right,rows,units){
-    const columns=(right-left)/units>=690?[.27,.73]:[.5];
+    const span=right-left;
+    const columns=Math.min(5,Math.max(2,Math.floor(span/(96*units))));
+    const slot=span/columns;
     const images=[];
     rows.slice(1).forEach((row,index)=>{
       const start=rows[index][3],end=row[0];
       const height=Math.min(32*units,end-start-14*units);
       if(height<12*units)return;
-      const width=Math.min(66*units,height*1.65);
-      columns.forEach((fraction,column)=>{
-        const name=notebookStickers[(index+column*2)%notebookStickers.length];
+      const width=Math.min(66*units,height*1.65,slot*.65);
+      for(let column=0;column<columns;column++){
+        const name=notebookStickers[(index+column)%notebookStickers.length];
         const image=document.createElementNS(boardSurface.namespaceURI,'image');
         image.setAttribute('href','game-book-art/v607/notebook/'+name+'.webp');
-        image.setAttribute('x',left+(right-left)*fraction-width/2);
+        image.setAttribute('x',left+slot*(column+.5)-width/2);
         image.setAttribute('y',(start+end-height)/2);
         image.setAttribute('width',width);
         image.setAttribute('height',height);
         images.push(image);
-      });
+      }
     });
     notebookGapArt.replaceChildren(...images);
   }

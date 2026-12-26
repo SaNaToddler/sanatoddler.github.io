@@ -224,7 +224,7 @@
       title: 'Little Art Studio · White Board',
       intro: 'Draw on Blank Board, write on the illustrated Notebook page, or open a practice page for a letter, number or sign.',
       play: [
-        ['Choose a board', boardMenu, 'Blank Board and Notebook let you write anywhere. Uppercase and Lowercase teach print letters. Choose Cursive for lowercase joined handwriting strokes. Numbers and Signs have their own guides. Each age has its own set.'],
+        ['Choose a board', boardMenu, 'Blank Board is a plain drawing surface. Choose Notebook for a decorated page with writing lines. Uppercase and Lowercase teach print letters. Choose Cursive for lowercase joined handwriting strokes. Numbers and Signs have their own guides. Each age has its own set.'],
         ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Brush anywhere inside the character, including the middle of a stroke. Follow the numbered strokes and arrows when you like. Ink follows the smooth centerline of the carved straight or curved stroke. On Blank Board or Notebook, choose Pen and drag to practise handwriting.'],
         ['Watch the current board', '#show-me', 'Tap Demo to watch drawing, erasing and tracing on a practice board. Tap anywhere to stop.']
       ],
@@ -237,8 +237,8 @@
         ['Eraser on a guide', '#erase-paint', 'Rub over your ink to remove it. The gray outline stays ready for tracing. Tap a color or Rainbow to draw again.'],
         ['Undo and Redo', '#white-board-undo,#white-board-redo', 'Undo removes your last mark, erasure or clear action. Redo reapplies it. Each practice page has its own ink and history while you play.'],
         ['Clear board', '#white-board-clear', 'Clear the current page’s ink. The guide and its example stay. Use Undo to bring the ink back.'],
-        ['Board color and grid', '#white-board-background button:not(#white-board-writing-lines)', 'Choose White or Black. Square Grid shows squares. Use Horizontal Lines to switch to handwriting rules.'],
-        ['Horizontal Lines', [boardCategory('notebook'),required('#white-board-writing-lines')], 'Uppercase and Lowercase center large letters between the two red lines. In Cursive, the lower green line is the baseline, with room for tails below it. Blank Board and Notebook show up to four writing rows with little birds and flowers in the gaps.'],
+        ['Board color and grid', ['#white-board-background [data-writing-paper]',required('#white-board-background [data-writing-grid]')], 'Choose White or Black. Blank Board stays plain. On practice pages, Square Grid shows squares. Where available, Horizontal Lines switches to handwriting rules.'],
+        ['Horizontal Lines', [boardCategory('notebook'),required('#white-board-writing-lines')], 'Uppercase and Lowercase center large letters between the two red lines. In Cursive, the lower green line is the baseline, with room for tails below it. Notebook shows up to four writing rows with birds and flowers in the gaps.'],
         ['New on White Board', '#again', 'New clears the ink from the active page. The selected guide stays, and Undo can restore the ink.'],
         ['White Board Demo', '#show-me', 'The tour shows free drawing, erasing, board controls and the letter, number and sign practice pages. Your marks and history stay ready to continue.'],
         ['Creative Studio', required('#white-board-studio-toggle'), 'Open Creative Studio to draw, add a photo, make a cutout or inspect it in 2.5D. Tap Creative Studio again to return to White Board.']
