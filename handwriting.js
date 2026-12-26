@@ -137,15 +137,21 @@
         if(guideMenu.matches(':popover-open')){guideMenu.hidePopover();return;}
         updateGuidePicker();
         const rect=guideTrigger.getBoundingClientRect();
-        guideMenu.style.width=rect.width+'px';
-        guideMenu.style.left=rect.left+'px';
-        const below=innerHeight-rect.bottom-6,above=rect.top-6;
+        const edge=8,gap=3;
+        const width=Math.min(innerWidth-edge*2,Math.max(168,rect.width));
+        const below=Math.max(0,innerHeight-rect.bottom-gap-edge);
+        const above=Math.max(0,rect.top-gap-edge);
+        guideMenu.style.width=width+'px';
+        guideMenu.style.left=Math.max(edge,Math.min(rect.left,innerWidth-width-edge))+'px';
         guideMenu.style.maxHeight=Math.max(below,above)+'px';
-        const opensUp=below<guideMenu.children.length*36+2&&above>below;
-        guideMenu.style.top=opensUp?'auto':rect.bottom+3+'px';
-        guideMenu.style.bottom=opensUp?innerHeight-rect.top+3+'px':'auto';
         guideMenu.showPopover();
-        guideMenu.querySelector('[aria-current="true"]').focus({preventScroll:true});
+        const opensUp=guideMenu.scrollHeight>below&&above>below;
+        guideMenu.style.top=opensUp?'auto':rect.bottom+gap+'px';
+        guideMenu.style.bottom=opensUp?innerHeight-rect.top+gap+'px':'auto';
+        guideMenu.style.maxHeight=(opensUp?above:below)+'px';
+        const selected=guideMenu.querySelector('[aria-current="true"]');
+        selected?.focus({preventScroll:true});
+        if(selected)guideMenu.scrollTop=Math.max(0,selected.offsetTop+selected.offsetHeight-guideMenu.clientHeight);
       });
       guideMenu.addEventListener('toggle',event=>guideTrigger.setAttribute('aria-expanded',String(event.newState==='open')));
       window.addEventListener('resize',()=>{if(guideMenu.matches(':popover-open'))guideMenu.hidePopover();});

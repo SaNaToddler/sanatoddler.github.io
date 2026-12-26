@@ -1,0 +1,102 @@
+/* Dropdown labels can reflow independently of the toolbar that opens them. */
+:is(.writing-category-menu, #studio-tour-menu, #find-asked-list-panel, #pickdrop-sequence-panel),
+#robot-machines-room .robot-picker-options,
+#glossy-room .glossy-category-menu {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+:is(.writing-category-menu, #studio-tour-menu, .centre-demo-menu) button,
+#robot-machines-room .robot-picker-options button,
+#glossy-room .glossy-category-menu button,
+#find-asked-list-items li,
+#pickdrop-sequence-list .pickdrop-sequence-card {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.2;
+}
+
+#robot-machines-room .robot-picker-options {
+  width: var(--picker-width, 100%);
+  inset-inline-start: var(--picker-left, 0);
+}
+
+#app #robot-machines-room .robot-toolbar .robot-picker-options button,
+#app #glossy-room .glossy-category-menu button {
+  height: auto !important;
+}
+
+#app #robot-machines-room .robot-picker summary,
+#app #neuro-room #neuro-writing-options .writing-category-trigger,
+#app #glossy-room #glossy-category-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#app #robot-machines-room .robot-toolbar .robot-picker summary,
+#app #glossy-room #glossy-category-toggle {
+  height: auto !important;
+}
+
+#app #glossy-room .glossy-category-menu {
+  width: min(224px, calc(100vw - 24px));
+}
+
+/* Style the option list while keeping native selection, focus and keyboard behavior. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select:not([multiple], [size]),
+  select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+
+  select:not([multiple], [size]) {
+    gap: .4em;
+    align-items: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  select::picker-icon {
+    flex: none;
+  }
+
+  select:not([multiple], [size])::picker(select) {
+    box-sizing: border-box;
+    min-inline-size: min(164px, calc(100vi - 16px));
+    max-inline-size: min(24rem, calc(100vi - 16px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 3px;
+    border: 1px solid #638c77;
+    border-radius: 9px;
+    background: #fffdf6;
+    color: #173e35;
+    box-shadow: 0 3px 12px #173e3540;
+  }
+
+  select:not([multiple], [size]) option {
+    display: block;
+    min-block-size: 34px;
+    padding: 6px 9px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    line-height: 1.25;
+  }
+
+  select:not([multiple], [size]) option[hidden] {
+    display: none;
+  }
+
+  select:not([multiple], [size]) option::checkmark {
+    float: inline-start;
+    margin-inline-end: .4em;
+  }
+}

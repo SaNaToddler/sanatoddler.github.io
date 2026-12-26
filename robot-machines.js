@@ -190,11 +190,14 @@
       details.classList.toggle('opens-up',opensUp);
       options.style.maxHeight=Math.max(0,Math.min(heightLimit,opensUp?above:below))+'px';
       const assemble=summary.closest('.robot-assemble');
+      const pane=assemble?assemble.getBoundingClientRect():bounds;
+      const left=Math.max(pane.left,0),right=Math.min(pane.right,innerWidth);
+      const width=Math.max(0,Math.min(right-left-12,Math.max(rect.width,176)));
+      const at=Math.max(left+4,Math.min(rect.left,right-width-6));
+      const origin=assemble?pane.left:details.getBoundingClientRect().left;
+      options.style.setProperty('--picker-width',width+'px');
+      options.style.setProperty('--picker-left',at-origin+'px');
       if(assemble){
-        const pane=assemble.getBoundingClientRect();
-        const width=Math.min(pane.width-12,Math.max(rect.width,112));
-        options.style.setProperty('--picker-width',width+'px');
-        options.style.setProperty('--picker-left',Math.max(4,Math.min(rect.left-pane.left,pane.width-width-6))+'px');
         options.style.setProperty('--picker-top',rect.bottom-pane.top+'px');
         options.style.setProperty('--picker-bottom',pane.bottom-rect.top+'px');
       }
