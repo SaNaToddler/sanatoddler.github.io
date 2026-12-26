@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const NS='http://www.w3.org/2000/svg';
-  const roomHeight=848;
+  const roomWidth=1855,roomHeight=848;
+  const routeSetting=id=>'sanaHomeRoute:'+id;
   // Each item uses the same sprite in storage and at its destination.
   // Rectangles are in the 1855 × 848 room coordinate system.
   const kitchenLayout=[
@@ -72,7 +73,7 @@
     },
     5:{
       id:'kitchen',name:'Kitchen',door:[165,295,455,535],entryY:510,
-      doorX:310,storeAisleY:275,roomEntranceY:540,example:'rice-cooker',store:garage,
+      doorX:310,storeAisleY:275,roomEntranceY:540,freeRoomY:322,example:'rice-cooker',store:garage,
       artPath:'game-book-art/v589/kitchen/',artwork:window.SaNaKitchenArtwork,layout:kitchenLayout,
       floor:p=>inside(p,145,510,705,594)||inside(p,500,510,711,839)
         ||inside(p,704,618,1810,702)||inside(p,1340,618,1810,839)
@@ -108,14 +109,21 @@
   function mount({room,hint,speak,praise,feedback,demoState,stopSpeaking,isBlocked}){
     const app=room.closest('#app');
     const select=room.querySelector('#home-room-choice'),magnetButton=room.querySelector('#home-magnet');
+    const modeGroup=room.querySelector('#home-placement-mode'),modeButtons=[...modeGroup.querySelectorAll('button')];
     const preview=room.querySelector('#home-makeover-preview'),field=room.querySelector('#home-kitchen-stage');
     const map=room.querySelector('#home-kitchen-map'),roomLayout=room.querySelector('#home-room-layout');
     const background=room.querySelector('#home-room-background'),targets=room.querySelector('#home-kitchen-targets');
     const pieces=room.querySelector('#home-kitchen-pieces'),furniture=room.querySelector('#home-room-furniture');
     const route=room.querySelector('#home-kitchen-route'),count=room.querySelector('#home-kitchen-count');
     let active=false,age=0,magnet=true,drag=null,demo=null,panFrame=0,viewPan=null,scene=null,items=[];
-    const completed=new Set();
-    try{magnet=localStorage.getItem('sanaHomeMagnet')!=='off';}catch{}
+    const completed=new Set(),freeRooms=new Set();
+    try{
+      magnet=localStorage.getItem('sanaHomeMagnet')!=='off';
+      for(const {id} of Object.values(scenes)){
+        if(localStorage.getItem(routeSetting(id))==='free')freeRooms.add(id);
+      }
+    }catch{}
+    const guided=()=>!freeRooms.has(scene?.id);
     const viewPoint=p=>({x:p.x,y:scene.storeBelow?roomHeight-p.y:p.y});
     function roomBox(rect,art){
       const box=fit(rect,art);
@@ -129,7 +137,6 @@
       items=[];
       if(!scene)return;
       background.setAttribute('href',scene.artPath+scene.id+'.webp');
-      map.setAttribute('aria-label',scene.name+' and common storage garage. Pick an item and carry it through the open doorway.');
       items=scene.layout.map(([id,storeBox,targetBox,zone,layer=1])=>{
         const art=scene.artwork[id],store=roomBox(storeBox,art),target=roomBox(targetBox,art);
         const slot=svg('g',{'data-home-target':id,class:'home-kitchen-target','aria-hidden':'true'});
@@ -172,15 +179,24 @@
       magnetButton.setAttribute('aria-pressed',String(magnet));
       magnetButton.querySelector('span').textContent=magnet?'ON':'OFF';
     }
+    function updateMode(){
+      const isGuided=guided();
+      for(const button of modeButtons){
+        button.setAttribute('aria-pressed',String((button.dataset.homeMode==='guided')===isGuided));
+      }
+      if(scene)map.setAttribute('aria-label',scene.name+' and common storage garage. '+(isGuided
+        ?'Carry an item through the open doorway.':'Drag an item directly to its matching outline.'));
+    }
     function defaultHint(){
-      hint(playing()?(completed.size===items.length?'Well done! The '+scene.name.toLowerCase()+' is ready.':'Pick an item. Go through the door.'):
+      const instructions=guided()?'Pick an item. Go through the door.':'Pick an item. Drag it to its matching outline.';
+      hint(playing()?(completed.size===items.length?'Well done! The '+scene.name.toLowerCase()+' is ready.':instructions):
         select.options[select.selectedIndex].text+' · Coming soon');
     }
     function render(){
       setupScene(scenes[age]??null);
       const enabled=playing();
-      preview.hidden=enabled;field.hidden=!enabled;magnetButton.hidden=!enabled;count.hidden=!enabled;
-      items.forEach(showItem);updateCount();updateMagnet();defaultHint();
+      preview.hidden=enabled;field.hidden=!enabled;magnetButton.hidden=!enabled;count.hidden=!enabled;modeGroup.hidden=!enabled;
+      items.forEach(showItem);updateCount();updateMagnet();updateMode();defaultHint();
     }
     function resetView(){
       field.scrollLeft=0;
@@ -204,9 +220,21 @@
       magnet=!magnet;updateMagnet();
       try{localStorage.setItem('sanaHomeMagnet',magnet?'on':'off');}catch{}
     });
+    modeGroup.addEventListener('click',event=>{
+      const button=event.target.closest('[data-home-mode]');
+      if(!button||button.disabled||!playing()||isBlocked())return;
+      const nextGuided=button.dataset.homeMode==='guided';
+      if(guided()===nextGuided)return;
+      stopDemo();cancelDrag(false);
+      if(nextGuided)freeRooms.delete(scene.id);
+      else freeRooms.add(scene.id);
+      try{localStorage.setItem(routeSetting(scene.id),button.dataset.homeMode);}catch{}
+      updateMode();defaultHint();
+    });
     function showRoute(item){
       item.slot.classList.add('selected');
       item.node.setAttribute('aria-pressed','true');
+      if(!guided())return;
       const start={x:item.store.cx,y:item.store.cy+item.store.h/2+8};
       const points=[start,...waypoints(item,scene)].map(viewPoint);
       route.setAttribute('d','M'+points.map(p=>p.x+' '+p.y).join(' L'));
@@ -232,12 +260,14 @@
     function allowed(p,item,passed){
       return scene.store(p)||doorway(p,scene)||scene.floor(p)||(passed&&inApproach(p,item));
     }
+    const freeRoomY=()=>scene.freeRoomY??scene.entryY;
+    const canPlace=session=>guided()?session.passed:session.point.y>=freeRoomY();
     function dragBox(session){
-      return session.passed?session.item.target:session.item.store;
+      return canPlace(session)?session.item.target:session.item.store;
     }
     function snapRadius(item){return Math.max(24,Math.min(50,Math.max(item.target.w,item.target.h)*.28));}
     function nearPlacement(point,item){
-      if(!inApproach(point,item))return false;
+      if(guided()&&!inApproach(point,item))return false;
       const target=item.target;
       const alignment=Math.max(18,Math.min(36,target.w*.4));
       const verticalGap=Math.max(0,Math.abs(point.y-target.cy)-target.h);
@@ -245,7 +275,7 @@
     }
     function pullRoute(point,item){
       const dest=center(item.target);
-      if(inApproach(point,item))return [point,dest];
+      if(!guided()||inApproach(point,item))return [point,dest];
       const a=approach(item,scene);
       if(scene.aisleY){
         const x=Math.max(79,Math.min(1783,point.x));
@@ -292,21 +322,25 @@
     }
     function advance(session,desired){
       if(session.pullFrame)return;
+      const isGuided=guided();
+      if(!isGuided)desired={x:Math.max(0,Math.min(roomWidth,desired.x)),y:Math.max(0,Math.min(roomHeight,desired.y))};
       const original=session.point;
       const steps=Math.max(1,Math.ceil(distance(original,desired)/7));
       for(let i=1;i<=steps;i++){
         const next={x:original.x+(desired.x-original.x)*i/steps,y:original.y+(desired.y-original.y)*i/steps};
-        if(!allowed(next,session.item,session.passed))break;
-        if(next.y>scene.door[1]+12&&next.y<scene.entryY&&doorway(next,scene))session.entered=true;
-        if(session.entered&&!session.passed&&next.y>=scene.entryY&&doorway({x:next.x,y:scene.entryY},scene)){
-          session.passed=true;hint(magnet?'Let go inside the '+scene.name.toLowerCase()+'.':'Find the matching outline.');
+        if(isGuided){
+          if(!allowed(next,session.item,session.passed))break;
+          if(next.y>scene.door[1]+12&&next.y<scene.entryY&&doorway(next,scene))session.entered=true;
+          if(session.entered&&!session.passed&&next.y>=scene.entryY&&doorway({x:next.x,y:scene.entryY},scene)){
+            session.passed=true;hint(magnet?'Let go inside the '+scene.name.toLowerCase()+'.':'Find the matching outline.');
+          }
+          if(next.y<scene.door[1]+1){session.entered=false;session.passed=false;}
         }
-        if(next.y<scene.door[1]+1){session.entered=false;session.passed=false;}
         session.point=next;
-        if(magnet&&session.passed&&nearPlacement(next,session.item)){attract(session);return;}
+        if(magnet&&canPlace(session)&&nearPlacement(next,session.item)){attract(session);return;}
       }
       setImage(session.item,dragBox(session),session.point);
-      const near=session.passed&&distance(session.point,center(session.item.target))<=snapRadius(session.item);
+      const near=canPlace(session)&&distance(session.point,center(session.item.target))<=snapRadius(session.item);
       session.item.slot.classList.toggle('near',near);
     }
     function stopPan(){if(panFrame)cancelAnimationFrame(panFrame);panFrame=0;}
@@ -331,7 +365,7 @@
       const local=event?localPoint(event.clientX,event.clientY):null;
       drag={item,pointer,point:p,entered:false,passed:false,client:event?{x:event.clientX,y:event.clientY}:null,offset:local?{x:p.x-local.x,y:p.y-local.y}:{x:0,y:0}};
       pieces.append(item.node);showRoute(item);item.node.classList.add('held');
-      hint('Carry it through the door.');
+      hint(guided()?'Carry it through the door.':'Drag to the matching outline.');
       speak(item.name);
       if(!event)item.node.focus({preventScroll:true});
       if(event){
@@ -354,7 +388,7 @@
       cancelViewPan();
       const previous=takeDrag();if(!previous)return false;
       showItem(previous.item);
-      if(showHint&&playing()){hint('Try again. Go through the door.');feedback('retry');}
+      if(showHint&&playing()){hint(guided()?'Try again. Go through the door.':'Try again. Find the matching outline.');feedback('retry');}
       return true;
     }
     function finishPlacement(){
@@ -367,10 +401,10 @@
     }
     function drop(){
       if(!drag||drag.pullFrame)return;
-      const {item,point,passed}=drag;
-      const insideRoom=passed&&(scene.floor(point)||inApproach(point,item));
+      const {item,point}=drag,eligible=canPlace(drag);
+      const insideRoom=eligible&&(!guided()||scene.floor(point)||inApproach(point,item));
       if(magnet&&insideRoom){attract(drag,true);return;}
-      if(passed&&distance(point,center(item.target))<=snapRadius(item)*1.18)finishPlacement();
+      if(eligible&&distance(point,center(item.target))<=snapRadius(item)*1.18)finishPlacement();
       else cancelDrag(true);
     }
     map.addEventListener('pointerdown',event=>{
@@ -439,15 +473,16 @@
       cancelDrag(false);
       const item=items.find(i=>i.id===scene.example&&!completed.has(i.id))||items.find(i=>!completed.has(i.id));
       if(!item){hint('The '+scene.name.toLowerCase()+' is ready. Tap New to try again.');return;}
-      const path=motionPath([center(item.store),...waypoints(item,scene)]);
-      const duration=5500,startTime=performance.now();
+      const isGuided=guided();
+      const path=motionPath([center(item.store),...(isGuided?waypoints(item,scene):[center(item.target)])]);
+      const duration=isGuided?5500:2200,startTime=performance.now();
       const session={item,frame:0,timer:0};demo=session;demoState(true);
       pieces.append(item.node);item.node.classList.add('held');showRoute(item);
-      hint('Watch SaNa carry '+item.name+'.');speak('Take '+item.name+' through the doorway to its matching place.');
+      hint('Watch SaNa carry '+item.name+'.');speak('Take '+item.name+(isGuided?' through the doorway':' directly')+' to its matching place.');
       function frame(now){
         if(demo!==session)return;
         const p=pointAlongPath(path,Math.min(1,(now-startTime)/duration));
-        setImage(item,p.y>=scene.entryY?item.target:item.store,p);
+        setImage(item,p.y>=(isGuided?scene.entryY:freeRoomY())?item.target:item.store,p);
         followAcrossRoom(p);
         if(now-startTime<duration)session.frame=requestAnimationFrame(frame);
         else{
@@ -461,6 +496,7 @@
     function syncLock(){
       const locked=app.classList.contains('play-locked');
       select.disabled=locked;magnetButton.disabled=locked;
+      for(const button of modeButtons)button.disabled=locked;
     }
     new MutationObserver(syncLock).observe(app,{attributes:true,attributeFilter:['class']});
     syncLock();updateMagnet();

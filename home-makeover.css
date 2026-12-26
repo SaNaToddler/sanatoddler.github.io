@@ -35,7 +35,8 @@
   font:inherit;
   max-width:58%;
 }
-#home-magnet[aria-pressed="true"] { background:#9ddcc5; box-shadow:inset 0 0 0 2px #377e69; }
+#home-placement-mode:not([hidden]) { display:inline-flex; gap:4px; }
+#home-magnet[aria-pressed="true"],#home-placement-mode [aria-pressed="true"] { background:#9ddcc5; box-shadow:inset 0 0 0 2px #377e69; }
 #home-magnet span { font-size:.82em; }
 #home-kitchen-count { margin-left:auto; white-space:nowrap; color:#216b59; font-size:clamp(13px,1.45vw,20px); }
 #home-makeover-preview:not([hidden]) { display:flex; flex:1 1 0; min-width:0; min-height:0; }
@@ -107,7 +108,7 @@
 #app[data-view="home-makeover"] .companion-bar #hint { min-width:0; white-space:normal; font-size:clamp(14px,2vw,22px); }
 @media(max-width:730px) {
   #home-makeover-toolbar { gap:5px; padding:4px 6px; font-size:14px; }
-  #home-magnet,#home-room-choice { font-size:14px; padding:4px 8px; min-height:32px; }
+  #home-magnet,#home-room-choice,#home-placement-mode button { font-size:14px; padding:4px 8px; min-height:32px; }
 }
 @media(orientation:portrait) {
   #home-kitchen-stage:not([hidden]) { justify-content:flex-start; align-items:flex-start; }
@@ -120,4 +121,6 @@
   #home-room-choice { width:min(40vw,156px); max-width:44%; padding:3px 5px; font-size:12px; }
   #home-magnet { min-height:32px; padding:3px 5px; font-size:13px; }
   #home-kitchen-count { font-size:12px; margin-left:auto; }
+  #home-placement-mode { order:1; flex-basis:100%; }
+  #home-placement-mode button { flex:1; font-size:13px; }
 }
