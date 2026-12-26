@@ -30,16 +30,16 @@
     ['bin',[1688,123,74,119],[1490,672,91,132],'floor']
   ];
   const hallLayout=[
-    ['sofa',[101,711,158,106],[548,224,379,180]],
-    ['coffee-table',[269,722,122,99],[623,410,228,97]],
-    ['floor-lamp',[401,684,59,132],[456,200,82,195]],
+    ['sofa',[101,711,158,106],[1151,430,389,190],null,2],
+    ['coffee-table',[269,722,122,99],[1149,395,217,85]],
+    ['floor-lamp',[401,684,59,132],[1468,256,60,198]],
     ['plant',[471,708,92,106],[93,312,77,112]],
-    ['armchair',[574,702,111,118],[965,406,166,148]],
-    ['rug',[697,717,123,108],[479,386,515,175],null,0],
+    ['armchair',[574,702,111,118],[1620,400,153,147],null,2],
+    ['rug',[697,717,123,108],[1021,405,536,181],null,0],
     ['tv-cabinet',[832,716,121,105],[1229,281,233,111]],
     ['tv',[966,720,121,96],[925,84,290,141]],
-    ['cushions',[1099,722,89,94],[704,273,124,70],null,2],
-    ['basket',[1200,716,81,99],[473,398,75,79]],
+    ['cushions',[1099,722,89,94],[1192,422,102,55],null,3],
+    ['basket',[1200,716,81,99],[957,472,80,85]],
     ['clock',[1293,732,76,82],[1311,150,69,63]],
     ['picture',[1381,725,93,89],[631,87,201,111]],
     ['vase',[1486,722,55,93],[1564,122,80,62]],
@@ -193,7 +193,7 @@
           ?'Carry an item through the open doorway.':'Drag an item directly to its matching outline.'));
     }
     function defaultHint(){
-      if(lookView&&playing()){hint('See where everything goes.');return;}
+      if(lookView&&playing()){hint('Tap Look again to play.');return;}
       const instructions=guided()?'Pick an item. Go through the door.':'Pick an item. Drag it to its matching outline.';
       hint(playing()?(completed.size===items.length?'Well done! The '+scene.name.toLowerCase()+' is ready.':instructions):
         select.options[select.selectedIndex].text+' · Coming soon');
@@ -230,7 +230,10 @@
       const button=event.target.closest('[data-home-mode]');
       if(!button||button.disabled||!playing()||isBlocked())return;
       const mode=button.dataset.homeMode;
-      if(mode===currentMode())return;
+      if(mode===currentMode()){
+        if(lookView)exitLook();
+        return;
+      }
       stopDemo();cancelDrag(false);
       if(mode==='look'){
         lookView={left:field.scrollLeft,top:field.scrollTop};

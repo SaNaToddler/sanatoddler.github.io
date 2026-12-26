@@ -16,21 +16,21 @@ Follow the approved Hall sketch. In the play view, the tall Hall wall with crown
 
 | Hall item | Matching spot |
 | --- | --- |
-| Sofa | Against the main wall |
-| Coffee table | Centered on the rug in front of the sofa |
+| Sofa | Opposite the clock, facing the TV from the front of the Hall |
+| Coffee table | On the rug between the sofa and TV |
 | Floor lamp | Beside the sofa |
 | Cushions | On the sofa |
 | Wall clock | Above the media cabinet |
-| Woven basket | At the lamp end of the sofa |
+| Woven basket | Beside the rug on the left |
 | Potted plant | By the window |
-| Armchair | At the open end of the rug, turned toward the sofa |
+| Armchair | By the right wall, turned toward the TV with its footrest down |
 | Rug | Flat and square with the floorboards under the coffee table |
 | TV cabinet | Straight and flush with the back wall to the right of the fireplace |
-| Framed picture | Above the sofa |
+| Framed picture | On the wall between the window and the TV |
 | TV | On the tall media wall above the fireplace |
 | Ceramic vase | In the showcase |
 | Trophy | In the showcase |
 | Pink flower pot | Left side of the plant stand below the window |
 | Yellow flower pot | Right side of the plant stand below the window |
 
-Use the same sprite for the floor item and its destination. Highlight its dotted outline in both modes. Guided Route is the default and shows a golden dotted route through the wide garage doorway. Free Placement lets children drag straight to the outline without doorway or wall restrictions. Save the play mode per room and preserve placement progress when switching. The Look tab previews every item at its true destination and returns to the child's arrangement when a play mode is selected. With Magnet on, an item released anywhere inside the room moves to its own destination. With Magnet off, the child releases the item near its matching dot. The completed rug stays beneath furniture and the cushions remain above the sofa, regardless of placement order.
+Use the same sprite for the floor item and its destination. Highlight its dotted outline in both modes. Guided Route is the default and shows a golden dotted route through the wide garage doorway. Free Placement lets children drag straight to the outline without doorway or wall restrictions. Save the play mode per room and preserve placement progress when switching. The Look tab previews every item at its true destination. Tapping Look again restores the current play mode and the child's arrangement. The play mode buttons can also close the preview. With Magnet on, an item released anywhere inside the room moves to its own destination. With Magnet off, the child releases the item near its matching dot. The completed rug stays beneath furniture and the cushions remain above the sofa, regardless of placement order.
