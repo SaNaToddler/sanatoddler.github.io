@@ -1142,7 +1142,7 @@
     syncNotebookPaper();
     showGuideExample(value);
     showSignLesson(value);
-    const strokes=window.SaNaWriting.renderGuide(value,guideArt,guideOrder,guideSelect.value==='cursive');
+    const strokes=window.SaNaWriting.renderGuide(value,guideArt,guideOrder,guideSelect.value);
     const shapes=guideArt.querySelectorAll('.guide-interior,circle');
     tracingTracks=strokes.map(({x,stroke,marker},index)=>{
       if(typeof stroke!=='string')return {points:[{x:x+stroke[0],y:stroke[1]}],length:0};

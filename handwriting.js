@@ -72,6 +72,18 @@
     '+':['M-35 -3H35','M0 -38V32'],'−':['M-35 -3H35'],'=':['M-35 -16H35','M-35 10H35'],
     '×':['M-28 -31L28 25','M28 -31L-28 25'],'÷':['M-35 -3H35',[0,-27,false],[0,21,false]]
   };
+  // White Board's printed forms match the small lowercase letter labels.
+  const printedLowercase={
+    a:['M-17 -17C-7 -23 8 -23 14 -15Q19 -9 19 4V24Q19 29 23 32',
+       'M19 6C11 2 -8 2 -16 9C-24 16 -22 28 -12 31C0 35 13 30 19 23'],
+    g:['M22 -25L14 -17C7 -23 -7 -23 -14 -17C-24 -8 -19 8 -9 12C2 18 16 12 18 1Q20 -10 14 -17',
+       'M-9 12C-16 14 -22 20 -18 25C-14 30 -5 27 5 27C17 27 22 33 22 42C22 54 8 59 -5 57Q-15 56 -23 50'],
+    i:['M-8 -18H2V32',[2,-34,false]],
+    j:['M-9 -18H5V34Q5 51 -15 51',[5,-34,false]],
+    l:['M-4 -40V24Q-4 33 4 32'],
+    u:['M-19 -20V13C-19 30 -11 32 -2 32Q9 32 17 24','M17 -20V32'],
+    y:['M-22 -20L1 29','M23 -20L-4 43Q-9 54 -21 54']
+  };
   // Lowercase cursive follows the same four bands as the White Board ruled paper.
   const cursiveHandwriting={
     a:['M-35 34Q-20 23 -12 9C-5 -3 12 -3 12 9C11 22 1 34 -10 34C-26 34 -18 15 -12 9C-3 -1 6 -1 13 4Q8 17 5 27Q3 40 24 20'],
@@ -199,16 +211,18 @@
     exampleImage.setAttribute('aria-label',word);
     caption.textContent=value+' · '+word;
   }
-  function tracingStrokes(value,cursive=false){
+  function tracingStrokes(value,category){
     if(!value)return [];
-    const alphabet=cursive?cursiveHandwriting:window.sanaHandwriting;
+    const alphabet=category==='cursive'?cursiveHandwriting:window.sanaHandwriting;
+    const print=category==='lower'?printedLowercase:null;
     return [...value].flatMap((character,i)=>{
       const x=(i-(value.length-1)/2)*68;
-      return (alphabet[character]||[]).map((stroke,i)=>({x,stroke,step:i+1,earlyArrow:i===0&&/^[OoQ]$/.test(character)}));
+      const shape=print?.[character]||alphabet[character]||[];
+      return shape.map((stroke,i)=>({x,stroke,step:i+1,earlyArrow:i===0&&/^[OoQ]$/.test(character)}));
     });
   }
-  function renderGuide(value,guideArt,guideOrder,cursive=false){
-    const strokes=tracingStrokes(value,cursive);
+  function renderGuide(value,guideArt,guideOrder,category){
+    const strokes=tracingStrokes(value,category);
     const shape=({x,stroke},className)=>typeof stroke==='string'
       ?'<path class="'+className+'" transform="translate('+x+' 0)" d="'+stroke+'"/>'
       :'<circle cx="'+(x+stroke[0])+'" cy="'+stroke[1]+'" r="5.2"/>';
