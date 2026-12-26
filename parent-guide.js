@@ -62,9 +62,9 @@
   const rooms = {
     'home-makeover': {
       title: 'Home Makeover',
-      intro: 'Choose an age and a room to arrange. All ten rooms are playable. Pick up each item from the common garage floor, then match it to its place.',
+      intro: 'Choose an age and a room to arrange. All eleven rooms are playable. Pick up each item from the common garage floor, then match it to its place. In the Play Room, children arrange toys around the rug and play equipment.',
       play: [
-        ['Rooms by age', options('#home-room-choice'), 'Age 2 has Kids Room and Patio. Age 3 has Bedroom and Bathroom. Age 4 has Hall / Living Room, Dining Room and Portico. Age 5 has Kitchen, Laundry Room and Garage / Stores.'],
+        ['Rooms by age', options('#home-room-choice'), 'Age 2 has Kids Room and Patio. Age 3 has Bedroom, Bathroom and Play Room. Age 4 has Hall / Living Room, Dining Room and Portico. Age 5 has Kitchen, Laundry Room and Garage / Stores.'],
         ['Look at the finished room', '#home-look', 'See every item in its matching spot. Tap Look again to return to your arrangement, or choose Guided Route or Free Placement.'],
         ['Pick an item', '#home-kitchen-map', 'Touch and hold a household item on the garage floor. SaNa names it and highlights its matching dotted outline.'],
         ['Guided Route', '#home-placement-mode', 'Follow the golden dots along the open floor and through the wide doorway. Walls and partitions stop the item.'],

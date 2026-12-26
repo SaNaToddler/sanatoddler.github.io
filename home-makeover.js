@@ -90,6 +90,16 @@
       ['toothbrushes',[611,246,65,78],2],
       ['bath-mat',[763,507,309,103],0]
     ]},
+    'play-room':{name:'Play Room',artVersion:'v602',spots:[
+      ['slide',[479,248,352,302]],
+      ['rocking-horse',[1194,263,278,242]],
+      ['ride-on-car',[1432,443,270,150]],
+      ['toy-train',[891,528,251,66],2],
+      ['ring-stacker',[873,437,104,98],2],
+      ['building-blocks',[1012,426,157,115],2],
+      ['toy-chest',[1516,297,212,133]],
+      ['play-rug',[814,438,426,179],0]
+    ]},
     'dining-room':{name:'Dining Room',spots:[
       ['dining-table',[518,250,674,353]],
       ['sideboard',[1236,257,430,205]],
@@ -170,11 +180,11 @@
     }
   };
 
-  for(const [id,{name,spots}] of Object.entries(extraRooms)){
+  for(const [id,{name,spots,artVersion='v601'}] of Object.entries(extraRooms)){
     const layout=spots.map(([item,target,layer],index)=>[item,[86+index*168,691,146,132],target,null,layer]);
     scenes[id]={
       ...scenes.hall,id,name,layout,example:spots[0][0],
-      artPath:'game-book-art/v601/home-rooms/'+id+'/',artwork:window.SaNaExtraHomeArtwork[id],
+      artPath:'game-book-art/'+artVersion+'/home-rooms/'+id+'/',artwork:window.SaNaExtraHomeArtwork[id],
       floor:p=>inside(p,79,212,1783,475)
     };
   }
