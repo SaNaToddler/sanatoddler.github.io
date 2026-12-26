@@ -985,7 +985,7 @@
     writingLinesButton.hidden=!canShowLines;
     writingLinesButton.setAttribute('aria-pressed',String(showLines));
     writingRules.setAttribute('display',showLines?'inline':'none');
-    notebookGapArt.setAttribute('display',showLines&&freeNotebook?'inline':'none');
+    notebookGapArt.setAttribute('display',showLines&&!letterPage?'inline':'none');
   }
   function drawWritingRules(left,right,rows){
     if(writingRules.getAttribute('display')==='none')return;
@@ -1014,7 +1014,7 @@
     });
     notebookGapArt.replaceChildren(...images);
   }
-  function drawNotebookRules(left,right,top,bottom,units){
+  function drawWritingPage(left,right,top,bottom,units){
     const area=Math.max(0,bottom-top);
     const bandTarget=({2:94,3:78,4:62,5:52})[state.age]||62;
     const gapTarget=36*units;
@@ -1028,28 +1028,30 @@
     drawWritingRules(left,right,rows);
     drawNotebookStickers(left,right,rows,units);
   }
-  // Fit the writing stroke, including its baseline, to the corresponding ruled bands.
-  function printLetterMetrics(box){
-    const lower=guideSelect.value==='lower';
-    const tail=lower&&/^[gjpqy]$/.test(selectedGuide);
-    const tall=lower&&/^[bdfhkl]$/.test(selectedGuide);
-    const capitalQ=selectedGuide==='Q';
-    const body=capitalQ?guideArt.querySelector('.guide-interior').getBBox():box;
-    const dotted=lower&&/^[ij]$/.test(selectedGuide);
-    const top=dotted?guideArt.querySelector('.guide-interior').getBBox().y:body.y;
-    const baseline=tail?32:body.y+body.height;
-    const height=!lower||tall?68:selectedGuide==='t'?51:34;
-    const scale=height/(baseline-top);
-    return {scale,offset:34-baseline*scale};
+  const guideOutlineRadius=8; // Half of the visible tracing outline stroke width.
+  function printRulerLines(box){
+    let top=box.y-guideOutlineRadius;
+    let bottom=box.y+box.height+guideOutlineRadius;
+    const dot=guideArt.querySelector('circle');
+    const stroke=dot&&guideArt.querySelector('.guide-outline');
+    if(stroke){
+      const stem=stroke.getBBox(),dotBox=dot.getBBox();
+      const dotStrokeRadius=.7;
+      top=Math.min(stem.y-guideOutlineRadius,dotBox.y-dotStrokeRadius);
+      bottom=Math.max(stem.y+stem.height+guideOutlineRadius,dotBox.y+dotBox.height+dotStrokeRadius);
+    }
+    const margin=(bottom-top)*.015;
+    const band=(bottom-top+2*margin)/3;
+    const firstLine=top-margin;
+    return [firstLine,firstLine+band,firstLine+2*band,bottom+margin];
   }
-  function containRuledLetter(box,metrics){
+  function fitCursiveToRules(box){
     const [ascender,,baseline,descender]=letterRules;
-    const outlineRadius=8; // The visible tracing outline uses a 16-unit stroke.
-    const top=(box.y-outlineRadius)*metrics.scale+metrics.offset;
-    const bottom=(box.y+box.height+outlineRadius)*metrics.scale+metrics.offset;
-    const factor=Math.min(1,(baseline-ascender-1)/Math.max(1,baseline-top),
+    const top=box.y-guideOutlineRadius;
+    const bottom=box.y+box.height+guideOutlineRadius;
+    const scale=Math.min(1,(baseline-ascender-1)/Math.max(1,baseline-top),
       (descender-baseline-1)/Math.max(1,bottom-baseline));
-    return {scale:metrics.scale*factor,offset:baseline+(metrics.offset-baseline)*factor};
+    return {scale,offset:baseline*(1-scale)};
   }
   function positionTracingGuide(){
     const surface=boardSurface.getBoundingClientRect();
@@ -1063,20 +1065,11 @@
     if(!selectedGuide){
       if(!hasRules)return;
       const pageTop=height*.12;
-      const footerSpace=notebookPaper?boardHistory.offsetHeight+22:45;
+      const footerSpace=boardHistory.offsetHeight+22;
       const pageBottom=height-Math.max(height*.1,footerSpace*units);
       const left=inset*units;
       const right=Math.min(width-left,width-(boardClear.offsetWidth+12)*units);
-      if(notebookPaper){
-        drawNotebookRules(left,right,pageTop,pageBottom,units);
-        return;
-      }
-      const rowSpace=Math.max(0,pageBottom-pageTop);
-      const preferredRowHeight=({2:130,3:110,4:90,5:76})[state.age]||90;
-      const rows=Math.max(1,Math.floor(rowSpace/(preferredRowHeight*units)));
-      const pitch=rowSpace/rows;
-      const guidelines=Array.from({length:rows},(_,i)=>[0,.275,.55,.825].map(fraction=>pageTop+(i+fraction)*pitch));
-      drawWritingRules(left,right,guidelines);
+      drawWritingPage(left,right,pageTop,pageBottom,units);
       return;
     }
     const picture=example.hidden?null:example.getBoundingClientRect();
@@ -1087,14 +1080,15 @@
     const ruledLetter=notebookPaper&&hasRules;
     const bottom=surface.height-(notebookPaper&&(portrait||ruledLetter)?boardHistory.offsetHeight+22:12);
     const box=guideArt.getBBox();
-    const printMetrics=ruledLetter&&guideSelect.value!=='cursive'?printLetterMetrics(box):{scale:1,offset:0};
-    const metrics=ruledLetter?containRuledLetter(box,printMetrics):printMetrics;
+    const cursive=guideSelect.value==='cursive';
+    const rules=ruledLetter&&!cursive?printRulerLines(box):letterRules;
+    const metrics=ruledLetter&&cursive?fitCursiveToRules(box):{scale:1,offset:0};
     const writingLeft=ruledLetter?Math.max(left,inset):left;
     const writingRight=ruledLetter?Math.min(right,surface.width-inset):right;
     const glyphTop=box.y*metrics.scale+metrics.offset;
     const glyphBottom=(box.y+box.height)*metrics.scale+metrics.offset;
-    const guideTop=ruledLetter?Math.min(glyphTop,letterRules[0]):glyphTop;
-    const guideBottom=ruledLetter?Math.max(glyphBottom,letterRules[3]):glyphBottom;
+    const guideTop=ruledLetter?Math.min(glyphTop,rules[0]):glyphTop;
+    const guideBottom=ruledLetter?Math.max(glyphBottom,rules[3]):glyphBottom;
     const scale=Math.max(.1,Math.min((writingRight-writingLeft)/(box.width*metrics.scale+18),(bottom-top)/(guideBottom-guideTop+18)));
     const glyphScale=scale*units*metrics.scale;
     const tx=(writingLeft+writingRight)/2*units-(box.x+box.width/2)*glyphScale;
@@ -1104,7 +1098,7 @@
     guideArt.setAttribute('transform',transform);
     guideOrder.setAttribute('transform',transform);
     if(activeBoard?.guide)activeBoard.layer.setAttribute('transform',transform);
-    if(ruledLetter)drawWritingRules(writingLeft*units,writingRight*units,[letterRules.map(y=>ty+y*scale*units)]);
+    if(ruledLetter)drawWritingRules(writingLeft*units,writingRight*units,[rules.map(y=>ty+y*scale*units)]);
   }
   function updateDirections(){
     directions.hidden=!selectedGuide||!guideOrder.querySelector('path,text');
