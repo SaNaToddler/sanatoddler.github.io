@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v599-hall-stool">
+<meta name="sana-release" content="sana-toddler-public-v600-home-room-ages">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1580,7 +1580,16 @@ body .sana-touch-wave {
   <div id="home-makeover-toolbar" role="group" aria-label="Home Makeover controls">
     <label for="home-room-choice">Room</label>
     <select id="home-room-choice" aria-label="Choose room">
-      <option value="kitchen">Kitchen</option><option value="hall">Hall / Living Room</option><option value="bedroom">Bedroom</option><option value="kids-room">Kids Room</option><option value="bathroom">Bathroom</option><option value="dining-room">Dining Room</option><option value="laundry">Laundry Room</option><option value="patio">Patio</option><option value="portico">Portico</option><option value="garage">Garage / Stores</option>
+      <option data-age="2" value="kids-room">Kids Room</option>
+      <option data-age="2" value="patio">Patio</option>
+      <option data-age="3" value="bedroom">Bedroom</option>
+      <option data-age="3" value="bathroom">Bathroom</option>
+      <option data-age="4" value="hall">Hall / Living Room</option>
+      <option data-age="4" value="dining-room">Dining Room</option>
+      <option data-age="4" value="portico">Portico</option>
+      <option data-age="5" value="kitchen">Kitchen</option>
+      <option data-age="5" value="laundry">Laundry Room</option>
+      <option data-age="5" value="garage">Garage / Stores</option>
     </select>
     <div id="home-placement-mode" role="group" aria-label="Placement mode" hidden>
       <button class="soft-button" type="button" data-home-mode="guided" aria-pressed="true">Guided Route</button>
@@ -1716,9 +1725,9 @@ body .sana-touch-wave {
 <script src="find-asked.js?v586"></script>
 <script src="home-makeover-art.js?v589"></script>
 <script src="home-hall-art.js?v599"></script>
-<script src="home-makeover.js?v599"></script>
+<script src="home-makeover.js?v600"></script>
 <script src="app.js?v589"></script>
-<script src="parent-guide.js?v596"></script>
+<script src="parent-guide.js?v600"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

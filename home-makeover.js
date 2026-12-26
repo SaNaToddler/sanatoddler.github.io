@@ -113,6 +113,7 @@
   function mount({room,hint,speak,praise,feedback,demoState,stopSpeaking,isBlocked}){
     const app=room.closest('#app');
     const select=room.querySelector('#home-room-choice'),magnetButton=room.querySelector('#home-magnet');
+    const roomOptions=[...select.options];
     const modeGroup=room.querySelector('#home-placement-mode'),modeButtons=[...modeGroup.querySelectorAll('button')];
     const preview=room.querySelector('#home-makeover-preview'),field=room.querySelector('#home-kitchen-stage');
     const map=room.querySelector('#home-kitchen-map'),roomLayout=room.querySelector('#home-room-layout');
@@ -218,7 +219,9 @@
     }
     function start(value){
       active=true;age=Number(value);
-      room.hidden=false;select.value=scenes[age]?.id??'kitchen';newRound();
+      select.replaceChildren(...roomOptions.filter(option=>option.dataset.age===String(age)));
+      select.selectedIndex=0;
+      room.hidden=false;newRound();
     }
     function leave(){
       stopDemo();cancelDrag(false);lookView=null;active=false;room.hidden=true;

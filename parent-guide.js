@@ -62,8 +62,9 @@
   const rooms = {
     'home-makeover': {
       title: 'Home Makeover',
-      intro: 'Arrange Things in Their Rooms. Age 4 arranges the Hall / Living Room. Age 5 arranges the Kitchen. Each room starts with items on the common garage floor.',
+      intro: 'Choose an age to see its rooms. The Hall at age 4 and the Kitchen at age 5 are ready to play. In both rooms, items start on the common garage floor. The other rooms show a home preview.',
       play: [
+        ['Rooms by age', options('#home-room-choice'), 'Age 2 has Kids Room and Patio. Age 3 has Bedroom and Bathroom. Age 4 has Hall / Living Room, Dining Room and Portico. Age 5 has Kitchen, Laundry Room and Garage / Stores.'],
         ['Look at the finished room', '#home-look', 'See every item in its matching spot. Tap Look again to return to your arrangement, or choose Guided Route or Free Placement.'],
         ['Pick an item', '#home-kitchen-map', 'Touch and hold a household item on the garage floor. SaNa names it and highlights its matching dotted outline.'],
         ['Guided Route', '#home-placement-mode', 'Follow the golden dots along the open floor and through the wide doorway. Walls and partitions stop the item.'],
@@ -71,13 +72,13 @@
         ['Match and place', '#home-kitchen-map', 'With Magnet on, let go anywhere inside the room and watch the item move to its own outline. It also snaps into place if you drag close to the outline. With Magnet off, release near the matching dot to place the item. Placed items stay visible until New.']
       ],
       tools: [
-        ['Room list', options('#home-room-choice'), 'Choose Hall / Living Room at age 4 or Kitchen at age 5. The other choices show the home preview.'],
+        ['Room list', options('#home-room-choice'), 'Choose a room from the list for the current age. Change the age at the top of the screen to see its rooms.'],
         ['Placement mode', '#home-placement-mode', 'Choose the mode that suits your child. Each room remembers its mode, and switching keeps the items already placed.'],
         ['Magnet', '#home-magnet', 'Turn automatic matching and snapping on or off in either mode.'],
         ['Placed count', '#home-kitchen-count', 'See how many items have been arranged in this room.']
       ],
       roundButtons: [
-        ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'The Hall opens at age 4 and the Kitchen opens at age 5. Ages 2 and 3 show the home preview.'],
+        ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Change the age to list that group’s rooms. This starts a fresh round.'],
         ['Demo', required('#show-me'), 'Watch SaNa place an item using the selected mode. Tap the room or Stop to return to your own progress.'],
         ['New', required('#again'), 'Return all items to the common garage and begin again.']
       ]
