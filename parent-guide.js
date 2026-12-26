@@ -222,10 +222,10 @@
     },
     board: {
       title: 'Little Art Studio · White Board',
-      intro: 'Use Blank Board to draw or open a practice page for a letter, number or sign.',
+      intro: 'Draw on Blank Board, write on the illustrated Notebook page, or open a practice page for a letter, number or sign.',
       play: [
-        ['Choose a board', boardMenu, 'Blank Board lets you write anywhere. Uppercase, Lowercase, Numbers and Signs open guided practice. Each age has its own set.'],
-        ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Brush anywhere inside the character, including the middle of a stroke. Follow the numbered strokes and arrows when you like. Ink follows the smooth centerline of the carved straight or curved stroke. On Blank Board, choose Pen and drag anywhere to practise handwriting.'],
+        ['Choose a board', boardMenu, 'Blank Board and Notebook let you write anywhere. Uppercase and Lowercase use illustrated notebook pages for tracing. Numbers and Signs have their own guides. Each age has its own set.'],
+        ['Draw or trace', [sample('[data-board-guide][aria-pressed="true"]',1),art('#white-board-template')], 'Pick a character to see its gray outline. Brush anywhere inside the character, including the middle of a stroke. Follow the numbered strokes and arrows when you like. Ink follows the smooth centerline of the carved straight or curved stroke. On Blank Board or Notebook, choose Pen and drag to practise handwriting.'],
         ['Watch the current board', '#show-me', 'Tap Demo to watch drawing, erasing and tracing on a practice board. Tap anywhere to stop.']
       ],
       tools: [
@@ -236,7 +236,8 @@
         ['Eraser on a guide', '#erase-paint', 'Rub over your ink to remove it. The gray outline stays ready for tracing. Tap a color or Rainbow to draw again.'],
         ['Undo and Redo', '#white-board-undo,#white-board-redo', 'Undo removes your last mark, erasure or clear action. Redo reapplies it. Each practice page has its own ink and history while you play.'],
         ['Clear board', '#white-board-clear', 'Clear the current page’s ink. The guide and its example stay. Use Undo to bring the ink back.'],
-        ['Board color and grid', '#white-board-background button', 'Choose pure White or Black. Toggle Grid separately for either background. Demo shows how Grid stays on when you change the board color.'],
+        ['Board color and grid', '#white-board-background button:not(#white-board-writing-lines)', 'Choose White or Black. Toggle Grid for squares on either background.'],
+        ['Writing Lines', [boardCategory('notebook'),required('#white-board-writing-lines')], 'Show or hide horizontal rules on Notebook, Blank Board and letter pages. Start tall letters at the top rule and sit letters on the blue baseline. Small lowercase letters start near the dashed line. Tails like g and y extend below the baseline toward the pink rule.'],
         ['New on White Board', '#again', 'New clears the ink from the active page. The selected guide stays, and Undo can restore the ink.'],
         ['White Board Demo', '#show-me', 'The tour shows free drawing, erasing, board controls and the letter, number and sign practice pages. Your marks and history stay ready to continue.'],
         ['Creative Studio', required('#white-board-studio-toggle'), 'Open Creative Studio to draw, add a photo, make a cutout or inspect it in 2.5D. Tap Creative Studio again to return to White Board.']

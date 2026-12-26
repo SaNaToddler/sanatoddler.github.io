@@ -310,7 +310,7 @@
     scene,hint:words=>hint(words),speak:narrate,praise:sanaPraise,stopSpeaking,feedback:()=>{tone(530);haptic(18,0);},
     celebrate:()=>{tone(523,true);haptic(35,0);applause();showCelebration(false);},
     demoState:active=>$('show-me').setAttribute('aria-pressed',String(active)),
-    practiceGroups:age=>[...guideSelect.options].filter(option=>option.value).map(option=>({
+    practiceGroups:age=>[...guideSelect.options].filter(option=>guideChoices(option.value,age).length).map(option=>({
       label:option.text, value:option.value,
       choices:guideChoices(option.value,age).map(value=>[value,guideSigns[value]?value+' '+guideSigns[value]:value])
     }))
@@ -673,6 +673,19 @@
   }catch{/* Settings are optional. */}
   const guideSelect=$('white-board-guide'),guideArt=$('white-board-template');
   const guideBoundary=$('white-board-boundary');
+  const writingLinesButton=$('white-board-writing-lines'),writingRules=$('white-board-rules');
+  const writingLinesKey='sanaWhiteBoardWritingLines';
+  let writingLinesPreference;
+  try{
+    const saved=localStorage.getItem(writingLinesKey);
+    if(saved!==null)writingLinesPreference=saved==='true';
+  }catch{/* Settings are optional. */}
+  writingLinesButton.addEventListener('click',()=>{
+    writingLinesPreference=writingLinesButton.getAttribute('aria-pressed')!=='true';
+    try{if(!window.SaNaTour?.isSample)localStorage.setItem(writingLinesKey,String(writingLinesPreference));}catch{}
+    syncNotebookPaper();
+    positionTracingGuide();
+  });
   const {trigger:guideTrigger,menu:guideMenu,sync:updateGuidePicker}=window.SaNaWriting.categoryPicker(guideSelect,'White Board');
 
   const hitCanvas=document.createElement('canvas');
@@ -906,14 +919,14 @@
     const category=guideSelect.value,items=guideChoices(category);
     const key=state.age+'/'+category;
     strip.hidden=false;
-    strip.setAttribute('aria-label','White Board and '+(category||'blank drawing'));
+    strip.setAttribute('aria-label','White Board and '+(guideSelect.selectedOptions[0]?.textContent||'blank drawing'));
     if(strip.dataset.boardChoices!==key){
       returnBoardControls();
       strip.dataset.boardChoices=key;
-      strip.toggleAttribute('data-board-blank',!category);
+      strip.toggleAttribute('data-board-blank',!items.length);
       const buttons=items.map(value=>'<button type="button" class="item-chip" data-board-guide="'+value+'" aria-label="'+(guideSigns[value]||value)+'" aria-pressed="false">'+value+'</button>').join('');
       const toggle='<button type="button" class="item-chip brush-choice white-board-choice is-current" data-brush-choice="white-board" aria-pressed="true">White Board ON</button>';
-      if(category){
+      if(items.length){
         strip.innerHTML='<div class="white-board-guide-items" role="group" aria-label="First choices"></div>'+toggle
           +'<div class="white-board-guide-items" role="group" aria-label="More choices">'+buttons+'</div>';
         fitBoardChoices();
@@ -942,27 +955,60 @@
     while(left.childElementCount<fits&&right.firstElementChild)left.append(right.firstElementChild);
   }
   new ResizeObserver(fitBoardChoices).observe($('item-progress-strip'));
+  function syncNotebookPaper(){
+    const category=guideSelect.value;
+    const freeNotebook=category==='notebook';
+    const letterPage=category==='upper'||category==='lower';
+    whiteBoard.toggleAttribute('data-notebook',freeNotebook||letterPage);
+    const canShowLines=freeNotebook||letterPage||!category;
+    const showLines=canShowLines&&(writingLinesPreference??freeNotebook);
+    writingLinesButton.hidden=!canShowLines;
+    writingLinesButton.setAttribute('aria-pressed',String(showLines));
+    writingRules.setAttribute('display',showLines?'inline':'none');
+  }
+  function drawWritingRules(left,right,rows){
+    if(writingRules.getAttribute('display')==='none')return;
+    [...writingRules.children].forEach((line,index)=>{
+      line.setAttribute('d',rows.map(row=>'M'+left+' '+row[index]+'H'+right).join(' '));
+    });
+  }
   function positionTracingGuide(){
-    if(!selectedGuide)return;
     const surface=boardSurface.getBoundingClientRect();
     if(!surface.width||!surface.height)return;
-    const {width}=boardSurface.viewBox.baseVal;
+    const {width,height}=boardSurface.viewBox.baseVal;
     const units=width/surface.width;
     if(!units)return;
+    if(!selectedGuide){
+      if(writingRules.getAttribute('display')==='none')return;
+      const pageTop=height*.12;
+      const pageBottom=height-Math.max(height*.1,45*units);
+      const rowSpace=Math.max(0,pageBottom-pageTop);
+      const preferredRowHeight=({2:130,3:110,4:90,5:76})[state.age]||90;
+      const rows=Math.max(1,Math.floor(rowSpace/(preferredRowHeight*units)));
+      const pitch=rowSpace/rows;
+      const guidelines=Array.from({length:rows},(_,i)=>[0,.3,.6,.83].map(fraction=>pageTop+(i+fraction)*pitch));
+      drawWritingRules(width*.055,Math.min(width*.945,width-(boardClear.offsetWidth+12)*units),guidelines);
+      return;
+    }
     const picture=example.hidden?null:example.getBoundingClientRect();
     const portrait=app.classList.contains('portrait');
     const left=picture&&!portrait?picture.right-surface.left+10:8;
     const top=picture&&portrait?picture.bottom-surface.top+10:8;
     const right=surface.width-(whiteBoard.hasAttribute('data-sign-lesson')?8:boardClear.offsetWidth+15);
-    const bottom=surface.height-12;
+    const letterPage=whiteBoard.hasAttribute('data-notebook');
+    const bottom=surface.height-(letterPage&&portrait?boardHistory.offsetHeight+14:12);
     const box=guideArt.getBBox();
-    const scale=Math.max(.1,Math.min((right-left)/(box.width+18),(bottom-top)/(box.height+18)));
+    const letterRules=guideSelect.value==='lower'?[-36,-20,32,58]:[-34,0,34,56];
+    const guideTop=letterPage?Math.min(box.y,letterRules[0]):box.y;
+    const guideBottom=letterPage?Math.max(box.y+box.height,letterRules[3]):box.y+box.height;
+    const scale=Math.max(.1,Math.min((right-left)/(box.width+18),(bottom-top)/(guideBottom-guideTop+18)));
     const tx=((left+right)/2-(box.x+box.width/2)*scale)*units;
-    const ty=((top+bottom)/2-(box.y+box.height/2)*scale)*units;
+    const ty=((top+bottom)/2-(guideTop+guideBottom)/2*scale)*units;
     const transform='translate('+tx+' '+ty+') scale('+(scale*units)+')';
     guideArt.setAttribute('transform',transform);
     guideOrder.setAttribute('transform',transform);
     if(activeBoard?.guide)activeBoard.layer.setAttribute('transform',transform);
+    if(letterPage)drawWritingRules(left*units,right*units,[letterRules.map(y=>ty+y*scale*units)]);
   }
   function updateDirections(){
     directions.hidden=!selectedGuide||!guideOrder.querySelector('path,text');
@@ -998,6 +1044,7 @@
   function updateTracingGuide(){
     const value=selectedGuide;
     whiteBoard.toggleAttribute('data-tracing',Boolean(value));
+    syncNotebookPaper();
     showGuideExample(value);
     showSignLesson(value);
     const strokes=window.SaNaWriting.renderGuide(value,guideArt,guideOrder);
@@ -1014,7 +1061,8 @@
     });
     updateTracingBoundary(strokes);
     updateDirections();
-    boardSurface.setAttribute('aria-label',value?'White Board tracing guide: '+(guideSigns[value]||value):'Draw or write on the white board');
+    boardSurface.setAttribute('aria-label',value?'White Board tracing guide: '+(guideSigns[value]||value):
+      guideSelect.value==='notebook'?'Write or draw on the notebook page':'Draw or write on the white board');
     positionTracingGuide();
   }
   function updateTracingBoundary(strokes){
@@ -1055,6 +1103,7 @@
   function boardGuideHint(value){
     if(value==='●')return 'Tap inside the circle to draw a dot.';
     if(value==='÷')return 'Brush anywhere inside the line and the two dots.';
+    if(guideSelect.value==='notebook')return 'Write on the notebook page.';
     return value?'Brush anywhere inside the guide.':'Write or draw anywhere on the White Board.';
   }
 
@@ -1181,12 +1230,13 @@
   function selectAgeBoard(){
     if(!boardsByAge.has(state.age))boardsByAge.set(state.age,new Map());
     const boards=boardsByAge.get(state.age),guide=selectedGuide;
-    if(!boards.has(guide)){
+    const page=guide||guideSelect.value;
+    if(!boards.has(page)){
       const layer=document.createElementNS('http://www.w3.org/2000/svg','g');
       if(guide)layer.setAttribute('mask','url(#white-board-boundary)');
-      boards.set(guide,{layer,guide,age:state.age,undo:[],redo:[]});
+      boards.set(page,{layer,guide,age:state.age,undo:[],redo:[]});
     }
-    const board=boards.get(guide);
+    const board=boards.get(page);
     if(board===activeBoard)return;
     finishBoardStroke();
     activeBoard=board;
