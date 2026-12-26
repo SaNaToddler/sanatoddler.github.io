@@ -8,6 +8,10 @@ Deploy SaNaToddler updates only to the [SaNaToddler organization repository](htt
 
 Before publishing, verify the number of available game books. Update the share invitation and social preview count only when the number of books changes. Keep the plus sign, SaNa mascot image, share presentation, and remaining invitation wording unless the user requests a change. Increment the public version and refresh the share link for each release.
 
+# Read Books
+
+Read Books has a glossy cover with Letters And Words below it. Ages 2–5 open the Coming Soon preview through the common book controls. Include it in the playable book count once reading activities are available.
+
 # Home Makeover
 
 The Home Makeover room dropdown shows the rooms assigned to the selected age. Each room appears in one age group.

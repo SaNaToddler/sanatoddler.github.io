@@ -217,6 +217,7 @@
     pickdrop:{title:'Pick & Drop',caption:'Letters and Numbers',note:'',hint:'Lift the matching ball above the rim and drop it in.'},
     'find-asked':{title:'Find Asked',caption:'Select Asked Concept',note:'',hint:'Where is the object?'},
     'home-makeover':{title:'Home Makeover',caption:'Arrange Things in Their Rooms',note:'',hint:'Coming soon'},
+    'read-books':{title:'Read Books',caption:'Letters And Words',note:'',hint:''},
     coming:{title:comingSoon,label:comingSoon,word:comingSoon,caption:comingSoon,note:'',hint:''},
     ducks:{title:'Follow Mother Duck',label:'Follow Mother Duck',word:'Follow',caption:'lead the ducklings around the pond',note:'',hint:'Drag Mother Duck. Tap to jump or fly.'},
     puppies:{title:'Puppy Parade',label:'Puppy Parade',word:'Puppies',caption:'lead the Shih Tzu puppies around the farm',note:'',hint:'Drag Mama or a ball. Tap a play spot.'},
@@ -230,6 +231,7 @@
   comingPage.append(comingTitle);
   scene.before(comingPage);
   const homeMakeoverRoom=$('home-makeover-room');
+  const readBooksRoom=$('read-books-room'),readBooksAge=$('read-books-age');
 
   const bookTenTitle='Jump and Go';
   const bookTenRooms=['jump','coming','ducks','puppies','elephants'];
@@ -1453,7 +1455,7 @@
     drag:'v505/shape-picnic.webp',bubbles:'v505/bubble-garden.webp',slide:'v505/peek-a-boo-friends.webp',
     brush:'v505/little-art-studio.webp',abacus:'v505/counting-adventures.webp',puzzle:'v505/picture-puzzle.webp',
     glossy:'v505/glossy-blocks.webp',machines:'v505/kids-assemble-exploring.webp',neuro:'v505/neuro-gym.webp',
-    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v568/find-asked.webp','home-makeover':'v588/home-makeover.webp'
+    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v568/find-asked.webp','home-makeover':'v588/home-makeover.webp','read-books':'v603/read-books.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -1601,7 +1603,7 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;homeMakeover.leave();slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;readBooksRoom.hidden=true;homeMakeover.leave();slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
@@ -1656,6 +1658,7 @@
     $('clean-mode').setAttribute('aria-pressed',String(!state.paintMode));$('paint-mode').setAttribute('aria-pressed',String(state.paintMode));
     scene.style.background='transparent';
     comingPage.hidden=state.activity!=='coming';
+    readBooksRoom.hidden=state.activity!=='read-books';
     homeMakeoverRoom.hidden=state.activity!=='home-makeover';
     if(!homeMakeoverRoom.hidden){
       scene.replaceChildren();
@@ -1667,7 +1670,8 @@
       updateGameNavigation();
       return;
     }
-    if(!comingPage.hidden){
+    if(!comingPage.hidden||!readBooksRoom.hidden){
+      if(!readBooksRoom.hidden)readBooksAge.textContent='Age '+state.age;
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
       $('again').hidden=true;
@@ -3108,7 +3112,7 @@
   fitPlayroomButton.addEventListener('click',()=>fitPlayroom(!app.classList.contains('playroom-fit')));
   const gameSteps=()=>Object.keys(activities).filter(activityAvailable).flatMap(activity=>[1].flatMap(level=>(activity==='bubbles'?['plain','numbers','letters','shapes']:activity==='brush'?['clean','paint']:['']).map(mode=>({activity,level,mode}))));
   function currentStep(){return gameSteps().findIndex(step=>step.activity===state.activity&&((state.activity==='abacus'&&state.age===null)||step.level===state.level)&&step.mode===(state.activity==='bubbles'?state.bubbleMode:state.activity==='brush'?(state.paintMode?'paint':'clean'):''));}
-  function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===slideCentre)return slideCentreTitle;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
+  function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===slideCentre)return slideCentreTitle;if(step?.activity==='read-books')return activities['read-books'].title;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
   function updateGameNavigation(){const index=currentStep(),steps=gameSteps();for(const [id,direction] of [['game-back',-1],['game-front',1]]){$(id).title=stepLabel(steps[index+direction]);$(id).setAttribute('aria-description',$(id).title);}}
   function gameMenu(){fitPlayroom(false);home();homeButton.focus({preventScroll:true});}
   function toggleGameShelf(event){

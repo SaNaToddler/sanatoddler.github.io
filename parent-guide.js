@@ -60,6 +60,13 @@
   });
 
   const rooms = {
+    'read-books': {
+      title: 'Read Books',
+      intro: 'Letters And Words is coming soon for ages 2–5.',
+      play: [['Choose an age', required('[data-age-option]'), 'Use the age buttons to see the Coming Soon page for that age.']],
+      tools: [['Sound & vibration', required('#play-settings > summary'), 'Open the shared sound, music and touch feedback settings.']],
+      roundButtons: [shared[0]]
+    },
     'home-makeover': {
       title: 'Home Makeover',
       intro: 'Choose an age and a room to arrange. All eleven rooms are playable. Pick up each item from the common garage floor, then match it to its place. In the Play Room, children arrange toys around the rug and play equipment.',
