@@ -30,17 +30,17 @@
     ['bin',[1688,123,74,119],[1490,672,91,132],'floor']
   ];
   const hallLayout=[
-    ['sofa',[101,711,158,106],[535,232,392,159]],
-    ['coffee-table',[269,722,122,99],[660,417,239,110]],
-    ['floor-lamp',[401,684,59,132],[458,199,85,185]],
-    ['plant',[471,708,92,106],[94,306,114,119]],
-    ['armchair',[574,702,111,118],[1063,404,155,142]],
-    ['rug',[697,717,123,108],[558,395,431,176],null,0],
-    ['tv-cabinet',[832,716,121,105],[1214,294,215,108]],
+    ['sofa',[101,711,158,106],[548,224,379,180]],
+    ['coffee-table',[269,722,122,99],[623,410,228,97]],
+    ['floor-lamp',[401,684,59,132],[456,200,82,195]],
+    ['plant',[471,708,92,106],[93,312,77,112]],
+    ['armchair',[574,702,111,118],[965,406,166,148]],
+    ['rug',[697,717,123,108],[479,386,515,175],null,0],
+    ['tv-cabinet',[832,716,121,105],[1229,281,233,111]],
     ['tv',[966,720,121,96],[925,84,290,141]],
-    ['cushions',[1099,722,89,94],[709,272,134,67],null,2],
-    ['basket',[1200,716,81,99],[936,322,103,95]],
-    ['clock',[1293,732,76,82],[1271,150,68,63]],
+    ['cushions',[1099,722,89,94],[704,273,124,70],null,2],
+    ['basket',[1200,716,81,99],[473,398,75,79]],
+    ['clock',[1293,732,76,82],[1311,150,69,63]],
     ['picture',[1381,725,93,89],[631,87,201,111]],
     ['vase',[1486,722,55,93],[1564,122,80,62]],
     ['trophy',[1553,723,61,91],[1647,198,78,54]],
@@ -144,7 +144,7 @@
           svg('circle',{cx:target.cx,cy:viewPoint(center(target)).y,r:6,'vector-effect':'non-scaling-stroke'}));
         targets.append(slot);
         const node=svg('g',{'data-home-item':id,'data-layer':layer,class:'home-kitchen-item',role:'button','aria-label':art.name,tabindex:0});
-        const picture=svg('image',{href:scene.artPath+id+'.webp',preserveAspectRatio:'none',draggable:'false'});
+        const picture=svg('image',{href:art.asset??(scene.artPath+id+'.webp'),preserveAspectRatio:'none',draggable:'false'});
         node.append(picture);pieces.append(node);
         return{id,name:art.name,store,target,zone,layer,node,picture,slot};
       });
