@@ -836,7 +836,7 @@
           connectStudioFeedback(frame);
           if(frame===studioFrame)syncStudioTools();
         });
-        frame.src='whiteboard-creative-studio.html?v476';
+        frame.src='whiteboard-creative-studio.html?v604';
         studiosByAge.set(state.age,frame);
       }
       if(frame!==studioFrame){

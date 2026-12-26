@@ -80,7 +80,7 @@
       ],
       tools: [
         ['Room list', options('#home-room-choice'), 'Choose a room from the list for the current age. Change the age at the top of the screen to see its rooms.'],
-        ['Placement mode', '#home-placement-mode', 'Choose the mode that suits your child. Each room remembers its mode. Switch rooms within the same age and your items stay in place when you come back.'],
+        ['Placement mode', '#home-placement-mode button', 'Choose the mode that suits your child. Each room remembers its mode. Switch rooms within the same age and your items stay in place when you come back.'],
         ['Magnet', '#home-magnet', 'Turn automatic matching and snapping on or off in either mode.'],
         ['Placed count', '#home-kitchen-count', 'See how many items have been arranged in this room.']
       ],
@@ -104,7 +104,7 @@
         ['Select Objects', '#find-asked-select-tab', 'Explore the same park, farm, zoo or town in any order. Switch back to Find Asked to resume the questions.'],
         ['Pop Select', '#find-asked-pop-toggle', 'This is on by default. Touch an object to enlarge its picture immediately for at least one second, or hold it longer. Lift your finger or release the mouse to return to the scene. Tap Pop Select to switch it off for regular play.'],
         ['Repeat question / name', '#find-asked-repeat', 'Hear the current question or object name again.'],
-        ['Object list', '#find-asked-object-list', 'Open the dropdown to see every object in the current scene and the current requested or selected object highlighted. Close it to keep playing.'],
+        ['Object list', '#find-asked-object-list > summary', 'Open the dropdown to see every object in the current scene and the current requested or selected object highlighted. Close it to keep playing.'],
         ['Found counter', required('#find-asked-counter'), 'See how many of the objects you have found. In Select Objects, explore freely at your own pace. During Demo, the counter shows the demo’s progress.']
       ],
       roundButtons: [
@@ -123,8 +123,8 @@
         ['Jump Up', '#pickdrop-jump-tab', 'Tap or click anywhere to make resting balls jump high and scatter. Hold and drag in any direction to lead all the balls. Release to scatter them across the floor.']
       ],
       tools: [
-        ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs', 'Choose Letters for the word basket, Numbers for the green number basket, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age, starting with numbers 1–10 at age 2. Age 5 includes A–Z and 1–30 full-sequence choices with every letter or number on the classroom floor.'],
-        ['Number filling direction', '#pickdrop-number-filling', 'Switch between Vertical Filling and Flat Filling in Numbers. Collected numbers rearrange in the selected order and the sequence continues.'],
+        ['Letters, Numbers and Jump Up tabs', '.pickdrop-tabs [role="tab"]', 'Choose Letters for the word basket, Numbers for the green number basket, or Jump Up for bouncing ball play. The letter and number ranges grow with the selected age, starting with numbers 1–10 at age 2. Age 5 includes A–Z and 1–30 full-sequence choices with every letter or number on the classroom floor.'],
+        ['Number filling direction', '#pickdrop-number-filling button', 'Switch between Vertical Filling and Flat Filling in Numbers. Collected numbers rearrange in the selected order and the sequence continues.'],
         ['Round balls or square boxes', '#pickdrop-piece-shape', 'Choose the shape of the matching pieces in Letters or Numbers.'],
         ['Words and Numbers preview', '#pickdrop-sequence-button', 'Open the thumbnail list to see words and numbers in order, including each number’s spelling. The current item is highlighted. Close the list to continue the same round.'],
         ['Ball count', '#pickdrop-jump-count-control', 'Jump Up offers 10 balls at age 2, up to 20 at age 3, up to 30 at age 4 and up to 40 at age 5. Choose an available count. More rows appear automatically.'],
