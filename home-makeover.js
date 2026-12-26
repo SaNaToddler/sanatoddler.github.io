@@ -38,7 +38,7 @@
     ['rug',[697,717,123,108],[710,388,415,155],null,0],
     ['tv-cabinet',[832,716,121,105],[1229,281,233,111]],
     ['tv',[966,720,121,96],[925,84,290,141]],
-    ['cushions',[1099,722,89,94],[1186,454,80,53],null,3],
+    ['cushions',[1099,722,89,94],[1534,482,75,48],null,3],
     ['basket',[1200,716,81,99],[690,329,79,80]],
     ['clock',[1293,732,76,82],[1311,150,69,63]],
     ['picture',[1381,725,93,89],[631,87,201,111]],
@@ -48,7 +48,8 @@
     ['yellow-flowers',[1700,726,71,88],[348,271,97,82]],
     ['bookcase',[1088,682,95,61],[505,260,175,136]],
     ['side-table',[1231,680,74,54],[798,318,106,97]],
-    ['table-lamp',[1494,681,67,56],[817,248,68,80],null,2]
+    ['table-lamp',[1494,681,67,56],[817,248,68,80],null,2],
+    ['stool',[1354,677,79,55],[1530,496,83,64]]
   ];
   const svg=(tag,attrs={})=>{
     const n=document.createElementNS(NS,tag);
@@ -162,7 +163,7 @@
       const placed=completed.has(item.id),showDestination=placed||Boolean(lookView);
       setImage(item,showDestination?item.target:item.store);
       if(scene.id==='hall'){
-        // Keep the rug below furniture, and the cushions on top of the sofa.
+        // Keep the rug below furniture, and the cushions on top of the stool.
         const parent=showDestination?furniture:pieces;
         if(item.node.parentNode!==parent){
           const above=showDestination?[...furniture.children].find(node=>Number(node.dataset.layer)>item.layer):null;

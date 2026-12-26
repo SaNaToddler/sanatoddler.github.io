@@ -19,7 +19,8 @@ Follow the approved Hall sketch. In the play view, the tall Hall wall with crown
 | Sofa | Opposite the clock, facing the TV with the footrests folded closed |
 | Coffee table | In front of the three-seater, with a clear gap from its footrests |
 | Floor lamp | Beside the sofa |
-| Cushions | On the sofa |
+| Stool | On the floor between the three-seater and the single recliner |
+| Cushions | On top of the stool |
 | Wall clock | Above the media cabinet |
 | Woven basket | Beside the low bookcase, below the framed picture |
 | Potted plant | By the window |
@@ -36,4 +37,4 @@ Follow the approved Hall sketch. In the play view, the tall Hall wall with crown
 | Side table | Between the bookcase and fireplace |
 | Table lamp | On top of the side table |
 
-Use the same sprite for the floor item and its destination. Highlight its dotted outline in both modes. Guided Route is the default and shows a golden dotted route through the wide garage doorway. Free Placement lets children drag straight to the outline without doorway or wall restrictions. Save the play mode per room and preserve placement progress when switching. The Look tab previews every item at its true destination. Tapping Look again restores the current play mode and the child's arrangement. The play mode buttons can also close the preview. With Magnet on, an item released anywhere inside the room moves to its own destination. With Magnet off, the child releases the item near its matching dot. The completed rug stays beneath furniture and the cushions remain above the sofa, regardless of placement order.
+Use the same sprite for the floor item and its destination. Highlight its dotted outline in both modes. Guided Route is the default and shows a golden dotted route through the wide garage doorway. Free Placement lets children drag straight to the outline without doorway or wall restrictions. Save the play mode per room and preserve placement progress when switching. The Look tab previews every item at its true destination. Tapping Look again restores the current play mode and the child's arrangement. The play mode buttons can also close the preview. With Magnet on, an item released anywhere inside the room moves to its own destination. With Magnet off, the child releases the item near its matching dot. The completed rug stays beneath furniture and the cushions remain above the stool, regardless of placement order.
