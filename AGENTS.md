@@ -16,12 +16,12 @@ Follow the approved Hall sketch. In the play view, the tall Hall wall with crown
 
 | Hall item | Matching spot |
 | --- | --- |
-| Sofa | Opposite the clock, facing the TV from the front of the Hall |
-| Coffee table | Centered on the rug in front of the fireplace |
+| Sofa | Opposite the clock, facing the TV with the footrests folded closed |
+| Coffee table | In front of the three-seater, with a clear gap from its footrests |
 | Floor lamp | Beside the sofa |
 | Cushions | On the sofa |
 | Wall clock | Above the media cabinet |
-| Woven basket | Beside the rug on the left |
+| Woven basket | Beside the low bookcase, below the framed picture |
 | Potted plant | By the window |
 | Armchair | By the right wall, turned toward the TV with its footrest down |
 | Rug | Flat in front of the fireplace and TV, leaving open floor between the rug and both seats |
