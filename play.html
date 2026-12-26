@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v594-furnished-hall">
+<meta name="sana-release" content="sana-toddler-public-v595-room-look">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1212,7 +1212,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="slide-centre.css?v509">
 <link rel="stylesheet" href="pickdrop.css?v553">
 <link rel="stylesheet" href="find-asked.css?v579">
-<link rel="stylesheet" href="home-makeover.css?v593">
+<link rel="stylesheet" href="home-makeover.css?v595">
 <link rel="stylesheet" href="play-lock.css?v517">
 </head>
 <body>
@@ -1585,6 +1585,7 @@ body .sana-touch-wave {
     <div id="home-placement-mode" role="group" aria-label="Placement mode" hidden>
       <button class="soft-button" type="button" data-home-mode="guided" aria-pressed="true">Guided Route</button>
       <button class="soft-button" type="button" data-home-mode="free" aria-pressed="false">Free Placement</button>
+      <button class="soft-button" id="home-look" type="button" data-home-mode="look" aria-pressed="false">Look</button>
     </div>
     <button id="home-magnet" class="soft-button" type="button" aria-pressed="true" hidden>Magnet <span>ON</span></button>
     <span id="home-kitchen-count" role="status" aria-live="polite" hidden></span>
@@ -1715,9 +1716,9 @@ body .sana-touch-wave {
 <script src="find-asked.js?v586"></script>
 <script src="home-makeover-art.js?v589"></script>
 <script src="home-hall-art.js?v594"></script>
-<script src="home-makeover.js?v594"></script>
+<script src="home-makeover.js?v595"></script>
 <script src="app.js?v589"></script>
-<script src="parent-guide.js?v593"></script>
+<script src="parent-guide.js?v595"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

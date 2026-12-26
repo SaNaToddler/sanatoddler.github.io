@@ -65,6 +65,7 @@
   touch-action:none;
 }
 #home-kitchen-map [hidden] { display:none!important; }
+#home-kitchen-map[data-look] .home-kitchen-item { pointer-events:none; }
 #home-kitchen-route {
   fill:none;
   stroke:#ffdb66;
@@ -113,6 +114,7 @@
 @media(orientation:portrait) {
   #home-kitchen-stage:not([hidden]) { justify-content:flex-start; align-items:flex-start; }
   #home-kitchen-map { width:auto; min-width:900px; height:100%; aspect-ratio:1855/848; }
+  #home-kitchen-map[data-look] { width:100%; min-width:0; aspect-ratio:auto; }
 }
 
 @media(orientation:portrait) and (max-width:730px) {
@@ -122,5 +124,5 @@
   #home-magnet { min-height:32px; padding:3px 5px; font-size:13px; }
   #home-kitchen-count { font-size:12px; margin-left:auto; }
   #home-placement-mode { order:1; flex-basis:100%; }
-  #home-placement-mode button { flex:1; font-size:13px; }
+  #home-placement-mode button { flex:1 0 auto; font-size:13px; }
 }

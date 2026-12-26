@@ -64,6 +64,7 @@
       title: 'Home Makeover',
       intro: 'Arrange Things in Their Rooms. Age 4 arranges the Hall / Living Room. Age 5 arranges the Kitchen. Each room starts with items on the common garage floor.',
       play: [
+        ['Look at the finished room', '#home-look', 'See every item in its matching spot. Choose Guided Route or Free Placement to return to your own arrangement.'],
         ['Pick an item', '#home-kitchen-map', 'Touch and hold a household item on the garage floor. SaNa names it and highlights its matching dotted outline.'],
         ['Guided Route', '#home-placement-mode', 'Follow the golden dots along the open floor and through the wide doorway. Walls and partitions stop the item.'],
         ['Free Placement', '#home-placement-mode', 'Drag straight to the matching outline from anywhere in storage. This mode lets the item cross walls and partitions. On a narrow screen, swipe the room to look around or hold the item near an edge to scroll.'],

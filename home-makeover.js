@@ -116,6 +116,7 @@
     const pieces=room.querySelector('#home-kitchen-pieces'),furniture=room.querySelector('#home-room-furniture');
     const route=room.querySelector('#home-kitchen-route'),count=room.querySelector('#home-kitchen-count');
     let active=false,age=0,magnet=true,drag=null,demo=null,panFrame=0,viewPan=null,scene=null,items=[];
+    let lookView=null;
     const completed=new Set(),freeRooms=new Set();
     try{
       magnet=localStorage.getItem('sanaHomeMagnet')!=='off';
@@ -124,6 +125,7 @@
       }
     }catch{}
     const guided=()=>!freeRooms.has(scene?.id);
+    const currentMode=()=>lookView?'look':guided()?'guided':'free';
     const viewPoint=p=>({x:p.x,y:scene.storeBelow?roomHeight-p.y:p.y});
     function roomBox(rect,art){
       const box=fit(rect,art);
@@ -154,21 +156,21 @@
       for(const [key,value] of Object.entries({x:p.x-box.w/2,y:p.y-box.h/2,width:box.w,height:box.h}))item.picture.setAttribute(key,value);
     }
     function showItem(item){
-      const placed=completed.has(item.id);
-      setImage(item,placed?item.target:item.store);
+      const placed=completed.has(item.id),showDestination=placed||Boolean(lookView);
+      setImage(item,showDestination?item.target:item.store);
       if(scene.id==='hall'){
         // Keep the rug below furniture, and the cushions on top of the sofa.
-        const parent=placed?furniture:pieces;
+        const parent=showDestination?furniture:pieces;
         if(item.node.parentNode!==parent){
-          const above=placed?[...furniture.children].find(node=>Number(node.dataset.layer)>item.layer):null;
+          const above=showDestination?[...furniture.children].find(node=>Number(node.dataset.layer)>item.layer):null;
           parent.insertBefore(item.node,above??null);
         }
       }
       item.node.classList.toggle('placed',placed);
-      item.node.setAttribute('tabindex',placed?-1:0);
-      item.node.setAttribute('aria-disabled',String(placed));
+      item.node.setAttribute('tabindex',showDestination?-1:0);
+      item.node.setAttribute('aria-disabled',String(showDestination));
       item.node.setAttribute('aria-pressed','false');
-      item.slot.toggleAttribute('hidden',placed);
+      item.slot.toggleAttribute('hidden',showDestination);
       item.slot.classList.remove('selected','near');
     }
     const playing=()=>active&&scene?.id===select.value;
@@ -180,14 +182,18 @@
       magnetButton.querySelector('span').textContent=magnet?'ON':'OFF';
     }
     function updateMode(){
-      const isGuided=guided();
+      const mode=currentMode();
       for(const button of modeButtons){
-        button.setAttribute('aria-pressed',String((button.dataset.homeMode==='guided')===isGuided));
+        button.setAttribute('aria-pressed',String(button.dataset.homeMode===mode));
       }
-      if(scene)map.setAttribute('aria-label',scene.name+' and common storage garage. '+(isGuided
-        ?'Carry an item through the open doorway.':'Drag an item directly to its matching outline.'));
+      map.toggleAttribute('data-look',mode==='look');
+      if(scene)map.setAttribute('aria-label',mode==='look'
+        ?'Finished '+scene.name+'. All '+items.length+' items are in their matching spots.'
+        :scene.name+' and common storage garage. '+(mode==='guided'
+          ?'Carry an item through the open doorway.':'Drag an item directly to its matching outline.'));
     }
     function defaultHint(){
+      if(lookView&&playing()){hint('See where everything goes.');return;}
       const instructions=guided()?'Pick an item. Go through the door.':'Pick an item. Drag it to its matching outline.';
       hint(playing()?(completed.size===items.length?'Well done! The '+scene.name.toLowerCase()+' is ready.':instructions):
         select.options[select.selectedIndex].text+' · Coming soon');
@@ -195,8 +201,8 @@
     function render(){
       setupScene(scenes[age]??null);
       const enabled=playing();
-      preview.hidden=enabled;field.hidden=!enabled;magnetButton.hidden=!enabled;count.hidden=!enabled;modeGroup.hidden=!enabled;
-      items.forEach(showItem);updateCount();updateMagnet();updateMode();defaultHint();
+      preview.hidden=enabled;field.hidden=!enabled;magnetButton.hidden=!enabled;count.hidden=!enabled||Boolean(lookView);modeGroup.hidden=!enabled;
+      items.forEach(showItem);updateCount();updateMagnet();updateMode();syncLock();defaultHint();
     }
     function resetView(){
       field.scrollLeft=0;
@@ -204,17 +210,17 @@
     }
     function newRound(){
       if(!active)return;
-      stopDemo();cancelDrag(false);completed.clear();render();resetView();
+      stopDemo();cancelDrag(false);lookView=null;completed.clear();render();resetView();
     }
     function start(value){
       active=true;age=Number(value);
       room.hidden=false;select.value=scenes[age]?.id??'kitchen';newRound();
     }
     function leave(){
-      stopDemo();cancelDrag(false);active=false;room.hidden=true;
+      stopDemo();cancelDrag(false);lookView=null;active=false;room.hidden=true;
     }
     select.addEventListener('change',()=>{
-      stopDemo();cancelDrag(false);render();resetView();
+      stopDemo();cancelDrag(false);lookView=null;render();resetView();
     });
     magnetButton.addEventListener('click',()=>{
       magnet=!magnet;updateMagnet();
@@ -223,14 +229,26 @@
     modeGroup.addEventListener('click',event=>{
       const button=event.target.closest('[data-home-mode]');
       if(!button||button.disabled||!playing()||isBlocked())return;
-      const nextGuided=button.dataset.homeMode==='guided';
-      if(guided()===nextGuided)return;
+      const mode=button.dataset.homeMode;
+      if(mode===currentMode())return;
       stopDemo();cancelDrag(false);
-      if(nextGuided)freeRooms.delete(scene.id);
+      if(mode==='look'){
+        lookView={left:field.scrollLeft,top:field.scrollTop};
+        render();
+        return;
+      }
+      if(mode==='guided')freeRooms.delete(scene.id);
       else freeRooms.add(scene.id);
-      try{localStorage.setItem(routeSetting(scene.id),button.dataset.homeMode);}catch{}
-      updateMode();defaultHint();
+      try{localStorage.setItem(routeSetting(scene.id),mode);}catch{}
+      if(lookView)exitLook();
+      else{updateMode();defaultHint();}
     });
+    function exitLook(){
+      const {left,top}=lookView;
+      lookView=null;render();
+      field.scrollLeft=left;
+      field.scrollTop=top;
+    }
     function showRoute(item){
       item.slot.classList.add('selected');
       item.node.setAttribute('aria-pressed','true');
@@ -359,7 +377,7 @@
       if(drag&&!drag.pullFrame)panFrame=requestAnimationFrame(pan);
     }
     function begin(item,event=null){
-      if(!playing()||drag||completed.has(item.id)||isBlocked())return;
+      if(!playing()||lookView||drag||completed.has(item.id)||isBlocked())return;
       if(demo){stopDemo();return;}
       const p=center(item.store),pointer=event?.pointerId??null;
       const local=event?localPoint(event.clientX,event.clientY):null;
@@ -413,7 +431,7 @@
       const node=event.target.closest('[data-home-item]');
       const item=items.find(i=>i.node===node);
       if(isBlocked())return;
-      if(!item||completed.has(item.id)){
+      if(lookView||!item||completed.has(item.id)){
         if(field.scrollWidth>field.clientWidth||field.scrollHeight>field.clientHeight){
           event.preventDefault();
           viewPan={pointer:event.pointerId,x:event.clientX,y:event.clientY,left:field.scrollLeft,top:field.scrollTop};
@@ -448,7 +466,7 @@
       if(drag?.pointer===event.pointerId&&!drag.pullFrame)cancelDrag(false);
     });
     map.addEventListener('keydown',event=>{
-      if(!playing()||isBlocked())return;
+      if(!playing()||lookView||isBlocked())return;
       if(event.key==='Escape'){if(cancelDrag(false)||stopDemo())event.preventDefault();return;}
       const node=event.target.closest('[data-home-item]'),item=items.find(i=>i.node===node);
       if((event.key==='Enter'||event.key===' ')&&item){
@@ -470,6 +488,7 @@
     function playDemo(){
       if(demo){stopDemo();return;}
       if(!playing()){const words='This room is coming soon. Choose Hall at age four or Kitchen at age five to arrange things.';hint(words);speak(words);return;}
+      if(lookView)exitLook();
       cancelDrag(false);
       const item=items.find(i=>i.id===scene.example&&!completed.has(i.id))||items.find(i=>!completed.has(i.id));
       if(!item){hint('The '+scene.name.toLowerCase()+' is ready. Tap New to try again.');return;}
@@ -495,7 +514,7 @@
     }
     function syncLock(){
       const locked=app.classList.contains('play-locked');
-      select.disabled=locked;magnetButton.disabled=locked;
+      select.disabled=locked;magnetButton.disabled=locked||Boolean(lookView);
       for(const button of modeButtons)button.disabled=locked;
     }
     new MutationObserver(syncLock).observe(app,{attributes:true,attributeFilter:['class']});
