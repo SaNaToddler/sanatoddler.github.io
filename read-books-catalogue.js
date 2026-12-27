@@ -124,7 +124,7 @@
     Z:'Trace a Z with your index finger.'
   };
   const asl = english.map(([letter]) => [
-    letter, movement[letter] || '', 'read-books-art/v617/asl/' + letter.toLowerCase() + '.webp'
+    letter, movement[letter] || '', 'read-books-art/v619/asl/' + letter.toLowerCase() + '.webp'
   ]);
 
   window.SaNaReadBooksCatalogue = {
