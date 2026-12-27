@@ -8,6 +8,10 @@ Deploy SaNaToddler updates only to the [SaNaToddler organization repository](htt
 
 Before publishing, verify the number of available game books. Update the share invitation and social preview count only when the number of books changes. Keep the plus sign, SaNa mascot image, share presentation, and remaining invitation wording unless the user requests a change. Increment the public version and refresh the share link for each release.
 
+# Child-friendly backgrounds
+
+For every SaNaToddler coding or artwork update, use soft, muted backgrounds behind children's activities. Avoid large areas of pure white, highly saturated backdrops, and abrupt brightness changes between pages or modes. Keep letters, instructions, controls, and the details children need to see clearly contrasted. Check new or changed screens at desktop and phone sizes, including the artwork's own backdrop.
+
 # Read Books
 
 Read Books has a glossy cover with Letters And Words below it. Age 2 opens the alphabet picture reader with four-line captions and offline narration in US English, UK English, German, Spanish and French. Each choice uses its own alphabet order and matching vocabulary. ASL uses the American manual alphabet with realistic 3D hand images checked against the reference handshapes. Keep the movement arrows for J and Z. Ages 3–5 open the Coming Soon preview through the common book controls. Include Read Books in the playable book count.

@@ -75,7 +75,6 @@
         word.textContent = letter === 'ß' ? example : example.toLocaleUpperCase(locale);
       }
       picture.src = './' + source;
-      reader.style.setProperty('--reader-art', signed ? 'none' : 'url("./' + source + '")');
       announcement.textContent = phrase();
       jump.value = String(page);
       previous.disabled = page === 0;
