@@ -62,15 +62,15 @@
   const rooms = {
     'read-books': {
       title: 'Read Books',
-      intro: 'Read letters and numbers at age 2 or learn food names at age 3.',
+      intro: 'Read letters and numbers, learn food names, or explore three A–Z picture books.',
       play: [
-        ['Choose an age', required('[data-age-option]'), 'Age 2 opens the alphabet and counting books. Age 3 opens the food books. Ages 4 and 5 show Coming Soon.'],
-        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Follow the numbered pictures across each row. At age 3, the dropdown lists Vegetables, Fruits, and Green Leaves.'],
-        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. In the number and food books, changing language keeps you on the same picture.'],
+        ['Choose an age', required('[data-age-option]'), 'Age 2 opens letters and numbers. Age 3 opens the food books. Age 4 opens Vegetables, Fruits, and Animals A–Z. Age 5 shows Coming Soon.'],
+        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Follow the numbered pictures across each row. Age 3 offers Vegetables, Fruits, and Green Leaves. At age 4, choose an A–Z book for Vegetables, Fruits, or Animals.'],
+        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. In the number, food, and Age 4 books, changing language keeps you on the same page. Age 4 keeps the English letter and name visible beside the translation.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
-        ['Jump to a page', '#read-books-letter', 'Choose a letter, number, or food to see its page.'],
+        ['Jump to a page', '#read-books-letter', 'Choose a letter, number, or food to see its page. The Age 4 lists show each letter with its English example.'],
         ['Repeat Voice', '#read-books-repeat', 'Hear the current letter, count, or food name again.'],
-        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z. In the number book, ASL Signbank videos show each number sign. Use Replay sign to watch the motion again. At age 3, copy the handshapes to fingerspell the English food name.'],
+        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z. In the number book, ASL Signbank videos show each number sign. Use Replay sign to watch the motion again. At ages 3 and 4, copy the handshapes to fingerspell the English name.'],
         ['Read Continue', '#read-books-aloud', 'Advance automatically from the current page. Tap Pause Read to stay on that page.']
       ],
       tools: [

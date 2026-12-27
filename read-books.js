@@ -4,6 +4,7 @@
   const catalogue = window.SaNaReadBooksCatalogue;
   const numbers = window.SaNaReadBooksNumbers;
   const foods = window.SaNaReadBooksFoods;
+  const topics = window.SaNaReadBooksTopics;
   const preference = 'sanaReadBooksLanguageV1';
   const booksByAge = {
     2: {
@@ -14,6 +15,11 @@
       vegetables: {label: 'Vegetables', title: 'Vegetables', courses: foods.vegetables},
       fruits: {label: 'Fruits', title: 'Fruits', courses: foods.fruits},
       greens: {label: 'Green Leaves', title: 'Green Leaves', courses: foods.greens}
+    },
+    4: {
+      vegetableAlphabet: {label: 'Vegetables A - Z', title: 'Vegetables A To Z', courses: topics.vegetables},
+      fruitAlphabet: {label: 'Fruits A - Z', title: 'Fruits A To Z', courses: topics.fruits},
+      animalAlphabet: {label: 'Animals A - Z', title: 'Animals A To Z', courses: topics.animals}
     }
   };
   const handshapes = new Map(catalogue.ase.pages.map(([letter, , source]) => [letter, source]));
@@ -65,6 +71,7 @@
       const [letter, example, , bridge = course().bridge, countPhrase] = currentPage();
       if (isCounting()) return example + ', ' + countPhrase + '.';
       if (course().food) return example + '.';
+      if (course().topic) return course().readLetter ? letter + ', ' + example + '.' : example + '.';
       if (course().signed) return letter + '. ' + example + '.';
       return [letter, ...bridge, example].join(' ') + '.';
     }
@@ -134,7 +141,7 @@
 
     function showFoodSigns(name) {
       foodSigns.setAttribute('aria-label', 'ASL fingerspelling for ' + name);
-      const words = name.toUpperCase().match(/[A-Z]+/g) ?? [];
+      const words = name.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().match(/[A-Z]+/g) ?? [];
       foodLetters.replaceChildren(...words.map(word => {
         const group = document.createElement('div');
         group.className = 'read-books-food-spelling-word';
@@ -156,10 +163,11 @@
 
     function show(index) {
       page = index;
-      const [letter, example, source, detail = course().bridge] = currentPage();
+      const [letter, example, source, detail = course().bridge, english] = currentPage();
       const signed = Boolean(course().signed);
       const counting = isCounting();
       const food = Boolean(course().food);
+      const topic = Boolean(course().topic);
       const movement = course().movement?.[letter];
       caption.lang = announcement.lang = voiceLocale();
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
@@ -172,6 +180,14 @@
         showCount(letter, source, detail);
       } else if (food) {
         if (course().fingerspell) showFoodSigns(example);
+      } else if (topic) {
+        firstLink.hidden = course().readLetter;
+        firstLink.textContent = english;
+        firstLink.lang = 'en-US';
+        secondLink.hidden = !detail || !course().readLetter;
+        secondLink.textContent = detail ?? '';
+        word.textContent = example.toLocaleUpperCase(voiceLocale());
+        if (course().fingerspell) showFoodSigns(english);
       } else if (signed) {
         word.textContent = movement || '';
       } else {
@@ -180,6 +196,7 @@
         caption.style.setProperty('--reader-word-length', String(Math.max(example.length, 9)));
         word.textContent = letter === 'ß' ? example : example.toLocaleUpperCase(locale);
       }
+      if (!topic) firstLink.removeAttribute('lang');
       if (!counting) picture.src = './' + source;
       announcement.textContent = counting ? letter + ' ' + detail : movement ? phrase() + ' ' + movement : phrase();
       jump.value = String(page);
@@ -200,11 +217,13 @@
       const counting = isCounting();
       const numberSigns = Boolean(course().numberSigns);
       const food = Boolean(course().food);
+      const topic = Boolean(course().topic);
       const fingerspell = Boolean(course().fingerspell);
       reader.toggleAttribute('data-signed', signed);
       reader.toggleAttribute('data-counting', counting);
       reader.toggleAttribute('data-number-signs', numberSigns);
       reader.toggleAttribute('data-food', food);
+      reader.toggleAttribute('data-topic', topic);
       reader.toggleAttribute('data-food-signs', fingerspell);
       setTitle('Read Books - ' + selectedBook().title);
       picture.hidden = counting;
@@ -214,8 +233,10 @@
       if (!numberSigns) signVideo.pause();
       jump.setAttribute('aria-label', food ? 'Choose a food' : counting ? 'Jump to a number' : 'Jump to a letter');
       previous.setAttribute('aria-label', food ? 'Previous food' : counting ? 'Previous number' : 'Previous letter');
-      jump.lang = voiceLocale();
-      jump.replaceChildren(...course().pages.map(([letter], index) => new Option(letter, String(index))));
+      jump.lang = topic ? 'en-US' : voiceLocale();
+      jump.replaceChildren(...course().pages.map(([letter, , , , english], index) => new Option(
+        topic ? letter + ' · ' + english : letter, String(index)
+      )));
       show(index);
       speakPage();
     }
@@ -254,7 +275,7 @@
       try { localStorage.setItem(preference, locale); }
       catch { /* The selected language still applies in this session. */ }
       if (locale === 'ase') enableSound();
-      startCourse(isCounting() || course().food ? page : 0);
+      startCourse(isCounting() || course().food || course().topic ? page : 0);
     });
     repeat.addEventListener('click', () => {
       stopReading();
