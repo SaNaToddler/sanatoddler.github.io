@@ -543,11 +543,13 @@
   }
   const voice=window.SaNaVoice.mount({audioContext:playAudioContext,audible:()=>state.sound&&!document.hidden});
   const readBooks=window.SaNaReadBooks.mount($('read-books-room'),{
-    speak:phrase=>voice.speak(phrase),
+    speak:(phrase,locale,pack)=>{
+      voice.prime(pack);
+      return voice.speak(phrase,locale);
+    },
     stopSpeaking,
     enableSound:()=>{
       if(!state.sound){setSound(true);save({soundChanged:true});}
-      voice.prime('read-books-paced');
     }
   });
   function tone(frequency=590,win=false){
@@ -1823,10 +1825,7 @@
       return;
     }
     if(!comingPage.hidden||state.activity==='read-books'){
-      if(state.activity==='read-books'){
-        if(state.age===2)voice.prime('read-books-paced');
-        readBooks.open(state.age);
-      }
+      if(state.activity==='read-books')readBooks.open(state.age);
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
       $('again').hidden=true;

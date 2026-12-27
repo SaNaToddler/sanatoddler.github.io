@@ -62,13 +62,14 @@
   const rooms = {
     'read-books': {
       title: 'Read Books',
-      intro: 'From A to Z, follow the three caption lines as SaNa pauses between the letter, “is for,” and the word.',
+      intro: 'Follow the four caption lines as SaNa reads them with a short pause between each one.',
       play: [
         ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens the alphabet reader. Ages 3–5 have their Coming Soon page.'],
-        ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. At Z, tap Start Again to return to A.'],
-        ['Jump to a letter', '#read-books-letter', 'Choose any letter from A to Z.'],
+        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch or Español. The book opens to A with the letters and narration for that language.'],
+        ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last letter, tap Start Again to return to A.'],
+        ['Jump to a letter', '#read-books-letter', 'Choose any letter from the selected language.'],
         ['Repeat Voice', '#read-books-repeat', 'Hear the letter and word again.'],
-        ['Read Aloud', '#read-books-aloud', 'Listen as the book turns its own pages through Z. Tap Pause Reading to stay on the current page.']
+        ['Read Aloud', '#read-books-aloud', 'Listen as the book turns its own pages through the last letter. Tap Pause Reading to stay on the current page.']
       ],
       tools: [
         ['Fit playroom', '#fit-playroom', 'Make the picture as large as the playroom allows.'],

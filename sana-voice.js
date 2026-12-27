@@ -6,11 +6,14 @@
   const silence = './voice-audio/silence-v1.mp3';
   const bytesPerSecond = 3000;
   const keyFor = text => String(text || '').trim().replace(/\s+/g,' ');
-  const clipFor = key => clips && Object.hasOwn(clips,key) ? clips[key] : null;
+  function clipFor(key, locale) {
+    const cue = locale && locale !== 'en-US' ? locale + '|' + key : key;
+    return clips && Object.hasOwn(clips, cue) ? clips[cue] : null;
+  }
 
-  function duration(text) {
+  function duration(text, locale) {
     const key = keyFor(text);
-    return clipFor(key)?.[2] ?? Math.max(1100,key.split(' ').length*405+220);
+    return clipFor(key,locale)?.[2] ?? Math.max(1100,key.split(' ').length*405+220);
   }
 
   function mount({audioContext,audible}) {
@@ -60,15 +63,17 @@
       }
     }
 
-    function speakNative(text) {
+    function speakNative(text, locale) {
       try{
         const engine = window.speechSynthesis;
         if(!engine||!window.SpeechSynthesisUtterance)return;
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'en-US';
+        utterance.lang = locale;
         utterance.rate = .86;
         utterance.volume = 1;
-        const local = engine.getVoices().find(voice=>voice.localService&&/^en[-_]/i.test(voice.lang));
+        const available = engine.getVoices();
+        const local = available.find(voice=>voice.localService&&voice.lang.replace('_','-').toLowerCase()===locale.toLowerCase())
+          || (locale==='en-US' ? available.find(voice=>voice.localService&&/^en[-_]/i.test(voice.lang)) : null);
         if(local)utterance.voice = local;
         engine.speak(utterance);
         native = true;
@@ -101,8 +106,8 @@
       });
     }
 
-    async function speakMedia(key,[offset,size,,name],ticket) {
-      if(!media){speakNative(key);return;}
+    async function speakMedia(key,[offset,size,,name],ticket,locale) {
+      if(!media){speakNative(key,locale);return;}
       const url = new URL('./voice-audio/'+name+'-v1.mp3',location.href).href;
       const startAt = offset/bytesPerSecond, endAt = (offset+size)/bytesPerSecond-.055;
       mediaAbort = new AbortController();
@@ -137,30 +142,31 @@
       }catch{
         if(ticket!==sequence||!audible())return;
         mediaPlaying = false;
-        speakNative(key);
+        speakNative(key,locale);
       }
     }
 
-    function speak(words) {
+    function speak(words, locale = 'en-US') {
       const key = keyFor(words);
       if(!key||!audible())return false;
       stop();
-      const clip = clipFor(key);
-      if(!clip){speakNative(key);return true;}
+      const clip = clipFor(key,locale);
+      if(!clip){speakNative(key,locale);return true;}
       const audio = audioContext();
       const ticket = sequence;
-      if(!audio){speakMedia(key,clip,ticket);return true;}
-      if(!decoded.has(key)){
-        decoded.set(key,bytesFor(clip).then(bytes=>audio.decodeAudioData(bytes)).catch(()=>{
-          decoded.delete(key);
+      if(!audio){speakMedia(key,clip,ticket,locale);return true;}
+      const decodedKey = locale + '|' + key;
+      if(!decoded.has(decodedKey)){
+        decoded.set(decodedKey,bytesFor(clip).then(bytes=>audio.decodeAudioData(bytes)).catch(()=>{
+          decoded.delete(decodedKey);
           return null;
         }));
         // Keep recent cues decoded for repeated games.
         if(decoded.size>24)decoded.delete(decoded.keys().next().value);
       }
-      void decoded.get(key).then(buffer=>{
+      void decoded.get(decodedKey).then(buffer=>{
         if(ticket!==sequence||!audible())return;
-        if(!buffer||audio.state!=='running'){speakMedia(key,clip,ticket);return;}
+        if(!buffer||audio.state!=='running'){speakMedia(key,clip,ticket,locale);return;}
         const node = audio.createBufferSource();
         const gain = audio.createGain();
         node.buffer = buffer;
@@ -175,7 +181,7 @@
         node.start();
         source = node;
       }).catch(()=>{
-        if(ticket===sequence&&audible())speakMedia(key,clip,ticket);
+        if(ticket===sequence&&audible())speakMedia(key,clip,ticket,locale);
       });
       return true;
     }

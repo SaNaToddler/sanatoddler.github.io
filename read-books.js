@@ -1,35 +1,50 @@
 (() => {
   'use strict';
 
-  const words = [
-    'Apple', 'Bee', 'Car', 'Duck', 'Elephant', 'Fish', 'Grapes', 'House', 'Ice Cream',
-    'Jellyfish', 'Koala', 'Ladybug', 'Milk', 'Nest', 'Octopus', 'Pizza', 'Queen',
-    'Rabbit', 'Sun', 'Tree', 'Umbrella', 'Volcano', 'Watermelon', 'Xylophone', 'Yarn', 'Zebra'
-  ];
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const picturePath = index => './read-books-art/v612/' + letters[index].toLowerCase() + '.webp';
+  const catalogue = window.SaNaReadBooksCatalogue;
+  const preference = 'sanaReadBooksLanguageV1';
 
   function mount(room, {speak, stopSpeaking, enableSound}) {
     const find = id => room.querySelector('#' + id);
     const preview = find('read-books-preview');
     const reader = find('read-books-reader');
     const picture = find('read-books-picture');
+    const caption = find('read-books-caption');
     const heading = find('read-books-heading');
+    const firstLink = find('read-books-first-link');
+    const secondLink = find('read-books-second-link');
     const word = find('read-books-word');
+    const announcement = find('read-books-announcement');
     const previous = find('read-books-previous');
     const next = find('read-books-next');
     const jump = find('read-books-letter');
+    const language = find('read-books-language');
     const repeat = find('read-books-repeat');
     const readAloud = find('read-books-aloud');
+    let locale = 'en-US';
     let page = 0;
     let playing = false;
     let timer;
 
-    for (const [index, letter] of Array.from(letters).entries()) {
-      jump.add(new Option(letter, String(index)));
+    try {
+      const saved = localStorage.getItem(preference);
+      if (Object.hasOwn(catalogue, saved)) locale = saved;
+    } catch { /* Reading is available without saved settings. */ }
+    language.value = locale;
+
+    const course = () => catalogue[locale];
+    const currentPage = () => course().pages[page];
+
+    function phrase() {
+      const [letter, example, , bridge = course().bridge] = currentPage();
+      return [letter, ...bridge, example].join(' ') + '.';
     }
 
-    const phrase = () => letters[page] + ' is for ' + words[page] + '.';
+    function speakPage() {
+      const text = phrase();
+      speak(text, locale, course().pack);
+      return window.SaNaVoice.duration(text, locale);
+    }
 
     function stopReading() {
       clearTimeout(timer);
@@ -41,48 +56,67 @@
 
     function show(index) {
       page = index;
-      heading.textContent = letters[page];
-      word.textContent = words[page];
-      picture.src = picturePath(page);
-      reader.style.setProperty('--reader-art', 'url("' + picturePath(page) + '")');
-      find('read-books-announcement').textContent = phrase();
+      const [letter, example, source, bridge = course().bridge] = currentPage();
+      caption.lang = announcement.lang = locale;
+      heading.textContent = letter;
+      firstLink.textContent = bridge[0].toLocaleUpperCase(locale);
+      secondLink.textContent = bridge[1].toLocaleUpperCase(locale);
+      caption.style.setProperty('--reader-word-length', String(Math.max(example.length, 9)));
+      word.textContent = letter === 'ß' ? example : example.toLocaleUpperCase(locale);
+      picture.src = './' + source;
+      reader.style.setProperty('--reader-art', 'url("./' + source + '")');
+      announcement.textContent = phrase();
       jump.value = String(page);
       previous.disabled = page === 0;
-      next.textContent = page === words.length - 1 ? 'Start Again' : 'Next →';
-      next.setAttribute('aria-label', page === words.length - 1 ? 'Start again at A' : 'Next letter');
-      if (page < words.length - 1) {
+      const last = page === course().pages.length - 1;
+      next.textContent = last ? 'Start Again' : 'Next →';
+      next.setAttribute('aria-label', last ? 'Start again at A' : 'Next letter');
+      if (!last) {
         const upcoming = new Image();
-        upcoming.src = picturePath(page + 1);
+        upcoming.src = './' + course().pages[page + 1][2];
       }
+    }
+
+    function startCourse() {
+      jump.lang = locale;
+      jump.replaceChildren(...course().pages.map(([letter], index) => new Option(letter, String(index))));
+      show(0);
+      speakPage();
     }
 
     function turn(index) {
       stopReading();
       show(index);
-      speak(phrase());
+      speakPage();
     }
 
     function readPage() {
-      const caption = phrase();
-      speak(caption);
+      const readingTime = speakPage();
       timer = setTimeout(() => {
         if (!playing) return;
-        if (page === words.length - 1) {
+        if (page === course().pages.length - 1) {
           stopReading();
           return;
         }
         show(page + 1);
         readPage();
-      }, window.SaNaVoice.duration(caption) + 850);
+      }, readingTime + 850);
     }
 
     previous.addEventListener('click', () => turn(page - 1));
-    next.addEventListener('click', () => turn((page + 1) % words.length));
+    next.addEventListener('click', () => turn((page + 1) % course().pages.length));
     jump.addEventListener('change', () => turn(Number(jump.value)));
+    language.addEventListener('change', () => {
+      stopReading();
+      locale = language.value;
+      try { localStorage.setItem(preference, locale); }
+      catch { /* The selected language still applies in this session. */ }
+      startCourse();
+    });
     repeat.addEventListener('click', () => {
       stopReading();
       enableSound();
-      speak(phrase());
+      speakPage();
     });
     readAloud.addEventListener('click', () => {
       if (playing) {
@@ -111,8 +145,7 @@
         reader.hidden = !available;
         preview.hidden = available;
         if (available) {
-          show(0);
-          speak(phrase());
+          startCourse();
         } else {
           find('read-books-age').textContent = 'Age ' + age;
         }
