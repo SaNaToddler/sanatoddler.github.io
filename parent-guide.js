@@ -69,7 +69,7 @@
         ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. The alphabet starts at A. In 1 - 26 you can change languages on the same number.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
         ['Jump to a page', '#read-books-letter', 'Choose a letter or number to see its page.'],
-        ['Repeat Voice', '#read-books-repeat', 'Hear the current letter or number again.'],
+        ['Repeat Voice', '#read-books-repeat', 'Hear the current letter again. In 1 - 26, hear the number, a quick pause, and the full count, as in “Two … two bees.”'],
         ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z. In the number book, ASL Signbank videos show each number sign. Use Replay sign to watch the motion again.'],
         ['Read Continue', '#read-books-aloud', 'Advance automatically from the current page. Tap Pause Read to stay on that page.']
       ],

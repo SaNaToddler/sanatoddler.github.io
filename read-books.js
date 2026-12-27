@@ -46,8 +46,8 @@
     const voiceLocale = () => course().voiceLocale || locale;
 
     function phrase() {
-      const [letter, example, , bridge = course().bridge] = currentPage();
-      if (isCounting()) return example + '.';
+      const [letter, example, , bridge = course().bridge, countPhrase] = currentPage();
+      if (isCounting()) return example + ', ' + countPhrase + '.';
       if (course().signed) return letter + '. ' + example + '.';
       return [letter, ...bridge, example].join(' ') + '.';
     }

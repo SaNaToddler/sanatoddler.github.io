@@ -1,6 +1,6 @@
 # Read Books narration credits
 
-The offline narration packs contain original synthesized readings for SaNaToddler. The words were generated as separate clips, leveled, and joined with listening pauses.
+The offline narration packs contain original synthesized readings for SaNaToddler. The words were leveled and joined with listening pauses. Counting pages use the same voices to say the number and then the full count phrase.
 
 - US English and the ASL letter and example cue pairs use [Piper LJSpeech medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD), trained on the public-domain LJSpeech dataset.
 - UK English uses [Piper Cori medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD), based on Cori Samuel's LibriVox readings in the [Hi-Fi Multi-Speaker English TTS Dataset](https://www.openslr.org/109/) by NVIDIA Corporation, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

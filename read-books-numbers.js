@@ -14,6 +14,11 @@
     'es-ES': 'manzana|abejas|coches|patos|elefantes|peces|racimos de uvas|casas|conos de helado|medusas|koalas|mariquitas|botellas de leche|nidos|pulpos|pizzas|reinas|conejos|soles|árboles|paraguas|volcanes|sandías|xilófonos|ovillos de lana|cebras',
     'fr-FR': 'pomme|abeilles|voitures|canards|éléphants|poissons|grappes de raisin|maisons|cornets de glace|méduses|koalas|coccinelles|bouteilles de lait|nids|pieuvres|pizzas|reines|lapins|soleils|arbres|parapluies|volcans|pastèques|xylophones|pelotes de laine|zèbres'
   };
+  const countNames = {
+    'de-DE': {1: 'ein'},
+    'es-ES': {1: 'una', 21: 'veintiún'},
+    'fr-FR': {1: 'une'}
+  };
 
   const assets = window.SaNaReadBooksCatalogue['en-US'].pages.map(([letter], index) =>
     index === 0 ? 'count-art/apple.webp' : 'read-books-art/v623/count/' + letter.toLowerCase() + '.webp');
@@ -22,8 +27,12 @@
     const names = numberWords.split(locale === 'fr-FR' ? '|' : ' ');
     const objects = nouns.split('|');
     return {
-      pack: 'read-books-numbers-' + pack,
-      pages: assets.map((asset, index) => [String(index + 1), names[index], asset, objects[index]])
+      pack: 'read-books-count-phrases-' + pack,
+      pages: assets.map((asset, index) => {
+        const number = index + 1;
+        const countName = countNames[locale]?.[number] ?? names[index];
+        return [String(number), names[index], asset, objects[index], countName + ' ' + objects[index]];
+      })
     };
   }
 
