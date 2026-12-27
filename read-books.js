@@ -3,8 +3,20 @@
 
   const catalogue = window.SaNaReadBooksCatalogue;
   const numbers = window.SaNaReadBooksNumbers;
+  const foods = window.SaNaReadBooksFoods;
   const preference = 'sanaReadBooksLanguageV1';
-  const bookTitles = {alphabet: 'Read Books - A To Z', numbers: 'Read Books - 1 To 26'};
+  const booksByAge = {
+    2: {
+      alphabet: {label: 'A - Z', title: 'A To Z', courses: catalogue},
+      numbers: {label: '1 - 26', title: '1 To 26', courses: numbers}
+    },
+    3: {
+      vegetables: {label: 'Vegetables', title: 'Vegetables', courses: foods.vegetables},
+      fruits: {label: 'Fruits', title: 'Fruits', courses: foods.fruits},
+      greens: {label: 'Green Leaves', title: 'Green Leaves', courses: foods.greens}
+    }
+  };
+  const handshapes = new Map(catalogue.ase.pages.map(([letter, , source]) => [letter, source]));
 
   function mount(room, {speak, stopSpeaking, demoState, enableSound, setTitle}) {
     const find = id => room.querySelector('#' + id);
@@ -27,9 +39,12 @@
     const signPanel = find('read-books-number-sign');
     const signVideo = find('read-books-sign-video');
     const signSource = find('read-books-sign-source');
+    const foodSigns = find('read-books-food-signs');
+    const foodLetters = find('read-books-food-letters');
     const repeat = find('read-books-repeat');
     const readAloud = find('read-books-aloud');
     let locale = 'en-US';
+    let openAge;
     let page = 0;
     let playback = '';
     let timer;
@@ -41,13 +56,15 @@
     language.value = locale;
 
     const isCounting = () => book.value === 'numbers';
-    const course = () => (isCounting() ? numbers : catalogue)[locale];
+    const selectedBook = () => booksByAge[openAge][book.value];
+    const course = () => selectedBook().courses[locale];
     const currentPage = () => course().pages[page];
     const voiceLocale = () => course().voiceLocale || locale;
 
     function phrase() {
       const [letter, example, , bridge = course().bridge, countPhrase] = currentPage();
       if (isCounting()) return example + ', ' + countPhrase + '.';
+      if (course().food) return example + '.';
       if (course().signed) return letter + '. ' + example + '.';
       return [letter, ...bridge, example].join(' ') + '.';
     }
@@ -115,21 +132,46 @@
       }
     }
 
+    function showFoodSigns(name) {
+      foodSigns.setAttribute('aria-label', 'ASL fingerspelling for ' + name);
+      const words = name.toUpperCase().match(/[A-Z]+/g) ?? [];
+      foodLetters.replaceChildren(...words.map(word => {
+        const group = document.createElement('div');
+        group.className = 'read-books-food-spelling-word';
+        for (const letter of word) {
+          const sign = document.createElement('div');
+          sign.className = 'read-books-food-letter';
+          const hand = new Image();
+          hand.alt = '';
+          hand.draggable = false;
+          hand.src = './' + handshapes.get(letter);
+          const label = document.createElement('span');
+          label.textContent = letter;
+          sign.append(hand, label);
+          group.append(sign);
+        }
+        return group;
+      }));
+    }
+
     function show(index) {
       page = index;
       const [letter, example, source, detail = course().bridge] = currentPage();
       const signed = Boolean(course().signed);
       const counting = isCounting();
+      const food = Boolean(course().food);
       const movement = course().movement?.[letter];
       caption.lang = announcement.lang = voiceLocale();
-      heading.textContent = letter;
-      firstLink.hidden = signed;
-      secondLink.hidden = signed || counting;
-      word.hidden = signed && !movement;
+      heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
+      firstLink.hidden = signed || food;
+      secondLink.hidden = signed || counting || food;
+      word.hidden = food || (signed && !movement);
       if (counting) {
         firstLink.textContent = example.toLocaleUpperCase(voiceLocale());
         word.textContent = detail;
         showCount(letter, source, detail);
+      } else if (food) {
+        if (course().fingerspell) showFoodSigns(example);
       } else if (signed) {
         word.textContent = movement || '';
       } else {
@@ -144,7 +186,9 @@
       previous.disabled = page === 0;
       const last = page === course().pages.length - 1;
       next.textContent = last ? 'Start Again' : 'Next →';
-      next.setAttribute('aria-label', last ? (counting ? 'Start again at 1' : 'Start again at A') : (counting ? 'Next number' : 'Next letter'));
+      const nextPage = food ? 'Next food' : counting ? 'Next number' : 'Next letter';
+      const firstPage = food ? 'Start again at the first food' : counting ? 'Start again at 1' : 'Start again at A';
+      next.setAttribute('aria-label', last ? firstPage : nextPage);
       if (!last) {
         const upcoming = new Image();
         upcoming.src = './' + course().pages[page + 1][2];
@@ -155,16 +199,21 @@
       const signed = Boolean(course().signed);
       const counting = isCounting();
       const numberSigns = Boolean(course().numberSigns);
+      const food = Boolean(course().food);
+      const fingerspell = Boolean(course().fingerspell);
       reader.toggleAttribute('data-signed', signed);
       reader.toggleAttribute('data-counting', counting);
       reader.toggleAttribute('data-number-signs', numberSigns);
-      setTitle(bookTitles[book.value]);
+      reader.toggleAttribute('data-food', food);
+      reader.toggleAttribute('data-food-signs', fingerspell);
+      setTitle('Read Books - ' + selectedBook().title);
       picture.hidden = counting;
       countingScene.hidden = !counting;
       signPanel.hidden = !numberSigns;
+      foodSigns.hidden = !fingerspell;
       if (!numberSigns) signVideo.pause();
-      jump.setAttribute('aria-label', counting ? 'Jump to a number' : 'Jump to a letter');
-      previous.setAttribute('aria-label', counting ? 'Previous number' : 'Previous letter');
+      jump.setAttribute('aria-label', food ? 'Choose a food' : counting ? 'Jump to a number' : 'Jump to a letter');
+      previous.setAttribute('aria-label', food ? 'Previous food' : counting ? 'Previous number' : 'Previous letter');
       jump.lang = voiceLocale();
       jump.replaceChildren(...course().pages.map(([letter], index) => new Option(letter, String(index))));
       show(index);
@@ -179,6 +228,7 @@
 
     function readPage() {
       const readingTime = speakPage();
+      const minimumTime = course().numberSigns ? 4200 : course().fingerspell ? 4000 : 0;
       timer = setTimeout(() => {
         if (!playback) return;
         if (page === course().pages.length - 1) {
@@ -187,7 +237,7 @@
         }
         show(page + 1);
         readPage();
-      }, course().numberSigns ? Math.max(4200, readingTime + 850) : readingTime + 850);
+      }, Math.max(minimumTime, readingTime + 850));
     }
 
     previous.addEventListener('click', () => turn(page - 1));
@@ -204,7 +254,7 @@
       try { localStorage.setItem(preference, locale); }
       catch { /* The selected language still applies in this session. */ }
       if (locale === 'ase') enableSound();
-      startCourse(isCounting() ? page : 0);
+      startCourse(isCounting() || course().food ? page : 0);
     });
     repeat.addEventListener('click', () => {
       stopReading();
@@ -250,24 +300,30 @@
       open(age) {
         stopReading();
         room.hidden = false;
-        const available = age === 2;
+        const books = booksByAge[age];
+        const available = Boolean(books);
         room.classList.toggle('read-books-active', available);
         reader.hidden = !available;
         preview.hidden = available;
         if (available) {
+          if (openAge !== age) {
+            openAge = age;
+            book.replaceChildren(...Object.entries(books).map(([id, entry]) => new Option(entry.label, id)));
+          }
           startCourse();
         } else {
           signVideo.pause();
-          book.value = 'alphabet';
+          openAge = undefined;
           setTitle('Read Books');
           find('read-books-age').textContent = 'Age ' + age;
         }
+        return available;
       },
       leave() {
         if (room.hidden) return;
         stopReading();
         signVideo.pause();
-        book.value = 'alphabet';
+        openAge = undefined;
         room.hidden = true;
       }
     };

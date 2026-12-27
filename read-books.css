@@ -1,5 +1,5 @@
 #age-session-controls { display:contents; }
-#app[data-view="read-books"][data-age="2"]:not(.playroom-fit) #age-session-controls {
+#app[data-view="read-books"]:is([data-age="2"],[data-age="3"]):not(.playroom-fit) #age-session-controls {
   display:flex; align-items:center; gap:8px; margin-inline-start:auto;
 }
 #app[data-view="read-books"] #age-session-controls #game-session-actions { margin-inline-start:0; }
@@ -9,7 +9,7 @@
 }
 #app.short-play[data-view="read-books"]:not(.immersive) > .topbar { padding-inline:6px; }
 @media (max-width: 620px) {
-  #app[data-view="read-books"][data-age="2"]:not(.playroom-fit) #age-session-controls {
+  #app[data-view="read-books"]:is([data-age="2"],[data-age="3"]):not(.playroom-fit) #age-session-controls {
     flex:1 0 100%; justify-content:center; margin:0;
   }
 }
@@ -72,7 +72,64 @@
 }
 #read-books-room #read-books-picture[hidden],
 #read-books-counting[hidden],
-#read-books-number-sign[hidden] { display:none; }
+#read-books-number-sign[hidden],
+#read-books-food-signs[hidden] { display:none; }
+#read-books-reader[data-food] #read-books-layout {
+  padding-block-start:clamp(43px,8cqh,70px);
+}
+#read-books-reader[data-food] #read-books-heading {
+  max-width:100%;
+  font-size:clamp(24px,6.8cqmin,75px);
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:break-word;
+  text-wrap:balance;
+}
+#read-books-reader[data-food] #read-books-visual {
+  background:#385352;
+  border:1px solid #587370;
+  border-radius:clamp(10px,2cqmin,22px);
+}
+#read-books-room #read-books-reader[data-food] #read-books-picture {
+  padding:clamp(8px,3cqh,30px);
+}
+#read-books-reader[data-food-signs] #read-books-visual {
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+}
+#read-books-food-signs {
+  padding:0 clamp(6px,1.4cqmin,12px) clamp(5px,1.2cqh,10px);
+  text-align:center;
+}
+#read-books-food-signs p {
+  margin:0 0 4px;
+  font-size:clamp(11px,2.2cqmin,18px);
+  font-weight:750;
+}
+#read-books-food-letters,
+.read-books-food-spelling-word {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:clamp(3px,.7cqmin,8px);
+}
+#read-books-food-letters {
+  column-gap:clamp(9px,2cqmin,18px);
+}
+.read-books-food-letter {
+  width:clamp(29px,8cqmin,77px);
+  padding:2px;
+  border-radius:6px;
+  background:#899f97;
+  color:#183734;
+  font-size:clamp(10px,1.9cqmin,16px);
+  font-weight:850;
+  line-height:1.1;
+}
+#read-books-room .read-books-food-letter img {
+  object-fit:contain;
+  filter:url(#read-books-mint-matte);
+}
 #read-books-reader[data-counting] #read-books-layout {
   padding-block-start:clamp(46px,8cqh,72px);
 }
@@ -265,6 +322,9 @@
   }
 }
 @container (max-width: 540px) {
+  #read-books-reader[data-food] #read-books-letter {
+    padding-inline:3px;
+  }
   #read-books-reader[data-number-signs] #read-books-counting {
     grid-template-columns:minmax(0,1fr);
     grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);

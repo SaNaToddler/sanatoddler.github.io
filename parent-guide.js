@@ -62,15 +62,15 @@
   const rooms = {
     'read-books': {
       title: 'Read Books',
-      intro: 'Read the alphabet or count its pictures from 1 to 26.',
+      intro: 'Read letters and numbers at age 2 or learn food names at age 3.',
       play: [
-        ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens Read Books. Ages 3–5 have their Coming Soon page.'],
-        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Follow the number on each picture from left to right, then move to the next row.'],
-        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. The alphabet starts at A. In 1 - 26 you can change languages on the same number.'],
+        ['Choose an age', required('[data-age-option]'), 'Age 2 opens the alphabet and counting books. Age 3 opens the food books. Ages 4 and 5 show Coming Soon.'],
+        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Follow the numbered pictures across each row. At age 3, the dropdown lists Vegetables, Fruits, and Green Leaves.'],
+        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. In the number and food books, changing language keeps you on the same picture.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
-        ['Jump to a page', '#read-books-letter', 'Choose a letter or number to see its page.'],
-        ['Repeat Voice', '#read-books-repeat', 'Hear the current letter again. In 1 - 26, hear the number, a quick pause, and the full count, as in “Two … two bees.”'],
-        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z. In the number book, ASL Signbank videos show each number sign. Use Replay sign to watch the motion again.'],
+        ['Jump to a page', '#read-books-letter', 'Choose a letter, number, or food to see its page.'],
+        ['Repeat Voice', '#read-books-repeat', 'Hear the current letter, count, or food name again.'],
+        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z. In the number book, ASL Signbank videos show each number sign. Use Replay sign to watch the motion again. At age 3, copy the handshapes to fingerspell the English food name.'],
         ['Read Continue', '#read-books-aloud', 'Advance automatically from the current page. Tap Pause Read to stay on that page.']
       ],
       tools: [
@@ -79,7 +79,7 @@
       ],
       roundButtons: [
         shared[0],
-        ['Demo', required('#show-me'), 'Start at A or 1 and follow the selected book. Tap Demo again to stop on the current page.'],
+        ['Demo', required('#show-me'), 'Start on the first page and follow the selected book. Tap Demo again to stop on the current page.'],
         ['New', required('#again'), 'Stop automatic reading and return to the first page of the selected book.']
       ]
     },

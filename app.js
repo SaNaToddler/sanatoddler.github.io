@@ -1832,10 +1832,9 @@
       return;
     }
     if(!comingPage.hidden||state.activity==='read-books'){
-      if(state.activity==='read-books')readBooks.open(state.age);
+      const readerAvailable=state.activity==='read-books'&&readBooks.open(state.age);
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
-      const readerAvailable=state.activity==='read-books'&&state.age===2;
       $('again').hidden=!readerAvailable;
       $('show-me').hidden=!readerAvailable;
       hint('');
