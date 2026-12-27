@@ -547,7 +547,7 @@
     stopSpeaking,
     enableSound:()=>{
       if(!state.sound){setSound(true);save({soundChanged:true});}
-      voice.prime('read-books');
+      voice.prime('read-books-paced');
     }
   });
   function tone(frequency=590,win=false){
@@ -1824,7 +1824,7 @@
     }
     if(!comingPage.hidden||state.activity==='read-books'){
       if(state.activity==='read-books'){
-        if(state.age===2)voice.prime('read-books');
+        if(state.age===2)voice.prime('read-books-paced');
         readBooks.open(state.age);
       }
       scene.replaceChildren();

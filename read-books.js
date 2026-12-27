@@ -41,7 +41,7 @@
 
     function show(index) {
       page = index;
-      heading.textContent = letters[page] + ' ' + letters[page].toLowerCase();
+      heading.textContent = letters[page];
       word.textContent = words[page];
       picture.src = picturePath(page);
       reader.style.setProperty('--reader-art', 'url("' + picturePath(page) + '")');

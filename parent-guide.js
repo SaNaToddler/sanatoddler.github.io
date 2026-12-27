@@ -62,7 +62,7 @@
   const rooms = {
     'read-books': {
       title: 'Read Books',
-      intro: 'From A to Z, see a large picture and hear SaNa say the letter and its word.',
+      intro: 'From A to Z, follow the three caption lines as SaNa pauses between the letter, “is for,” and the word.',
       play: [
         ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens the alphabet reader. Ages 3–5 have their Coming Soon page.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. At Z, tap Start Again to return to A.'],
