@@ -123,8 +123,8 @@
     J:'Trace a J with your pinky.',
     Z:'Trace a Z with your index finger.'
   };
-  const asl = english.map(([letter]) => [
-    letter, movement[letter] || '', 'read-books-art/v619/asl/' + letter.toLowerCase() + '.webp'
+  const asl = english.map(([letter, word]) => [
+    letter, word, 'read-books-art/v619/asl/' + letter.toLowerCase() + '.webp'
   ]);
 
   window.SaNaReadBooksCatalogue = {
@@ -133,6 +133,6 @@
     'de-DE': {pages:german, bridge:['steht','für'], pack:'read-books-de'},
     'es-ES': {pages:spanish, bridge:['como','en'], pack:'read-books-es'},
     'fr-FR': {pages:french, bridge:['comme','dans'], pack:'read-books-fr'},
-    'ase': {pages:asl, signed:true}
+    'ase': {pages:asl, signed:true, movement, pack:'read-books-asl', voiceLocale:'en-US'}
   };
 })();

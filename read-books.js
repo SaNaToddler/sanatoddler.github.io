@@ -34,19 +34,19 @@
 
     const course = () => catalogue[locale];
     const currentPage = () => course().pages[page];
+    const voiceLocale = () => course().voiceLocale || locale;
 
     function phrase() {
       const [letter, example, , bridge = course().bridge] = currentPage();
-      if (course().signed) return 'Fingerspell ' + letter + '.' + (example ? ' ' + example : '');
+      if (course().signed) return letter + '. ' + example + '.';
       return [letter, ...bridge, example].join(' ') + '.';
     }
 
     function speakPage() {
-      const {pack} = course();
-      if (!pack) return 2400;
       const text = phrase();
-      speak(text, locale, pack);
-      return window.SaNaVoice.duration(text, locale);
+      const narrationLanguage = voiceLocale();
+      speak(text, narrationLanguage, course().pack);
+      return window.SaNaVoice.duration(text, narrationLanguage);
     }
 
     function stopReading() {
@@ -62,12 +62,13 @@
       page = index;
       const [letter, example, source, bridge = course().bridge] = currentPage();
       const signed = Boolean(course().signed);
-      caption.lang = announcement.lang = signed ? 'en-US' : locale;
+      const movement = course().movement?.[letter];
+      caption.lang = announcement.lang = voiceLocale();
       heading.textContent = letter;
       firstLink.hidden = secondLink.hidden = signed;
-      word.hidden = !example;
+      word.hidden = signed && !movement;
       if (signed) {
-        word.textContent = example;
+        word.textContent = movement || '';
       } else {
         firstLink.textContent = bridge[0].toLocaleUpperCase(locale);
         secondLink.textContent = bridge[1].toLocaleUpperCase(locale);
@@ -75,7 +76,7 @@
         word.textContent = letter === 'ß' ? example : example.toLocaleUpperCase(locale);
       }
       picture.src = './' + source;
-      announcement.textContent = phrase();
+      announcement.textContent = movement ? phrase() + ' ' + movement : phrase();
       jump.value = String(page);
       previous.disabled = page === 0;
       const last = page === course().pages.length - 1;
@@ -90,8 +91,7 @@
     function startCourse() {
       const signed = Boolean(course().signed);
       reader.toggleAttribute('data-signed', signed);
-      repeat.hidden = signed;
-      jump.lang = signed ? 'en-US' : locale;
+      jump.lang = voiceLocale();
       jump.replaceChildren(...course().pages.map(([letter], index) => new Option(letter, String(index))));
       show(0);
       speakPage();
@@ -124,6 +124,7 @@
       locale = language.value;
       try { localStorage.setItem(preference, locale); }
       catch { /* The selected language still applies in this session. */ }
+      if (course().signed) enableSound();
       startCourse();
     });
     repeat.addEventListener('click', () => {
@@ -135,7 +136,7 @@
       const alreadyPlaying = playback === mode;
       stopReading();
       if (alreadyPlaying) return;
-      if (!course().signed) enableSound();
+      enableSound();
       playback = mode;
       if (mode === 'demo') {
         show(0);
@@ -149,7 +150,7 @@
 
     readAloud.addEventListener('click', () => togglePlayback('read-aloud'));
     window.addEventListener('sana-sound-change', event => {
-      if (playback && !course().signed && !event.detail.enabled) stopReading();
+      if (playback && !event.detail.enabled) stopReading();
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !room.hidden && !reader.hidden) stopReading();

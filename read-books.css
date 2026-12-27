@@ -130,6 +130,3 @@
   border-radius:clamp(10px,2cqmin,22px);
   filter:url(#read-books-mint-matte);
 }
-@container (max-width: 540px) {
-  #read-books-reader[data-signed] #read-books-aloud { grid-column:1 / -1; }
-}

@@ -68,9 +68,9 @@
         ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. The book opens to A for that choice.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last letter, tap Start Again to return to A.'],
         ['Jump to a letter', '#read-books-letter', 'Choose any letter from the selected language.'],
-        ['Repeat Voice', '#read-books-repeat', 'Hear the letter and word again in the spoken reading choices.'],
-        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape for each letter. Follow the arrows for the moving letters J and Z.'],
-        ['Read Continue', '#read-books-aloud', 'Advance automatically from the current letter. Tap Pause Read to stay on that letter. ASL pages advance visually.']
+        ['Repeat Voice', '#read-books-repeat', 'Hear the letter and its example again.'],
+        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z.'],
+        ['Read Continue', '#read-books-aloud', 'Advance automatically from the current letter. Tap Pause Read to stay on that letter.']
       ],
       tools: [
         ['Fit playroom', '#fit-playroom', 'Make the picture as large as the playroom allows.'],
