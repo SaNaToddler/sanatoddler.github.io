@@ -166,6 +166,7 @@
   .read-books-counter-number {
     inset-inline-start:15%;
     inset-block-start:50%;
+    min-height:1.2em;
   }
 }
 #read-books-reader[data-number-signs] #read-books-counting {
