@@ -551,6 +551,10 @@
     },
     stopSpeaking,
     demoState:active=>$('show-me').setAttribute('aria-pressed',String(active)),
+    setTitle:title=>{
+      $('book-title').textContent=title;
+      $('activity-name').textContent=title;
+    },
     enableSound:()=>{
       if(!state.sound){setSound(true);save({soundChanged:true});}
     }

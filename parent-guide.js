@@ -62,15 +62,16 @@
   const rooms = {
     'read-books': {
       title: 'Read Books',
-      intro: 'Read the alphabet with SaNa’s voice or practice American Sign Language fingerspelling.',
+      intro: 'Read the alphabet or count its pictures from 1 to 26.',
       play: [
-        ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens the alphabet reader. Ages 3–5 have their Coming Soon page.'],
-        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. The book opens to A for that choice.'],
-        ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last letter, tap Start Again to return to A.'],
-        ['Jump to a letter', '#read-books-letter', 'Choose any letter from the selected language.'],
-        ['Repeat Voice', '#read-books-repeat', 'Hear the letter and its example again.'],
-        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z.'],
-        ['Read Continue', '#read-books-aloud', 'Advance automatically from the current letter. Tap Pause Read to stay on that letter.']
+        ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens Read Books. Ages 3–5 have their Coming Soon page.'],
+        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Smaller groups have larger pictures.'],
+        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. The alphabet starts at A. In 1 - 26 you can change languages on the same number.'],
+        ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
+        ['Jump to a page', '#read-books-letter', 'Choose a letter or number to see its page.'],
+        ['Repeat Voice', '#read-books-repeat', 'Hear the current letter or number again.'],
+        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z. In the number book, ASL Signbank videos show each number sign. Use Replay sign to watch the motion again.'],
+        ['Read Continue', '#read-books-aloud', 'Advance automatically from the current page. Tap Pause Read to stay on that page.']
       ],
       tools: [
         ['Fit playroom', '#fit-playroom', 'Make the picture as large as the playroom allows.'],
@@ -78,8 +79,8 @@
       ],
       roundButtons: [
         shared[0],
-        ['Demo', required('#show-me'), 'Start at A and follow the selected alphabet. Tap Demo again to stop on the current letter.'],
-        ['New', required('#again'), 'Stop automatic reading and return to A in the selected language.']
+        ['Demo', required('#show-me'), 'Start at A or 1 and follow the selected book. Tap Demo again to stop on the current page.'],
+        ['New', required('#again'), 'Stop automatic reading and return to the first page of the selected book.']
       ]
     },
     'home-makeover': {
