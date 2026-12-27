@@ -123,9 +123,11 @@
     J:'Trace a J with your pinky.',
     Z:'Trace a Z with your index finger.'
   };
-  const asl = english.map(([letter, word]) => [
-    letter, word, 'read-books-art/v619/asl/' + letter.toLowerCase() + '.webp'
-  ]);
+  const revisedAslLetters = new Set(['K', 'P', 'Q', 'R']);
+  const asl = english.map(([letter, word]) => {
+    const artVersion = revisedAslLetters.has(letter) ? 'v622' : 'v619';
+    return [letter, word, 'read-books-art/' + artVersion + '/asl/' + letter.toLowerCase() + '.webp'];
+  });
 
   window.SaNaReadBooksCatalogue = {
     'en-US': {pages:english, bridge:['is','for'], pack:'read-books-us'},
