@@ -62,9 +62,18 @@
   const rooms = {
     'read-books': {
       title: 'Read Books',
-      intro: 'Letters And Words is coming soon for ages 2–5.',
-      play: [['Choose an age', required('[data-age-option]'), 'Use the age buttons to see the Coming Soon page for that age.']],
-      tools: [['Sound & vibration', required('#play-settings > summary'), 'Open the shared sound, music and touch feedback settings.']],
+      intro: 'From A to Z, see a large picture and hear SaNa say the letter and its word.',
+      play: [
+        ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens the alphabet reader. Ages 3–5 have their Coming Soon page.'],
+        ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. At Z, tap Start Again to return to A.'],
+        ['Jump to a letter', '#read-books-letter', 'Choose any letter from A to Z.'],
+        ['Repeat Voice', '#read-books-repeat', 'Hear the letter and word again.'],
+        ['Read Aloud', '#read-books-aloud', 'Listen as the book turns its own pages through Z. Tap Pause Reading to stay on the current page.']
+      ],
+      tools: [
+        ['Fit playroom', '#fit-playroom', 'Make the picture as large as the playroom allows.'],
+        ['Sound & vibration', required('#play-settings > summary'), 'Turn game sound on or off. Repeat Voice and Read Aloud turn it on when you ask to listen.']
+      ],
       roundButtons: [shared[0]]
     },
     'home-makeover': {

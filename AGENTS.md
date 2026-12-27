@@ -10,7 +10,7 @@ Before publishing, verify the number of available game books. Update the share i
 
 # Read Books
 
-Read Books has a glossy cover with Letters And Words below it. Ages 2–5 open the Coming Soon preview through the common book controls. Include it in the playable book count once reading activities are available.
+Read Books has a glossy cover with Letters And Words below it. Age 2 opens the A–Z picture reader with offline narration. Ages 3–5 open the Coming Soon preview through the common book controls. Include Read Books in the playable book count.
 
 # Home Makeover
 

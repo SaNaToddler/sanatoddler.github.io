@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v611-printed-lowercase">
+<meta name="sana-release" content="sana-toddler-public-v612-read-books-alphabet">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1096,10 +1096,9 @@ body .sana-touch-wave {
 }
 #read-books-room img { display:block; width:100%; height:auto; aspect-ratio:1; }
 #read-books-room figcaption { padding:.55em .35em; color:#ffe288; font-weight:850; font-size:clamp(12px,1.8vw,21px); }
-#read-books-room h2 { margin:0; line-height:1.1; font-size:clamp(24px,4.5vw,56px); }
+#read-books-preview h2 { margin:0; line-height:1.1; font-size:clamp(24px,4.5vw,56px); }
 #read-books-age { margin:.65em 0 0; color:#42635c; font-weight:750; font-size:clamp(14px,2vw,22px); }
 @media (orientation:portrait) {
-  #read-books-room:not([hidden]) { flex-direction:column; }
   #read-books-room figure { width:clamp(112px,min(60vw,39dvh),300px); }
 }
 #app:is([data-view="ducks"],[data-view="puppies"],[data-view="elephants"]) #activity-view { grid-template-rows:minmax(0,1fr); grid-template-areas:"board"; gap:0 }
@@ -1254,6 +1253,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="find-asked.css?v579">
 <link rel="stylesheet" href="home-makeover.css?v595">
 <link rel="stylesheet" href="play-lock.css?v517">
+<link rel="stylesheet" href="read-books.css?v612">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -1622,14 +1622,33 @@ body .sana-touch-wave {
     </svg>
   </div>
 </section>
-<section id="read-books-room" aria-labelledby="read-books-status" hidden>
-  <figure>
-    <img src="game-book-art/v603/read-books.webp" width="1024" height="1024" alt="Read Books" draggable="false">
-    <figcaption>Letters And Words</figcaption>
-  </figure>
-  <div>
-    <h2 id="read-books-status">Coming Soon</h2>
-    <p id="read-books-age" aria-live="polite"></p>
+<section id="read-books-room" aria-label="Read Books" hidden>
+  <div id="read-books-preview">
+    <figure>
+      <img src="game-book-art/v603/read-books.webp" width="1024" height="1024" alt="Read Books" draggable="false">
+      <figcaption>Letters And Words</figcaption>
+    </figure>
+    <div>
+      <h2 id="read-books-status">Coming Soon</h2>
+      <p id="read-books-age"></p>
+    </div>
+  </div>
+  <div id="read-books-reader" hidden>
+    <div id="read-books-layout">
+      <div id="read-books-caption" aria-hidden="true">
+        <h2 id="read-books-heading"></h2>
+        <p id="read-books-word"></p>
+      </div>
+      <img id="read-books-picture" alt="" draggable="false">
+      <div id="read-books-steps" role="group" aria-label="Alphabet reader controls">
+        <button type="button" id="read-books-previous" aria-label="Previous letter">← Previous</button>
+        <select id="read-books-letter" aria-label="Jump to a letter"></select>
+        <button type="button" id="read-books-repeat">Repeat Voice</button>
+        <button type="button" id="read-books-aloud" aria-pressed="false">Read Aloud</button>
+        <button type="button" id="read-books-next" aria-label="Next letter">Next →</button>
+      </div>
+      <p id="read-books-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+    </div>
   </div>
 </section>
 <section id="home-makeover-room" aria-label="Home Makeover" hidden>
@@ -1773,6 +1792,7 @@ body .sana-touch-wave {
 <script src="puppy-parade.js?v464"></script>
 <script src="elephant-trail.js?v541"></script>
 <script src="voice-audio/sana-cues-v8.js"></script>
+<script src="voice-audio/read-books-cues-v1.js"></script>
 <script src="sana-voice.js?v569"></script>
 <script src="parent-check.js?v517"></script>
 <script src="chess-board-rules.js?v509"></script>
@@ -1784,8 +1804,9 @@ body .sana-touch-wave {
 <script src="home-hall-art.js?v599"></script>
 <script src="home-extra-art.js?v602"></script>
 <script src="home-makeover.js?v602"></script>
-<script src="app.js?v611"></script>
-<script src="parent-guide.js?v611"></script>
+<script src="read-books.js?v612"></script>
+<script src="app.js?v612"></script>
+<script src="parent-guide.js?v612"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
