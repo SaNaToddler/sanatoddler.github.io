@@ -62,22 +62,23 @@
   const rooms = {
     'read-books': {
       title: 'Read Books',
-      intro: 'Follow the four caption lines as SaNa reads them with a short pause between each one.',
+      intro: 'Read the alphabet with SaNa’s voice or practice American Sign Language fingerspelling.',
       play: [
         ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens the alphabet reader. Ages 3–5 have their Coming Soon page.'],
-        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch or Español. The book opens to A with the letters and narration for that language.'],
+        ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. The book opens to A for that choice.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last letter, tap Start Again to return to A.'],
         ['Jump to a letter', '#read-books-letter', 'Choose any letter from the selected language.'],
-        ['Repeat Voice', '#read-books-repeat', 'Hear the letter and word again.'],
-        ['Read Aloud', '#read-books-aloud', 'Listen as the book turns its own pages through the last letter. Tap Pause Reading to stay on the current page.']
+        ['Repeat Voice', '#read-books-repeat', 'Hear the letter and word again in the spoken reading choices.'],
+        ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape for each letter. Follow the arrows for the moving letters J and Z.'],
+        ['Read Continue', '#read-books-aloud', 'Advance automatically from the current letter. Tap Pause Read to stay on that letter. ASL pages advance visually.']
       ],
       tools: [
         ['Fit playroom', '#fit-playroom', 'Make the picture as large as the playroom allows.'],
-        ['Sound & vibration', required('#play-settings > summary'), 'Turn game sound on or off. Repeat Voice, Read Aloud and Demo turn it on when you ask to listen.']
+        ['Sound & vibration', required('#play-settings > summary'), 'Turn game sound on or off. Repeat Voice, Read Continue and Demo turn it on for spoken reading.']
       ],
       roundButtons: [
         shared[0],
-        ['Demo', required('#show-me'), 'Start at A and watch SaNa read through the selected alphabet. Tap Demo again to stop on the current letter.'],
+        ['Demo', required('#show-me'), 'Start at A and follow the selected alphabet. Tap Demo again to stop on the current letter.'],
         ['New', required('#again'), 'Stop automatic reading and return to A in the selected language.']
       ]
     },

@@ -91,10 +91,48 @@
     ["Z","Zanahoria","read-books-art/v614/carrot.webp"]
   ];
 
+  const french = [
+    ["A","Abeille","read-books-art/v612/b.webp"],
+    ["B","Banane","read-books-art/v617/fr/banana.webp"],
+    ["C","Chat","game-book-art/v585/pop/3/cat.webp"],
+    ["D","Dauphin","game-book-art/v585/pop/5/dolphin.webp"],
+    ["E","Éléphant","read-books-art/v612/e.webp"],
+    ["F","Fleur","read-books-art/v614/flower.webp"],
+    ["G","Grenouille","read-books-art/v614/frog.webp"],
+    ["H","Hibou","read-books-art/v617/fr/owl.webp"],
+    ["I","Igloo","read-books-art/v614/igloo.webp"],
+    ["J","Jupe","read-books-art/v617/fr/skirt.webp"],
+    ["K","Koala","read-books-art/v612/k.webp"],
+    ["L","Lait","read-books-art/v612/m.webp"],
+    ["M","Maison","read-books-art/v612/h.webp"],
+    ["N","Nid","read-books-art/v612/n.webp"],
+    ["O","Ours","game-book-art/v585/pop/4/brown-bear.webp"],
+    ["P","Pomme","read-books-art/v612/a.webp"],
+    ["Q","Quille","read-books-art/v617/fr/pin.webp"],
+    ["R","Raisin","read-books-art/v612/g.webp"],
+    ["S","Soleil","read-books-art/v612/s.webp"],
+    ["T","Tortue","game-book-art/v585/pop/5/turtles.webp"],
+    ["U","Usine","read-books-art/v617/fr/factory.webp"],
+    ["V","Volcan","read-books-art/v612/v.webp"],
+    ["W","Wagon","read-books-art/v617/fr/wagon.webp"],
+    ["X","Xylophone","read-books-art/v612/x.webp"],
+    ["Y","Yoyo","read-books-art/v614/yoyo.webp"],
+    ["Z","Zèbre","read-books-art/v612/z.webp"]
+  ];
+  const movement = {
+    J:'Trace a J with your pinky.',
+    Z:'Trace a Z with your index finger.'
+  };
+  const asl = english.map(([letter]) => [
+    letter, movement[letter] || '', 'read-books-art/v617/asl/' + letter.toLowerCase() + '.webp'
+  ]);
+
   window.SaNaReadBooksCatalogue = {
     'en-US': {pages:english, bridge:['is','for'], pack:'read-books-us'},
     'en-GB': {pages:english, bridge:['is','for'], pack:'read-books-uk'},
     'de-DE': {pages:german, bridge:['steht','für'], pack:'read-books-de'},
-    'es-ES': {pages:spanish, bridge:['como','en'], pack:'read-books-es'}
+    'es-ES': {pages:spanish, bridge:['como','en'], pack:'read-books-es'},
+    'fr-FR': {pages:french, bridge:['comme','dans'], pack:'read-books-fr'},
+    'ase': {pages:asl, signed:true}
   };
 })();

@@ -37,12 +37,15 @@
 
     function phrase() {
       const [letter, example, , bridge = course().bridge] = currentPage();
+      if (course().signed) return 'Fingerspell ' + letter + '.' + (example ? ' ' + example : '');
       return [letter, ...bridge, example].join(' ') + '.';
     }
 
     function speakPage() {
+      const {pack} = course();
+      if (!pack) return 2400;
       const text = phrase();
-      speak(text, locale, course().pack);
+      speak(text, locale, pack);
       return window.SaNaVoice.duration(text, locale);
     }
 
@@ -51,21 +54,28 @@
       if (playback === 'demo') demoState(false);
       playback = '';
       readAloud.setAttribute('aria-pressed', 'false');
-      readAloud.textContent = 'Read Aloud';
+      readAloud.textContent = 'Read Continue';
       stopSpeaking();
     }
 
     function show(index) {
       page = index;
       const [letter, example, source, bridge = course().bridge] = currentPage();
-      caption.lang = announcement.lang = locale;
+      const signed = Boolean(course().signed);
+      caption.lang = announcement.lang = signed ? 'en-US' : locale;
       heading.textContent = letter;
-      firstLink.textContent = bridge[0].toLocaleUpperCase(locale);
-      secondLink.textContent = bridge[1].toLocaleUpperCase(locale);
-      caption.style.setProperty('--reader-word-length', String(Math.max(example.length, 9)));
-      word.textContent = letter === 'ß' ? example : example.toLocaleUpperCase(locale);
+      firstLink.hidden = secondLink.hidden = signed;
+      word.hidden = !example;
+      if (signed) {
+        word.textContent = example;
+      } else {
+        firstLink.textContent = bridge[0].toLocaleUpperCase(locale);
+        secondLink.textContent = bridge[1].toLocaleUpperCase(locale);
+        caption.style.setProperty('--reader-word-length', String(Math.max(example.length, 9)));
+        word.textContent = letter === 'ß' ? example : example.toLocaleUpperCase(locale);
+      }
       picture.src = './' + source;
-      reader.style.setProperty('--reader-art', 'url("./' + source + '")');
+      reader.style.setProperty('--reader-art', signed ? 'none' : 'url("./' + source + '")');
       announcement.textContent = phrase();
       jump.value = String(page);
       previous.disabled = page === 0;
@@ -79,7 +89,10 @@
     }
 
     function startCourse() {
-      jump.lang = locale;
+      const signed = Boolean(course().signed);
+      reader.toggleAttribute('data-signed', signed);
+      repeat.hidden = signed;
+      jump.lang = signed ? 'en-US' : locale;
       jump.replaceChildren(...course().pages.map(([letter], index) => new Option(letter, String(index))));
       show(0);
       speakPage();
@@ -123,21 +136,21 @@
       const alreadyPlaying = playback === mode;
       stopReading();
       if (alreadyPlaying) return;
-      enableSound();
+      if (!course().signed) enableSound();
       playback = mode;
       if (mode === 'demo') {
         show(0);
         demoState(true);
       } else {
         readAloud.setAttribute('aria-pressed', 'true');
-        readAloud.textContent = 'Pause Reading';
+        readAloud.textContent = 'Pause Read';
       }
       readPage();
     }
 
     readAloud.addEventListener('click', () => togglePlayback('read-aloud'));
     window.addEventListener('sana-sound-change', event => {
-      if (playback && !event.detail.enabled) stopReading();
+      if (playback && !course().signed && !event.detail.enabled) stopReading();
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !room.hidden && !reader.hidden) stopReading();

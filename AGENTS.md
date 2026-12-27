@@ -10,7 +10,7 @@ Before publishing, verify the number of available game books. Update the share i
 
 # Read Books
 
-Read Books has a glossy cover with Letters And Words below it. Age 2 opens the alphabet picture reader with four-line captions and offline narration in US English, UK English, German and Spanish. Each choice uses its own alphabet order and matching vocabulary. Ages 3–5 open the Coming Soon preview through the common book controls. Include Read Books in the playable book count.
+Read Books has a glossy cover with Letters And Words below it. Age 2 opens the alphabet picture reader with four-line captions and offline narration in US English, UK English, German, Spanish and French. Each choice uses its own alphabet order and matching vocabulary. ASL uses the American manual alphabet with reference handshapes and movement arrows for J and Z. Ages 3–5 open the Coming Soon preview through the common book controls. Include Read Books in the playable book count.
 
 # Home Makeover
 
