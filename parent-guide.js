@@ -73,9 +73,13 @@
       ],
       tools: [
         ['Fit playroom', '#fit-playroom', 'Make the picture as large as the playroom allows.'],
-        ['Sound & vibration', required('#play-settings > summary'), 'Turn game sound on or off. Repeat Voice and Read Aloud turn it on when you ask to listen.']
+        ['Sound & vibration', required('#play-settings > summary'), 'Turn game sound on or off. Repeat Voice, Read Aloud and Demo turn it on when you ask to listen.']
       ],
-      roundButtons: [shared[0]]
+      roundButtons: [
+        shared[0],
+        ['Demo', required('#show-me'), 'Start at A and watch SaNa read through the selected alphabet. Tap Demo again to stop on the current letter.'],
+        ['New', required('#again'), 'Stop automatic reading and return to A in the selected language.']
+      ]
     },
     'home-makeover': {
       title: 'Home Makeover',

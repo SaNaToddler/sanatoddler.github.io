@@ -1,3 +1,19 @@
+#age-session-controls { display:contents; }
+#app[data-view="read-books"][data-age="2"]:not(.playroom-fit) #age-session-controls {
+  display:flex; align-items:center; gap:8px; margin-inline-start:auto;
+}
+#app[data-view="read-books"] #age-session-controls #game-session-actions { margin-inline-start:0; }
+#app[data-view="read-books"] #game-session-actions button { font-size:14px; }
+#app.playroom-fit[data-view="read-books"] #playroom-fit-actions #again {
+  display:inline-flex; width:auto; gap:4px; white-space:nowrap;
+}
+#app.short-play[data-view="read-books"]:not(.immersive) > .topbar { padding-inline:6px; }
+@media (max-width: 620px) {
+  #app[data-view="read-books"][data-age="2"]:not(.playroom-fit) #age-session-controls {
+    flex:1 0 100%; justify-content:center; margin:0;
+  }
+}
+
 #read-books-preview {
   display:flex; align-items:center; justify-content:center;
   gap:clamp(12px,4vw,56px); width:100%;

@@ -4,7 +4,7 @@
   const catalogue = window.SaNaReadBooksCatalogue;
   const preference = 'sanaReadBooksLanguageV1';
 
-  function mount(room, {speak, stopSpeaking, enableSound}) {
+  function mount(room, {speak, stopSpeaking, demoState, enableSound}) {
     const find = id => room.querySelector('#' + id);
     const preview = find('read-books-preview');
     const reader = find('read-books-reader');
@@ -23,7 +23,7 @@
     const readAloud = find('read-books-aloud');
     let locale = 'en-US';
     let page = 0;
-    let playing = false;
+    let playback = '';
     let timer;
 
     try {
@@ -48,7 +48,8 @@
 
     function stopReading() {
       clearTimeout(timer);
-      playing = false;
+      if (playback === 'demo') demoState(false);
+      playback = '';
       readAloud.setAttribute('aria-pressed', 'false');
       readAloud.textContent = 'Read Aloud';
       stopSpeaking();
@@ -93,7 +94,7 @@
     function readPage() {
       const readingTime = speakPage();
       timer = setTimeout(() => {
-        if (!playing) return;
+        if (!playback) return;
         if (page === course().pages.length - 1) {
           stopReading();
           return;
@@ -118,25 +119,39 @@
       enableSound();
       speakPage();
     });
-    readAloud.addEventListener('click', () => {
-      if (playing) {
-        stopReading();
-        return;
-      }
+    function togglePlayback(mode) {
+      const alreadyPlaying = playback === mode;
+      stopReading();
+      if (alreadyPlaying) return;
       enableSound();
-      playing = true;
-      readAloud.setAttribute('aria-pressed', 'true');
-      readAloud.textContent = 'Pause Reading';
+      playback = mode;
+      if (mode === 'demo') {
+        show(0);
+        demoState(true);
+      } else {
+        readAloud.setAttribute('aria-pressed', 'true');
+        readAloud.textContent = 'Pause Reading';
+      }
       readPage();
-    });
+    }
+
+    readAloud.addEventListener('click', () => togglePlayback('read-aloud'));
     window.addEventListener('sana-sound-change', event => {
-      if (playing && !event.detail.enabled) stopReading();
+      if (playback && !event.detail.enabled) stopReading();
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !room.hidden && !reader.hidden) stopReading();
     });
 
     return {
+      toggleDemo() {
+        if (!room.hidden && !reader.hidden) togglePlayback('demo');
+      },
+      stopDemo() {
+        if (playback !== 'demo') return false;
+        stopReading();
+        return true;
+      },
       open(age) {
         stopReading();
         room.hidden = false;

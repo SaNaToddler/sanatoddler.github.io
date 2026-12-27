@@ -49,7 +49,9 @@
       }
     }else{
       if(hintBox.parentElement!==companion)companion.insertBefore(hintBox,$('studio-header-brush'));
-      if(sessionActions.parentElement!==companion)companion.append(sessionActions);
+      const readerHost=fit?$('playroom-fit-actions'):$('age-session-controls');
+      const actionsHost=view==='read-books'?readerHost:companion;
+      if(sessionActions.parentElement!==actionsHost)actionsHost.append(sessionActions);
     }
     const host=inFit?$('playroom-fit-actions'):sessionActions;
     const before=inFit?host.querySelector('#fit-playroom'):$('again');
@@ -548,6 +550,7 @@
       return voice.speak(phrase,locale);
     },
     stopSpeaking,
+    demoState:active=>$('show-me').setAttribute('aria-pressed',String(active)),
     enableSound:()=>{
       if(!state.sound){setSound(true);save({soundChanged:true});}
     }
@@ -1828,8 +1831,9 @@
       if(state.activity==='read-books')readBooks.open(state.age);
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
-      $('again').hidden=true;
-      $('show-me').hidden=true;
+      const readerAvailable=state.activity==='read-books'&&state.age===2;
+      $('again').hidden=!readerAvailable;
+      $('show-me').hidden=!readerAvailable;
       hint('');
       progress(0,0);
       artGeneration++;
@@ -2902,6 +2906,7 @@
   });
   function stopDemo(){
     const wasPlaying=demoActive;
+    readBooks.stopDemo();
     for(const room of Object.values(habitatRooms))room?.stopDemo();
     slideCentreRoom?.stopDemo();
     pickDrop.stopDemo();
@@ -3154,6 +3159,7 @@
     if(state.activity==='pickdrop'){voice.prime();pickDrop.playDemo();return;}
     if(state.activity==='find-asked'){voice.prime();findAsked.playDemo();return;}
     if(state.activity==='home-makeover'){voice.prime();homeMakeover.playDemo();return;}
+    if(state.activity==='read-books'){readBooks.toggleDemo();return;}
     if(!window.SaNaTour?.isSample){
       if(state.activity==='brush')voice.prime('studio');
       if(!app.hasAttribute('data-creative-studio'))voice.prime(state.activity==='abacus'?'counting':'tour');
@@ -3322,6 +3328,7 @@
     if(state.activity==='pickdrop'&&pickDrop.stopDemo()){event.preventDefault();return;}
     if(state.activity==='find-asked'&&findAsked.stopDemo()){event.preventDefault();return;}
     if(state.activity==='home-makeover'&&homeMakeover.stopDemo()){event.preventDefault();return;}
+    if(state.activity==='read-books'&&readBooks.stopDemo()){event.preventDefault();return;}
     if(habitatRooms[state.activity]?.stopDemo()){event.preventDefault();return;}
     if(app.classList.contains('playroom-fit'))fitPlayroom(false);
     else if(playSettings.open){playSettings.open=false;playSettings.querySelector('summary').focus({preventScroll:true});}
