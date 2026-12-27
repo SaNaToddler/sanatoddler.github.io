@@ -65,7 +65,7 @@
       intro: 'Read the alphabet or count its pictures from 1 to 26.',
       play: [
         ['Choose Age 2', required('[data-age-option]'), 'Age 2 opens Read Books. Ages 3–5 have their Coming Soon page.'],
-        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Smaller groups have larger pictures.'],
+        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Follow the number on each picture from left to right, then move to the next row.'],
         ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. The alphabet starts at A. In 1 - 26 you can change languages on the same number.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
         ['Jump to a page', '#read-books-letter', 'Choose a letter or number to see its page.'],

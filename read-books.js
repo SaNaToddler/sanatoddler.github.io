@@ -76,15 +76,35 @@
     function showCount(number, asset, label) {
       const quantity = Number(number);
       const columns = quantity <= 2 ? quantity : quantity <= 5 ? Math.ceil(quantity / 2) : 5;
+      counters.dataset.quantity = number;
       counters.style.setProperty('--count-columns', String(columns));
       counters.style.setProperty('--count-rows', String(Math.ceil(quantity / columns)));
+      counters.style.removeProperty('--count-art-ratio');
       counters.setAttribute('aria-label', number + ' ' + label);
-      counters.replaceChildren(...Array.from({length: quantity}, () => {
-        const item = new Image();
-        item.alt = '';
-        item.draggable = false;
-        item.src = './' + asset;
-        return item;
+      counters.replaceChildren(...Array.from({length: quantity}, (_, index) => {
+        const tile = document.createElement('div');
+        tile.className = 'read-books-counter';
+        const art = document.createElement('div');
+        art.className = 'read-books-counter-art';
+        const picture = new Image();
+        picture.alt = '';
+        picture.draggable = false;
+        if (index === 0) {
+          picture.addEventListener('load', () => {
+            if (counters.contains(picture)) {
+              const ratio = picture.naturalWidth / picture.naturalHeight;
+              counters.style.setProperty('--count-art-ratio', String(ratio));
+            }
+          }, {once: true});
+        }
+        picture.src = './' + asset;
+        const badge = document.createElement('span');
+        badge.className = 'read-books-counter-number';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.textContent = String(index + 1);
+        art.append(picture, badge);
+        tile.append(art);
+        return tile;
       }));
       if (course().numberSigns) {
         const sourceId = window.SaNaReadBooksNumberSigns[quantity - 1];
