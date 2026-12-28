@@ -120,6 +120,7 @@
 
     let locked = false;
     let wasFit = false;
+    let ownsFullscreen = false;
     let lastActivity = 0;
     let idleTimer = 0;
     const studioDocuments = new Set();
@@ -133,6 +134,29 @@
 
     function setStudioLock(doc) {
       doc.documentElement.classList.toggle('sana-play-locked', locked);
+    }
+
+    function leaveFullscreen() {
+      const element = document.fullscreenElement || document.webkitFullscreenElement;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ownsFullscreen && element === document.documentElement && exit) {
+        Promise.resolve(exit.call(document)).catch(()=>{});
+      }
+      ownsFullscreen = false;
+    }
+
+    function enterFullscreen() {
+      const root = document.documentElement;
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!request || document.fullscreenElement || document.webkitFullscreenElement) return;
+      ownsFullscreen = true;
+      try {
+        Promise.resolve(request.call(root)).then(()=>{
+          if (!locked) leaveFullscreen();
+        }).catch(()=>{ ownsFullscreen = false; });
+      } catch {
+        ownsFullscreen = false;
+      }
     }
 
     function setLocked(next, automatic = false) {
@@ -150,8 +174,10 @@
       if (locked) {
         lastActivity = Date.now();
         idleTimer = setTimeout(checkIdle, IDLE_MS);
-      } else if (!wasFit) {
-        fitPlayroom(false, false);
+        enterFullscreen();
+      } else {
+        leaveFullscreen();
+        if (!wasFit) fitPlayroom(false, false);
       }
       updateButton();
       status.textContent = locked ? 'Playroom locked. Hold the lock for three seconds to unlock.'
@@ -210,7 +236,7 @@
         if (!doc || studioDocuments.has(doc)) return;
         studioDocuments.add(doc);
         const style = doc.createElement('style');
-        style.textContent = '.sana-play-locked, .sana-play-locked body { overscroll-behavior: none; } .sana-play-locked :is(#studio-new,#clearAllBtn) { display: none !important; }';
+        style.textContent = '.sana-play-locked, .sana-play-locked body { overscroll-behavior: none; } .sana-play-locked #toolbar { display: none !important; }';
         doc.head.append(style);
         listen(doc, '#studio-new,#clearAllBtn');
         setStudioLock(doc);

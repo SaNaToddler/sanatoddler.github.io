@@ -81,9 +81,30 @@
 }
 .sana-hold-lock:focus-visible { outline: 3px solid #ffc94c; outline-offset: 2px; }
 html.sana-play-locked, html.sana-play-locked body { overscroll-behavior: none; }
-#app.play-locked :is(#game-back, #game-front, #game-home, #playroom-fit-actions,
-  #game-mid-controls, #game-session-actions, #show-me, #play-levels,
-  #white-board-clear, #glossy-clear, #robot-clear, #puzzle-remove,
-  .screen-export-trigger) { display: none !important; }
-#app.play-locked .play-navigation { display: none !important; }
-#app.play-locked #play-lock { bottom: 8px; }
+/* Fit keeps the current game's tools in reach and saves app-wide controls for Normal view. */
+#app.playroom-fit:not(.play-locked) .play-navigation{
+  justify-content:center;
+}
+#app.playroom-fit:not(.play-locked) .play-navigation :is(#game-back,#game-front,#game-home,.screen-export-trigger){
+  display:none!important;
+}
+#app.playroom-fit:not(.play-locked) #playroom-fit-actions #fit-playroom span{
+  display:inline;
+}
+
+/* Locked play keeps the activity surface and its playable objects available. */
+#app.play-locked :is(.play-navigation,#game-session-actions,#show-me,#play-levels,
+  #bubble-settings,#bubble-modes,#art-tools,#brush-modes,#brush-thumbnails,
+  #white-board-controls,.glossy-tools,.glossy-build-heading,.glossy-quick-actions,
+  .robot-toolbar,.robot-control-heading,.robot-edit-tools,.robot-view-tools,
+  .neuro-tools,.neuro-main-tools,.neuro-drawing-tools,.neuro-free-tools,.neuro-lane-tools,
+  #count-room-picker,.cookie-kind-controls,.play-toolbar,.pickdrop-tools,
+  #find-asked-toolbar,#home-makeover-toolbar,#slide-centre-toolbar,#slide-centre-actions,
+  #read-books-book,#read-books-language,#read-books-letter,#read-books-aloud,#read-books-sign-source,
+  #white-board-clear,#glossy-clear,#robot-clear,#puzzle-remove,.screen-export-trigger){
+  display:none!important;
+}
+#app.play-locked #play-lock{
+  right:8px;
+  bottom:8px;
+}

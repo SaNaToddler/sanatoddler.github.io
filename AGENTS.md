@@ -8,6 +8,10 @@ Deploy SaNaToddler updates only to the [SaNaToddler organization repository](htt
 
 Before publishing, verify the number of available game books. Update the share invitation and social preview count only when the number of books changes. Keep the plus sign, SaNa mascot image, share presentation, and remaining invitation wording unless the user requests a change. Increment the public version and refresh the share link for each release.
 
+# Shared playroom views
+
+Normal view shows the full app controls. Fit playroom keeps the game tools, Normal view and Play Lock. Locked play shows the activity and the corner Unlock button and enters device fullscreen where supported. Hold Unlock for three seconds to restore the previous view. Keep the welcome photo and the dedication to the owner’s grandchildren on the About page.
+
 # Child-friendly backgrounds
 
 For every SaNaToddler coding or artwork update, use soft, muted backgrounds behind children's activities. Avoid large areas of pure white, highly saturated backdrops, and abrupt brightness changes between pages or modes. Keep letters, instructions, controls, and the details children need to see clearly contrasted. Check new or changed screens at desktop and phone sizes, including the artwork's own backdrop.
