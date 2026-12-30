@@ -207,7 +207,7 @@
       const guideLocale = topic && !['ase','en-GB'].includes(locale) ? 'en-US' : locale;
       const sound = pronunciation?.hint(guideLocale, {letter, number, food}) || '';
       pronunciationRow.hidden = !sound && !blend;
-      const sample = sound && number === undefined && !food ? pronunciation.examples(guideLocale, letter) : null;
+      const sample = sound && number === undefined ? pronunciation.examples(guideLocale, letter, food) : null;
       const spelling = blend?.roman || sample?.nativeWord;
       pronunciationLabel.textContent = blend ? 'Blend' : sample?.label || 'Say it';
       pronunciationSound.replaceChildren(...(spelling ? highlightedSound(spelling) : [sound]));

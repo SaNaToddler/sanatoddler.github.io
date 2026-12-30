@@ -71,7 +71,7 @@
     pumpkin: split('PUMP-kin|PUMP-kin|KUER-bis|kah-lah-BAH-thah|see-TROOY|KUD-doo|poo-suh-ni-KAAI'),
     corn: split('korn|kawn|mys|mah-EETH|mah-EES|MUK-kaa|muk-kaa-CHOH-lum'),
     peas: split('peez|peez|AIRB-sun|gee-SAHN-tehs|puh-tee-PWAH|MUT-ur|put-TAA-ni'),
-    apple: split('AP-ul|AP-ul|AHP-ful|mun-THAH-nah|pom|sayb|AAP-pil'),
+    apple: split('AP-ul|AP-ul|AHP-ful|mahn-THAH-nah|pom|sayb|AAP-pil'),
     banana: split('buh-NAN-uh|buh-NAH-nuh|bah-NAH-nuh|PLAH-tah-noh|bah-NAN|KAY-laa|vaa-zhai-puh-ZHUM'),
     orange: split('OR-inj|OR-inj|oh-RAHN-zhuh|nah-RAHN-hah|oh-RAHNZH|SUN-trah|AA-run-ju'),
     strawberry: split('STRAW-beh-ree|STRAW-bree|AIRT-bay-ruh|FREH-sah|frez|STRAW-beh-ree|STRAW-beh-ree'),
@@ -85,6 +85,10 @@
     kale: split('kayl|kayl|GRUEN-kohl|kol ree-THAH-dah|shoo kayl|kayl|kayl KEE-rai'),
     'bok-choy': split('bok choy|bok choy|pak choy|pak choy|pak choy|bawk choy|paak chaai KEE-rai'),
     chard: split('swiss chard|swiss chahd|MANG-golt|ah-THEL-gah|blet|swis chaard|suh-vis chaart KEE-rai')
+  };
+  const spanishFoodVariants = {
+    carrot:'sah-nah-OH-ryah', pumpkin:'kah-lah-BAH-sah', corn:'mah-EES',
+    apple:'mahn-SAH-nah', kale:'kol ree-SAH-dah', chard:'ah-SEL-gah'
   };
   const foodLanguages = ['en-US','en-GB','de-DE','es-ES','fr-FR','hi-IN','ta-IN'];
   const english = (us, uk) => us === uk ? us : 'US ' + us + ' · UK ' + uk;
@@ -215,8 +219,15 @@
       ற்:'The doubled ற in காற்று sounds like tr.', ஃ:'The ḵ marks ஃ in எஃகு. Listen with Repeat Voice.'}
   };
 
-  function examples(locale, letter) {
+  function examples(locale, letter, food) {
     if (locale === 'ase') return null;
+    if (food) {
+      const alternative = locale === 'es-ES' ? spanishFoodVariants[food] : undefined;
+      return alternative ? {
+        label:'Spain voice',
+        note:'TH as in “thin”. Latin America and parts of Spain say ' + alternative + '.'
+      } : null;
+    }
     const isEnglish = locale === 'en-US' || locale === 'en-GB';
     const sound = locale === 'en-GB' && letter === 'Z' ? 'zed'
       : isEnglish ? englishSounds[letter] : letterSounds[locale]?.[letter];
