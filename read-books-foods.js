@@ -32,6 +32,19 @@
     ]
   };
 
+  const indicNames = {
+    carrot: ['गाजर','கேரட்'], broccoli: ['ब्रोकली','ப்ரோக்கோலி'],
+    potato: ['आलू','உருளைக்கிழங்கு'], tomato: ['टमाटर','தக்காளி'],
+    cucumber: ['खीरा','வெள்ளரிக்காய்'], pumpkin: ['कद्दू','பூசணிக்காய்'],
+    corn: ['मक्का','மக்காச்சோளம்'], peas: ['मटर','பட்டாணி'],
+    apple: ['सेब','ஆப்பிள்'], banana: ['केला','வாழைப்பழம்'],
+    orange: ['संतरा','ஆரஞ்சு'], strawberry: ['स्ट्रॉबेरी','ஸ்ட்ராபெர்ரி'],
+    grapes: ['अंगूर','திராட்சை'], pear: ['नाशपाती','பேரிக்காய்'],
+    mango: ['आम','மாம்பழம்'], watermelon: ['तरबूज़','தர்பூசணி'],
+    lettuce: ['सलाद पत्ता','லெட்டூஸ் கீரை'], spinach: ['पालक','பசலைக்கீரை'],
+    cabbage: ['पत्ता गोभी','முட்டைக்கோஸ்'], kale: ['केल','கேல் கீரை'],
+    'bok-choy': ['बॉक चॉय','பாக் சாய் கீரை'], chard: ['स्विस चार्ड','சுவிஸ் சார்ட் கீரை']
+  };
   function makeCourse(items, pack, column) {
     return {
       pack: 'read-books-foods-' + pack,
@@ -51,6 +64,8 @@
       'de-DE': makeCourse(items, 'de', 2),
       'es-ES': makeCourse(items, 'es', 3),
       'fr-FR': makeCourse(items, 'fr', 4),
+      'hi-IN': {...makeCourse(items.map(([id]) => [id, indicNames[id][0]]), 'hi', 1), pack:'read-books-indic-hi'},
+      'ta-IN': {...makeCourse(items.map(([id]) => [id, indicNames[id][1]]), 'ta', 1), pack:'read-books-indic-ta'},
       'ase': {...english, voiceLocale: 'en-US', fingerspell: true}
     }];
   }));

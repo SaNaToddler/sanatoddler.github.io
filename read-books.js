@@ -29,6 +29,7 @@
     const preview = find('read-books-preview');
     const reader = find('read-books-reader');
     const picture = find('read-books-picture');
+    const letterCard = find('read-books-letter-card');
     const caption = find('read-books-caption');
     const heading = find('read-books-heading');
     const firstLink = find('read-books-first-link');
@@ -71,6 +72,7 @@
     function phrase() {
       const [letter, example, , bridge = course().bridge, countName] = currentPage();
       if (isCounting()) return example + ', ' + countName + ' ' + bridge + '.';
+      if (course().nativeAlphabet) return example ? bridge + ', ' + example + '.' : bridge + '.';
       if (course().food) return example + '.';
       if (course().topic) return course().readLetter ? letter + ', ' + example + '.' : example + '.';
       if (course().signed) return letter + '. ' + example + '.';
@@ -168,12 +170,13 @@
       const counting = isCounting();
       const food = Boolean(course().food);
       const topic = Boolean(course().topic);
+      const nativeAlphabet = Boolean(course().nativeAlphabet);
       const movement = course().movement?.[letter];
       caption.lang = announcement.lang = voiceLocale();
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
-      firstLink.hidden = signed || food;
-      secondLink.hidden = signed || food;
-      word.hidden = food || (signed && !movement);
+      firstLink.hidden = signed || food || nativeAlphabet;
+      secondLink.hidden = signed || food || nativeAlphabet;
+      word.hidden = food || (signed && !movement) || (nativeAlphabet && !example);
       if (counting) {
         firstLink.textContent = example.toLocaleUpperCase(voiceLocale());
         secondLink.textContent = variant.toLocaleUpperCase(voiceLocale());
@@ -190,6 +193,9 @@
         secondLink.textContent = detail ?? '';
         word.textContent = example.toLocaleUpperCase(voiceLocale());
         if (course().fingerspell) showFoodSigns(variant);
+      } else if (nativeAlphabet) {
+        caption.style.removeProperty('--reader-word-length');
+        word.textContent = example;
       } else if (signed) {
         word.textContent = movement || '';
       } else {
@@ -199,7 +205,13 @@
         word.textContent = letter === 'ß' ? example : example.toLocaleUpperCase(locale);
       }
       if (!topic) firstLink.removeAttribute('lang');
-      if (!counting) picture.src = './' + source;
+      picture.hidden = counting || !source;
+      if (!picture.hidden) picture.src = './' + source;
+      letterCard.hidden = !nativeAlphabet || Boolean(source);
+      if (!letterCard.hidden) {
+        letterCard.lang = locale;
+        letterCard.textContent = letter;
+      }
       announcement.textContent = counting ? letter + ' ' + detail : movement ? phrase() + ' ' + movement : phrase();
       jump.value = String(page);
       previous.disabled = page === 0;
@@ -208,9 +220,10 @@
       const nextPage = food ? 'Next food' : counting ? 'Next number' : 'Next letter';
       const firstPage = food ? 'Start again at the first food' : counting ? 'Start again at 1' : 'Start again at A';
       next.setAttribute('aria-label', last ? firstPage : nextPage);
-      if (!last) {
+      const upcomingSource = course().pages[page + 1]?.[2];
+      if (upcomingSource) {
         const upcoming = new Image();
-        upcoming.src = './' + course().pages[page + 1][2];
+        upcoming.src = './' + upcomingSource;
       }
     }
 
@@ -229,9 +242,15 @@
       reader.toggleAttribute('data-number-signs', numberSigns);
       reader.toggleAttribute('data-food', food);
       reader.toggleAttribute('data-topic', topic);
+      reader.toggleAttribute('data-native-alphabet', Boolean(course().nativeAlphabet));
       reader.toggleAttribute('data-food-signs', fingerspell);
-      setTitle('Read Books - ' + selectedBook().title);
-      picture.hidden = counting;
+      const alphabet = bookTabs.querySelector('[data-book="alphabet"]');
+      if (alphabet) {
+        const nativeTitle = catalogue[locale].nativeAlphabet;
+        alphabet.lang = nativeTitle ? locale : 'en-US';
+        alphabet.textContent = nativeTitle || booksByAge[2].alphabet.label;
+      }
+      setTitle('Read Books - ' + (course().nativeAlphabet || selectedBook().title));
       countingScene.hidden = !counting;
       signPanel.hidden = !numberSigns;
       foodSigns.hidden = !fingerspell;

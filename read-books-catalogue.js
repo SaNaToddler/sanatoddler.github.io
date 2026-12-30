@@ -119,6 +119,52 @@
     ["Y","Yoyo","read-books-art/v614/yoyo.webp"],
     ["Z","Zèbre","read-books-art/v612/z.webp"]
   ];
+  const picture = letter => 'read-books-art/v612/' + letter + '.webp';
+  const food = name => 'read-books-art/v627/food/' + name + '.webp';
+  const habitat = (age, name) => 'game-book-art/v585/pop/' + age + '/' + name + '.webp';
+  const hindi = [
+    ['अ','अनार'], ['आ','आम',food('mango')], ['इ','इमली'], ['ई','ईख'],
+    ['उ','उल्लू','read-books-art/v617/fr/owl.webp'],
+    ['ऊ','ऊन','read-books-art/v623/count/y.webp'], ['ऋ','ऋषि'],
+    ['ए','एक'], ['ऐ','ऐनक'], ['ओ','ओस'], ['औ','औज़ार'],
+    ['अं','अंगूर',picture('g')], ['अः','प्रातः'],
+    ['क','केला',food('banana')], ['ख','खरगोश',picture('r')],
+    ['ग','गाजर',food('carrot')], ['घ','घर',picture('h')], ['ङ'],
+    ['च','चिड़िया',habitat(5,'bird')], ['छ','छाता',picture('u')],
+    ['ज','जिराफ़',habitat(4,'giraffe')], ['झ','झंडा'], ['ञ'],
+    ['ट','टमाटर',food('tomato')], ['ठ','ठेला'], ['ड','डमरू'], ['ढ','ढोल'],
+    ['ण','हिरण',habitat(4,'deer')], ['त','तरबूज़',picture('w')],
+    ['थ','थाली'], ['द','दूध',picture('m')], ['ध','धनुष'], ['न','नाव',habitat(5,'sailboat')],
+    ['प','पपीता','read-books-art/v628/topics/papaya.webp'],
+    ['फ','फूल','read-books-art/v614/flower.webp'], ['ब','बत्तख',picture('d')],
+    ['भ','भालू',habitat(4,'brown-bear')], ['म','मछली',picture('f')],
+    ['य','याक','read-books-art/v614/yak.webp'], ['र','रानी',picture('q')],
+    ['ल','लोमड़ी',habitat(4,'fox')], ['व','वन'], ['श','शेर',habitat(4,'lion')],
+    ['ष','षट्कोण'], ['स','सेब',picture('a')], ['ह','हाथी',picture('e')],
+    ['क्ष','कक्षा'], ['त्र','त्रिकोण'], ['ज्ञ','ज्ञान'], ['श्र','श्रम'],
+    ['ड़','पेड़',picture('t'),'अड़'], ['ढ़','पढ़ना',null,'अढ़']
+  ];
+  const tamil = [
+    ['அ','அணில்'], ['ஆ','ஆடு',habitat(3,'goat')], ['இ','இலை'], ['ஈ','ஈ'],
+    ['உ','உப்பு'], ['ஊ','ஊஞ்சல்'], ['எ','எலி'], ['ஏ','ஏணி'], ['ஐ','ஐந்து'],
+    ['ஒ','ஒட்டகச்சிவிங்கி',habitat(4,'giraffe')], ['ஓ','ஓநாய்',habitat(4,'wolf')], ['ஔ','ஔவையார்'],
+    ['க்','பக்கம்',null,'இக்'], ['ங்','தேங்காய்',null,'இங்'],
+    ['ச்','பச்சை',null,'இச்'], ['ஞ்','மஞ்சள்',null,'இஞ்'],
+    ['ட்','பட்டம்',habitat(2,'kite'),'இட்'], ['ண்','கண்',null,'இண்'],
+    ['த்','புத்தகம்',null,'இத்'], ['ந்','பந்து',null,'இந்'],
+    ['ப்','ஆப்பிள்',picture('a'),'இப்'], ['ம்','மரம்',picture('t'),'இம்'],
+    ['ய்','நாய்',habitat(3,'dog'),'இய்'], ['ர்','கார்',picture('c'),'இர்'],
+    ['ல்','கல்',null,'இல்'], ['வ்','அவ்வை',null,'இவ்'], ['ழ்','தமிழ்',null,'இழ்'],
+    ['ள்','பள்ளி',null,'இள்'], ['ற்','காற்று',null,'இற்'],
+    ['ன்','மீன்',picture('f'),'இன்'], ['ஃ','எஃகு',null,'ஆய்த எழுத்து']
+  ];
+  function nativeCourse(letters, title, pack) {
+    return {
+      nativeAlphabet: title,
+      pack: 'read-books-indic-' + pack,
+      pages: letters.map(([letter, example = '', source = null, spoken = letter]) => [letter, example, source, spoken])
+    };
+  }
   const movement = {
     J:'Trace a J with your pinky.',
     Z:'Trace a Z with your index finger.'
@@ -135,6 +181,8 @@
     'de-DE': {pages:german, bridge:['steht','für'], pack:'read-books-de'},
     'es-ES': {pages:spanish, bridge:['como','en'], pack:'read-books-es'},
     'fr-FR': {pages:french, bridge:['comme','dans'], pack:'read-books-fr'},
+    'hi-IN': nativeCourse(hindi, 'हिंदी वर्णमाला', 'hi'),
+    'ta-IN': nativeCourse(tamil, 'தமிழ் எழுத்துகள்', 'ta'),
     'ase': {pages:asl, signed:true, movement, pack:'read-books-asl', voiceLocale:'en-US'}
   };
 })();

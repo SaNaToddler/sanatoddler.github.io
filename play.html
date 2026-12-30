@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v631-count-captions">
+<meta name="sana-release" content="sana-toddler-public-v632-hindi-tamil-reader">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1253,7 +1253,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="find-asked.css?v579">
 <link rel="stylesheet" href="home-makeover.css?v595">
 <link rel="stylesheet" href="play-lock.css?v629">
-<link rel="stylesheet" href="read-books.css?v631">
+<link rel="stylesheet" href="read-books.css?v632">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -1644,6 +1644,8 @@ body .sana-touch-wave {
         <option value="de-DE" lang="de">Deutsch</option>
         <option value="es-ES" lang="es">Español</option>
         <option value="fr-FR" lang="fr">Français</option>
+        <option value="hi-IN" lang="hi">हिन्दी</option>
+        <option value="ta-IN" lang="ta">தமிழ்</option>
         <option value="ase" lang="en-US">ASL</option>
       </select>
     </div>
@@ -1665,6 +1667,7 @@ body .sana-touch-wave {
       </div>
       <div id="read-books-visual">
         <img id="read-books-picture" alt="" draggable="false">
+        <div id="read-books-letter-card" aria-hidden="true" hidden></div>
         <div id="read-books-food-signs" role="img" hidden>
           <p>Fingerspell the name</p>
           <div id="read-books-food-letters" aria-hidden="true"></div>
@@ -1838,6 +1841,7 @@ body .sana-touch-wave {
 <script src="voice-audio/read-books-number-phrase-cues-v1.js"></script>
 <script src="voice-audio/read-books-food-cues-v1.js"></script>
 <script src="voice-audio/read-books-topic-cues-v1.js"></script>
+<script src="voice-audio/read-books-indic-cues-v1.js"></script>
 <script src="sana-voice.js?v614"></script>
 <script src="parent-check.js?v517"></script>
 <script src="chess-board-rules.js?v509"></script>
@@ -1849,12 +1853,12 @@ body .sana-touch-wave {
 <script src="home-hall-art.js?v599"></script>
 <script src="home-extra-art.js?v602"></script>
 <script src="home-makeover.js?v602"></script>
-<script src="read-books-catalogue.js?v622"></script>
-<script src="read-books-numbers.js?v631"></script>
-<script src="read-books-foods.js?v627"></script>
-<script src="read-books-topics.js?v628"></script>
+<script src="read-books-catalogue.js?v632"></script>
+<script src="read-books-numbers.js?v632"></script>
+<script src="read-books-foods.js?v632"></script>
+<script src="read-books-topics.js?v632"></script>
 <script src="read-books-number-signs.js?v623"></script>
-<script src="read-books.js?v631"></script>
+<script src="read-books.js?v632"></script>
 <script src="app.js?v627"></script>
 <script src="parent-guide.js?v630"></script>
 <script src="pwa.js?v584"></script>

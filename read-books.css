@@ -1,3 +1,18 @@
+@font-face {
+  font-family:"Noto Sans Devanagari";
+  src:url("read-books-art/fonts/noto-sans-devanagari.woff2") format("woff2");
+  font-weight:400 900;
+  font-display:swap;
+  unicode-range:U+0900-097F,U+1CD0-1CF4,U+1CF7-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B0A;
+}
+@font-face {
+  font-family:"Noto Sans Tamil";
+  src:url("read-books-art/fonts/noto-sans-tamil.woff2") format("woff2");
+  font-weight:400 900;
+  font-display:swap;
+  unicode-range:U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC;
+}
+
 #age-session-controls { display:contents; }
 #app[data-view="read-books"]:is([data-age="2"],[data-age="3"],[data-age="4"]):not(.playroom-fit) #age-session-controls {
   display:flex; align-items:center; gap:8px; margin-inline-start:auto;
@@ -83,6 +98,7 @@
   object-fit:contain; aspect-ratio:auto;
 }
 #read-books-room #read-books-picture[hidden],
+#read-books-letter-card[hidden],
 #read-books-counting[hidden],
 #read-books-number-sign[hidden],
 #read-books-food-signs[hidden] { display:none; }
@@ -160,12 +176,34 @@
   object-fit:contain;
   filter:url(#read-books-mint-matte);
 }
+#read-books-reader:not([data-food],[data-topic],[data-signed],[data-counting]) #read-books-heading { color:#bde6ff; }
+#read-books-reader:not([data-food],[data-topic],[data-signed],[data-counting]) #read-books-first-link { color:#ffe480; }
+#read-books-reader:not([data-food],[data-topic],[data-signed]) #read-books-second-link { color:#c6f3cc; }
+#read-books-reader:not([data-food],[data-topic],[data-signed]) #read-books-word { color:#ffd2e6; }
+#read-books-reader[data-counting] #read-books-first-link { order:-1; color:#bde6ff; }
 #read-books-reader[data-counting] #read-books-caption { text-align:center; }
 #read-books-reader[data-counting] :is(#read-books-word,.read-books-link-word) {
   white-space:normal;
   overflow-wrap:anywhere;
   text-wrap:balance;
   max-width:100%;
+}
+#read-books-reader[data-native-alphabet] #read-books-caption { text-align:center; }
+#read-books-reader[data-native-alphabet] #read-books-word {
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#read-books-letter-card {
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  border:1px solid #587370;
+  border-radius:clamp(10px,2cqmin,22px);
+  background:#385352;
+  color:#bde6ff;
+  font:800 clamp(44px,28cqmin,240px)/1.2 system-ui,sans-serif;
 }
 #read-books-counting {
   display:grid;
@@ -375,4 +413,11 @@
   background:#899f97;
   border-radius:clamp(10px,2cqmin,22px);
   filter:url(#read-books-mint-matte);
+}
+#read-books-caption,
+#read-books-letter-card,
+#read-books-toolbar :is(button,select),
+#read-books-letter,
+#app[data-view="read-books"] #book-title {
+  font-family:"Noto Sans Devanagari","Noto Sans Tamil",system-ui,sans-serif;
 }
