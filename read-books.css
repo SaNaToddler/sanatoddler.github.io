@@ -66,7 +66,13 @@
   color:#173845;
   font:800 clamp(12px,2.3cqmin,18px)/1.2 system-ui,sans-serif;
 }
-#read-books-book button[aria-pressed="true"] { background:#ffe480; border-color:#b99047; }
+#read-books-book button[aria-pressed="true"] {
+  border:4px solid #173845;
+  padding:0 max(4px,calc(clamp(7px,1.5cqw,18px) - 3px));
+  outline:2px solid #fff0be;
+  outline-offset:1px;
+  background:#ffe480;
+}
 #read-books-toolbar #read-books-language { background:#e9e1f4; border-color:#c5b8d7; }
 #read-books-toolbar :is(button,select):focus-visible { outline:3px solid #ffe480; outline-offset:2px; }
 #app.play-locked #read-books-toolbar { display:none; }
@@ -297,11 +303,30 @@
   aspect-ratio:1;
 }
 #read-books-room #read-books-blend-pictures figcaption {
+  display:flex;
+  justify-content:center;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:3px .55em;
+  width:100%;
   margin:0;
   padding:0;
   background:none;
   color:inherit;
   font:inherit;
+  font-size:clamp(13px,2.75cqmin,27px);
+  line-height:1.35;
+  text-align:center;
+}
+.read-books-blend-letter {
+  border-radius:.35em;
+  padding:.08em .4em;
+  background:#24403f;
+}
+.read-books-blend-word {
+  min-width:0;
+  overflow-wrap:anywhere;
+  color:#fff0cb;
 }
 #read-books-counting {
   display:grid;
@@ -468,7 +493,6 @@
     grid-auto-columns:minmax(0,1fr);
   }
   #read-books-book:has([data-book="tamilConsonants"]:not([hidden])) { display:flex; }
-  #read-books-toolbar:has([data-book="tamilConsonants"]:not([hidden])) #read-books-language { align-self:start; }
   #read-books-reader[data-food] #read-books-letter {
     padding-inline:3px;
   }

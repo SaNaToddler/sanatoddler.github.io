@@ -9,14 +9,13 @@
   const pronunciation = window.SaNaReadBooksPronunciation;
   const preference = 'sanaReadBooksLanguageV1';
   const tamil = catalogue['ta-IN'];
-  const tamilPictures = new Map(tamil.pages.map(([letter, word, source]) => [letter, {word, source}]));
+  const tamilBlendCues = new Map(tamil.pages.map(([letter, word, source]) => [letter, {word, source}]));
+  tamilBlendCues.set('ஒ', {word:'ஒட்டகம்', source:'game-book-art/v585/pop/4/camel.webp'});
   const beginnerBooks = {...catalogue, 'ta-IN': tamil.beginner};
-  const tamilConsonants = {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil.consonants}};
   const booksByAge = {
     2: {
       alphabet: {label: 'A to Z', title: 'A To Z', courses: beginnerBooks},
-      numbers: {label: '1 to 26', title: '1 To 26', courses: numbers},
-      tamilConsonants
+      numbers: {label: '1 to 26', title: '1 To 26', courses: numbers}
     },
     3: {
       vegetables: {label: 'Vegetables', title: 'Vegetables', courses: foods.vegetables},
@@ -30,7 +29,7 @@
     },
     5: {
       alphabet: {label: 'தமிழ் எழுத்துகள்', title: 'தமிழ் எழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil}},
-      tamilConsonants,
+      tamilConsonants: {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil.consonants}},
       tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}}
     }
   };
@@ -44,7 +43,8 @@
     const blendPictures = find('read-books-blend-pictures');
     const blendParts = Array.from(blendPictures.querySelectorAll('figure'), figure => ({
       image: figure.querySelector('img'),
-      label: figure.querySelector('figcaption')
+      label: figure.querySelector('.read-books-blend-letter'),
+      word: figure.querySelector('.read-books-blend-word')
     }));
     const caption = find('read-books-caption');
     const pronunciationRow = find('read-books-pronunciation');
@@ -297,11 +297,11 @@
       blendPictures.hidden = !blend || Boolean(source);
       if (!blendPictures.hidden) {
         [blend.consonant, blend.vowel].forEach((letterPart, index) => {
-          const cue = tamilPictures.get(letterPart);
-          const {image, label} = blendParts[index];
+          const cue = tamilBlendCues.get(letterPart);
+          const {image, label, word} = blendParts[index];
           image.src = './' + cue.source;
-          image.alt = cue.word;
           label.textContent = letterPart;
+          word.textContent = cue.word;
         });
       }
       announcement.textContent = counting ? letter + ' ' + detail : movement ? phrase() + ' ' + movement : phrase();
