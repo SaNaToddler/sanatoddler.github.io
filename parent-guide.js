@@ -64,8 +64,8 @@
       title: 'Read Books',
       intro: 'Read letters and numbers, learn food names, or explore three A–Z picture books.',
       play: [
-        ['Choose an age', required('[data-age-option]'), 'Age 2 opens letters and numbers. Age 3 opens the food books. Age 4 opens Vegetables, Fruits, and Animals A–Z. Age 5 opens the full Tamil alphabet, single consonants, and the உயிர்மெய் book.'],
-        ['Choose a book tab', '#read-books-book', 'At age 2, the Tamil letters tab starts with the vowels and ஃ. In 1 to 26, read the numbers beside the pictures from left to right. At age 3, tap Vegetables, Fruits, or Green Leaves. At age 4, tap an A to Z book for Vegetables, Fruits, or Animals. At age 5, tap மெய்யெழுத்துகள் to practice the 18 single consonants or tap உயிர்மெய் to see how consonants and vowels join. Each paired picture shows its Tamil letter and word.'],
+        ['Choose an age', required('[data-age-option]'), 'Age 2 opens letters and numbers. Age 3 opens the food books. Age 4 opens Vegetables, Fruits, and Animals A–Z. The Age 5 Tamil lessons are in the Tamil Writing book on the shelf.'],
+        ['Choose a book tab', '#read-books-book', 'At age 2, the Tamil letters tab starts with the vowels and ஃ. In 1 to 26, read the numbers beside the pictures from left to right. At age 3, tap Vegetables, Fruits, or Green Leaves. At age 4, tap an A to Z book for Vegetables, Fruits, or Animals.'],
         ['Reading language', '#read-books-language', 'At ages 2 to 4, choose US English, UK English, Deutsch, Español, Français, Hindi, Tamil or ASL. In the number, food, and Age 4 books, changing language keeps you on the same page. Hindi and Tamil letter lessons read the phrase beside the picture. Age 4 keeps the English letter and name visible beside the translation.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
         ['Jump to a page', '#read-books-letter', 'Choose a letter, number, or food to see its page. The Age 4 lists show each letter with its English example.'],
@@ -82,6 +82,25 @@
         shared[0],
         ['Demo', required('#show-me'), 'Start on the first page and follow the selected book. Tap Demo again to stop on the current page.'],
         ['New', required('#again'), 'Stop automatic reading and return to the first page of the selected book.']
+      ]
+    },
+    'tamil-writing': {
+      title: 'Tamil Writing',
+      intro: 'Read Tamil letters, then trace them on the writing board.',
+      play: [
+        ['Read and Write', '#tamil-writing-mode', 'Read opens Tamil letters, மெய்யெழுத்துகள் and உயிர்மெய். Write opens the tracing board.'],
+        ['Choose a letter', '#tamil-writing-tools', 'Choose a letter group and a letter. Tap Listen to hear the letter and its picture word.'],
+        ['Trace the shape', '#white-board-surface', 'Start at the numbered dots and follow the arrows. Tap the dots on letters such as க் or ஃ.']
+      ],
+      tools: [
+        ['Directions', '#white-board-directions', 'Show or hide the numbered starts and arrows.'],
+        ['Erase, undo or clear', ['#erase-paint','#white-board-undo','#white-board-clear'], 'Erase a mark, undo a change, or clear this letter to try it again.'],
+        ['Fit playroom', '#fit-playroom', 'Give the letter more space.']
+      ],
+      roundButtons: [
+        shared[0],
+        ['Demo', required('#show-me'), 'Watch how to trace the selected letter in Write, or watch the current lesson in Read.'],
+        ['New', required('#again'), 'Clear the current tracing or start the current reading lesson again.']
       ]
     },
     'home-makeover': {

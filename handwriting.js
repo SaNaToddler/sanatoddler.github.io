@@ -221,8 +221,7 @@
       return shape.map((stroke,i)=>({x,stroke,step:i+1,earlyArrow:i===0&&/^[OoQ]$/.test(character)}));
     });
   }
-  function renderGuide(value,guideArt,guideOrder,category){
-    const strokes=tracingStrokes(value,category);
+  function renderGuide(value,guideArt,guideOrder,category,strokes=tracingStrokes(value,category)){
     const shape=({x,stroke},className)=>typeof stroke==='string'
       ?'<path class="'+className+'" transform="translate('+x+' 0)" d="'+stroke+'"/>'
       :'<circle cx="'+(x+stroke[0])+'" cy="'+stroke[1]+'" r="5.2"/>';
@@ -232,9 +231,10 @@
       ?shape(item,'guide-arrow guide-dashes'):'<g/>').join('');
     const arrows=[],markers=[],positions=[];
     for(const [i,node] of [...guideOrder.children].entries()){
-      const {x,step,earlyArrow,stroke}=strokes[i];
+      const {x,step,earlyArrow,stroke,dotLabelOffset,showRouteArrows}=strokes[i];
       if(node.localName!=='path'){
-        if(stroke[2]!==false)markers.push(guideStepMarker(x+stroke[0],stroke[1],step));
+        const [dx,dy]=dotLabelOffset||[0,0];
+        if(stroke[2]!==false)markers.push(guideStepMarker(x+stroke[0]+dx,stroke[1]+dy,step));
         continue;
       }
       const length=node.getTotalLength();
@@ -246,11 +246,14 @@
       strokes[i].marker=marker;
       positions.push(marker);
       markers.push(guideStepMarker(marker.x,marker.y,step));
-      const arrow=length*(earlyArrow?.18:.87);
-      const tip=node.getPointAtLength(arrow);
-      const tail=node.getPointAtLength(Math.max(0,arrow-3));
-      const angle=Math.atan2(tip.y-tail.y,tip.x-tail.x)*180/Math.PI;
-      arrows.push('<path class="guide-arrow" d="M-4 -2.3L0 0L-4 2.3" transform="translate('+(x+tip.x)+' '+tip.y+') rotate('+angle+')"/>');
+      const fractions=showRouteArrows&&length>150?[.23,.55,.86]:[earlyArrow?.18:.87];
+      for(const fraction of fractions){
+        const arrow=length*fraction;
+        const tip=node.getPointAtLength(arrow);
+        const tail=node.getPointAtLength(Math.max(0,arrow-3));
+        const angle=Math.atan2(tip.y-tail.y,tip.x-tail.x)*180/Math.PI;
+        arrows.push('<path class="guide-arrow" d="M-4 -2.3L0 0L-4 2.3" transform="translate('+(x+tip.x)+' '+tip.y+') rotate('+angle+')"/>');
+      }
     }
     // Paint every label after every path so crossing strokes cannot obscure it.
     guideOrder.insertAdjacentHTML('beforeend',arrows.join('')+markers.join(''));
