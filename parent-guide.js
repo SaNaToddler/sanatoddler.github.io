@@ -69,6 +69,7 @@
         ['Reading language', '#read-books-language', 'At ages 2 to 4, choose US English, UK English, Deutsch, Español, Français, Hindi, Tamil or ASL. In the number, food, and Age 4 books, changing language keeps you on the same page. Hindi and Tamil letter lessons read the phrase beside the picture. Age 4 keeps the English letter and name visible beside the translation.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
         ['Jump to a page', '#read-books-letter', 'Choose a letter, number, or food to see its page. The Age 4 lists show each letter with its English example.'],
+        ['Choose a picture word', '#read-books-example', 'Choose a word for the current alphabet letter. Previous, Next and Read Continue go through its pictures one at a time, then turn to the next letter.'],
         ['Repeat Voice', '#read-books-repeat', 'Hear the current letter, count, or food name again.'],
         ['ASL fingerspelling', '#read-books-picture', 'Copy the handshape while SaNa says the letter, pauses briefly, then says its example word. Follow the arrows for J and Z. In the number book, ASL Signbank videos show each number sign. Use Replay sign to watch the motion again. At ages 3 and 4, copy the handshapes to fingerspell the English name.'],
         ['Read Continue', '#read-books-aloud', 'Advance automatically from the current page. Tap Pause Read to stay on that page.']

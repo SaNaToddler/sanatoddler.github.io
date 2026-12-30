@@ -2,6 +2,7 @@
   'use strict';
 
   const catalogue = window.SaNaReadBooksCatalogue;
+  const wordBank = window.SaNaReadBooksWords;
   const numbers = window.SaNaReadBooksNumbers;
   const tamilBlends = window.SaNaReadBooksTamilBlends;
   const foods = window.SaNaReadBooksFoods;
@@ -14,7 +15,7 @@
   const beginnerBooks = {...catalogue, 'ta-IN': tamil.beginner};
   const booksByAge = {
     2: {
-      alphabet: {label: 'A to Z', title: 'A To Z', courses: beginnerBooks},
+      alphabet: {label: 'A to Z', title: 'A To Z', wordChoices: true, courses: beginnerBooks},
       numbers: {label: '1 to 26', title: '1 To 26', courses: numbers}
     },
     3: {
@@ -28,8 +29,8 @@
       animalAlphabet: {label: 'Animals A to Z', title: 'Animals A To Z', courses: topics.animals}
     },
     5: {
-      alphabet: {label: 'தமிழ் எழுத்துகள்', title: 'தமிழ் எழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil}},
-      tamilConsonants: {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil.consonants}},
+      alphabet: {label: 'தமிழ் எழுத்துகள்', title: 'தமிழ் எழுத்துகள்', lang: 'ta', wordChoices: true, courses: {'ta-IN': tamil}},
+      tamilConsonants: {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', wordChoices: true, courses: {'ta-IN': tamil.consonants}},
       tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}}
     }
   };
@@ -40,6 +41,8 @@
     const preview = find('read-books-preview');
     const reader = find('read-books-reader');
     const picture = find('read-books-picture');
+    const signedPicture = find('read-books-signed-picture');
+    const signingMotion = find('read-books-signing-motion');
     const blendPictures = find('read-books-blend-pictures');
     const blendParts = Array.from(blendPictures.querySelectorAll('figure'), figure => ({
       image: figure.querySelector('img'),
@@ -62,6 +65,7 @@
     const previous = find('read-books-previous');
     const next = find('read-books-next');
     const jump = find('read-books-letter');
+    const wordChoice = find('read-books-example');
     const language = find('read-books-language');
     const bookTabs = find('read-books-book');
     const countingScene = find('read-books-counting');
@@ -77,6 +81,7 @@
     let openAge;
     let bookId;
     let page = 0;
+    let wordIndex = 0;
     let playback = '';
     let timer;
 
@@ -90,7 +95,18 @@
     const isCounting = () => bookId === 'numbers';
     const selectedBook = () => booksByAge[openAge][bookId];
     const course = () => selectedBook().courses[locale];
-    const currentPage = () => course().pages[page];
+    const extraWords = (index = page) => selectedBook().wordChoices
+      ? wordBank.byLanguage[locale][course().pages[index][0]]
+      : [];
+    function cardAt(index, choice) {
+      const base = course().pages[index];
+      return choice ? wordBank.cardWithWord(locale, course(), base, extraWords(index)[choice - 1]) : base;
+    }
+    const currentPage = () => cardAt(page, wordIndex);
+    const onLastCard = () => page === course().pages.length - 1 && wordIndex === extraWords().length;
+    const nextCard = () => wordIndex < extraWords().length
+      ? [page, wordIndex + 1]
+      : [(page + 1) % course().pages.length, 0];
     const voiceLocale = () => course().voiceLocale || locale;
     const wordLesson = ([letter, example]) => course().nativeAlphabet && example
       ? catalogue[locale].wordLesson(letter, example)
@@ -98,6 +114,7 @@
 
     function phrase() {
       const card = currentPage();
+      if (wordIndex) return wordBank.phrase(locale, card);
       const [letter, example, , bridge = course().bridge, countName] = card;
       if (isCounting()) return example + ', ' + countName + ' ' + bridge + '.';
       if (course().nativeAlphabet) {
@@ -113,7 +130,8 @@
     function speakPage() {
       const text = phrase();
       const narrationLanguage = voiceLocale();
-      const pack = wordLesson(currentPage()) ? catalogue[locale].linkedPack : course().pack;
+      const pack = wordIndex ? wordBank.packs[locale]
+        : wordLesson(currentPage()) ? catalogue[locale].linkedPack : course().pack;
       speak(text, narrationLanguage, pack);
       return window.SaNaVoice.duration(text, narrationLanguage);
     }
@@ -236,8 +254,9 @@
       }));
     }
 
-    function show(index) {
+    function show(index, choice = 0) {
       page = index;
+      wordIndex = choice;
       const card = currentPage();
       const [letter, example, source, detail = course().bridge, variant] = card;
       const lesson = wordLesson(card);
@@ -258,7 +277,9 @@
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
       firstLink.hidden = signed || food || (nativeAlphabet && !lesson);
       secondLink.hidden = signed || food || nativeAlphabet;
-      word.hidden = food || (signed && !movement) || (nativeAlphabet && !example);
+      word.hidden = food || (nativeAlphabet && !example);
+      signingMotion.hidden = !movement;
+      signingMotion.textContent = movement || '';
       if (counting) {
         firstLink.textContent = example.toLocaleUpperCase(voiceLocale());
         secondLink.textContent = variant.toLocaleUpperCase(voiceLocale());
@@ -280,7 +301,8 @@
         firstLink.textContent = lesson?.link ?? '';
         word.textContent = lesson?.word ?? example;
       } else if (signed) {
-        word.textContent = movement || '';
+        caption.style.setProperty('--reader-word-length', String(Math.max(example.length, 9)));
+        word.textContent = example.toLocaleUpperCase(voiceLocale());
       } else {
         firstLink.textContent = detail[0].toLocaleUpperCase(locale);
         secondLink.textContent = detail[1].toLocaleUpperCase(locale);
@@ -290,9 +312,14 @@
       if (!topic) firstLink.removeAttribute('lang');
       picture.hidden = counting || !source;
       if (!picture.hidden) {
-        picture.src = './' + source;
+        picture.src = './' + (signed ? course().pages[page][2] : source);
         picture.lang = signed ? 'en' : voiceLocale();
         picture.alt = signed ? 'ASL letter ' + letter : example;
+      }
+      signedPicture.hidden = !signed;
+      if (signed) {
+        signedPicture.src = './' + (wordIndex ? source : catalogue['en-US'].pages[page][2]);
+        signedPicture.alt = example;
       }
       blendPictures.hidden = !blend || Boolean(source);
       if (!blendPictures.hidden) {
@@ -306,13 +333,23 @@
       }
       announcement.textContent = counting ? letter + ' ' + detail : movement ? phrase() + ' ' + movement : phrase();
       jump.value = String(page);
-      previous.disabled = page === 0;
-      const last = page === course().pages.length - 1;
+      const alternatives = extraWords();
+      wordChoice.hidden = !alternatives.length;
+      if (alternatives.length) {
+        wordChoice.lang = voiceLocale();
+        const labels = [course().pages[page][1], ...alternatives.map(([label]) => label)];
+        wordChoice.replaceChildren(...labels.map((label, index) => new Option((index + 1) + '. ' + label, String(index))));
+        wordChoice.value = String(wordIndex);
+      }
+      previous.disabled = page === 0 && wordIndex === 0;
+      const last = onLastCard();
       next.textContent = last ? 'Start Again' : 'Next →';
-      const nextPage = food ? 'Next food' : counting ? 'Next number' : 'Next letter';
+      const nextPage = food ? 'Next food' : counting ? 'Next number' : wordIndex < alternatives.length ? 'Next picture word' : 'Next letter';
+      const previousPage = food ? 'Previous food' : counting ? 'Previous number' : wordIndex ? 'Previous picture word' : 'Previous letter';
+      previous.setAttribute('aria-label', previousPage);
       const firstPage = food ? 'Start again at the first food' : 'Start again at ' + course().pages[0][0];
       next.setAttribute('aria-label', last ? firstPage : nextPage);
-      const upcomingSource = course().pages[page + 1]?.[2];
+      const upcomingSource = !last && cardAt(...nextCard())[2];
       if (upcomingSource) {
         const upcoming = new Image();
         upcoming.src = './' + upcomingSource;
@@ -354,7 +391,6 @@
       const {consonantGroups, groupSize} = course();
       const letterChoice = consonantGroups ? 'Jump to a Tamil combination' : 'Jump to a letter';
       jump.setAttribute('aria-label', food ? 'Choose a food' : counting ? 'Jump to a number' : letterChoice);
-      previous.setAttribute('aria-label', food ? 'Previous food' : counting ? 'Previous number' : 'Previous letter');
       jump.lang = topic ? 'en-US' : voiceLocale();
       const options = course().pages.map(([letter, , , , english], index) => new Option(
         topic ? letter + ' · ' + english : letter, String(index)
@@ -369,9 +405,9 @@
       speakPage();
     }
 
-    function turn(index) {
+    function turn(index, choice = 0) {
       stopReading();
-      show(index);
+      show(index, choice);
       speakPage();
     }
 
@@ -380,18 +416,22 @@
       const minimumTime = course().numberSigns ? 4200 : course().fingerspell ? 4000 : 0;
       timer = setTimeout(() => {
         if (!playback) return;
-        if (page === course().pages.length - 1) {
+        if (onLastCard()) {
           stopReading();
           return;
         }
-        show(page + 1);
+        show(...nextCard());
         readPage();
       }, Math.max(minimumTime, readingTime + 850));
     }
 
-    previous.addEventListener('click', () => turn(page - 1));
-    next.addEventListener('click', () => turn((page + 1) % course().pages.length));
+    previous.addEventListener('click', () => {
+      if (wordIndex) turn(page, wordIndex - 1);
+      else turn(page - 1, extraWords(page - 1).length);
+    });
+    next.addEventListener('click', () => turn(...nextCard()));
     jump.addEventListener('change', () => turn(Number(jump.value)));
+    wordChoice.addEventListener('change', () => turn(page, Number(wordChoice.value)));
     bookTabs.addEventListener('click', event => {
       const nextBook = event.target.closest('button')?.dataset.book;
       if (!nextBook || nextBook === bookId || !booksByAge[openAge][nextBook]?.courses[locale]) return;

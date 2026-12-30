@@ -155,12 +155,41 @@
   margin:0; font-size:clamp(18px,6.5cqmin,66px); line-height:1.13;
   font-weight:850; white-space:nowrap;
 }
+#read-books-example {
+  max-width:100%;
+  min-height:34px;
+  padding:3px .6em;
+  border:1px solid #a1c9bf;
+  border-radius:10px;
+  background:#dceee9;
+  color:#173845;
+  font:750 clamp(12px,2.3cqmin,18px)/1.4 "Noto Sans Devanagari","Noto Sans Tamil",system-ui,sans-serif;
+}
+#read-books-example:focus-visible { outline:3px solid #ffe480; outline-offset:2px; }
+#app.play-locked #read-books-example { display:none; }
+#read-books-signing-motion { margin:0; text-align:center; font-size:clamp(12px,2.3cqmin,21px); }
 #read-books-visual { width:100%; height:100%; min-width:0; min-height:0; }
+#read-books-reader[data-signed] #read-books-visual {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);
+  gap:clamp(5px,1.6cqmin,16px);
+  align-items:center;
+}
+#read-books-room #read-books-signed-picture {
+  width:100%;
+  height:100%;
+  min-height:0;
+  min-width:0;
+  aspect-ratio:auto;
+  object-fit:contain;
+}
 #read-books-room #read-books-picture {
   display:block; width:100%; height:100%; min-width:0; min-height:0;
   object-fit:contain; aspect-ratio:auto;
 }
 #read-books-room #read-books-picture[hidden],
+#read-books-room #read-books-signed-picture[hidden],
+#read-books-example[hidden],
 #read-books-blend-pictures[hidden],
 #read-books-counting[hidden],
 #read-books-number-sign[hidden],
@@ -487,6 +516,10 @@
   }
 }
 @container (max-width: 540px) {
+  #read-books-reader[data-signed] #read-books-visual {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) minmax(0,1.1fr);
+  }
   #read-books-book {
     display:grid;
     grid-auto-flow:column;
@@ -530,9 +563,9 @@
 }
 
 #read-books-reader[data-signed] #read-books-word {
-  max-inline-size:26ch;
-  font-size:clamp(15px,3.8cqmin,29px);
-  line-height:1.25;
+  max-inline-size:100%;
+  text-align:center;
+  overflow-wrap:anywhere;
   white-space:normal;
 }
 #read-books-room #read-books-reader[data-signed] #read-books-picture {
