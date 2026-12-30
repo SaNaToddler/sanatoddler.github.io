@@ -94,6 +94,7 @@
       ],
       tools: [
         ['Directions', '#white-board-directions', 'Show or hide the numbered starts and arrows.'],
+        ['Ink colour', '#paint-tools', 'Tap a colour or choose Rainbow to change the ink for your next stroke.'],
         ['Erase, undo or clear', ['#erase-paint','#white-board-undo','#white-board-clear'], 'Erase a mark, undo a change, or clear this letter to try it again.'],
         ['Fit playroom', '#fit-playroom', 'Give the letter more space.']
       ],

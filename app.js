@@ -800,6 +800,10 @@
   let boardStroke=null,activeBoard=null,boardMaskId=0;
   let tracingTracks=[];
   let selectedGuide='',previousBrushPaintMode=false,rainbowBrush=false;
+  let tamilInkColor=window.SaNaPaint.colors.Coral,tamilRainbow=false;
+  const boardUsesRainbow=()=>onTamilWriting()?tamilRainbow:rainbowBrush;
+  const boardInkColor=()=>boardUsesRainbow()?'url(#white-board-rainbow-ink)':
+    onTamilWriting()?tamilInkColor:state.paintColor;
   const rainbowButton=$('white-board-rainbow');
   const studioButton=$('white-board-studio-toggle'),boardDemoButton=$('show-me');
   const studioTourMenu=$('studio-tour-menu');
@@ -958,7 +962,8 @@
   const boardControls=$('white-board-controls'),boardHistory=$('white-board-history');
   rainbowButton.addEventListener('click',()=>{
     finishBoardStroke();
-    rainbowBrush=!rainbowBrush||state.erase;
+    if(onTamilWriting())tamilRainbow=!tamilRainbow||state.erase;
+    else rainbowBrush=!rainbowBrush||state.erase;
     state.erase=false;
     updateArtTools();
   });
@@ -1315,7 +1320,7 @@
       boardDemoButton.setAttribute('aria-pressed','false');
       if(onWhiteBoard())hint(boardGuideHint(selectedGuide));
     },{once:true});
-    const color=rainbowBrush?'url(#white-board-rainbow-ink)':state.paintColor;
+    const color=boardInkColor();
     const {width,height}=boardSurface.viewBox.baseVal;
     const point=(x,y)=>new DOMPoint(x,y).matrixTransform(layer.getScreenCTM());
     const steps=selectedGuide?[...guideArt.querySelectorAll('.guide-interior,circle')]:[];
@@ -1598,12 +1603,12 @@
     const {x,y}=projection?.points[0]??point;
     const trace=projection?{tapTrack:candidate?.tap?candidate.track:null,downX:event.clientX,downY:event.clientY,cursor:projection.cursor}:null;
     const width=svgBrushWidth(tracing?tracingBrushWidths:boardBrushWidths,activeBoard.layer);
-    const color=rainbowBrush?'url(#white-board-rainbow-ink)':state.paintColor;
+    const color=boardInkColor();
     const path=strokePath(state.erase?'black':color,width);
     const d=`M${x.toFixed(1)} ${y.toFixed(1)}l.1 .1`;
     path.setAttribute('d',d);
     const {layer}=activeBoard;
-    const rainbow=tracing&&rainbowBrush&&!state.erase?createTracingRainbow(path,x,y):null;
+    const rainbow=tracing&&boardUsesRainbow()&&!state.erase?createTracingRainbow(path,x,y):null;
     const drawing=rainbow?.drawing||path;
     const action=state.erase
       ?startBoardErase(layer,path)
@@ -1695,7 +1700,7 @@
     drag:'v505/shape-picnic.webp',bubbles:'v505/bubble-garden.webp',slide:'v505/peek-a-boo-friends.webp',
     brush:'v505/little-art-studio.webp',abacus:'v505/counting-adventures.webp',puzzle:'v505/picture-puzzle.webp',
     glossy:'v505/glossy-blocks.webp',machines:'v505/kids-assemble-exploring.webp',neuro:'v505/neuro-gym.webp',
-    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v568/find-asked.webp','home-makeover':'v588/home-makeover.webp','read-books':'v603/read-books.webp','tamil-writing':'v645/tamil-writing.webp'
+    jump:'v505/jump-and-go.webp',[slideCentre]:'v505/chess-game.webp',pickdrop:'v542/pickdrop.webp','find-asked':'v568/find-asked.webp','home-makeover':'v588/home-makeover.webp','read-books':'v603/read-books.webp','tamil-writing':'v647/tamil-writing.webp'
   };
   function bookCard(id,activity){
     const title=id==='jump'?bookTenTitle:id==='neuro'?'Neuro Gym':activity.title;
@@ -2707,17 +2712,25 @@
   }
   function insidePicture(point){return [...scene.querySelectorAll('#picture-clip > *')].some(shape=>shape.isPointInFill(new DOMPoint(point.x,point.y)));}
   function updateArtTools(){
-    const canPaint=state.activity==='brush'&&state.paintMode;
-    const rainbowActive=canPaint&&rainbowBrush&&!state.erase;
+    const tamil=onTamilWriting();
+    const canPaint=tamil||state.activity==='brush'&&state.paintMode;
+    const canErase=state.paintMode||tamil;
+    const rainbowActive=canPaint&&boardUsesRainbow()&&!state.erase;
+    const color=tamil?tamilInkColor:state.paintMode?state.paintColor:state.brushColor;
+    const label=tamil?'Ink colour':state.paintMode?'Paint colour':'Brush colour';
+    const material=tamil?'ink':state.paintMode?'paint':'brush';
     rainbowButton.hidden=!canPaint;
     rainbowButton.setAttribute('aria-pressed',String(rainbowActive));
     artBrushSize.set(state.brushSize);
-    const canErase=state.paintMode||onTamilWriting();
     $('erase-paint').hidden=!canErase;
     $('erase-paint').disabled=!canErase;
     $('erase-paint').setAttribute('aria-pressed',String(canErase&&state.erase));
-    $('paint-tools').setAttribute('aria-label',state.paintMode?'Paint colour':'Brush colour');$('paint-tools').querySelector('.paint-label').textContent=state.paintMode?'Paint colour':'Brush colour';
-    document.querySelectorAll('[data-paint]').forEach(button=>{button.setAttribute('aria-label',`${button.dataset.paintName} ${state.paintMode?'paint':'brush'}`);button.setAttribute('aria-pressed',String(!rainbowActive&&(!state.paintMode||!state.erase)&&button.dataset.paint===(state.paintMode?state.paintColor:state.brushColor)));});
+    $('paint-tools').setAttribute('aria-label',label);
+    $('paint-tools').querySelector('.paint-label').textContent=label;
+    document.querySelectorAll('[data-paint]').forEach(button=>{
+      button.setAttribute('aria-label',button.dataset.paintName+' '+material);
+      button.setAttribute('aria-pressed',String(!rainbowActive&&(!canErase||!state.erase)&&button.dataset.paint===color));
+    });
   }
   function strokePath(color,width){
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -3284,7 +3297,25 @@
   document.querySelectorAll('[data-bubble-speed]').forEach(button=>button.addEventListener('click',()=>{state.bubbleSpeed=button.dataset.bubbleSpeed;updateBubbleSettings();save();}));
   document.querySelectorAll('[data-bubble-size]').forEach(button=>button.addEventListener('click',()=>{state.bubbleSize=button.dataset.bubbleSize;updateBubbleSettings();fitBubbleField();save();}));
   $('paint-mode').addEventListener('click',()=>{state.paintMode=true;resetRound();});$('clean-mode').addEventListener('click',()=>{state.paintMode=false;resetRound();});
-  document.querySelectorAll('[data-paint]').forEach(button=>button.addEventListener('click',()=>{if(demoActive)stopDemo();cancelGesture();if(state.paintMode){state.erase=false;state.paintColor=button.dataset.paint;rainbowBrush=false;}else state.brushColor=button.dataset.paint;updateArtTools();tone(620);popObject(button,'paint-color');}));
+  document.querySelectorAll('[data-paint]').forEach(button=>button.addEventListener('click',()=>{
+    if(demoActive)stopDemo();
+    cancelGesture();
+    const color=button.dataset.paint;
+    if(onTamilWriting()){
+      stopBoardDemo();
+      finishBoardStroke();
+      state.erase=false;
+      tamilInkColor=color;
+      tamilRainbow=false;
+    }else if(state.paintMode){
+      state.erase=false;
+      state.paintColor=color;
+      rainbowBrush=false;
+    }else state.brushColor=color;
+    updateArtTools();
+    tone(620);
+    popObject(button,'paint-color');
+  }));
   const artBrushSize=brushSize.mount($('art-brush-size'),(size,pen)=>{
     if(demoActive)stopDemo();
     stopBoardDemo();

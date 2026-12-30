@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v646-cover-lettering">
+<meta name="sana-release" content="sana-toddler-public-v647-tamil-cover-ink">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1266,8 +1266,15 @@ body .sana-touch-wave {
 #tamil-writing-tools select,#white-board-example[data-kind="tamil"] {font-family:"Noto Sans Tamil",system-ui,sans-serif}
 #tamil-writing-group {max-width:100%}
 #tamil-writing-letter {min-width:3.3em;max-width:100%;background:#d8ecfa}
-#app[data-view="tamil-writing"] :is(#art-brush-size,#white-board-background,.paint-label,[data-paint]) {display:none!important}
-#app[data-view="tamil-writing"] #paint-tools {min-height:0}
+#app[data-view="tamil-writing"] :is(#art-brush-size,#white-board-background) {display:none!important}
+#app[data-view="tamil-writing"] #paint-tools {
+  min-height:0;max-width:100%;flex-wrap:wrap;justify-content:center;gap:5px;
+}
+#app[data-view="tamil-writing"] .paint-color {width:32px;height:32px;flex:none;border-width:3px}
+#app.narrow[data-view="tamil-writing"] #paint-tools {gap:3px}
+#app.narrow[data-view="tamil-writing"] #paint-tools .art-tool {padding-inline:7px}
+#app.narrow[data-view="tamil-writing"] #paint-tools .paint-label {display:none}
+#app.narrow[data-view="tamil-writing"] .paint-color {width:28px;height:28px}
 #app[data-view="tamil-writing"] #white-board-example-image {border-radius:12px}
 #tamil-writing-mode {display:flex;gap:4px;align-items:center}
 #tamil-writing-mode[hidden],#tamil-writing-age {display:none!important}
@@ -1934,8 +1941,8 @@ body .sana-touch-wave {
 <script src="read-books-tamil-blends.js?v637"></script>
 <script src="read-books-words.js?v644"></script>
 <script src="read-books.js?v644"></script>
-<script src="app.js?v646"></script>
-<script src="parent-guide.js?v646"></script>
+<script src="app.js?v647"></script>
+<script src="parent-guide.js?v647"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
