@@ -98,7 +98,12 @@
   // The names and forms follow the Tamil Nadu Etymological Dictionary project's chart of companion marks.
   // Each practice guide isolates a mark as it appears in the example letter.
   const vowelSigns = {
-    'ா': {name:'துணைக்கால்', example:'கா', strokes:['M-20 31 V-25 H22']},
+    'ா': {
+      name:'துணைக்கால்',
+      example:'கா',
+      strokes:['M-24 29 V-28 H24','M5 -28 V29'],
+      arrowFractions:[[.24,.96]]
+    },
     'ி': {name:'மேல்விலங்கு', example:'கி', strokes:['M-24 -6 C-33 -16 -24 -34 -9 -36 C10 -40 23 -25 23 -7 V32']},
     'ீ': {name:'மேல்விலங்குச் சுழி', example:'கீ', strokes:['M-15 33 V-14 C-15 -33 0 -40 15 -35 C27 -31 26 -14 14 -12 C2 -10 -3 -23 6 -29']},
     'ெ': {name:'ஒற்றைக் கொம்பு', example:'செ', strokes:['M-5 19 C8 8 18 27 9 32 C-5 40 -27 31 -30 11 C-34 -14 -16 -35 5 -36 C23 -37 34 -20 34 1 V34']},
@@ -112,10 +117,12 @@
     vowelSigns: Object.keys(vowelSigns)
   };
   function tracks(letter) {
-    return (routes[letter] || vowelSigns[letter]?.strokes || []).map((stroke,index)=>({
+    const sign=vowelSigns[letter];
+    return (routes[letter] || sign?.strokes || []).map((stroke,index)=>({
       x:0,
       stroke,
       step:index+1,
+      arrowFractions:sign?.arrowFractions?.[index],
       dotLabelOffset:typeof stroke==='string'?null:[7,-7],
       showRouteArrows:true
     }));

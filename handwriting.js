@@ -231,7 +231,7 @@
       ?shape(item,'guide-arrow guide-dashes'):'<g/>').join('');
     const arrows=[],markers=[],positions=[];
     for(const [i,node] of [...guideOrder.children].entries()){
-      const {x,step,earlyArrow,stroke,dotLabelOffset,showRouteArrows}=strokes[i];
+      const {x,step,earlyArrow,stroke,dotLabelOffset,showRouteArrows,arrowFractions}=strokes[i];
       if(node.localName!=='path'){
         const [dx,dy]=dotLabelOffset||[0,0];
         if(stroke[2]!==false)markers.push(guideStepMarker(x+stroke[0]+dx,stroke[1]+dy,step));
@@ -246,7 +246,7 @@
       strokes[i].marker=marker;
       positions.push(marker);
       markers.push(guideStepMarker(marker.x,marker.y,step));
-      const fractions=showRouteArrows&&length>150?[.23,.55,.86]:[earlyArrow?.18:.87];
+      const fractions=arrowFractions??(showRouteArrows&&length>150?[.23,.55,.86]:[earlyArrow?.18:.87]);
       for(const fraction of fractions){
         const arrow=length*fraction;
         const tip=node.getPointAtLength(arrow);
