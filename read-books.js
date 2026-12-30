@@ -8,11 +8,14 @@
   const topics = window.SaNaReadBooksTopics;
   const pronunciation = window.SaNaReadBooksPronunciation;
   const preference = 'sanaReadBooksLanguageV1';
+  const tamil = catalogue['ta-IN'];
+  const tamilPictures = new Map(tamil.pages.map(([letter, word, source]) => [letter, {word, source}]));
+  const beginnerBooks = {...catalogue, 'ta-IN': tamil.beginner};
   const booksByAge = {
     2: {
-      alphabet: {label: 'A to Z', title: 'A To Z', courses: catalogue},
+      alphabet: {label: 'A to Z', title: 'A To Z', courses: beginnerBooks},
       numbers: {label: '1 to 26', title: '1 To 26', courses: numbers},
-      tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}}
+      tamilConsonants: {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil.consonants}}
     },
     3: {
       vegetables: {label: 'Vegetables', title: 'Vegetables', courses: foods.vegetables},
@@ -23,6 +26,10 @@
       vegetableAlphabet: {label: 'Vegetables A to Z', title: 'Vegetables A To Z', courses: topics.vegetables},
       fruitAlphabet: {label: 'Fruits A to Z', title: 'Fruits A To Z', courses: topics.fruits},
       animalAlphabet: {label: 'Animals A to Z', title: 'Animals A To Z', courses: topics.animals}
+    },
+    5: {
+      alphabet: {label: 'தமிழ் எழுத்துகள்', title: 'தமிழ் எழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil}},
+      tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}}
     }
   };
   const handshapes = new Map(catalogue.ase.pages.map(([letter, , source]) => [letter, source]));
@@ -32,7 +39,11 @@
     const preview = find('read-books-preview');
     const reader = find('read-books-reader');
     const picture = find('read-books-picture');
-    const letterCard = find('read-books-letter-card');
+    const blendPictures = find('read-books-blend-pictures');
+    const blendParts = Array.from(blendPictures.querySelectorAll('figure'), figure => ({
+      image: figure.querySelector('img'),
+      label: figure.querySelector('figcaption')
+    }));
     const caption = find('read-books-caption');
     const pronunciationRow = find('read-books-pronunciation');
     const pronunciationLabel = find('read-books-pronunciation-label');
@@ -60,7 +71,7 @@
     const foodLetters = find('read-books-food-letters');
     const repeat = find('read-books-repeat');
     const readAloud = find('read-books-aloud');
-    let locale = 'en-US';
+    let preferredLocale = 'en-US';
     let openAge;
     let bookId;
     let page = 0;
@@ -69,8 +80,9 @@
 
     try {
       const saved = localStorage.getItem(preference);
-      if (Object.hasOwn(catalogue, saved)) locale = saved;
+      if (Object.hasOwn(catalogue, saved)) preferredLocale = saved;
     } catch { /* Reading is available without saved settings. */ }
+    let locale = preferredLocale;
     language.value = locale;
 
     const isCounting = () => bookId === 'numbers';
@@ -222,13 +234,14 @@
       const food = Boolean(course().food);
       const topic = Boolean(course().topic);
       const nativeAlphabet = Boolean(course().nativeAlphabet);
+      const blend = course().consonantGroups ? variant : undefined;
       const movement = course().movement?.[letter];
       caption.lang = announcement.lang = voiceLocale();
       showPronunciation({
         letter,
         number: counting ? letter : undefined,
         food: food ? source.split('/').at(-1).split('.')[0] : undefined,
-        blend: course().consonantGroups ? variant : undefined
+        blend
       }, topic);
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
       firstLink.hidden = signed || food || nativeAlphabet;
@@ -263,11 +276,20 @@
       }
       if (!topic) firstLink.removeAttribute('lang');
       picture.hidden = counting || !source;
-      if (!picture.hidden) picture.src = './' + source;
-      letterCard.hidden = !nativeAlphabet || Boolean(source);
-      if (!letterCard.hidden) {
-        letterCard.lang = locale;
-        letterCard.textContent = letter;
+      if (!picture.hidden) {
+        picture.src = './' + source;
+        picture.lang = signed ? 'en' : voiceLocale();
+        picture.alt = signed ? 'ASL letter ' + letter : example;
+      }
+      blendPictures.hidden = !blend || Boolean(source);
+      if (!blendPictures.hidden) {
+        [blend.consonant, blend.vowel].forEach((letterPart, index) => {
+          const cue = tamilPictures.get(letterPart);
+          const {image, label} = blendParts[index];
+          image.src = './' + cue.source;
+          image.alt = cue.word;
+          label.textContent = letterPart;
+        });
       }
       announcement.textContent = counting ? letter + ' ' + detail : movement ? phrase() + ' ' + movement : phrase();
       jump.value = String(page);
@@ -306,9 +328,10 @@
       reader.toggleAttribute('data-food-signs', fingerspell);
       const alphabet = bookTabs.querySelector('[data-book="alphabet"]');
       if (alphabet) {
-        const nativeTitle = catalogue[locale].nativeAlphabet;
+        const {courses, label} = booksByAge[openAge].alphabet;
+        const nativeTitle = courses[locale].nativeAlphabet;
         alphabet.lang = nativeTitle ? locale : 'en-US';
-        alphabet.textContent = nativeTitle || booksByAge[2].alphabet.label;
+        alphabet.textContent = nativeTitle || label;
       }
       setTitle('Read Books - ' + (course().nativeAlphabet || selectedBook().title));
       countingScene.hidden = !counting;
@@ -365,8 +388,10 @@
     });
     find('read-books-replay-sign').addEventListener('click', playSign);
     language.addEventListener('change', () => {
+      if (openAge === 5) return;
       stopReading();
       locale = language.value;
+      preferredLocale = locale;
       if (!selectedBook().courses[locale]) bookId = 'alphabet';
       try { localStorage.setItem(preference, locale); }
       catch { /* The selected language still applies in this session. */ }
@@ -425,6 +450,9 @@
         if (available) {
           if (openAge !== age) {
             openAge = age;
+            locale = age === 5 ? 'ta-IN' : preferredLocale;
+            language.value = locale;
+            language.hidden = age === 5;
             bookId = Object.keys(books)[0];
             bookTabs.replaceChildren(...Object.entries(books).map(([id, entry]) => {
               const button = document.createElement('button');

@@ -1,7 +1,7 @@
 (() => {
   const button=document.getElementById('share-app');
   if(!button)return;
-  const url='https://sanatoddler.github.io/index.html?share=v053';
+  const url='https://sanatoddler.github.io/index.html?share=v054';
   const title='🐶 SaNaToddler · Little Hands';
   const summary='15+ playful learning games for ages 2–5. Install once, then play offline.';
   const text=title+'\n'+summary;
