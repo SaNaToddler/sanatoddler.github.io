@@ -1339,14 +1339,14 @@
       });
       return {d:stroke,x,marker,length,points};
     });
-    updateTracingBoundary(strokes,wordGuide);
+    updateTracingBoundary(strokes,onTamilWriting());
     updateDirections();
     boardSurface.setAttribute('aria-label',value?'White Board tracing guide: '+(guideSigns[value]||value):
       guideSelect.value==='notebook'?'Write or draw on the notebook page':'Draw or write on the white board');
     positionTracingGuide();
   }
-  function updateTracingBoundary(strokes,wordGuide){
-    const box=wordGuide?guideArt.getBBox():null;
+  function updateTracingBoundary(strokes,fitGuideWidth){
+    const box=fitGuideWidth?guideArt.getBBox():null;
     const halfWidth=box?Math.max(132,Math.ceil(Math.max(-box.x,box.x+box.width)+12)):132;
     if(hitCanvas.width!==halfWidth*2){
       hitCanvas.width=halfWidth*2;
