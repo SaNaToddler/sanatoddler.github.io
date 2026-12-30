@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v629-playroom-views">
+<meta name="sana-release" content="sana-toddler-public-v630-reading-tabs">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1253,7 +1253,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="find-asked.css?v579">
 <link rel="stylesheet" href="home-makeover.css?v595">
 <link rel="stylesheet" href="play-lock.css?v629">
-<link rel="stylesheet" href="read-books.css?v628">
+<link rel="stylesheet" href="read-books.css?v630">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -1636,10 +1636,17 @@ body .sana-touch-wave {
     </div>
   </div>
   <div id="read-books-reader" hidden>
-    <select id="read-books-book" aria-label="Choose reading book">
-      <option value="alphabet">A - Z</option>
-      <option value="numbers">1 - 26</option>
-    </select>
+    <div id="read-books-toolbar">
+      <div id="read-books-book" role="group" aria-label="Choose reading book"></div>
+      <select id="read-books-language" aria-label="Reading language">
+        <option value="en-US" lang="en-US">US English</option>
+        <option value="en-GB" lang="en-GB">UK English</option>
+        <option value="de-DE" lang="de">Deutsch</option>
+        <option value="es-ES" lang="es">Español</option>
+        <option value="fr-FR" lang="fr">Français</option>
+        <option value="ase" lang="en-US">ASL</option>
+      </select>
+    </div>
     <svg class="read-books-art-filter" width="0" height="0" aria-hidden="true" focusable="false">
       <filter id="read-books-mint-matte" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
         <!-- Select the mint backdrop by its higher green than red, leaving skin tones and arrows visible. -->
@@ -1649,14 +1656,6 @@ body .sana-touch-wave {
         <feComposite in="tinted" in2="SourceGraphic" operator="over"/>
       </filter>
     </svg>
-    <select id="read-books-language" aria-label="Reading language">
-      <option value="en-US" lang="en-US">US English</option>
-      <option value="en-GB" lang="en-GB">UK English</option>
-      <option value="de-DE" lang="de">Deutsch</option>
-      <option value="es-ES" lang="es">Español</option>
-      <option value="fr-FR" lang="fr">Français</option>
-      <option value="ase" lang="en-US">ASL</option>
-    </select>
     <div id="read-books-layout">
       <div id="read-books-caption" aria-hidden="true">
         <h2 id="read-books-heading"></h2>
@@ -1681,7 +1680,7 @@ body .sana-touch-wave {
           </figure>
         </div>
       </div>
-      <div id="read-books-steps" role="group" aria-label="Alphabet reader controls">
+      <div id="read-books-steps" role="group" aria-label="Reading controls">
         <button type="button" id="read-books-previous" aria-label="Previous letter">← Previous</button>
         <select id="read-books-letter" aria-label="Jump to a letter"></select>
         <button type="button" id="read-books-repeat">Repeat Voice</button>
@@ -1855,9 +1854,9 @@ body .sana-touch-wave {
 <script src="read-books-foods.js?v627"></script>
 <script src="read-books-topics.js?v628"></script>
 <script src="read-books-number-signs.js?v623"></script>
-<script src="read-books.js?v628"></script>
+<script src="read-books.js?v630"></script>
 <script src="app.js?v627"></script>
-<script src="parent-guide.js?v629"></script>
+<script src="parent-guide.js?v630"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

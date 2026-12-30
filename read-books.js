@@ -8,8 +8,8 @@
   const preference = 'sanaReadBooksLanguageV1';
   const booksByAge = {
     2: {
-      alphabet: {label: 'A - Z', title: 'A To Z', courses: catalogue},
-      numbers: {label: '1 - 26', title: '1 To 26', courses: numbers}
+      alphabet: {label: 'A to Z', title: 'A To Z', courses: catalogue},
+      numbers: {label: '1 to 26', title: '1 To 26', courses: numbers}
     },
     3: {
       vegetables: {label: 'Vegetables', title: 'Vegetables', courses: foods.vegetables},
@@ -17,9 +17,9 @@
       greens: {label: 'Green Leaves', title: 'Green Leaves', courses: foods.greens}
     },
     4: {
-      vegetableAlphabet: {label: 'Vegetables A - Z', title: 'Vegetables A To Z', courses: topics.vegetables},
-      fruitAlphabet: {label: 'Fruits A - Z', title: 'Fruits A To Z', courses: topics.fruits},
-      animalAlphabet: {label: 'Animals A - Z', title: 'Animals A To Z', courses: topics.animals}
+      vegetableAlphabet: {label: 'Vegetables A to Z', title: 'Vegetables A To Z', courses: topics.vegetables},
+      fruitAlphabet: {label: 'Fruits A to Z', title: 'Fruits A To Z', courses: topics.fruits},
+      animalAlphabet: {label: 'Animals A to Z', title: 'Animals A To Z', courses: topics.animals}
     }
   };
   const handshapes = new Map(catalogue.ase.pages.map(([letter, , source]) => [letter, source]));
@@ -39,7 +39,7 @@
     const next = find('read-books-next');
     const jump = find('read-books-letter');
     const language = find('read-books-language');
-    const book = find('read-books-book');
+    const bookTabs = find('read-books-book');
     const countingScene = find('read-books-counting');
     const counters = find('read-books-counters');
     const signPanel = find('read-books-number-sign');
@@ -51,6 +51,7 @@
     const readAloud = find('read-books-aloud');
     let locale = 'en-US';
     let openAge;
+    let bookId;
     let page = 0;
     let playback = '';
     let timer;
@@ -61,8 +62,8 @@
     } catch { /* Reading is available without saved settings. */ }
     language.value = locale;
 
-    const isCounting = () => book.value === 'numbers';
-    const selectedBook = () => booksByAge[openAge][book.value];
+    const isCounting = () => bookId === 'numbers';
+    const selectedBook = () => booksByAge[openAge][bookId];
     const course = () => selectedBook().courses[locale];
     const currentPage = () => course().pages[page];
     const voiceLocale = () => course().voiceLocale || locale;
@@ -100,7 +101,6 @@
     function showCount(number, asset, label) {
       const quantity = Number(number);
       const columns = quantity <= 2 ? quantity : quantity <= 5 ? Math.ceil(quantity / 2) : 5;
-      counters.dataset.quantity = number;
       counters.style.setProperty('--count-columns', String(columns));
       counters.style.setProperty('--count-rows', String(Math.ceil(quantity / columns)));
       counters.style.removeProperty('--count-art-ratio');
@@ -126,8 +126,8 @@
         badge.className = 'read-books-counter-number';
         badge.setAttribute('aria-hidden', 'true');
         badge.textContent = String(index + 1);
-        art.append(picture, badge);
-        tile.append(art);
+        art.append(picture);
+        tile.append(badge, art);
         return tile;
       }));
       if (course().numberSigns) {
@@ -219,6 +219,9 @@
       const food = Boolean(course().food);
       const topic = Boolean(course().topic);
       const fingerspell = Boolean(course().fingerspell);
+      for (const button of bookTabs.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.book === bookId));
+      }
       reader.toggleAttribute('data-signed', signed);
       reader.toggleAttribute('data-counting', counting);
       reader.toggleAttribute('data-number-signs', numberSigns);
@@ -264,8 +267,11 @@
     previous.addEventListener('click', () => turn(page - 1));
     next.addEventListener('click', () => turn((page + 1) % course().pages.length));
     jump.addEventListener('change', () => turn(Number(jump.value)));
-    book.addEventListener('change', () => {
+    bookTabs.addEventListener('click', event => {
+      const nextBook = event.target.closest('button')?.dataset.book;
+      if (!nextBook || nextBook === bookId) return;
       stopReading();
+      bookId = nextBook;
       startCourse();
     });
     find('read-books-replay-sign').addEventListener('click', playSign);
@@ -329,7 +335,15 @@
         if (available) {
           if (openAge !== age) {
             openAge = age;
-            book.replaceChildren(...Object.entries(books).map(([id, entry]) => new Option(entry.label, id)));
+            bookId = Object.keys(books)[0];
+            bookTabs.replaceChildren(...Object.entries(books).map(([id, entry]) => {
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.dataset.book = id;
+              button.textContent = entry.label;
+              button.setAttribute('aria-controls', 'read-books-layout');
+              return button;
+            }));
           }
           startCourse();
         } else {

@@ -65,7 +65,7 @@
       intro: 'Read letters and numbers, learn food names, or explore three A–Z picture books.',
       play: [
         ['Choose an age', required('[data-age-option]'), 'Age 2 opens letters and numbers. Age 3 opens the food books. Age 4 opens Vegetables, Fruits, and Animals A–Z. Age 5 shows Coming Soon.'],
-        ['Choose a book', '#read-books-book', 'A - Z shows the alphabet pictures. In 1 - 26, count those same objects in alphabet order. Follow the numbered pictures across each row. Age 3 offers Vegetables, Fruits, and Green Leaves. At age 4, choose an A–Z book for Vegetables, Fruits, or Animals.'],
+        ['Choose a book tab', '#read-books-book', 'Tap A to Z for alphabet pictures or 1 to 26 to count the same objects. Read the number beside each picture, from left to right. At age 3, tap Vegetables, Fruits, or Green Leaves. At age 4, tap an A to Z book for Vegetables, Fruits, or Animals.'],
         ['Reading language', '#read-books-language', 'Choose US English, UK English, Deutsch, Español, Français or ASL. In the number, food, and Age 4 books, changing language keeps you on the same page. Age 4 keeps the English letter and name visible beside the translation.'],
         ['Previous and Next', ['#read-books-previous','#read-books-next'], 'Turn one page at a time. After the last page, tap Start Again.'],
         ['Jump to a page', '#read-books-letter', 'Choose a letter, number, or food to see its page. The Age 4 lists show each letter with its English example.'],
