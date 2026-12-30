@@ -1,0 +1,109 @@
+(() => {
+  'use strict';
+
+  const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const split = values => values.split('|').map(value => value.trim());
+  function byLetter(letters, values) {
+    const sounds = split(values);
+    return Object.fromEntries(letters.map((letter, index) => [letter, sounds[index]]));
+  }
+
+  const englishLetters = byLetter(latin,
+    'ay|bee|see|dee|ee|eff|jee|aytch|eye|jay|kay|ell|em|en|oh|pee|kyoo|ar|ess|tee|yoo|vee|DUB-ul-yoo|eks|why|zee');
+  const letters = {
+    'de-DE': byLetter([...latin, 'Ä', 'Ö', 'Ü', 'ß'],
+      `ah|beh|tseh|deh|eh|eff|geh|hah|ee|yot|kah|ell|em|en|oh|peh|koo|ehr|ess|teh|oo|fow|veh|iks|
+      UP-see-lon (rounded first vowel)|tsett|eh (long)|eh with rounded lips|ee with rounded lips|ess-tsett`),
+    'es-ES': byLetter([...latin.slice(0, 14), 'Ñ', ...latin.slice(14)],
+      `ah|beh|theh|deh|eh|EH-feh|heh|AH-cheh|ee|HOH-tah|kah|EH-leh|EH-meh|EH-neh|EH-nyeh|
+      oh|peh|koo|EH-rreh|EH-seh|teh|oo|OO-beh|OO-beh DOH-bleh|EH-kees|yeh|THEH-tah`),
+    'fr-FR': byLetter(latin,
+      `ah|bay|say|day|uh (rounded lips)|eff|zhay|ahsh|ee|zhee|kah|ell|em|en|oh|pay|kee with rounded lips|
+      ehr|ess|tay|ee with rounded lips|vay|DOO-bluh-vay|eeks|ee-grek|zehd`),
+    'hi-IN': byLetter('अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह क्ष त्र ज्ञ श्र ड़ ढ़'.split(' '),
+      `uh (short)|aah (long)|ih (short)|ee (long)|oo (short)|oo (long)|rih|ay|eh (open)|oh|aw|ung|uh-hah|
+      kuh|kuh with a puff of air|guh|guh with a puff of air|nguh|
+      chuh|chuh with a puff of air|juh|juh with a puff of air|nyuh|
+      tuh (tongue curled back)|tuh with a puff of air (tongue curled back)|
+      duh (tongue curled back)|duh with a puff of air (tongue curled back)|nuh (tongue curled back)|
+      tuh (tongue at the teeth)|tuh with a puff of air (tongue at the teeth)|
+      duh (tongue at the teeth)|duh with a puff of air (tongue at the teeth)|nuh|
+      puh|puh with a puff of air|buh|buh with a puff of air|muh|
+      yuh|ruh (tapped r)|luh|vuh|shuh|shuh (tongue curled back)|suh|huh|
+      kshuh|truh|gyuh|shruh|uh-ruh (tongue curled back)|uh-ruh with a puff of air`),
+    'ta-IN': byLetter('அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ க் ங் ச் ஞ் ட் ண் த் ந் ப் ம் ய் ர் ல் வ் ழ் ள் ற் ன் ஃ'.split(' '),
+      `uh (short)|aah (long)|ih (short)|ee (long)|oo (short, as in book)|oo (long, as in food)|
+      eh (short)|ay (held steady)|eye|oh (short)|oh (long)|ow (as in cow)|
+      ik|ing|ich|iny|it (tongue curled back)|in (tongue curled back)|
+      ith (t with tongue at the teeth)|in (tongue at the teeth)|ip|im|iy|ir (tapped r)|il|iv|
+      ir (tongue curled back)|il (tongue curled back)|ir (strong r)|in|AA-yu-tha e-zhut-thu`)
+  };
+
+  const numbers = {
+    'en-US': split(`wun|too|three|for|f-eye-v|siks|SEV-un|ayt|n-eye-n|ten|ih-LEV-un|twelv|thur-TEEN|for-TEEN|
+      fif-TEEN|siks-TEEN|sev-un-TEEN|ay-TEEN|n-eye-n-TEEN|TWEN-tee|TWEN-tee wun|TWEN-tee too|TWEN-tee three|
+      TWEN-tee for|TWEN-tee f-eye-v|TWEN-tee siks`),
+    'de-DE': split(`yns|tsvy|dry|feer|fuenf|zeks|ZEE-ben|akht|noyn|tsehn|elf|tsvurlf|DRY-tsehn|FEER-tsehn|
+      FUENF-tsehn|ZEKH-tsehn|ZEEP-tsehn|AKH-tsehn|NOYN-tsehn|TSVAHN-tsikh|YN-unt-TSVAHN-tsikh|
+      TSVY-unt-TSVAHN-tsikh|DRY-unt-TSVAHN-tsikh|FEER-unt-TSVAHN-tsikh|FUENF-unt-TSVAHN-tsikh|ZEKS-unt-TSVAHN-tsikh`),
+    'es-ES': split(`OO-noh|dohs|trehs|KWAH-troh|THEEN-koh|says|SYEH-teh|OH-choh|NWEH-beh|dyehth|OHN-theh|
+      DOH-theh|TREH-theh|kah-TOHR-theh|KEEN-theh|dyeh-thee-SAYS|dyeh-thee-SYEH-teh|dyeh-thee-OH-choh|
+      dyeh-thee-NWEH-beh|BAYN-teh|bayn-tee-OO-noh|bayn-tee-DOHS|bayn-tee-TREHS|bayn-tee-KWAH-troh|
+      bayn-tee-THEEN-koh|bayn-tee-SAYS`),
+    'fr-FR': split(`uhn|duh (rounded lips)|trwah|katr|sank|sees|set|weet|nuf|dees|onz|dooz|trez|kah-torz|kanz|
+      sez|dee-set|deez-weet|deez-nuf|van|van-tay-uhn|van-duh|van-trwah|van-katr|van-sank|van-sees`),
+    'hi-IN': split(`ayk|doh|teen|chaar|paanch (nasal vowel)|chhuh|saat|aath|nau|dus|GYAA-ruh|BAA-ruh|TAY-ruh|
+      CHOW-duh|PUN-druh|SOH-luh|SUT-ruh|uh-THAA-ruh|un-NEES|bees|ik-KEES|baa-EES|tay-EES|chow-BEES|puch-CHEES|chhub-BEES`),
+    'ta-IN': split(`ON-dru|ih-RUN-du|MOON-dru|NAAN-gu|EYN-du|AA-ru|AY-zhu|ET-tu|on-BA-du|PUT-thu|puh-thi-NON-dru|
+      pan-ni-RUN-du|puh-thin-MOON-dru|puh-thi-NAAN-gu|puh-thi-NEYN-du|puh-thi-NAA-ru|puh-thi-NAY-zhu|puh-thi-NET-tu|
+      puth-thon-BA-du|ih-ru-PU-thu|ih-ru-puth-thon-DRU|ih-ru-puth-thi-RUN-du|ih-ru-PUT-thu MOON-dru|
+      ih-ru-PUT-thu NAAN-gu|ih-ru-puth-TEYN-du|ih-ru-puth-THAA-ru`)
+  };
+  const britishNumbers = {4:'faw', 14:'faw-TEEN', 24:'TWEN-tee faw'};
+
+  // One row per picture, in US, UK, German, Spanish, French, Hindi and Tamil order.
+  const foods = {
+    carrot: split('KAIR-ut|KARR-ut|kah-ROT-uh|thah-nah-OH-ryah|kah-ROT|GAA-jur|KAY-rut'),
+    broccoli: split('BRAH-kuh-lee|BROK-uh-lee|BROK-oh-lee|BROH-koh-lee|broh-koh-LEE|BROH-kuh-lee|PROH-koh-lee'),
+    potato: split('puh-TAY-toh|puh-TAY-toh|kar-TOF-ul|pah-TAH-tah|pom-duh-TEHR|AA-loo|oo-ru-lai-ki-ZHUNG-gu'),
+    tomato: split('tuh-MAY-toh|tuh-MAH-toh|toh-MAH-tuh|toh-MAH-teh|toh-MAT|tuh-MAA-tur|thak-KAA-li'),
+    cucumber: split('KYOO-kum-ber|KYOO-kum-buh|GOOR-kuh|peh-PEE-noh|kon-KONBR|KHEE-raa|vel-luh-ri-KAAI'),
+    pumpkin: split('PUMP-kin|PUMP-kin|KUER-bis|kah-lah-BAH-thah|see-TROOY|KUD-doo|poo-suh-ni-KAAI'),
+    corn: split('korn|kawn|mys|mah-EETH|mah-EES|MUK-kaa|muk-kaa-CHOH-lum'),
+    peas: split('peez|peez|AIRB-sun|gee-SAHN-tehs|puh-tee-PWAH|MUT-ur|put-TAA-ni'),
+    apple: split('AP-ul|AP-ul|AHP-ful|mun-THAH-nah|pom|sayb|AAP-pil'),
+    banana: split('buh-NAN-uh|buh-NAH-nuh|bah-NAH-nuh|PLAH-tah-noh|bah-NAN|KAY-laa|vaa-zhai-puh-ZHUM'),
+    orange: split('OR-inj|OR-inj|oh-RAHN-zhuh|nah-RAHN-hah|oh-RAHNZH|SUN-trah|AA-run-ju'),
+    strawberry: split('STRAW-beh-ree|STRAW-bree|AIRT-bay-ruh|FREH-sah|frez|STRAW-beh-ree|STRAW-beh-ree'),
+    grapes: split('grayps|grayps|TROW-bun|OO-bahs|ray-ZAN|ung-GOOR|thi-RAAT-chai'),
+    pear: split('pair|peh (long)|BEER-nuh|PEH-rah|pwar|naa-shuh-PAA-tee|pay-ri-KAAI'),
+    mango: split('MANG-goh|MANG-goh|MANG-goh|MAHN-goh|mahng|aam|maam-puh-ZHUM'),
+    watermelon: split('WAW-ter-mel-un|WAW-tuh-mel-un|VAH-sur-meh-LOH-nuh|sun-DEE-ah|pahs-TEK|tur-BOOZ|thar-poo-SUH-ni'),
+    lettuce: split('LET-iss|LET-iss|BLAHT-zah-laht|leh-CHOO-gah|leh-TUE|suh-LAAD put-TAA|let-TOOS KEE-rai'),
+    spinach: split('SPIN-ich|SPIN-ich|shpee-NAHT|ehs-pee-NAH-kah|eh-pee-NAR|PAA-luk|puh-suh-lai-KEE-rai'),
+    cabbage: split('KAB-ij|KAB-ij|VYS-kohl|reh-POH-yoh|shoo-vehr|put-TAA GOH-bee|mut-tai-KOHS'),
+    kale: split('kayl|kayl|GRUEN-kohl|kol ree-THAH-dah|shoo kayl|kayl|kayl KEE-rai'),
+    'bok-choy': split('bok choy|bok choy|pak choy|pak choy|pak choy|bawk choy|paak chaai KEE-rai'),
+    chard: split('swiss chard|swiss chahd|MANG-golt|ah-THEL-gah|blet|swis chaard|suh-vis chaart KEE-rai')
+  };
+  const foodLanguages = ['en-US','en-GB','de-DE','es-ES','fr-FR','hi-IN','ta-IN'];
+  const english = (us, uk) => us === uk ? us : 'US ' + us + ' · UK ' + uk;
+
+  function hint(locale, {letter, number, food}) {
+    if (locale === 'ase') return '';
+    const isEnglish = locale === 'en-US' || locale === 'en-GB';
+    if (number !== undefined) {
+      const index = Number(number) - 1;
+      const say = numbers[isEnglish ? 'en-US' : locale]?.[index];
+      return isEnglish ? english(say, britishNumbers[number] || say) : say;
+    }
+    if (food) {
+      const cues = foods[food];
+      return isEnglish ? english(cues?.[0], cues?.[1]) : cues?.[foodLanguages.indexOf(locale)];
+    }
+    if (isEnglish) return letter === 'Z' ? english('zee', 'zed') : englishLetters[letter];
+    return letters[locale]?.[letter];
+  }
+
+  window.SaNaReadBooksPronunciation = {hint};
+})();

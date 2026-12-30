@@ -5,6 +5,7 @@
   const numbers = window.SaNaReadBooksNumbers;
   const foods = window.SaNaReadBooksFoods;
   const topics = window.SaNaReadBooksTopics;
+  const pronunciation = window.SaNaReadBooksPronunciation;
   const preference = 'sanaReadBooksLanguageV1';
   const booksByAge = {
     2: {
@@ -31,6 +32,8 @@
     const picture = find('read-books-picture');
     const letterCard = find('read-books-letter-card');
     const caption = find('read-books-caption');
+    const pronunciationRow = find('read-books-pronunciation');
+    const pronunciationSound = find('read-books-pronunciation-sound');
     const heading = find('read-books-heading');
     const firstLink = find('read-books-first-link');
     const secondLink = find('read-books-second-link');
@@ -173,6 +176,13 @@
       const nativeAlphabet = Boolean(course().nativeAlphabet);
       const movement = course().movement?.[letter];
       caption.lang = announcement.lang = voiceLocale();
+      const sound = locale === 'ase' ? '' : pronunciation?.hint(topic ? 'en-US' : locale, {
+        letter,
+        number: counting ? letter : undefined,
+        food: food ? source.split('/').at(-1).split('.')[0] : undefined
+      });
+      pronunciationRow.hidden = !sound;
+      pronunciationSound.textContent = sound || '';
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
       firstLink.hidden = signed || food || nativeAlphabet;
       secondLink.hidden = signed || food || nativeAlphabet;
@@ -243,6 +253,7 @@
       reader.toggleAttribute('data-food', food);
       reader.toggleAttribute('data-topic', topic);
       reader.toggleAttribute('data-native-alphabet', Boolean(course().nativeAlphabet));
+      reader.toggleAttribute('data-spoken-reader', locale !== 'ase');
       reader.toggleAttribute('data-food-signs', fingerspell);
       const alphabet = bookTabs.querySelector('[data-book="alphabet"]');
       if (alphabet) {
