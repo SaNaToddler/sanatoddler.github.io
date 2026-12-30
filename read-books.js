@@ -34,6 +34,10 @@
     const caption = find('read-books-caption');
     const pronunciationRow = find('read-books-pronunciation');
     const pronunciationSound = find('read-books-pronunciation-sound');
+    const soundTiming = find('read-books-sound-timing');
+    const soundExamples = find('read-books-sound-examples');
+    const soundWords = find('read-books-sound-words');
+    const soundNote = find('read-books-sound-note');
     const heading = find('read-books-heading');
     const firstLink = find('read-books-first-link');
     const secondLink = find('read-books-second-link');
@@ -166,6 +170,29 @@
       }));
     }
 
+    function showPronunciation({letter, number, food}, topic) {
+      const guideLocale = topic && !['ase','en-GB'].includes(locale) ? 'en-US' : locale;
+      const sound = pronunciation?.hint(guideLocale, {letter, number, food}) || '';
+      pronunciationRow.hidden = !sound;
+      pronunciationSound.textContent = sound;
+      const sample = sound && number === undefined && !food ? pronunciation.examples(guideLocale, letter) : null;
+      const timing = [sample?.timing, sample?.phonetic && 'English ' + sample.phonetic].filter(Boolean).join(' · ');
+      soundTiming.hidden = !timing;
+      soundTiming.textContent = timing;
+      soundNote.hidden = !sample?.note;
+      soundNote.textContent = sample?.note || '';
+      const words = sample?.words ?? [];
+      soundExamples.hidden = !words.length;
+      soundWords.replaceChildren(...words.map(word => {
+        const [start, phoneme, end] = word.split(/[\[\]]/);
+        const item = document.createElement('li');
+        const emphasis = document.createElement('strong');
+        emphasis.textContent = phoneme;
+        item.append(start, emphasis, end);
+        return item;
+      }));
+    }
+
     function show(index) {
       page = index;
       const [letter, example, source, detail = course().bridge, variant] = currentPage();
@@ -176,13 +203,11 @@
       const nativeAlphabet = Boolean(course().nativeAlphabet);
       const movement = course().movement?.[letter];
       caption.lang = announcement.lang = voiceLocale();
-      const sound = locale === 'ase' ? '' : pronunciation?.hint(topic ? 'en-US' : locale, {
+      showPronunciation({
         letter,
         number: counting ? letter : undefined,
         food: food ? source.split('/').at(-1).split('.')[0] : undefined
-      });
-      pronunciationRow.hidden = !sound;
-      pronunciationSound.textContent = sound || '';
+      }, topic);
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
       firstLink.hidden = signed || food || nativeAlphabet;
       secondLink.hidden = signed || food || nativeAlphabet;
