@@ -89,7 +89,7 @@
       intro: 'Read Tamil letters, then trace them on the writing board.',
       play: [
         ['Read and Write', '#tamil-writing-mode', 'Read opens Tamil letters, மெய்யெழுத்துகள் and உயிர்மெய். Write opens the tracing board.'],
-        ['Choose a letter', '#tamil-writing-tools', 'Choose a letter group and a letter. Tap Listen to hear the letter and its picture word.'],
+        ['Choose a letter', '#tamil-writing-tools', 'Choose a letter group, or choose உயிர்க்குறிகள் to trace a vowel sign such as துணைக்கால். Tap Listen to hear the letter and its picture word.'],
         ['Trace the shape', '#white-board-surface', 'Start at the numbered dots and follow the arrows. Tap the dots on letters such as க் or ஃ.']
       ],
       tools: [

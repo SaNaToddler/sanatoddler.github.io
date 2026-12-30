@@ -700,7 +700,12 @@
   const guideBoundary=$('white-board-boundary');
   const tamilGroup=$('tamil-writing-group'),tamilLetter=$('tamil-writing-letter');
   const tamilCatalogue=window.SaNaReadBooksCatalogue['ta-IN'];
-  const tamilCard=letter=>tamilCatalogue.pages.find(page=>page[0]===letter);
+  const {groups:tamilWritingGroups,vowelSigns:tamilVowelSigns}=window.SaNaTamilWriting;
+  const tamilCard=letter=>{
+    const sign=tamilVowelSigns[letter];
+    if(sign)return window.SaNaReadBooksTamilBlends.pages.find(page=>page[0]===sign.example);
+    return tamilCatalogue.pages.find(page=>page[0]===letter);
+  };
   const onTamilWriting=()=>state.activity==='tamil-writing';
   const onTamilReading=()=>onTamilWriting()&&app.dataset.writingMode==='read';
   const tamilMode=$('tamil-writing-mode');
@@ -715,9 +720,12 @@
     resetRound();
   });
   function setTamilWritingGroup(group,letter){
-    const letters=window.SaNaTamilWriting.groups[group];
+    const letters=tamilWritingGroups[group];
     tamilGroup.value=group;
-    tamilLetter.replaceChildren(...letters.map(value=>new Option(value,value)));
+    tamilLetter.replaceChildren(...letters.map(value=>{
+      const sign=tamilVowelSigns[value];
+      return new Option(sign?sign.name:value,value);
+    }));
     tamilLetter.value=letters.includes(letter)?letter:letters[0];
     chooseBoardGuide(tamilLetter.value);
   }
@@ -1195,7 +1203,7 @@
       window.SaNaWriting.renderExample(value,example,exampleImage,quantityGrid);
       return;
     }
-    const [,word,source]=tamilCard(value);
+    const [letter,word,source]=tamilCard(value);
     example.hidden=false;
     example.dataset.kind='tamil';
     example.lang='ta';
@@ -1205,7 +1213,7 @@
     exampleImage.style.backgroundPosition='center';
     exampleImage.style.backgroundSize='contain';
     exampleImage.setAttribute('aria-label',word);
-    example.querySelector('figcaption').textContent=value+' · '+word;
+    example.querySelector('figcaption').textContent=letter+' · '+word;
   }
   function updateTracingGuide(){
     const value=selectedGuide;
@@ -1269,7 +1277,11 @@
     hint(boardGuideHint(value));
   }
   function boardGuideHint(value){
-    if(onTamilWriting())return value==='ஃ'?'Tap each of the three dots.':activities['tamil-writing'].hint;
+    if(onTamilWriting()){
+      const sign=tamilVowelSigns[value];
+      if(sign)return sign.name;
+      return value==='ஃ'?'Tap each of the three dots.':activities['tamil-writing'].hint;
+    }
     if(value==='●')return 'Tap inside the circle to draw a dot.';
     if(value==='÷')return 'Brush anywhere inside the line and the two dots.';
     if(guideSelect.value==='notebook')return 'Write on the notebook page.';

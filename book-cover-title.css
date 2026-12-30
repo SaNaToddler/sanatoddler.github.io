@@ -1,0 +1,40 @@
+@font-face {
+  font-family: "Fredoka Cover";
+  src: url("game-book-art/fonts/fredoka-bold-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+.activity-card[data-activity="tamil-writing"],
+.welcome-tamil-writing {
+  position: relative;
+  container-type: inline-size;
+}
+
+.welcome-tamil-writing {
+  display: grid;
+}
+
+.tamil-writing-cover-title,
+.welcome-tamil-writing > b {
+  position: absolute;
+  inset: 2% 4% auto;
+  padding: .08em .12em .14em;
+  white-space: nowrap;
+  text-align: center;
+  line-height: .96;
+  font-family: "Fredoka Cover", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: min(14.5cqw, 49px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  color: #ffe126;
+  -webkit-text-stroke: .035em #482100;
+  paint-order: stroke fill;
+  text-shadow: 0 .025em #fff68c, 0 .065em #c47500, 0 .1em .035em #251044;
+  border: max(1px, .06em) solid #021b88;
+  border-radius: 2em;
+  background: linear-gradient(#5db4ff 1%, #1453fa 33%, #082adc 60%, #04158c);
+  box-shadow: inset 0 .055em .03em #b8efff, 0 .045em .05em #071c6a80;
+  pointer-events: none;
+}

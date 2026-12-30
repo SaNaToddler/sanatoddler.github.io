@@ -95,13 +95,24 @@
       [0,-45]
     ]
   };
+  // The names and forms follow the Tamil Nadu Etymological Dictionary project's chart of companion marks.
+  // Each practice guide isolates a mark as it appears in the example letter.
+  const vowelSigns = {
+    'ா': {name:'துணைக்கால்', example:'கா', strokes:['M-20 31 V-25 H22']},
+    'ி': {name:'மேல்விலங்கு', example:'கி', strokes:['M-24 -6 C-33 -16 -24 -34 -9 -36 C10 -40 23 -25 23 -7 V32']},
+    'ீ': {name:'மேல்விலங்குச் சுழி', example:'கீ', strokes:['M-15 33 V-14 C-15 -33 0 -40 15 -35 C27 -31 26 -14 14 -12 C2 -10 -3 -23 6 -29']},
+    'ெ': {name:'ஒற்றைக் கொம்பு', example:'செ', strokes:['M-5 19 C8 8 18 27 9 32 C-5 40 -27 31 -30 11 C-34 -14 -16 -35 5 -36 C23 -37 34 -20 34 1 V34']},
+    'ே': {name:'இரட்டைக் கொம்பு', example:'தே', strokes:['M-8 18 C2 5 19 15 15 26 C10 41 -22 33 -28 15 C-38 -10 -20 -37 5 -37 C21 -37 25 -14 9 -14 C-1 -14 -5 -25 1 -31']},
+    'ை': {name:'இணைக்கொம்பு', example:'கை', strokes:['M-33 5 C-23 -3 -15 9 -22 16 C-30 23 -42 16 -43 5 C-48 -15 -33 -25 -17 -25 C4 -25 13 -10 13 6 C13 23 -9 24 -12 10 C-16 -3 -8 -21 9 -25 C31 -32 48 -13 45 8 C44 14 42 18 39 21']}
+  };
   const groups = {
     vowels: [...'அஆஇஈஉஊஎஏஐஒஓஔ'],
     consonants: 'க் ங் ச் ஞ் ட் ண் த் ந் ப் ம் ய் ர் ல் வ் ழ் ள் ற் ன்'.split(' '),
-    aytham: ['ஃ']
+    aytham: ['ஃ'],
+    vowelSigns: Object.keys(vowelSigns)
   };
   function tracks(letter) {
-    return (routes[letter] || []).map((stroke,index)=>({
+    return (routes[letter] || vowelSigns[letter]?.strokes || []).map((stroke,index)=>({
       x:0,
       stroke,
       step:index+1,
@@ -109,5 +120,5 @@
       showRouteArrows:true
     }));
   }
-  window.SaNaTamilWriting = {groups,tracks};
+  window.SaNaTamilWriting = {groups,tracks,vowelSigns};
 })();

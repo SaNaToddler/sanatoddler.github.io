@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v645-tamil-writing">
+<meta name="sana-release" content="sana-toddler-public-v646-cover-lettering">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1254,15 +1254,8 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="home-makeover.css?v595">
 <link rel="stylesheet" href="play-lock.css?v629">
 <link rel="stylesheet" href="read-books.css?v643">
+<link rel="stylesheet" href="book-cover-title.css?v646">
 <style>
-.activity-card[data-activity="tamil-writing"] {position:relative;container-type:inline-size}
-.activity-card .tamil-writing-cover-title {
-  position:absolute;left:7%;right:7%;top:2%;padding:.02em .2em .1em;
-  text-align:center;line-height:1.08;border:2px solid #063684;border-radius:2em;
-  background:linear-gradient(#57a7ff,#0859ef 45%,#0828a5);color:#ffe55c;
-  font-size:clamp(14px,11cqw,41px);font-weight:950;text-shadow:0 2px 1px #081a66;
-  box-shadow:inset 0 1px 1px #e7faff,0 2px 3px #182a5d80;pointer-events:none;
-}
 #app[data-view="tamil-writing"] #art-tools {
   justify-content:center;flex-wrap:wrap;gap:5px;padding:4px 7px;
   margin:0 4px;background:#f1f5e6eb;border:1px solid #93aa88;border-radius:10px;
@@ -1272,7 +1265,7 @@ body .sana-touch-wave {
 #tamil-writing-tools :is(select,button) {min-height:34px;padding:.22em .45em}
 #tamil-writing-tools select,#white-board-example[data-kind="tamil"] {font-family:"Noto Sans Tamil",system-ui,sans-serif}
 #tamil-writing-group {max-width:100%}
-#tamil-writing-letter {min-width:3.3em;background:#d8ecfa}
+#tamil-writing-letter {min-width:3.3em;max-width:100%;background:#d8ecfa}
 #app[data-view="tamil-writing"] :is(#art-brush-size,#white-board-background,.paint-label,[data-paint]) {display:none!important}
 #app[data-view="tamil-writing"] #paint-tools {min-height:0}
 #app[data-view="tamil-writing"] #white-board-example-image {border-radius:12px}
@@ -1358,6 +1351,7 @@ body .sana-touch-wave {
       <option value="vowels">உயிரெழுத்துகள்</option>
       <option value="consonants">மெய்யெழுத்துகள்</option>
       <option value="aytham">ஆய்த எழுத்து</option>
+      <option value="vowelSigns">உயிர்க்குறிகள்</option>
     </select>
     <select id="tamil-writing-letter" class="art-tool" lang="ta" aria-label="Tamil letter"></select>
     <button id="tamil-writing-say" class="art-tool" type="button">Listen</button>
@@ -1895,7 +1889,7 @@ body .sana-touch-wave {
 <script src="demo-motion.js?v464"></script>
 <script src="robot-machines.js?v609"></script>
 <script src="handwriting.js?v645"></script>
-<script src="tamil-writing.js?v645"></script>
+<script src="tamil-writing.js?v646"></script>
 <script src="brush-size.js?v438"></script>
 <script src="cookie-counting.js?v534"></script>
 <script src="studio-beams.js?v364"></script>
@@ -1940,8 +1934,8 @@ body .sana-touch-wave {
 <script src="read-books-tamil-blends.js?v637"></script>
 <script src="read-books-words.js?v644"></script>
 <script src="read-books.js?v644"></script>
-<script src="app.js?v645"></script>
-<script src="parent-guide.js?v645"></script>
+<script src="app.js?v646"></script>
+<script src="parent-guide.js?v646"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
