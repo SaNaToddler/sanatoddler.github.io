@@ -269,11 +269,16 @@
     if (locale === 'ase') return [letter, word];
     if (catalogue[locale].wordLesson) {
       const lesson = catalogue[locale].wordLesson(letter, word);
-      return [bridge, lesson.link + ' ' + lesson.word];
+      return [bridge, [lesson.link, lesson.word].filter(Boolean).join(' ')];
     }
     return [letter, [...bridge, word].join(' ')];
   }
 
-  const phrase = (locale, card) => parts(locale, card).join(locale === 'ase' ? '. ' : ' ') + '.';
-  window.SaNaReadBooksWords = {byLanguage, packs, cardWithWord, parts, phrase};
+  const isTamilConsonant = (locale, letter) => locale === 'ta-IN' && window.SaNaReadBooksCatalogue[locale].isConsonant(letter);
+  const packFor = (locale, letter) => isTamilConsonant(locale, letter) ? 'read-books-mei-words' : packs[locale];
+  function phrase(locale, card) {
+    const separator = locale === 'ase' ? '. ' : isTamilConsonant(locale, card[0]) ? ', ' : ' ';
+    return parts(locale, card).join(separator) + '.';
+  }
+  window.SaNaReadBooksWords = {byLanguage, packFor, cardWithWord, parts, phrase};
 })();

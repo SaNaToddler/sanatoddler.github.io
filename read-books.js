@@ -119,7 +119,8 @@
       if (isCounting()) return example + ', ' + countName + ' ' + bridge + '.';
       if (course().nativeAlphabet) {
         const lesson = wordLesson(card);
-        return (lesson ? [bridge, lesson.link, lesson.word].join(' ') : bridge) + '.';
+        if (!lesson) return bridge + '.';
+        return (lesson.link ? [bridge, lesson.link, lesson.word].join(' ') : bridge + ', ' + lesson.word) + '.';
       }
       if (course().food) return example + '.';
       if (course().topic) return course().readLetter ? letter + ', ' + example + '.' : example + '.';
@@ -130,8 +131,10 @@
     function speakPage() {
       const text = phrase();
       const narrationLanguage = voiceLocale();
-      const pack = wordIndex ? wordBank.packs[locale]
-        : wordLesson(currentPage()) ? catalogue[locale].linkedPack : course().pack;
+      const card = currentPage();
+      let pack = course().pack;
+      if (wordIndex) pack = wordBank.packFor(locale, card[0]);
+      else if (wordLesson(card)?.link) pack = catalogue[locale].linkedPack;
       speak(text, narrationLanguage, pack);
       return window.SaNaVoice.duration(text, narrationLanguage);
     }
@@ -275,7 +278,7 @@
         blend
       }, topic);
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
-      firstLink.hidden = signed || food || (nativeAlphabet && !lesson);
+      firstLink.hidden = signed || food || (nativeAlphabet && !lesson?.link);
       secondLink.hidden = signed || food || nativeAlphabet;
       word.hidden = food || (nativeAlphabet && !example);
       signingMotion.hidden = !movement;

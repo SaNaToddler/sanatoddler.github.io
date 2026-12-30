@@ -25,3 +25,5 @@ The Tamil உயிர்மெய் book follows [Tamil Virtual Academy’s ta
 Hindi and Tamil picture-letter lessons use the same credited Piper voices to read complete phrases. The Hindi alphabet uses a sound-in-a-word cue when the sound occurs inside or at the end of the example, including ङ in पतंग and ञ in अञ्जन. See the [Central Hindi Training Institute alphabet guide](https://chti.rajbhasha.gov.in/pdf/Prabodh_Kit1.pdf#page=14) and the [Devanagari orthography guide](https://www.eoiparis.gov.in/content/Deskbook-on-Orthography-of-Devanagari-Script-2-_compressed_3.pdf#page=87).
 
 The additional alphabet picture words, including the ASL letter and example recordings, use the same credited Piper voices. Each recording reads the displayed example in its lesson language. The Tamil letters use established examples such as ஔடதம் for ஔ from the [Tamil Virtual Academy beginner course](https://www.tamilvu.org/courses/new_courses/level01/sem01/pdf/Tamil/Akaram_Sem_1.pdf#page=48).
+
+The Tamil மெய்யெழுத்துகள் recordings give the letter sound, a brief pause, and the picture word. The extra consonant picture words use the same credited Tamil voice.

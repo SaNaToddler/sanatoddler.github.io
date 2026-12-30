@@ -161,6 +161,7 @@
     ['ள்','பள்ளி',habitat(5,'school'),'இள்'], ['ற்','காற்று',illustration('wind'),'இற்'],
     ['ன்','மீன்',picture('f'),'இன்']
   ];
+  const tamilConsonantLetters = new Set(tamilConsonants.map(([letter]) => letter));
   const aytham = ['ஃ','எஃகு',illustration('steel'),'ஆய்த எழுத்து'];
   function nativeCourse(letters, title, pack) {
     return {
@@ -194,7 +195,11 @@
     },
     'ta-IN': {
       linkedPack: 'read-books-indic-links-ta',
-      wordLesson: (letter, example) => ({link:example.startsWith(letter) ? 'என்றால்' : 'வரும் சொல்', word:example}),
+      isConsonant: letter => tamilConsonantLetters.has(letter),
+      wordLesson: (letter, example) => ({
+        link:tamilConsonantLetters.has(letter) ? '' : example.startsWith(letter) ? 'என்றால்' : 'வரும் சொல்',
+        word:example
+      }),
       ...nativeCourse([...tamilVowels, ...tamilConsonants, aytham], 'தமிழ் எழுத்துகள்', 'ta'),
       beginner: nativeCourse([...tamilVowels, aytham], 'அ முதல் ஃ வரை', 'ta'),
       consonants: nativeCourse(tamilConsonants, 'தமிழ் மெய்யெழுத்துகள்', 'ta')
