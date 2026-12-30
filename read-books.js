@@ -11,11 +11,12 @@
   const tamil = catalogue['ta-IN'];
   const tamilPictures = new Map(tamil.pages.map(([letter, word, source]) => [letter, {word, source}]));
   const beginnerBooks = {...catalogue, 'ta-IN': tamil.beginner};
+  const tamilConsonants = {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil.consonants}};
   const booksByAge = {
     2: {
       alphabet: {label: 'A to Z', title: 'A To Z', courses: beginnerBooks},
       numbers: {label: '1 to 26', title: '1 To 26', courses: numbers},
-      tamilConsonants: {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil.consonants}}
+      tamilConsonants
     },
     3: {
       vegetables: {label: 'Vegetables', title: 'Vegetables', courses: foods.vegetables},
@@ -29,6 +30,7 @@
     },
     5: {
       alphabet: {label: 'தமிழ் எழுத்துகள்', title: 'தமிழ் எழுத்துகள்', lang: 'ta', courses: {'ta-IN': tamil}},
+      tamilConsonants,
       tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}}
     }
   };
