@@ -221,15 +221,34 @@
       return shape.map((stroke,i)=>({x,stroke,step:i+1,earlyArrow:i===0&&/^[OoQ]$/.test(character)}));
     });
   }
-  function renderGuide(value,guideArt,guideOrder,category,strokes=tracingStrokes(value,category),context=[]){
-    const shape=({x,stroke},className)=>typeof stroke==='string'
+  function guideShape({x,stroke},className=''){
+    return typeof stroke==='string'
       ?'<path class="'+className+'" transform="translate('+x+' 0)" d="'+stroke+'"/>'
       :'<circle cx="'+(x+stroke[0])+'" cy="'+stroke[1]+'" r="5.2"/>';
-    guideArt.innerHTML=context.map(item=>shape(item,'guide-context')).join('')
-      +strokes.filter(({stroke})=>typeof stroke==='string').map(item=>shape(item,'guide-outline')).join('')
-      +strokes.map(item=>shape(item,'guide-interior')).join('');
+  }
+  function arrangeWord(strokeGroups,guideArt){
+    const measure=document.createElementNS(guideArt.namespaceURI,'g');
+    measure.setAttribute('visibility','hidden');
+    measure.innerHTML=strokeGroups.map(strokes=>'<g>'+strokes.map(item=>guideShape(item)).join('')+'</g>').join('');
+    guideArt.append(measure);
+    const boxes=Array.from(measure.children,glyph=>glyph.getBBox());
+    measure.remove();
+    const gap=22;
+    const width=boxes.reduce((sum,box)=>sum+box.width,0)+gap*(boxes.length-1);
+    let cursor=-width/2,step=0;
+    return strokeGroups.flatMap((strokes,index)=>{
+      const box=boxes[index];
+      const offset=cursor-box.x;
+      cursor+=box.width+gap;
+      return strokes.map(stroke=>({...stroke,x:stroke.x+offset,step:++step}));
+    });
+  }
+  function renderGuide(value,guideArt,guideOrder,category,strokes=tracingStrokes(value,category),context=[]){
+    guideArt.innerHTML=context.map(item=>guideShape(item,'guide-context')).join('')
+      +strokes.filter(({stroke})=>typeof stroke==='string').map(item=>guideShape(item,'guide-outline')).join('')
+      +strokes.map(item=>guideShape(item,'guide-interior')).join('');
     guideOrder.innerHTML=strokes.map(item=>typeof item.stroke==='string'
-      ?shape(item,'guide-arrow guide-dashes'):'<g/>').join('');
+      ?guideShape(item,'guide-arrow guide-dashes'):'<g/>').join('');
     const arrows=[],markers=[],positions=[];
     for(const [i,node] of [...guideOrder.children].entries()){
       const {x,step,earlyArrow,stroke,dotLabelOffset,showRouteArrows,arrowFractions}=strokes[i];
@@ -369,5 +388,5 @@
     }else points.push(null,cursor.route[cursor.index]);
     return {cursor,points};
   }
-  window.SaNaWriting={categoryPicker,renderExample,renderGuide,tracingStrokes,surfaceControls,projectCarvedStroke};
+  window.SaNaWriting={categoryPicker,renderExample,renderGuide,tracingStrokes,surfaceControls,projectCarvedStroke,arrangeWord};
 })();

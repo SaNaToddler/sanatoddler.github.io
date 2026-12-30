@@ -27,3 +27,5 @@ Hindi and Tamil picture-letter lessons use the same credited Piper voices to rea
 The additional alphabet picture words, including the ASL letter and example recordings, use the same credited Piper voices. Each recording reads the displayed example in its lesson language. The Tamil letters use established examples such as ஔடதம் for ஔ from the [Tamil Virtual Academy beginner course](https://www.tamilvu.org/courses/new_courses/level01/sem01/pdf/Tamil/Akaram_Sem_1.pdf#page=48).
 
 The Tamil மெய்யெழுத்துகள் recordings give the letter sound, a brief pause, and the picture word. The extra consonant picture words use the same credited Tamil voice.
+
+The Tamil Writing word-practice recordings use the same credited Tamil Piper voice to read each displayed family or everyday word.

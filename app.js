@@ -700,7 +700,26 @@
   const guideBoundary=$('white-board-boundary');
   const tamilGroup=$('tamil-writing-group'),tamilLetter=$('tamil-writing-letter');
   const tamilCatalogue=window.SaNaReadBooksCatalogue['ta-IN'];
-  const {groups:tamilWritingGroups,vowelSigns:tamilVowelSigns}=window.SaNaTamilWriting;
+  const tamilWriting=window.SaNaTamilWriting;
+  const {groups:tamilWritingGroups,vowelSigns:tamilVowelSigns}=tamilWriting;
+  const {groups:tamilWordGroups,pictures:tamilWordPictures,pack:tamilWordPack}=window.SaNaTamilWritingWords;
+  const tamilWritingTabs=$('tamil-writing-word-tabs'),tamilWordFocusControls=$('tamil-word-focus');
+  let tamilWritingTab='letters',tamilWordFocus=null;
+  tamilWordFocusControls.addEventListener('click',event=>{
+    const button=event.target.closest('[data-tamil-word-focus]');
+    if(!button)return;
+    const value=button.dataset.tamilWordFocus;
+    const focus=value==='word'?null:Number(value);
+    if(tamilWordFocus===focus)return;
+    tamilWordFocus=focus;
+    chooseBoardGuide(selectedGuide);
+  });
+  tamilWritingTabs.addEventListener('click',event=>{
+    const button=event.target.closest('[data-tamil-writing-tab]');
+    if(!button||button.dataset.tamilWritingTab===tamilWritingTab)return;
+    tamilWritingTab=button.dataset.tamilWritingTab;
+    setTamilWritingGroup(tamilGroup.value);
+  });
   const tamilCard=letter=>{
     const sign=tamilVowelSigns[letter];
     if(sign)return window.SaNaReadBooksTamilBlends.pages.find(page=>page[0]===sign.example);
@@ -720,23 +739,34 @@
     resetRound();
   });
   function setTamilWritingGroup(group,letter){
-    const letters=tamilWritingGroups[group];
+    const wordGroup=tamilWordGroups[tamilWritingTab];
+    const choices=wordGroup?wordGroup.words.map(([word])=>word):tamilWritingGroups[group];
     tamilGroup.value=group;
-    tamilLetter.replaceChildren(...letters.map(value=>{
+    tamilGroup.hidden=Boolean(wordGroup);
+    tamilLetter.setAttribute('aria-label',wordGroup?'Tamil word':'Tamil letter');
+    for(const button of tamilWritingTabs.querySelectorAll('[data-tamil-writing-tab]')){
+      button.setAttribute('aria-pressed',String(button.dataset.tamilWritingTab===tamilWritingTab));
+    }
+    tamilLetter.replaceChildren(...choices.map(value=>{
       const sign=tamilVowelSigns[value];
       return new Option(sign?sign.name:value,value);
     }));
-    tamilLetter.value=letters.includes(letter)?letter:letters[0];
+    tamilLetter.value=choices.includes(letter)?letter:choices[0];
     chooseBoardGuide(tamilLetter.value);
   }
   tamilGroup.addEventListener('change',()=>setTamilWritingGroup(tamilGroup.value));
   tamilLetter.addEventListener('change',()=>chooseBoardGuide(tamilLetter.value));
   $('tamil-writing-say').addEventListener('click',()=>{
+    stopSpeaking();
+    if(!state.sound){setSound(true);save({soundChanged:true});}
+    if(tamilWordPictures.has(selectedGuide)){
+      voice.prime(tamilWordPack);
+      void voice.speak(selectedGuide+'.','ta-IN');
+      return;
+    }
     const [letter,word,,spoken,blend]=tamilCard(selectedGuide);
     const link=word?tamilCatalogue.wordLesson(letter,word).link:'';
     const phrase=link?[spoken,link,word].join(' '):word?spoken+', '+word:spoken;
-    stopSpeaking();
-    if(!state.sound){setSound(true);save({soundChanged:true});}
     voice.prime(link?tamilCatalogue.linkedPack:blend?window.SaNaReadBooksTamilBlends.pack:tamilCatalogue.pack);
     void voice.speak(phrase+'.','ta-IN');
   });
@@ -1204,16 +1234,18 @@
     }).join('')||'';
   }
   function showGuideExample(value){
+    tamilWordFocusControls.hidden=!onTamilWriting()||!tamilWordPictures.has(value);
     if(!onTamilWriting()||!value){
       example.removeAttribute('lang');
       window.SaNaWriting.renderExample(value,example,exampleImage,quantityGrid);
       return;
     }
-    const card=tamilCard(value);
+    const wordImage=tamilWordPictures.get(value);
+    const card=wordImage?[value,value,wordImage]:tamilCard(value);
     const [letter,word,,,blend]=card;
     const [,cueWord,cueImage]=word?card:tamilCard(blend.vowel);
     example.hidden=false;
-    example.dataset.kind='tamil';
+    example.dataset.kind=wordImage?'tamil-word':'tamil';
     example.lang='ta';
     quantityGrid.hidden=true;
     exampleImage.hidden=false;
@@ -1221,7 +1253,34 @@
     exampleImage.style.backgroundPosition='center';
     exampleImage.style.backgroundSize='contain';
     exampleImage.setAttribute('aria-label',cueWord);
-    example.querySelector('figcaption').textContent=word?letter+' · '+word:blend.consonant+' + '+blend.vowel+' = '+letter;
+    const caption=example.querySelector('figcaption');
+    if(wordImage){
+      caption.textContent=value;
+      const parts=document.createElement('small');
+      parts.className='tamil-word-letter-parts';
+      const letters=tamilWriting.wordLetters(value);
+      parts.textContent=letters.join(' + ');
+      caption.append(parts);
+      if(tamilWordFocusControls.dataset.word!==value){
+        tamilWordFocusControls.dataset.word=value;
+        const choices=[['word','முழுச் சொல்','Trace the full word'],
+          ...letters.map((letter,index)=>[String(index),letter,'Trace letter '+(index+1)+', '+letter])];
+        tamilWordFocusControls.replaceChildren(...choices.map(([focus,label,description])=>{
+          const button=document.createElement('button');
+          button.type='button';
+          button.className='art-tool';
+          button.dataset.tamilWordFocus=focus;
+          button.textContent=label;
+          button.setAttribute('aria-label',description);
+          return button;
+        }));
+      }
+      for(const button of tamilWordFocusControls.children){
+        button.setAttribute('aria-pressed',String(button.dataset.tamilWordFocus===String(tamilWordFocus??'word')));
+      }
+    }else{
+      caption.textContent=word?letter+' · '+word:blend.consonant+' + '+blend.vowel+' = '+letter;
+    }
   }
   function updateTracingGuide(){
     const value=selectedGuide;
@@ -1229,8 +1288,17 @@
     syncNotebookPaper();
     showGuideExample(value);
     showSignLesson(value);
-    const routes=onTamilWriting()?window.SaNaTamilWriting.tracks(value):undefined;
-    const context=onTamilWriting()?window.SaNaTamilWriting.context(value):undefined;
+    const wordGuide=onTamilWriting()&&tamilWordPictures.has(value);
+    whiteBoard.toggleAttribute('data-tamil-word',wordGuide);
+    let routes,context;
+    if(wordGuide){
+      const letters=tamilWriting.wordLetters(value);
+      const exercise=tamilWordFocus===null?letters:[letters[tamilWordFocus]];
+      routes=window.SaNaWriting.arrangeWord(exercise.map(tamilWriting.wordLetter),guideArt);
+    }else if(onTamilWriting()){
+      routes=tamilWriting.tracks(value);
+      context=tamilWriting.context(value);
+    }
     const strokes=window.SaNaWriting.renderGuide(value,guideArt,guideOrder,guideSelect.value,routes,context);
     const shapes=guideArt.querySelectorAll('.guide-interior,circle');
     tracingTracks=strokes.map(({x,stroke,marker},index)=>{
@@ -1243,13 +1311,20 @@
       });
       return {d:stroke,x,marker,length,points};
     });
-    updateTracingBoundary(strokes);
+    updateTracingBoundary(strokes,wordGuide);
     updateDirections();
     boardSurface.setAttribute('aria-label',value?'White Board tracing guide: '+(guideSigns[value]||value):
       guideSelect.value==='notebook'?'Write or draw on the notebook page':'Draw or write on the white board');
     positionTracingGuide();
   }
-  function updateTracingBoundary(strokes){
+  function updateTracingBoundary(strokes,wordGuide){
+    const box=wordGuide?guideArt.getBBox():null;
+    const halfWidth=box?Math.max(132,Math.ceil(Math.max(-box.x,box.x+box.width)+12)):132;
+    if(hitCanvas.width!==halfWidth*2){
+      hitCanvas.width=halfWidth*2;
+      guideBoundary.setAttribute('x',String(-halfWidth));
+      guideBoundary.setAttribute('width',String(halfWidth*2));
+    }
     guideHit.clearRect(0,0,hitCanvas.width,hitCanvas.height);
     guideHit.save();
     guideHit.translate(hitCanvas.width/2,hitCanvas.height/2);
@@ -1278,6 +1353,9 @@
   function chooseBoardGuide(value){
     stopBoardDemo();
     finishBoardStroke();
+    if(onTamilWriting()&&value!==selectedGuide){
+      tamilWordFocus=tamilWordPictures.has(value)&&(app.classList.contains('portrait')||app.classList.contains('compact'))?0:null;
+    }
     selectedGuide=value;
     if(onTamilWriting())stopSpeaking();
     updateTracingGuide();
@@ -1287,6 +1365,7 @@
   }
   function boardGuideHint(value){
     if(onTamilWriting()){
+      if(tamilWordPictures.has(value))return tamilWordFocus===null?'Trace the word.':'Trace the selected letter.';
       const sign=tamilVowelSigns[value];
       if(sign)return sign.name;
       return value==='ஃ'?'Tap each of the three dots.':activities['tamil-writing'].hint;
@@ -1325,6 +1404,7 @@
       if(onWhiteBoard())hint(boardGuideHint(selectedGuide));
     },{once:true});
     const color=boardInkColor();
+    const wordDemo=onTamilWriting()&&tamilWordPictures.has(selectedGuide);
     const {width,height}=boardSurface.viewBox.baseVal;
     const point=(x,y)=>new DOMPoint(x,y).matrixTransform(layer.getScreenCTM());
     const steps=selectedGuide?[...guideArt.querySelectorAll('.guide-interior,circle')]:[];
@@ -1361,7 +1441,7 @@
           previewInk.append(visibleDot);
         }
         motion.point(point(x,y));
-        hint(erasing?'Demo: tap over the ink to erase the dot.':'Demo: tap inside the dot.');
+        if(!wordDemo)hint(erasing?'Demo: tap over the ink to erase the dot.':'Demo: tap inside the dot.');
         if(!await motion.pause(450))return;
         motion.press(point(x,y));
         strokeTarget.append(ink);
@@ -1380,7 +1460,7 @@
           previewInk.append(visibleStroke);
         }
         motion.point(point(startPoint.x,startPoint.y));
-        hint(erasing?'Demo: drag the Eraser along the ink.':selectedGuide?'Demo: brush along this stroke. You can start anywhere inside it.':'Demo: press on the board and drag to draw a line.');
+        if(!wordDemo)hint(erasing?'Demo: drag the Eraser along the ink.':selectedGuide?'Demo: brush along this stroke. You can start anywhere inside it.':'Demo: press on the board and drag to draw a line.');
         if(!await motion.pause(450))return;
         ink.style.strokeDasharray=length+' '+length;
         ink.style.strokeDashoffset=length;
@@ -1393,7 +1473,7 @@
       }
       if(!await motion.pause(320))return;
     }
-    hint('Demo: now try it on your board.');
+    if(!wordDemo)hint('Demo: now try it on your board.');
     if(await motion.pause(1100))stopBoardDemo();
   }
   function stopEmbeddedStudioDemo(event){
@@ -1421,7 +1501,8 @@
     if(!boardsByAge.has(state.age))boardsByAge.set(state.age,new Map());
     const boards=boardsByAge.get(state.age),guide=selectedGuide;
     const book=onTamilWriting()?'tamil-writing':'brush';
-    const page=book==='tamil-writing'?'tamil/'+guide:guideSelect.value==='cursive'?'cursive/'+guide:guide||guideSelect.value;
+    const tamilPage=tamilWordPictures.has(guide)?guide+'/'+(tamilWordFocus??'word'):guide;
+    const page=book==='tamil-writing'?'tamil/'+tamilPage:guideSelect.value==='cursive'?'cursive/'+guide:guide||guideSelect.value;
     if(!boards.has(page)){
       const layer=document.createElementNS('http://www.w3.org/2000/svg','g');
       if(guide)layer.setAttribute('mask','url(#white-board-boundary)');
@@ -1457,6 +1538,7 @@
     const opening=whiteBoard.hidden;
     const tamil=active&&onTamilWriting();
     $('tamil-writing-tools').hidden=!tamil;
+    tamilWritingTabs.hidden=!tamil;
     if(!active){
       stopBoardDemo();
       toggleCreativeStudio(false);

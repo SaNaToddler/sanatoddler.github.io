@@ -171,5 +171,46 @@
     const sign=vowelSigns[letter];
     return (sign?.context||[]).map(stroke=>({stroke,x:sign.contextX}));
   }
-  window.SaNaTamilWriting = {groups,tracks,context,vowelSigns};
+  const wordForms={
+    'டி': ['M-26 -27 V8 H24','M11 29 L18 -9 C21 -24 13 -29 6 -21 C-2 -13 1 1 10 6'],
+    'டு': [
+      'M27 19 V2 C27 -20 21 -31 5 -33 C-15 -35 -27 -19 -27 5 C-27 25 -18 42 -1 41 C14 40 20 26 14 14 C10 6 1 4 -5 10',
+      'M-5 -21 V23'
+    ],
+    'பு': ['M-27 -26 V17 H25','M25 -26 V38']
+  };
+  const wordEnds={க:45,ச:36,ட:26,த:38,ந:32,ப:27,ம:36,ய:34,ர:30,ல:45,வ:32,ழ:38,ள:40,ன:47};
+  const wordStarts={க:-44,ச:-36,ட:-26,த:-34,ப:-27,வ:-34,ன:-38};
+  const upperJoins={க:0,ச:9,த:5,ப:25,ம:12,ர:14,வ:32,ள:9};
+
+  function wordLetters(word){
+    return word.normalize('NFC').match(/\p{Letter}\p{Mark}*/gu)||[];
+  }
+  function offsetTracks(strokes,offset){
+    return strokes.map(stroke=>({...stroke,x:(stroke.x||0)+offset}));
+  }
+  function wordLetter(letter){
+    if(routes[letter])return tracks(letter);
+    if(wordForms[letter])return wordForms[letter].map(stroke=>({x:0,stroke,showRouteArrows:true}));
+    if(letter==='கி'||letter==='கீ'){
+      const sign=letter.at(-1);
+      return [...context(sign),...tracks(sign)];
+    }
+    if(letter==='கு'||letter==='கூ')return tracks(letter.at(-1));
+
+    const [base,sign]=[...letter];
+    const body=tracks(base+'்').filter(({stroke})=>typeof stroke==='string');
+    if(!sign)return body;
+    if(sign==='ா'&&Object.hasOwn(wordEnds,base))return [...body,...offsetTracks(tracks(sign),wordEnds[base]+41)];
+    if((sign==='ி'||sign==='ீ')&&Object.hasOwn(upperJoins,base)){
+      const offset=upperJoins[base]+(sign==='ி'?17:0);
+      return [...body,...offsetTracks(tracks(sign),offset)];
+    }
+    if((sign==='ெ'||sign==='ை')&&Object.hasOwn(wordStarts,base)){
+      const offset=wordStarts[base]-(sign==='ை'?61:50);
+      return [...offsetTracks(tracks(sign),offset),...body];
+    }
+    throw new Error('Missing Tamil word guide for '+letter);
+  }
+  window.SaNaTamilWriting = {groups,tracks,context,vowelSigns,wordLetters,wordLetter};
 })();

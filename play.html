@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v649-tamil-vowel-signs">
+<meta name="sana-release" content="sana-toddler-public-v650-tamil-word-writing">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1262,7 +1262,33 @@ body .sana-touch-wave {
   margin:0 4px;background:#f1f5e6eb;border:1px solid #93aa88;border-radius:10px;
 }
 #tamil-writing-tools {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
-#tamil-writing-tools[hidden] {display:none!important}
+#tamil-writing-tools[hidden],#tamil-writing-word-tabs[hidden] {display:none!important}
+#tamil-writing-tools select[hidden] {display:none!important}
+#tamil-writing-word-tabs {
+  display:flex;order:1;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px;
+  font-family:"Noto Sans Tamil",system-ui,sans-serif;
+}
+#tamil-writing-word-tabs button {min-height:34px;white-space:nowrap}
+#tamil-writing-word-tabs [aria-pressed="true"] {
+  background:#aeeae5;border-color:#106d62;box-shadow:inset 0 0 0 2px #227e72;
+}
+#tamil-writing-word-tabs .tamil-word-short {display:none}
+.tamil-word-letter-parts {display:block;margin-top:.3em;font-size:.58em;line-height:1.5}
+#white-board-example[data-kind="tamil-word"] {font-family:"Noto Sans Tamil",system-ui,sans-serif}
+#app:is(.narrow,.compact) #tamil-writing-word-tabs .tamil-word-long {display:none}
+#app:is(.narrow,.compact) #tamil-writing-word-tabs .tamil-word-short {display:inline}
+#app.narrow #tamil-writing-word-tabs button {font-size:13px;padding-inline:5px}
+#tamil-word-focus {display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:5px}
+#tamil-word-focus[hidden] {display:none!important}
+#tamil-word-focus button {pointer-events:auto;min-height:30px;padding:2px 6px;font-size:13px}
+#tamil-word-focus button[aria-pressed="true"] {background:#9ae5db;border-color:#147367;box-shadow:inset 0 0 0 1px #147367}
+#app.compact #white-board-example[data-kind="tamil-word"] {
+  top:5px;left:10px;transform:none;width:min(23%,160px);font-size:15px;
+}
+#app.compact #white-board-example[data-kind="tamil-word"] #white-board-example-image {
+  width:42px;margin:0 auto;
+}
+#app.compact #tamil-word-focus button {min-height:24px;padding:1px 4px;font-size:11px}
 #tamil-writing-tools :is(select,button) {min-height:34px;padding:.22em .45em}
 #tamil-writing-tools select,#white-board-example[data-kind="tamil"] {font-family:"Noto Sans Tamil",system-ui,sans-serif}
 #tamil-writing-group {max-width:100%}
@@ -1363,6 +1389,12 @@ body .sana-touch-wave {
     </select>
     <select id="tamil-writing-letter" class="art-tool" lang="ta" aria-label="Tamil letter"></select>
     <button id="tamil-writing-say" class="art-tool" type="button">Listen</button>
+  </div><div id="tamil-writing-word-tabs" role="group" aria-label="Tamil writing practice" lang="ta" hidden>
+    <button type="button" class="art-tool" data-tamil-writing-tab="letters" aria-pressed="true">எழுத்துகள்</button>
+    <button type="button" class="art-tool" data-tamil-writing-tab="words2" aria-label="இரண்டெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">இரண்டெழுத்துச் சொற்கள்</span><span class="tamil-word-short">2 எழுத்து</span></button>
+    <button type="button" class="art-tool" data-tamil-writing-tab="words3" aria-label="மூன்றெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">மூன்றெழுத்துச் சொற்கள்</span><span class="tamil-word-short">3 எழுத்து</span></button>
+    <button type="button" class="art-tool" data-tamil-writing-tab="words4" aria-label="நான்கெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">நான்கெழுத்துச் சொற்கள்</span><span class="tamil-word-short">4 எழுத்து</span></button>
+    <button type="button" class="art-tool" data-tamil-writing-tab="words5" aria-label="ஐந்தெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">ஐந்தெழுத்துச் சொற்கள்</span><span class="tamil-word-short">5 எழுத்து</span></button>
   </div><select id="white-board-guide" aria-label="White Board category" hidden disabled><option value="">Blank Board</option><option value="notebook">Notebook</option><option value="upper">Uppercase</option><option value="lower">Lowercase</option><option value="cursive">Cursive</option><option value="numbers">Numbers</option><option value="signs">Signs</option></select><button id="white-board-studio-toggle" class="art-tool" type="button" aria-pressed="false" hidden>Creative Studio</button><div id="white-board-background" class="writing-background" role="group" aria-label="Board background" hidden><button class="art-tool" type="button" data-writing-paper="white" aria-pressed="true">White</button><button class="art-tool" type="button" data-writing-paper="black" aria-pressed="false">Black</button><button class="art-tool" type="button" data-writing-grid aria-pressed="false">Square Grid</button><button id="white-board-writing-lines" class="art-tool" type="button" aria-pressed="false" aria-controls="white-board-rules">Horizontal Lines</button></div><label id="white-board-studio-tools-wrap" hidden><span>Tools</span><select id="white-board-studio-tools" aria-label="Creative Studio tools" disabled><option value="beam">Light Beams</option><option value="turn">Move &amp; Turn</option></select></label><button id="white-board-directions" class="art-tool" type="button" aria-pressed="true" hidden>Directions</button><div id="art-brush-size" class="brush-sizes brush-size-control" role="group" aria-label="Brush size"><label for="brush-size" class="paint-label">Brush</label><input id="brush-size" type="range" min="1" max="50" value="19" aria-label="Brush size"><output for="brush-size" aria-hidden="true">19</output><button class="art-tool" type="button" data-brush-size="pen" data-pen aria-label="Pen (ultra-thin)" title="Ultra-thin pen" aria-pressed="false">Pen</button></div><div class="paint-tools" id="paint-tools" role="group" hidden><span class="paint-label">Color</span><button id="white-board-rainbow" class="art-tool" type="button" aria-pressed="false" hidden>Rainbow</button><button class="art-tool" type="button" id="erase-paint" aria-label="Erase paint" title="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14 13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9H9Z" fill="#efa497" stroke="#385b4d" stroke-width="1.8"/><path d="m7 11 8 8-2 2H9l-5-7Z" fill="#fff9e9" stroke="#385b4d" stroke-width="1.5"/></svg><span>Eraser</span></button></div></div>
   <div class="play-mat"><div id="game-status-top" class="game-status-top" aria-label="Current game status"></div><div class="play-toolbar"><div id="game-results" aria-label="Game results" aria-live="polite"><h1 id="activity-name">Shape picnic</h1><span id="result-score"></span><span class="bubble-score" id="bubble-score" hidden></span></div><div id="play-options" aria-label="Sub-levels"><div class="levels" id="play-levels" role="group" aria-label="Difficulty level">
     <button class="level" type="button" data-level="1" aria-label="Easy level" aria-pressed="false">Easy<small>little steps</small></button>
@@ -1401,7 +1433,8 @@ body .sana-touch-wave {
       </div>
     </div>
   </div>
-  <figure id="white-board-example" hidden><div id="white-board-example-image" role="img"></div><div id="white-board-quantity" aria-hidden="true" hidden></div><figcaption></figcaption></figure>
+  <figure id="white-board-example" hidden><div id="white-board-example-image" role="img"></div><div id="white-board-quantity" aria-hidden="true" hidden></div><figcaption></figcaption>
+  <div id="tamil-word-focus" role="group" aria-label="Whole word or individual letter" hidden></div></figure>
 </section><select id="count-room-picker" aria-label="Counting Adventures game" hidden>
   <option value="abacus">Abacus</option><option value="cookies">Cookie Counting</option>
 </select>
@@ -1896,8 +1929,9 @@ body .sana-touch-wave {
 <script src="robot-viewport.js"></script>
 <script src="demo-motion.js?v464"></script>
 <script src="robot-machines.js?v609"></script>
-<script src="handwriting.js?v649"></script>
-<script src="tamil-writing.js?v649"></script>
+<script src="handwriting.js?v650"></script>
+<script src="tamil-writing.js?v650"></script>
+<script src="tamil-writing-words.js?v650"></script>
 <script src="brush-size.js?v438"></script>
 <script src="cookie-counting.js?v534"></script>
 <script src="studio-beams.js?v364"></script>
@@ -1922,6 +1956,7 @@ body .sana-touch-wave {
 <script src="voice-audio/read-books-tamil-blends-cues-v1.js"></script>
 <script src="voice-audio/read-books-extra-words-cues-v1.js"></script>
 <script src="voice-audio/read-books-mei-words-cues-v1.js"></script>
+<script src="voice-audio/tamil-writing-words-cues-v1.js"></script>
 <script src="sana-voice.js?v614"></script>
 <script src="parent-check.js?v517"></script>
 <script src="chess-board-rules.js?v509"></script>
@@ -1942,8 +1977,8 @@ body .sana-touch-wave {
 <script src="read-books-tamil-blends.js?v637"></script>
 <script src="read-books-words.js?v644"></script>
 <script src="read-books.js?v644"></script>
-<script src="app.js?v649"></script>
-<script src="parent-guide.js?v649"></script>
+<script src="app.js?v650"></script>
+<script src="parent-guide.js?v650"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
