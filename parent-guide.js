@@ -86,12 +86,13 @@
     },
     'tamil-writing': {
       title: 'Tamil Writing',
-      intro: 'Read Tamil letters, then trace them on the writing board.',
+      intro: 'Read Tamil letters, then trace them on the writing board. A large tablet gives children more room to write.',
       play: [
         ['Read and Write', '#tamil-writing-mode', 'Read opens Tamil letters, மெய்யெழுத்துகள் and உயிர்மெய். Write opens the tracing board.'],
         ['Word practice', '#tamil-writing-word-tabs', 'Choose a 2-, 3-, 4-, or 5-letter word tab. Pick a family or everyday word, listen, then trace from left to right. Tap an individual letter to enlarge it or முழுச் சொல் to trace the full word.'],
         ['Choose a letter', '#tamil-writing-tools', 'Choose a letter group, or choose உயிர்க்குறிகள் to practice any of the 11 vowel signs. கு and கூ are traced as joined letters. A pale letter shows where a sign belongs. Tap Listen to hear the example.'],
-        ['Trace the shape', '#white-board-surface', 'Start at the numbered dots and follow the arrows. Tap the dots on letters such as க் or ஃ. The picture card shows how to split a word into its written Tamil letters.']
+        ['Trace the shape', '#white-board-surface', 'Start at the numbered dots and follow the arrows. Tap the dots on letters such as க் or ஃ. The picture card shows how to split a word into its written Tamil letters.'],
+        ['Writing on a phone', '#tamil-writing-stylus', 'Use an active pen to trace. If your phone treats your stylus as a finger, tap Stylus first. Keep Stylus off to browse by touch.']
       ],
       tools: [
         ['Directions', '#white-board-directions', 'Show or hide the numbered starts and arrows.'],

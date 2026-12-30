@@ -727,6 +727,21 @@
   };
   const onTamilWriting=()=>state.activity==='tamil-writing';
   const onTamilReading=()=>onTamilWriting()&&app.dataset.writingMode==='read';
+  const tamilPhoneTouch=matchMedia('(any-pointer: coarse)');
+  const tamilStylusButton=$('tamil-writing-stylus');
+  let tamilTouchStylus=false;
+  const onTamilPhoneWriting=()=>onTamilWriting()&&!onTamilReading()&&
+    tamilPhoneTouch.matches&&Math.min(screen.width,screen.height)<600;
+  function syncTamilStylus(){
+    tamilStylusButton.hidden=!onTamilPhoneWriting();
+  }
+  tamilPhoneTouch.addEventListener('change',syncTamilStylus);
+  tamilStylusButton.addEventListener('click',()=>{
+    finishBoardStroke();
+    tamilTouchStylus=!tamilTouchStylus;
+    tamilStylusButton.setAttribute('aria-pressed',String(tamilTouchStylus));
+    hint(boardGuideHint(selectedGuide));
+  });
   const tamilMode=$('tamil-writing-mode');
   tamilMode.addEventListener('click',event=>{
     const button=event.target.closest('[data-tamil-mode]');
@@ -1365,6 +1380,7 @@
   }
   function boardGuideHint(value){
     if(onTamilWriting()){
+      if(onTamilPhoneWriting())return tamilTouchStylus?'Trace with your stylus.':'Use a stylus to trace.';
       if(tamilWordPictures.has(value))return tamilWordFocus===null?'Trace the word.':'Trace the selected letter.';
       const sign=tamilVowelSigns[value];
       if(sign)return sign.name;
@@ -1404,7 +1420,7 @@
       if(onWhiteBoard())hint(boardGuideHint(selectedGuide));
     },{once:true});
     const color=boardInkColor();
-    const wordDemo=onTamilWriting()&&tamilWordPictures.has(selectedGuide);
+    const showTracingDemoHints=!onTamilWriting()||(!tamilWordPictures.has(selectedGuide)&&!onTamilPhoneWriting());
     const {width,height}=boardSurface.viewBox.baseVal;
     const point=(x,y)=>new DOMPoint(x,y).matrixTransform(layer.getScreenCTM());
     const steps=selectedGuide?[...guideArt.querySelectorAll('.guide-interior,circle')]:[];
@@ -1441,7 +1457,7 @@
           previewInk.append(visibleDot);
         }
         motion.point(point(x,y));
-        if(!wordDemo)hint(erasing?'Demo: tap over the ink to erase the dot.':'Demo: tap inside the dot.');
+        if(showTracingDemoHints)hint(erasing?'Demo: tap over the ink to erase the dot.':'Demo: tap inside the dot.');
         if(!await motion.pause(450))return;
         motion.press(point(x,y));
         strokeTarget.append(ink);
@@ -1460,7 +1476,7 @@
           previewInk.append(visibleStroke);
         }
         motion.point(point(startPoint.x,startPoint.y));
-        if(!wordDemo)hint(erasing?'Demo: drag the Eraser along the ink.':selectedGuide?'Demo: brush along this stroke. You can start anywhere inside it.':'Demo: press on the board and drag to draw a line.');
+        if(showTracingDemoHints)hint(erasing?'Demo: drag the Eraser along the ink.':selectedGuide?'Demo: brush along this stroke. You can start anywhere inside it.':'Demo: press on the board and drag to draw a line.');
         if(!await motion.pause(450))return;
         ink.style.strokeDasharray=length+' '+length;
         ink.style.strokeDashoffset=length;
@@ -1473,7 +1489,7 @@
       }
       if(!await motion.pause(320))return;
     }
-    if(!wordDemo)hint('Demo: now try it on your board.');
+    if(showTracingDemoHints)hint('Demo: now try it on your board.');
     if(await motion.pause(1100))stopBoardDemo();
   }
   function stopEmbeddedStudioDemo(event){
@@ -1537,6 +1553,7 @@
     const active=onWhiteBoard();
     const opening=whiteBoard.hidden;
     const tamil=active&&onTamilWriting();
+    syncTamilStylus();
     $('tamil-writing-tools').hidden=!tamil;
     tamilWritingTabs.hidden=!tamil;
     if(!active){
@@ -1679,6 +1696,8 @@
   boardSurface.addEventListener('pointerdown',event=>{
     if(boardStroke||event.button!==0)return;
     stopBoardDemo();
+    // Active pens report "pen". A capacitive stylus reports "touch", just like a finger.
+    if(onTamilPhoneWriting()&&event.pointerType!=='pen'&&!(tamilTouchStylus&&event.pointerType==='touch'))return;
     if(!boardSurface.hasAttribute('viewBox'))fitWhiteBoard();
     const point=boardPoint(event);
     const tracing=Boolean(activeBoard.guide);
@@ -3439,6 +3458,7 @@
   window.addEventListener('focus',readSharedSound);
   function fitFrame(){
     const visual=window.visualViewport,w=Math.min(visual?.width||innerWidth,innerWidth),h=Math.min(visual?.height||innerHeight,innerHeight);
+    syncTamilStylus();
     if(visual&&Math.abs(visual.scale-1)>.01)return;
     closeAgeMenu();
     // Use the visible viewport and physical safe areas without rotating content.
