@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v651-tamil-phone-stylus">
+<meta name="sana-release" content="sana-toddler-public-v652-tamil-word-navigation">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1281,7 +1281,36 @@ body .sana-touch-wave {
 #app:is(.narrow,.compact) #tamil-writing-word-tabs .tamil-word-short {display:inline}
 #app.narrow #tamil-writing-word-tabs button {font-size:13px;padding-inline:5px}
 #tamil-word-focus {display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:5px}
-#tamil-word-focus[hidden] {display:none!important}
+#tamil-word-focus[hidden],#tamil-word-navigation[hidden],#app.play-locked #tamil-word-navigation {display:none!important}
+#app[data-view="tamil-writing"] {--word-nav-height:52px}
+#app.compact:not(.portrait)[data-view="tamil-writing"] {--word-nav-height:38px}
+#app:not(.play-locked):has(#tamil-word-navigation:not([hidden])) #play-lock {
+  bottom:calc(var(--lock-bottom,8px) + var(--word-nav-height));
+}
+#app:not(.play-locked) #white-board-practice:has(#tamil-word-navigation:not([hidden])) {
+  display:grid;grid-template-rows:minmax(0,1fr) var(--word-nav-height);
+}
+#app:not(.play-locked) #white-board-practice:has(#tamil-word-navigation:not([hidden])) #white-board-controls {
+  bottom:calc(var(--word-nav-height) + 8px);
+}
+#tamil-word-navigation {
+  display:flex;justify-content:center;align-items:center;gap:8px;padding:0 6px 6px;
+}
+#tamil-word-navigation button {
+  min-height:40px;padding:3px 12px;border:1px solid #8bb4c4;border-radius:10px;
+  color:#173845;background:linear-gradient(#f5fbff,#dbeffd);font:inherit;font-weight:850;white-space:nowrap;
+}
+#tamil-word-navigation #tamil-word-next {background:linear-gradient(#fff6bb,#ffdf74);border-color:#c8a250}
+#app.compact:not(.portrait) #tamil-word-navigation button {min-height:31px;padding-inline:7px;font-size:13px}
+#app.compact:not(.portrait):not(.play-locked):has(#tamil-word-navigation:not([hidden])) #white-board-controls {
+  bottom:4px;
+}
+#app.compact:not(.portrait):not(.play-locked):has(#tamil-word-navigation:not([hidden])) #white-board-history {
+  margin-right:50px;
+}
+#app.compact:not(.portrait):not(.play-locked):has(#tamil-word-navigation:not([hidden])) #play-lock {
+  right:10px;bottom:var(--lock-bottom,8px);
+}
 #tamil-word-focus button {pointer-events:auto;min-height:30px;padding:2px 6px;font-size:13px}
 #tamil-word-focus button[aria-pressed="true"] {background:#9ae5db;border-color:#147367;box-shadow:inset 0 0 0 1px #147367}
 #app.compact #white-board-example[data-kind="tamil-word"] {
@@ -1291,6 +1320,12 @@ body .sana-touch-wave {
   width:42px;margin:0 auto;
 }
 #app.compact #tamil-word-focus button {min-height:24px;padding:1px 4px;font-size:11px}
+#app.compact:not(.portrait) #white-board:has(#tamil-word-navigation:not([hidden])) {overflow:clip}
+#app.compact:not(.portrait) #white-board-example[data-kind="tamil-word"] {
+  display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;column-gap:4px;
+}
+#app.compact:not(.portrait) #white-board-example[data-kind="tamil-word"] #white-board-example-image {width:100%}
+#app.compact:not(.portrait) #tamil-word-focus {grid-column:1/-1}
 #tamil-writing-tools :is(select,button) {min-height:34px;padding:.22em .45em}
 #tamil-writing-tools select,#white-board-example[data-kind="tamil"] {font-family:"Noto Sans Tamil",system-ui,sans-serif}
 #tamil-writing-group {max-width:100%}
@@ -1435,6 +1470,10 @@ body .sana-touch-wave {
         <button class="soft-button" type="button" id="white-board-redo" aria-label="Redo white board action" disabled>↷ Redo</button>
         <button class="soft-button" type="button" id="white-board-undo" aria-label="Undo last white board action" disabled>↶ Undo</button>
       </div>
+    </div>
+    <div id="tamil-word-navigation" role="group" aria-label="Choose the previous or next Tamil word" hidden>
+      <button id="tamil-word-previous" type="button" aria-label="Previous word" disabled>← Previous</button>
+      <button id="tamil-word-next" type="button" aria-label="Next word" disabled>Next →</button>
     </div>
   </div>
   <figure id="white-board-example" hidden><div id="white-board-example-image" role="img"></div><div id="white-board-quantity" aria-hidden="true" hidden></div><figcaption></figcaption>
@@ -1981,8 +2020,8 @@ body .sana-touch-wave {
 <script src="read-books-tamil-blends.js?v637"></script>
 <script src="read-books-words.js?v644"></script>
 <script src="read-books.js?v644"></script>
-<script src="app.js?v651"></script>
-<script src="parent-guide.js?v651"></script>
+<script src="app.js?v652"></script>
+<script src="parent-guide.js?v652"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

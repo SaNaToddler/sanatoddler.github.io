@@ -704,6 +704,14 @@
   const {groups:tamilWritingGroups,vowelSigns:tamilVowelSigns}=tamilWriting;
   const {groups:tamilWordGroups,pictures:tamilWordPictures,pack:tamilWordPack}=window.SaNaTamilWritingWords;
   const tamilWritingTabs=$('tamil-writing-word-tabs'),tamilWordFocusControls=$('tamil-word-focus');
+  const tamilWordNavigation=$('tamil-word-navigation');
+  const tamilWordPrevious=$('tamil-word-previous'),tamilWordNext=$('tamil-word-next');
+  for(const [button,step] of [[tamilWordPrevious,-1],[tamilWordNext,1]]){
+    button.addEventListener('click',()=>{
+      tamilLetter.selectedIndex+=step;
+      chooseBoardGuide(tamilLetter.value);
+    });
+  }
   let tamilWritingTab='letters',tamilWordFocus=null;
   tamilWordFocusControls.addEventListener('click',event=>{
     const button=event.target.closest('[data-tamil-word-focus]');
@@ -1196,7 +1204,10 @@
     const top=picture&&portrait?picture.bottom-surface.top+10:8;
     const right=surface.width-(whiteBoard.hasAttribute('data-sign-lesson')?8:boardClear.offsetWidth+15);
     const ruledLetter=notebookPaper&&hasRules;
-    const bottom=surface.height-(notebookPaper&&(portrait||ruledLetter)?boardHistory.offsetHeight+22:12);
+    const footerSpace=tamilWordNavigation.offsetHeight
+      ?Math.max(8,surface.bottom-boardHistory.getBoundingClientRect().top+6)
+      :notebookPaper&&(portrait||ruledLetter)?boardHistory.offsetHeight+22:12;
+    const bottom=surface.height-footerSpace;
     const box=guideArt.getBBox();
     const cursive=guideSelect.value==='cursive';
     const rules=ruledLetter&&!cursive?printRulerLines(box):letterRules;
@@ -1249,13 +1260,13 @@
     }).join('')||'';
   }
   function showGuideExample(value){
-    tamilWordFocusControls.hidden=!onTamilWriting()||!tamilWordPictures.has(value);
+    const wordImage=onTamilWriting()?tamilWordPictures.get(value):null;
+    tamilWordFocusControls.hidden=tamilWordNavigation.hidden=!wordImage;
     if(!onTamilWriting()||!value){
       example.removeAttribute('lang');
       window.SaNaWriting.renderExample(value,example,exampleImage,quantityGrid);
       return;
     }
-    const wordImage=tamilWordPictures.get(value);
     const card=wordImage?[value,value,wordImage]:tamilCard(value);
     const [letter,word,,,blend]=card;
     const [,cueWord,cueImage]=word?card:tamilCard(blend.vowel);
@@ -1270,6 +1281,8 @@
     exampleImage.setAttribute('aria-label',cueWord);
     const caption=example.querySelector('figcaption');
     if(wordImage){
+      tamilWordPrevious.disabled=tamilLetter.selectedIndex<=0;
+      tamilWordNext.disabled=tamilLetter.selectedIndex>=tamilLetter.options.length-1;
       caption.textContent=value;
       const parts=document.createElement('small');
       parts.className='tamil-word-letter-parts';
@@ -1556,6 +1569,7 @@
     syncTamilStylus();
     $('tamil-writing-tools').hidden=!tamil;
     tamilWritingTabs.hidden=!tamil;
+    tamilWordNavigation.hidden=!tamil||!tamilWordPictures.has(selectedGuide);
     if(!active){
       stopBoardDemo();
       toggleCreativeStudio(false);
