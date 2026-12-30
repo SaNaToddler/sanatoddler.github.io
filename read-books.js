@@ -92,11 +92,18 @@
     const course = () => selectedBook().courses[locale];
     const currentPage = () => course().pages[page];
     const voiceLocale = () => course().voiceLocale || locale;
+    const wordLesson = ([letter, example]) => course().nativeAlphabet && example
+      ? catalogue[locale].wordLesson(letter, example)
+      : null;
 
     function phrase() {
-      const [letter, example, , bridge = course().bridge, countName] = currentPage();
+      const card = currentPage();
+      const [letter, example, , bridge = course().bridge, countName] = card;
       if (isCounting()) return example + ', ' + countName + ' ' + bridge + '.';
-      if (course().nativeAlphabet) return example ? bridge + ', ' + example + '.' : bridge + '.';
+      if (course().nativeAlphabet) {
+        const lesson = wordLesson(card);
+        return (lesson ? [bridge, lesson.link, lesson.word].join(' ') : bridge) + '.';
+      }
       if (course().food) return example + '.';
       if (course().topic) return course().readLetter ? letter + ', ' + example + '.' : example + '.';
       if (course().signed) return letter + '. ' + example + '.';
@@ -106,7 +113,8 @@
     function speakPage() {
       const text = phrase();
       const narrationLanguage = voiceLocale();
-      speak(text, narrationLanguage, course().pack);
+      const pack = wordLesson(currentPage()) ? catalogue[locale].linkedPack : course().pack;
+      speak(text, narrationLanguage, pack);
       return window.SaNaVoice.duration(text, narrationLanguage);
     }
 
@@ -230,7 +238,9 @@
 
     function show(index) {
       page = index;
-      const [letter, example, source, detail = course().bridge, variant] = currentPage();
+      const card = currentPage();
+      const [letter, example, source, detail = course().bridge, variant] = card;
+      const lesson = wordLesson(card);
       const signed = Boolean(course().signed);
       const counting = isCounting();
       const food = Boolean(course().food);
@@ -246,7 +256,7 @@
         blend
       }, topic);
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
-      firstLink.hidden = signed || food || nativeAlphabet;
+      firstLink.hidden = signed || food || (nativeAlphabet && !lesson);
       secondLink.hidden = signed || food || nativeAlphabet;
       word.hidden = food || (signed && !movement) || (nativeAlphabet && !example);
       if (counting) {
@@ -267,7 +277,8 @@
         if (course().fingerspell) showFoodSigns(variant);
       } else if (nativeAlphabet) {
         caption.style.removeProperty('--reader-word-length');
-        word.textContent = example;
+        firstLink.textContent = lesson?.link ?? '';
+        word.textContent = lesson?.word ?? example;
       } else if (signed) {
         word.textContent = movement || '';
       } else {

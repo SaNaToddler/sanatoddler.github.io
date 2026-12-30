@@ -246,6 +246,11 @@
   max-width:100%;
 }
 #read-books-reader[data-native-alphabet] #read-books-caption { text-align:center; }
+#read-books-reader[data-native-alphabet] .read-books-link-word {
+  max-width:100%;
+  font-size:clamp(14px,3.5cqmin,36px);
+  text-wrap:balance;
+}
 #read-books-reader[data-native-alphabet] #read-books-word {
   max-width:100%;
   white-space:normal;

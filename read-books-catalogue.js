@@ -130,9 +130,9 @@
     ['ए','एक','count-art/apple.webp'], ['ऐ','ऐनक',illustration('glasses')], ['ओ','ओस',illustration('dew')], ['औ','औज़ार','game-book-art/v601/home-rooms/garage/toolbox.webp'],
     ['अं','अंगूर',picture('g')], ['अः','प्रातः',illustration('morning')],
     ['क','केला',food('banana')], ['ख','खरगोश',picture('r')],
-    ['ग','गाजर',food('carrot')], ['घ','घर',picture('h')], ['ङ','',habitat(2,'kite')],
+    ['ग','गाजर',food('carrot')], ['घ','घर',picture('h')], ['ङ','पतंग',habitat(2,'kite')],
     ['च','चिड़िया',habitat(5,'bird')], ['छ','छाता',picture('u')],
-    ['ज','जिराफ़',habitat(4,'giraffe')], ['झ','झंडा',illustration('flag')], ['ञ','',illustration('kohl')],
+    ['ज','जिराफ़',habitat(4,'giraffe')], ['झ','झंडा',illustration('flag')], ['ञ','अञ्जन',illustration('kohl')],
     ['ट','टमाटर',food('tomato')], ['ठ','ठेला',illustration('handcart')], ['ड','डमरू',illustration('damaru')], ['ढ','ढोल',illustration('dhol')],
     ['ण','हिरण',habitat(4,'deer')], ['त','तरबूज़',picture('w')],
     ['थ','थाली','glossy-art/v169/utensils/plate.webp'], ['द','दूध',picture('m')], ['ध','धनुष',illustration('bow')], ['न','नाव',habitat(5,'sailboat')],
@@ -185,8 +185,16 @@
     'de-DE': {pages:german, bridge:['steht','für'], pack:'read-books-de'},
     'es-ES': {pages:spanish, bridge:['como','en'], pack:'read-books-es'},
     'fr-FR': {pages:french, bridge:['comme','dans'], pack:'read-books-fr'},
-    'hi-IN': nativeCourse(hindi, 'हिंदी वर्णमाला', 'hi'),
+    'hi-IN': {
+      ...nativeCourse(hindi, 'हिंदी वर्णमाला', 'hi'),
+      linkedPack: 'read-books-indic-links-hi',
+      wordLesson: (letter, example) => example.startsWith(letter)
+        ? {link:'से', word:example}
+        : {link:'सुनो', word:example + ' में'}
+    },
     'ta-IN': {
+      linkedPack: 'read-books-indic-links-ta',
+      wordLesson: (letter, example) => ({link:example.startsWith(letter) ? 'என்றால்' : 'வரும் சொல்', word:example}),
       ...nativeCourse([...tamilVowels, ...tamilConsonants, aytham], 'தமிழ் எழுத்துகள்', 'ta'),
       beginner: nativeCourse([...tamilVowels, aytham], 'அ முதல் ஃ வரை', 'ta'),
       consonants: nativeCourse(tamilConsonants, 'தமிழ் மெய்யெழுத்துகள்', 'ta')
