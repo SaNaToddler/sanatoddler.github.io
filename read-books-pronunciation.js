@@ -70,7 +70,7 @@
     cucumber: split('KYOO-kum-ber|KYOO-kum-buh|GOOR-kuh|peh-PEE-noh|kon-KONBR|KHEE-raa|vel-luh-ri-KAAI'),
     pumpkin: split('PUMP-kin|PUMP-kin|KUER-bis|kah-lah-BAH-thah|see-TROOY|KUD-doo|poo-suh-ni-KAAI'),
     corn: split('korn|kawn|mys|mah-EETH|mah-EES|MUK-kaa|muk-kaa-CHOH-lum'),
-    peas: split('peez|peez|AIRB-sun|gee-SAHN-tehs|puh-tee-PWAH|MUT-ur|put-TAA-ni'),
+    peas: split('peez|peez|AIRB-sun|ghee-SAHN-tehs|puh-tee-PWAH|MUT-ur|put-TAA-ni'),
     apple: split('AP-ul|AP-ul|AHP-ful|mahn-THAH-nah|pom|sayb|AAP-pil'),
     banana: split('buh-NAN-uh|buh-NAH-nuh|bah-NAH-nuh|PLAH-tah-noh|bah-NAN|KAY-laa|vaa-zhai-puh-ZHUM'),
     orange: split('OR-inj|OR-inj|oh-RAHN-zhuh|nah-RAHN-hah|oh-RAHNZH|SUN-trah|AA-run-ju'),
@@ -78,17 +78,13 @@
     grapes: split('grayps|grayps|TROW-bun|OO-bahs|ray-ZAN|ung-GOOR|thi-RAAT-chai'),
     pear: split('pair|peh (long)|BEER-nuh|PEH-rah|pwar|naa-shuh-PAA-tee|pay-ri-KAAI'),
     mango: split('MANG-goh|MANG-goh|MANG-goh|MAHN-goh|mahng|aam|maam-puh-ZHUM'),
-    watermelon: split('WAW-ter-mel-un|WAW-tuh-mel-un|VAH-sur-meh-LOH-nuh|sun-DEE-ah|pahs-TEK|tur-BOOZ|thar-poo-SUH-ni'),
+    watermelon: split('WAW-ter-mel-un|WAW-tuh-mel-un|VAH-sur-meh-LOH-nuh|sahn-DEE-ah|pahs-TEK|tur-BOOZ|thar-poo-SUH-ni'),
     lettuce: split('LET-iss|LET-iss|BLAHT-zah-laht|leh-CHOO-gah|leh-TUE|suh-LAAD put-TAA|let-TOOS KEE-rai'),
     spinach: split('SPIN-ich|SPIN-ich|shpee-NAHT|ehs-pee-NAH-kah|eh-pee-NAR|PAA-luk|puh-suh-lai-KEE-rai'),
     cabbage: split('KAB-ij|KAB-ij|VYS-kohl|reh-POH-yoh|shoo-vehr|put-TAA GOH-bee|mut-tai-KOHS'),
     kale: split('kayl|kayl|GRUEN-kohl|kol ree-THAH-dah|shoo kayl|kayl|kayl KEE-rai'),
     'bok-choy': split('bok choy|bok choy|pak choy|pak choy|pak choy|bawk choy|paak chaai KEE-rai'),
     chard: split('swiss chard|swiss chahd|MANG-golt|ah-THEL-gah|blet|swis chaard|suh-vis chaart KEE-rai')
-  };
-  const spanishFoodVariants = {
-    carrot:'sah-nah-OH-ryah', pumpkin:'kah-lah-BAH-sah', corn:'mah-EES',
-    apple:'mahn-SAH-nah', kale:'kol ree-SAH-dah', chard:'ah-SEL-gah'
   };
   const foodLanguages = ['en-US','en-GB','de-DE','es-ES','fr-FR','hi-IN','ta-IN'];
   const english = (us, uk) => us === uk ? us : 'US ' + us + ' · UK ' + uk;
@@ -221,13 +217,7 @@
 
   function examples(locale, letter, food) {
     if (locale === 'ase') return null;
-    if (food) {
-      const alternative = locale === 'es-ES' ? spanishFoodVariants[food] : undefined;
-      return alternative ? {
-        label:'Spain voice',
-        note:'TH as in “thin”. Latin America and parts of Spain say ' + alternative + '.'
-      } : null;
-    }
+    if (food) return locale === 'es-ES' ? {label:'Spain voice'} : null;
     const isEnglish = locale === 'en-US' || locale === 'en-GB';
     const sound = locale === 'en-GB' && letter === 'Z' ? 'zed'
       : isEnglish ? englishSounds[letter] : letterSounds[locale]?.[letter];
