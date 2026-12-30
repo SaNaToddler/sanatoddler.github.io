@@ -69,8 +69,8 @@
     const voiceLocale = () => course().voiceLocale || locale;
 
     function phrase() {
-      const [letter, example, , bridge = course().bridge, countPhrase] = currentPage();
-      if (isCounting()) return example + ', ' + countPhrase + '.';
+      const [letter, example, , bridge = course().bridge, countName] = currentPage();
+      if (isCounting()) return example + ', ' + countName + ' ' + bridge + '.';
       if (course().food) return example + '.';
       if (course().topic) return course().readLetter ? letter + ', ' + example + '.' : example + '.';
       if (course().signed) return letter + '. ' + example + '.';
@@ -163,7 +163,7 @@
 
     function show(index) {
       page = index;
-      const [letter, example, source, detail = course().bridge, english] = currentPage();
+      const [letter, example, source, detail = course().bridge, variant] = currentPage();
       const signed = Boolean(course().signed);
       const counting = isCounting();
       const food = Boolean(course().food);
@@ -172,22 +172,24 @@
       caption.lang = announcement.lang = voiceLocale();
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
       firstLink.hidden = signed || food;
-      secondLink.hidden = signed || counting || food;
+      secondLink.hidden = signed || food;
       word.hidden = food || (signed && !movement);
       if (counting) {
         firstLink.textContent = example.toLocaleUpperCase(voiceLocale());
-        word.textContent = detail;
+        secondLink.textContent = variant.toLocaleUpperCase(voiceLocale());
+        caption.style.setProperty('--reader-word-length', String(Math.max(detail.length, 9)));
+        word.textContent = detail.toLocaleUpperCase(voiceLocale());
         showCount(letter, source, detail);
       } else if (food) {
         if (course().fingerspell) showFoodSigns(example);
       } else if (topic) {
         firstLink.hidden = course().readLetter;
-        firstLink.textContent = english;
+        firstLink.textContent = variant;
         firstLink.lang = 'en-US';
         secondLink.hidden = !detail || !course().readLetter;
         secondLink.textContent = detail ?? '';
         word.textContent = example.toLocaleUpperCase(voiceLocale());
-        if (course().fingerspell) showFoodSigns(english);
+        if (course().fingerspell) showFoodSigns(variant);
       } else if (signed) {
         word.textContent = movement || '';
       } else {

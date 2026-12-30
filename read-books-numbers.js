@@ -31,7 +31,7 @@
       pages: assets.map((asset, index) => {
         const number = index + 1;
         const countName = countNames[locale]?.[number] ?? names[index];
-        return [String(number), names[index], asset, objects[index], countName + ' ' + objects[index]];
+        return [String(number), names[index], asset, objects[index], countName];
       })
     };
   }

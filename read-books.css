@@ -161,16 +161,10 @@
   filter:url(#read-books-mint-matte);
 }
 #read-books-reader[data-counting] #read-books-caption { text-align:center; }
-#read-books-reader[data-counting] #read-books-word {
-  font-size:clamp(14px,3.7cqmin,37px);
+#read-books-reader[data-counting] :is(#read-books-word,.read-books-link-word) {
   white-space:normal;
-  overflow-wrap:break-word;
-  max-width:100%;
-}
-#read-books-reader[data-counting] #read-books-first-link {
-  font-size:clamp(14px,4.3cqmin,42px);
+  overflow-wrap:anywhere;
   text-wrap:balance;
-  overflow-wrap:break-word;
   max-width:100%;
 }
 #read-books-counting {
