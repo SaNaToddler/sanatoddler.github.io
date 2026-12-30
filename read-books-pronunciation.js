@@ -137,7 +137,6 @@
     th: 'Too[th]|Ba[th]',
     ts: 'Ca[ts]|Ha[ts]',
     ng: 'Si[ng]|Wi[ng]',
-    ny: 'Ca[ny]on|O[ni]on',
     zh: 'Mea[s]ure|Vi[si]on',
     ik: 'S[ick]|P[ick]|T[ick]',
     ing: 'S[ing]|W[ing]',
@@ -168,16 +167,39 @@
   const vowelBeats = {
     'ta-IN': {அ:1,ஆ:2,இ:1,ஈ:2,உ:1,ஊ:2,எ:1,ஏ:2,ஐ:2,ஒ:1,ஓ:2,ஔ:2}
   };
+  // Parent-friendly respellings in the lesson language when English lacks the sound.
+  const nativeExamples = {
+    'de-DE': {E:'[eh]lehfant', R:'[r]aygensheerm', Ö:'[ö]l', Ü:'[ü]berrashung', Y:'[ü]psilon'},
+    'es-ES': {G:'[kh]enteh', J:'[kh]eeraafah', Ñ:'[ny]oo', R:'[rr]aanah'},
+    'fr-FR': {E:'[eu]h', Q:'t[u]', R:'[r]ayzan', U:'[u]zeen'},
+    'hi-IN': {
+      ऋ:'[ri]shi', ए:'[e]k', अं:'a[ng]goor', अः:'praata[h]',
+      ख:'[kh]argosh', घ:'[gh]ar', छ:'[chh]aata', झ:'[jh]anda', ञ:'a[nj]an',
+      ट:'[ṭ]amaatar', ठ:'[ṭh]ela', ड:'[ḍ]amaru', ढ:'[ḍh]ol', ण:'hira[ṇ]',
+      त:'[t]arbooz', थ:'[th]aali', द:'[d]oodh', ध:'[dh]anush',
+      फ:'[ph]ool', भ:'[bh]aaloo', र:'[r]aani', व:'[v]an', ष:'[ṣh]atkon',
+      क्ष:'ka[ksh]aa', त्र:'[tr]ikon', ज्ञ:'[gy]aan', श्र:'[shr]am', ड़:'pe[ṛ]', ढ़:'pa[ṛh]naa'
+    },
+    'ta-IN': {
+      'ஏ':'[ē]ni', 'ஒ':'[o]ttagachivingi', 'ஓ':'[ō]naai',
+      'ஞ்':'ma[nj]al', 'ட்':'pa[ṭṭ]am', 'ண்':'ka[ṇ]', 'த்':'pu[tth]agam', 'ந்':'pa[n]dhu',
+      'ர்':'kaa[r]', 'வ்':'a[vv]ai', 'ழ்':'tami[zh]', 'ள்':'pa[ḷḷ]i', 'ற்':'kaa[tr]u', 'ஃ':'e[ḵ]ku'
+    }
+  };
+  const nativeLabels = {
+    'de-DE':'German example', 'es-ES':'Spanish example', 'fr-FR':'French example',
+    'hi-IN':'Hindi example', 'ta-IN':'Tamil example'
+  };
   const pronunciationNotes = {
     'de-DE': {E:'Hold the vowel steady.', R:'Use the German r from Repeat Voice.', Ö:'Start with the vowel in “say” and round your lips.',
       Ü:'Say “ee” with rounded lips.', Y:'Start with a short “i” and round your lips.', ß:'The letter is named Eszett. The sound in a word is “s”.'},
     'es-ES': {C:'In much of Spain, the letter name starts like “th” in “thin”.', G:'Start with a breathier sound than English “h”.',
-      J:'Start with a breathier sound than English “h”.', R:'Tap or roll the r.', Z:'In much of Spain, the letter name starts like “th” in “thin”.'},
+      J:'Start with a breathier sound than English “h”.', Ñ:'Say ny together as one nasal sound.', R:'Roll the r at the start of rana.', Z:'In much of Spain, the letter name starts like “th” in “thin”.'},
     'fr-FR': {E:'Round your lips for the name of E.', G:'Use the middle sound in “measure”.', J:'Use the middle sound in “measure”.',
       Q:'Round your lips for the final “ee” sound.', R:'Use the French r from Repeat Voice.', U:'Say “ee” with rounded lips.'},
     'hi-IN': {ऋ:'Start with a tapped r before the short vowel.', ए:'Hold the vowel steady.', अं:'Let the vowel carry a nasal sound.', अः:'Release a soft breath after the vowel.',
       ख:'Release a puff of air after k.', घ:'Release extra breath while voicing g.', छ:'Release a puff of air after ch.',
-      झ:'Release extra breath while voicing j.', ट:'Curl your tongue tip back for t.', ठ:'Curl your tongue tip back and add a puff of air.',
+      झ:'Release extra breath while voicing j.', ञ:'In अञ्जन, listen for the nasal sound just before j.', ट:'Curl your tongue tip back for t.', ठ:'Curl your tongue tip back and add a puff of air.',
       ड:'Curl your tongue tip back for d.', ढ:'Curl your tongue tip back and add extra breath.', ण:'Curl your tongue tip back for n.',
       त:'Place your tongue tip against your upper teeth.', थ:'Place your tongue at your upper teeth and release a puff of air.',
       द:'Place your tongue tip against your upper teeth.', ध:'Place your tongue at your upper teeth and release extra breath.',
@@ -186,10 +208,11 @@
       त्र:'Join t and a tapped r.', ज्ञ:'Say g with a y sound.', श्र:'Join sh and a tapped r.',
       ड़:'Curl your tongue tip back and tap it once.', ढ़:'Curl your tongue tip back, tap it and release extra breath.'},
     'ta-IN': {ஏ:'Hold the vowel steady without the English “ay” glide.', ஒ:'Make the “oh” sound briefly.', ஓ:'Hold a steady “oh” without the English glide.',
-      ஞ்:'Use the n and y sounds together.', ட்:'Curl your tongue tip back for t.', ண்:'Curl your tongue tip back for n.',
+      ஞ்:'Listen for nj in மஞ்சள் with Repeat Voice.', ட்:'Curl your tongue tip back for t.', ண்:'Curl your tongue tip back for n.',
       த்:'Touch your upper teeth with your tongue tip for t.', ந்:'Touch your upper teeth with your tongue tip for n.',
-      ர்:'Tap your tongue tip once.', ழ்:'Curl your tongue tip back for the Tamil sound.', ள்:'Curl your tongue tip back for l.',
-      ற்:'Use the stronger Tamil r from Repeat Voice.', ஃ:'Listen to the name of this special Tamil letter with Repeat Voice.'}
+      ர்:'Tap your tongue tip once.', வ்:'Make a light sound between English v and w.',
+      ழ்:'Curl your tongue tip back for the zh sound in தமிழ்.', ள்:'Curl your tongue tip back for l.',
+      ற்:'The doubled ற in காற்று sounds like tr.', ஃ:'The ḵ marks ஃ in எஃகு. Listen with Repeat Voice.'}
   };
 
   function examples(locale, letter) {
@@ -197,12 +220,14 @@
     const isEnglish = locale === 'en-US' || locale === 'en-GB';
     const sound = locale === 'en-GB' && letter === 'Z' ? 'zed'
       : isEnglish ? englishSounds[letter] : letterSounds[locale]?.[letter];
-    const words = soundWords[sound] ? split(soundWords[sound]) : [];
+    const nativeWord = nativeExamples[locale]?.[letter];
+    const words = !nativeWord && soundWords[sound] ? split(soundWords[sound]) : [];
     const beats = vowelBeats[locale]?.[letter];
     const note = pronunciationNotes[locale]?.[letter] || (locale === 'en-GB' && letter === 'Z' ? 'The letter name rhymes with bed.' : '');
     const timing = beats === 1 ? 'Short · 1 beat' : beats === 2 ? 'Long · 2 beats' : '';
-    const phonetic = sound === 'put' ? '/ʊ/' : sound === 'food' ? '/uː/' : '';
-    return {words, timing, phonetic, note};
+    const phonetic = nativeWord ? '' : sound === 'put' ? '/ʊ/' : sound === 'food' ? '/uː/' : '';
+    const label = nativeWord ? nativeLabels[locale] : 'Say it';
+    return {words, nativeWord, label, timing, phonetic, note};
   }
 
   function hint(locale, {letter, number, food}) {

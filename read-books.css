@@ -99,6 +99,8 @@
 }
 #read-books-pronunciation span { color:#b8d8cd; }
 #read-books-pronunciation strong { font-weight:800; }
+#read-books-pronunciation #read-books-pronunciation-sound { color:inherit; }
+#read-books-pronunciation-sound:not(:has(.read-books-matching-sound)) { font-weight:800; }
 #read-books-pronunciation p { margin:0; }
 #read-books-sound-timing:not([hidden]),
 #read-books-sound-note:not([hidden]) { margin-block-start:.25em; }
@@ -126,7 +128,7 @@
   background:#243e40;
   white-space:nowrap;
 }
-#read-books-sound-words strong { color:#ffe480; text-decoration:underline; text-underline-offset:.14em; }
+#read-books-pronunciation .read-books-matching-sound { color:#ffe480; text-decoration:underline; text-underline-offset:.14em; }
 #read-books-reader[data-spoken-reader] #read-books-heading { line-height:1.15; }
 #read-books-reader[data-spoken-reader] #read-books-caption:is(:lang(hi),:lang(ta))
   :is(#read-books-heading,#read-books-word,.read-books-link-word) { line-height:1.4; }

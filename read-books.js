@@ -33,6 +33,7 @@
     const letterCard = find('read-books-letter-card');
     const caption = find('read-books-caption');
     const pronunciationRow = find('read-books-pronunciation');
+    const pronunciationLabel = find('read-books-pronunciation-label');
     const pronunciationSound = find('read-books-pronunciation-sound');
     const soundTiming = find('read-books-sound-timing');
     const soundExamples = find('read-books-sound-examples');
@@ -170,12 +171,21 @@
       }));
     }
 
+    function highlightedSound(word) {
+      const [start, phoneme, end] = word.split(/[\[\]]/);
+      const emphasis = document.createElement('strong');
+      emphasis.className = 'read-books-matching-sound';
+      emphasis.textContent = phoneme;
+      return [start, emphasis, end];
+    }
+
     function showPronunciation({letter, number, food}, topic) {
       const guideLocale = topic && !['ase','en-GB'].includes(locale) ? 'en-US' : locale;
       const sound = pronunciation?.hint(guideLocale, {letter, number, food}) || '';
       pronunciationRow.hidden = !sound;
-      pronunciationSound.textContent = sound;
       const sample = sound && number === undefined && !food ? pronunciation.examples(guideLocale, letter) : null;
+      pronunciationLabel.textContent = sample?.label || 'Say it';
+      pronunciationSound.replaceChildren(...(sample?.nativeWord ? highlightedSound(sample.nativeWord) : [sound]));
       const timing = [sample?.timing, sample?.phonetic && 'English ' + sample.phonetic].filter(Boolean).join(' · ');
       soundTiming.hidden = !timing;
       soundTiming.textContent = timing;
@@ -184,11 +194,8 @@
       const words = sample?.words ?? [];
       soundExamples.hidden = !words.length;
       soundWords.replaceChildren(...words.map(word => {
-        const [start, phoneme, end] = word.split(/[\[\]]/);
         const item = document.createElement('li');
-        const emphasis = document.createElement('strong');
-        emphasis.textContent = phoneme;
-        item.append(start, emphasis, end);
+        item.append(...highlightedSound(word));
         return item;
       }));
     }
