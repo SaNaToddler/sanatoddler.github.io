@@ -95,20 +95,60 @@
       [0,-45]
     ]
   };
-  // The names and forms follow the Tamil Nadu Etymological Dictionary project's chart of companion marks.
-  // Each practice guide isolates a mark as it appears in the example letter.
+  // Stroke guides for the Tamil dependent vowels. கு and கூ change the
+  // consonant’s form, so their guides trace the entire joined sample.
+  const aa=['M-24 29 V-28 H24','M5 -28 V29'];
+  const e='M-5 19 C8 8 18 27 9 32 C-5 40 -27 31 -30 11 C-34 -14 -16 -35 5 -36 C23 -37 34 -20 34 1 V34';
+  const ee='M-8 18 C2 5 19 15 15 26 C10 41 -22 33 -28 15 C-38 -10 -20 -37 5 -37 C21 -37 25 -14 9 -14 C-1 -14 -5 -25 1 -31';
+  const auTail=[
+    'M-11 5 C0 -2 8 8 2 17 C-6 27 -23 20 -26 7 C-31 -11 -17 -24 -2 -23 C11 -23 19 -17 23 -11 H35',
+    'M10 -16 V24',
+    'M26 -11 V24'
+  ];
+  const ka=[
+    'M-20 1 V-18 H24',
+    'M0 -18 V11 C0 24 -18 29 -27 21 C-40 10 -29 0 -14 0 H13 C29 0 37 12 26 24'
+  ];
+  const pa=['M-25 -18 V24 H25 V-18'];
   const vowelSigns = {
-    'ா': {
-      name:'துணைக்கால்',
-      example:'கா',
-      strokes:['M-24 29 V-28 H24','M5 -28 V29'],
-      arrowFractions:[[.24,.96]]
+    'ா': {name:'துணைக்கால்', example:'கா', strokes:aa, arrowFractions:[[.24,.96]]},
+    'ி': {
+      name:'மேல்விலங்கு', example:'கி', context:ka, contextX:-17,
+      strokes:['M-17 -18 C-21 -37 -8 -48 9 -47 C26 -46 36 -31 36 -14 V24']
     },
-    'ி': {name:'மேல்விலங்கு', example:'கி', strokes:['M-24 -6 C-33 -16 -24 -34 -9 -36 C10 -40 23 -25 23 -7 V32']},
-    'ீ': {name:'மேல்விலங்குச் சுழி', example:'கீ', strokes:['M-15 33 V-14 C-15 -33 0 -40 15 -35 C27 -31 26 -14 14 -12 C2 -10 -3 -23 6 -29']},
-    'ெ': {name:'ஒற்றைக் கொம்பு', example:'செ', strokes:['M-5 19 C8 8 18 27 9 32 C-5 40 -27 31 -30 11 C-34 -14 -16 -35 5 -36 C23 -37 34 -20 34 1 V34']},
-    'ே': {name:'இரட்டைக் கொம்பு', example:'தே', strokes:['M-8 18 C2 5 19 15 15 26 C10 41 -22 33 -28 15 C-38 -10 -20 -37 5 -37 C21 -37 25 -14 9 -14 C-1 -14 -5 -25 1 -31']},
-    'ை': {name:'இணைக்கொம்பு', example:'கை', strokes:['M-33 5 C-23 -3 -15 9 -22 16 C-30 23 -42 16 -43 5 C-48 -15 -33 -25 -17 -25 C4 -25 13 -10 13 6 C13 23 -9 24 -12 10 C-16 -3 -8 -21 9 -25 C31 -32 48 -13 45 8 C44 14 42 18 39 21']}
+    'ீ': {
+      name:'மேல்விலங்குச் சுழி', example:'கீ', context:ka, contextX:0,
+      strokes:['M0 -18 V-31 C0 -47 16 -52 27 -45 C38 -38 31 -25 21 -28 C11 -30 12 -40 18 -44']
+    },
+    'ு': {
+      name:'கீழ்விலங்கு', example:'கு',
+      strokes:[
+        'M-21 -8 V-34 H28',
+        'M3 -34 V-8 C3 7 -4 17 -20 14 C-36 11 -35 -4 -19 -8 C-4 -12 29 -11 39 2 C55 27 29 49 -4 48 C-46 48 -56 21 -52 0 C-51 -13 -47 -25 -42 -33'
+      ]
+    },
+    'ூ': {
+      name:'பின்வளை கீற்று', example:'கூ',
+      strokes:[
+        'M-44 -5 V-27 H3',
+        'M-21 -27 V0 C-21 12 -32 21 -42 17 C-58 13 -53 -4 -39 -6 H10 C30 -6 40 8 34 22 C29 34 13 33 6 20 C-2 7 4 -9 15 -16 C36 -31 60 -20 59 -1 C59 9 54 18 53 22 H76'
+      ]
+    },
+    'ெ': {name:'ஒற்றைக் கொம்பு', example:'செ', strokes:[e]},
+    'ே': {name:'இரட்டைக் கொம்பு', example:'தே', strokes:[ee]},
+    'ை': {name:'இணைக்கொம்பு', example:'கை', strokes:['M-33 5 C-23 -3 -15 9 -22 16 C-30 23 -42 16 -43 5 C-48 -15 -33 -25 -17 -25 C4 -25 13 -10 13 6 C13 23 -9 24 -12 10 C-16 -3 -8 -21 9 -25 C31 -32 48 -13 45 8 C44 14 42 18 39 21']},
+    'ொ': {
+      name:'ஒகரக் குறி', example:'பொ', context:pa, contextX:0,
+      strokes:[e,...aa], offsets:[-78,76,76], arrowFractions:[undefined,[.24,.96]]
+    },
+    'ோ': {
+      name:'ஓகாரக் குறி', example:'கோ', context:ka, contextX:0,
+      strokes:[ee,...aa], offsets:[-81,79,79], arrowFractions:[undefined,[.24,.96]]
+    },
+    'ௌ': {
+      name:'ஔகாரக் குறி', example:'கௌ', context:ka, contextX:0,
+      strokes:[e,...auTail], offsets:[-83,82,82,82]
+    }
   };
   const groups = {
     vowels: [...'அஆஇஈஉஊஎஏஐஒஓஔ'],
@@ -119,7 +159,7 @@
   function tracks(letter) {
     const sign=vowelSigns[letter];
     return (routes[letter] || sign?.strokes || []).map((stroke,index)=>({
-      x:0,
+      x:sign?.offsets?.[index]??0,
       stroke,
       step:index+1,
       arrowFractions:sign?.arrowFractions?.[index],
@@ -127,5 +167,9 @@
       showRouteArrows:true
     }));
   }
-  window.SaNaTamilWriting = {groups,tracks,vowelSigns};
+  function context(letter) {
+    const sign=vowelSigns[letter];
+    return (sign?.context||[]).map(stroke=>({stroke,x:sign.contextX}));
+  }
+  window.SaNaTamilWriting = {groups,tracks,context,vowelSigns};
 })();

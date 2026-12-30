@@ -221,11 +221,12 @@
       return shape.map((stroke,i)=>({x,stroke,step:i+1,earlyArrow:i===0&&/^[OoQ]$/.test(character)}));
     });
   }
-  function renderGuide(value,guideArt,guideOrder,category,strokes=tracingStrokes(value,category)){
+  function renderGuide(value,guideArt,guideOrder,category,strokes=tracingStrokes(value,category),context=[]){
     const shape=({x,stroke},className)=>typeof stroke==='string'
       ?'<path class="'+className+'" transform="translate('+x+' 0)" d="'+stroke+'"/>'
       :'<circle cx="'+(x+stroke[0])+'" cy="'+stroke[1]+'" r="5.2"/>';
-    guideArt.innerHTML=strokes.filter(({stroke})=>typeof stroke==='string').map(item=>shape(item,'guide-outline')).join('')
+    guideArt.innerHTML=context.map(item=>shape(item,'guide-context')).join('')
+      +strokes.filter(({stroke})=>typeof stroke==='string').map(item=>shape(item,'guide-outline')).join('')
       +strokes.map(item=>shape(item,'guide-interior')).join('');
     guideOrder.innerHTML=strokes.map(item=>typeof item.stroke==='string'
       ?shape(item,'guide-arrow guide-dashes'):'<g/>').join('');

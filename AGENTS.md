@@ -22,7 +22,7 @@ Read Books has a glossy cover with Letters And Words below it. Age 2 opens the a
 
 # Tamil Writing
 
-Tamil Writing appears immediately after Read Books on the Age 5 shelf, with the cover title Tamil Writing, the subtitle Read and Write, and a fixed Age 5+ label inside the book. The Read view contains the full Tamil alphabet, the 18 single consonants, and all 216 உயிர்மெய் cards. The Write view reuses the carved whiteboard tracing controls with a Tamil letter group, letter picker and the Little Art Studio ink palette. The cover workbook shows அ and ஆ facing the children. உயிர்க்குறிகள் lets children trace the common vowel signs துணைக்கால், மேல்விலங்கு, மேல்விலங்குச் சுழி, ஒற்றைக் கொம்பு, இரட்டைக் கொம்பு and இணைக்கொம்பு, with a joined example and its picture beside the stencil. The Age 5 page in Read Books is blank. Ages 2–4 keep their existing Read Books courses.
+Tamil Writing appears immediately after Read Books on the Age 5 shelf, with the cover title Tamil Writing, the subtitle Read and Write, and a fixed Age 5+ label inside the book. The Read view contains the full Tamil alphabet, the 18 single consonants, and all 216 உயிர்மெய் cards. The Write view reuses the carved whiteboard tracing controls with a Tamil letter group, letter picker and the Little Art Studio ink palette. The cover workbook shows அ and ஆ facing the children. உயிர்க்குறிகள் covers all 11 vowel signs. கி and கீ show the sign with a pale consonant for context. கு and கூ use complete joined stencils. The split signs show the parts around their consonant. Give each sign a joined example and use its recorded Tamil audio. The Age 5 page in Read Books is blank. Ages 2–4 keep their existing Read Books courses.
 
 # Home Makeover
 

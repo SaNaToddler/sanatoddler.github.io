@@ -732,12 +732,13 @@
   tamilGroup.addEventListener('change',()=>setTamilWritingGroup(tamilGroup.value));
   tamilLetter.addEventListener('change',()=>chooseBoardGuide(tamilLetter.value));
   $('tamil-writing-say').addEventListener('click',()=>{
-    const [letter,word,,spoken]=tamilCard(selectedGuide);
-    const {link}=tamilCatalogue.wordLesson(letter,word);
+    const [letter,word,,spoken,blend]=tamilCard(selectedGuide);
+    const link=word?tamilCatalogue.wordLesson(letter,word).link:'';
+    const phrase=link?[spoken,link,word].join(' '):word?spoken+', '+word:spoken;
     stopSpeaking();
     if(!state.sound){setSound(true);save({soundChanged:true});}
-    voice.prime(link?tamilCatalogue.linkedPack:tamilCatalogue.pack);
-    void voice.speak(link?[spoken,link,word].join(' ')+'.':spoken+', '+word+'.','ta-IN');
+    voice.prime(link?tamilCatalogue.linkedPack:blend?window.SaNaReadBooksTamilBlends.pack:tamilCatalogue.pack);
+    void voice.speak(phrase+'.','ta-IN');
   });
   const writingLinesButton=$('white-board-writing-lines'),writingRules=$('white-board-rules');
   const boardGridButton=boardBackground.querySelector('[data-writing-grid]');
@@ -768,7 +769,7 @@
   const {trigger:guideTrigger,menu:guideMenu,sync:updateGuidePicker}=window.SaNaWriting.categoryPicker(guideSelect,'White Board');
 
   const hitCanvas=document.createElement('canvas');
-  hitCanvas.width=200;
+  hitCanvas.width=264;
   hitCanvas.height=156;
   const guideHit=hitCanvas.getContext('2d',{willReadFrequently:true});
   const guideProfiles={
@@ -1208,17 +1209,19 @@
       window.SaNaWriting.renderExample(value,example,exampleImage,quantityGrid);
       return;
     }
-    const [letter,word,source]=tamilCard(value);
+    const card=tamilCard(value);
+    const [letter,word,,,blend]=card;
+    const [,cueWord,cueImage]=word?card:tamilCard(blend.vowel);
     example.hidden=false;
     example.dataset.kind='tamil';
     example.lang='ta';
     quantityGrid.hidden=true;
     exampleImage.hidden=false;
-    exampleImage.style.backgroundImage='url("'+source+'")';
+    exampleImage.style.backgroundImage='url("'+cueImage+'")';
     exampleImage.style.backgroundPosition='center';
     exampleImage.style.backgroundSize='contain';
-    exampleImage.setAttribute('aria-label',word);
-    example.querySelector('figcaption').textContent=letter+' · '+word;
+    exampleImage.setAttribute('aria-label',cueWord);
+    example.querySelector('figcaption').textContent=word?letter+' · '+word:blend.consonant+' + '+blend.vowel+' = '+letter;
   }
   function updateTracingGuide(){
     const value=selectedGuide;
@@ -1227,7 +1230,8 @@
     showGuideExample(value);
     showSignLesson(value);
     const routes=onTamilWriting()?window.SaNaTamilWriting.tracks(value):undefined;
-    const strokes=window.SaNaWriting.renderGuide(value,guideArt,guideOrder,guideSelect.value,routes);
+    const context=onTamilWriting()?window.SaNaTamilWriting.context(value):undefined;
+    const strokes=window.SaNaWriting.renderGuide(value,guideArt,guideOrder,guideSelect.value,routes,context);
     const shapes=guideArt.querySelectorAll('.guide-interior,circle');
     tracingTracks=strokes.map(({x,stroke,marker},index)=>{
       if(typeof stroke!=='string')return {points:[{x:x+stroke[0],y:stroke[1]}],length:0};
