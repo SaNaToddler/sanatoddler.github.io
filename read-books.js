@@ -3,6 +3,7 @@
 
   const catalogue = window.SaNaReadBooksCatalogue;
   const numbers = window.SaNaReadBooksNumbers;
+  const tamilBlends = window.SaNaReadBooksTamilBlends;
   const foods = window.SaNaReadBooksFoods;
   const topics = window.SaNaReadBooksTopics;
   const pronunciation = window.SaNaReadBooksPronunciation;
@@ -10,7 +11,8 @@
   const booksByAge = {
     2: {
       alphabet: {label: 'A to Z', title: 'A To Z', courses: catalogue},
-      numbers: {label: '1 to 26', title: '1 To 26', courses: numbers}
+      numbers: {label: '1 to 26', title: '1 To 26', courses: numbers},
+      tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}}
     },
     3: {
       vegetables: {label: 'Vegetables', title: 'Vegetables', courses: foods.vegetables},
@@ -179,18 +181,30 @@
       return [start, emphasis, end];
     }
 
-    function showPronunciation({letter, number, food}, topic) {
+    function showPronunciation({letter, number, food, blend}, topic) {
       const guideLocale = topic && !['ase','en-GB'].includes(locale) ? 'en-US' : locale;
       const sound = pronunciation?.hint(guideLocale, {letter, number, food}) || '';
-      pronunciationRow.hidden = !sound;
+      pronunciationRow.hidden = !sound && !blend;
       const sample = sound && number === undefined && !food ? pronunciation.examples(guideLocale, letter) : null;
-      pronunciationLabel.textContent = sample?.label || 'Say it';
-      pronunciationSound.replaceChildren(...(sample?.nativeWord ? highlightedSound(sample.nativeWord) : [sound]));
-      const timing = [sample?.timing, sample?.phonetic && 'English ' + sample.phonetic].filter(Boolean).join(' · ');
-      soundTiming.hidden = !timing;
-      soundTiming.textContent = timing;
-      soundNote.hidden = !sample?.note;
-      soundNote.textContent = sample?.note || '';
+      const spelling = blend?.roman || sample?.nativeWord;
+      pronunciationLabel.textContent = blend ? 'Blend' : sample?.label || 'Say it';
+      pronunciationSound.replaceChildren(...(spelling ? highlightedSound(spelling) : [sound]));
+      if (blend) {
+        const parts = document.createElement('span');
+        parts.className = 'read-books-blend-parts';
+        parts.lang = 'ta';
+        parts.textContent = blend.consonant + ' + ' + blend.vowel + ' = ' + letter;
+        const length = blend.beats === 1 ? 'Short · 1 beat' : 'Long · 2 beats';
+        soundTiming.hidden = false;
+        soundTiming.replaceChildren(parts, ' · ' + length);
+      } else {
+        const timing = [sample?.timing, sample?.phonetic && 'English ' + sample.phonetic].filter(Boolean).join(' · ');
+        soundTiming.hidden = !timing;
+        soundTiming.textContent = timing;
+      }
+      const note = blend?.note || sample?.note;
+      soundNote.hidden = !note;
+      soundNote.textContent = note || '';
       const words = sample?.words ?? [];
       soundExamples.hidden = !words.length;
       soundWords.replaceChildren(...words.map(word => {
@@ -213,7 +227,8 @@
       showPronunciation({
         letter,
         number: counting ? letter : undefined,
-        food: food ? source.split('/').at(-1).split('.')[0] : undefined
+        food: food ? source.split('/').at(-1).split('.')[0] : undefined,
+        blend: course().consonantGroups ? variant : undefined
       }, topic);
       heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
       firstLink.hidden = signed || food || nativeAlphabet;
@@ -260,7 +275,7 @@
       const last = page === course().pages.length - 1;
       next.textContent = last ? 'Start Again' : 'Next →';
       const nextPage = food ? 'Next food' : counting ? 'Next number' : 'Next letter';
-      const firstPage = food ? 'Start again at the first food' : counting ? 'Start again at 1' : 'Start again at A';
+      const firstPage = food ? 'Start again at the first food' : 'Start again at ' + course().pages[0][0];
       next.setAttribute('aria-label', last ? firstPage : nextPage);
       const upcomingSource = course().pages[page + 1]?.[2];
       if (upcomingSource) {
@@ -277,6 +292,8 @@
       const topic = Boolean(course().topic);
       const fingerspell = Boolean(course().fingerspell);
       for (const button of bookTabs.children) {
+        const entry = booksByAge[openAge][button.dataset.book];
+        button.hidden = !entry.courses[locale];
         button.setAttribute('aria-pressed', String(button.dataset.book === bookId));
       }
       reader.toggleAttribute('data-signed', signed);
@@ -298,12 +315,20 @@
       signPanel.hidden = !numberSigns;
       foodSigns.hidden = !fingerspell;
       if (!numberSigns) signVideo.pause();
-      jump.setAttribute('aria-label', food ? 'Choose a food' : counting ? 'Jump to a number' : 'Jump to a letter');
+      const {consonantGroups, groupSize} = course();
+      const letterChoice = consonantGroups ? 'Jump to a Tamil combination' : 'Jump to a letter';
+      jump.setAttribute('aria-label', food ? 'Choose a food' : counting ? 'Jump to a number' : letterChoice);
       previous.setAttribute('aria-label', food ? 'Previous food' : counting ? 'Previous number' : 'Previous letter');
       jump.lang = topic ? 'en-US' : voiceLocale();
-      jump.replaceChildren(...course().pages.map(([letter, , , , english], index) => new Option(
+      const options = course().pages.map(([letter, , , , english], index) => new Option(
         topic ? letter + ' · ' + english : letter, String(index)
-      )));
+      ));
+      jump.replaceChildren(...(consonantGroups ? consonantGroups.map((consonant, index) => {
+        const group = document.createElement('optgroup');
+        group.label = consonant;
+        group.append(...options.slice(index * groupSize, (index + 1) * groupSize));
+        return group;
+      }) : options));
       show(index);
       speakPage();
     }
@@ -333,7 +358,7 @@
     jump.addEventListener('change', () => turn(Number(jump.value)));
     bookTabs.addEventListener('click', event => {
       const nextBook = event.target.closest('button')?.dataset.book;
-      if (!nextBook || nextBook === bookId) return;
+      if (!nextBook || nextBook === bookId || !booksByAge[openAge][nextBook]?.courses[locale]) return;
       stopReading();
       bookId = nextBook;
       startCourse();
@@ -342,6 +367,7 @@
     language.addEventListener('change', () => {
       stopReading();
       locale = language.value;
+      if (!selectedBook().courses[locale]) bookId = 'alphabet';
       try { localStorage.setItem(preference, locale); }
       catch { /* The selected language still applies in this session. */ }
       if (locale === 'ase') enableSound();
@@ -405,6 +431,7 @@
               button.type = 'button';
               button.dataset.book = id;
               button.textContent = entry.label;
+              if (entry.lang) button.lang = entry.lang;
               button.setAttribute('aria-controls', 'read-books-layout');
               return button;
             }));

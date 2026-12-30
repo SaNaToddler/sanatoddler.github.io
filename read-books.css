@@ -55,6 +55,7 @@
   padding:clamp(5px,1.4cqh,14px) clamp(6px,1.7cqw,22px) 0;
 }
 #read-books-book { display:flex; flex-wrap:wrap; gap:5px; }
+#read-books-book button[hidden] { display:none; }
 #read-books-toolbar :is(button,select) {
   min-height:40px;
   min-width:0;
@@ -105,6 +106,7 @@
 #read-books-sound-timing:not([hidden]),
 #read-books-sound-note:not([hidden]) { margin-block-start:.25em; }
 #read-books-sound-timing { color:#c5e5d9; }
+#read-books-pronunciation .read-books-blend-parts { font-family:"Noto Sans Tamil",system-ui,sans-serif; }
 #read-books-sound-examples:not([hidden]) {
   display:flex;
   justify-content:center;
@@ -458,6 +460,11 @@
   #read-books-reader[data-topic] #read-books-next { grid-area:1 / 10 / 2 / 13; }
   #read-books-reader[data-topic] #read-books-repeat { grid-area:2 / 1 / 3 / 6; }
   #read-books-reader[data-topic] #read-books-aloud { grid-area:2 / 6 / 3 / 11; }
+}
+
+@container (max-width: 365px) {
+  #read-books-book:has([data-book="tamilBlends"]:not([hidden])) { display:flex; }
+  #read-books-toolbar:has([data-book="tamilBlends"]:not([hidden])) #read-books-language { align-self:start; }
 }
 
 #read-books-reader[data-signed] #read-books-word {
