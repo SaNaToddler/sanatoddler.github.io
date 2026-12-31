@@ -6,6 +6,7 @@
     a: name => 'read-books-art/v612/' + name + '.webp',
     b: name => 'read-books-art/v614/' + name + '.webp',
     f: name => 'read-books-art/v617/fr/' + name + '.webp',
+    family: name => 'read-books-art/v650/tamil-family/' + name + '.webp',
     g: name => 'glossy-art/v169/' + name + '.webp',
     h: name => 'game-book-art/v601/home-rooms/' + name + '.webp',
     l: name => 'game-book-art/v592/hall/' + name + '.webp',
@@ -203,7 +204,7 @@
   `);
 
   const tamil = words(`
-    அ|அம்மா=n:mother|அன்னம்=p:5/swan
+    அ|அம்மா=n:mother|அப்பா=family:father|அன்னம்=p:5/swan
     ஆ|ஆமை=g:animals/turtle|ஆறு=r:river
     இ|இட்லி=n:idli|இஞ்சி=g:vegetables/ginger
     ஈ|ஈச்சம்பழம்=g:fruits/dates
