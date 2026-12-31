@@ -13,6 +13,7 @@
     n: name => 'read-books-art/v643/words/' + name + '.webp',
     p: name => 'game-book-art/v585/pop/' + name + '.webp',
     r: name => 'read-books-art/v637/vocabulary/' + name + '.webp',
+    relation: name => 'read-books-art/v658/tamil-family/' + name + '.webp',
     t: name => 'glossy-art/v193/transports/' + name + '.png',
     u: name => 'read-books-art/v628/topics/' + name + '.webp'
   };
@@ -204,16 +205,16 @@
   `);
 
   const tamil = words(`
-    அ|அம்மா=n:mother|அப்பா=family:father|அன்னம்=p:5/swan
-    ஆ|ஆமை=g:animals/turtle|ஆறு=r:river
+    அ|அம்மா=n:mother|அப்பா=family:father|அக்கா=relation:older-sister|அண்ணா=relation:older-brother|அன்னம்=p:5/swan
+    ஆ|ஆமை=g:animals/turtle|ஆறு=r:river|ஆப்பிள்=a:a
     இ|இட்லி=n:idli|இஞ்சி=g:vegetables/ginger
     ஈ|ஈச்சம்பழம்=g:fruits/dates
     உ|உடை=b:jacket|உருளைக்கிழங்கு=g:vegetables/potato
-    ஊ|ஊதுகுழல்=n:flute
+    ஊ|ஊதுகுழல்=n:flute|ஊதா=g:vegetables/aubergine
     எ|எறும்பு=n:ant|எலுமிச்சை=g:fruits/lemon
     ஏ|ஏரி=n:lake
-    ஐ|ஐஸ்கிரீம்=a:i
-    ஒ|ஒட்டகம்=p:4/camel
+    ஐ|ஐஸ்கிரீம்=a:i|ஐயம்மா=family:grandmother|ஐயப்பா=family:grandfather
+    ஒ|ஒட்டகம்=p:4/camel|ஒளி=p:2/sun
     ஓ|ஓடம்=p:5/sailboat|ஓவியம்=n:painting
     ஔ|ஔடதம்=n:medicine
     க்|மூக்கு=r:nose
@@ -254,6 +255,13 @@
     'ta-IN':'read-books-extra-words-ta', ase:'read-books-extra-words-asl'
   };
 
+  function pictureWords(locale, [letter, word, source]) {
+    const examples = [...(byLanguage[locale]?.[letter] ?? [])];
+    const baseIndex = locale === 'ta-IN' && letter === 'அ' ? 2 : 0;
+    examples.splice(baseIndex, 0, [word, source]);
+    return examples;
+  }
+
   function cardWithWord(locale, course, base, [word, source]) {
     const [letter, , , originalBridge = course.bridge] = base;
     const startsWithLetter = word.toLocaleUpperCase(locale).startsWith(letter.toLocaleUpperCase(locale));
@@ -281,5 +289,5 @@
     const separator = locale === 'ase' ? '. ' : isTamilConsonant(locale, card[0]) ? ', ' : ' ';
     return parts(locale, card).join(separator) + '.';
   }
-  window.SaNaReadBooksWords = {byLanguage, packFor, cardWithWord, parts, phrase};
+  window.SaNaReadBooksWords = {pictureWords, packFor, cardWithWord, parts, phrase};
 })();

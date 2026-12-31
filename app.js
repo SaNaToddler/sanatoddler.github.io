@@ -700,6 +700,8 @@
   const guideBoundary=$('white-board-boundary');
   const tamilGroup=$('tamil-writing-group'),tamilLetter=$('tamil-writing-letter');
   const tamilCatalogue=window.SaNaReadBooksCatalogue['ta-IN'];
+  const wordBank=window.SaNaReadBooksWords;
+  const tamilExample=$('tamil-writing-example');
   const tamilWriting=window.SaNaTamilWriting;
   const {groups:tamilWritingGroups,vowelSigns:tamilVowelSigns}=tamilWriting;
   const {groups:tamilWordGroups,pictures:tamilWordPictures,pack:tamilWordPack,prepareFamilyPicker}=window.SaNaTamilWritingWords;
@@ -736,6 +738,11 @@
     if(sign)return window.SaNaReadBooksTamilBlends.pages.find(page=>page[0]===sign.example);
     return tamilCatalogue.pages.find(page=>page[0]===letter);
   };
+  function tamilExampleCard(base){
+    if(tamilExample.hidden)return base;
+    const choice=wordBank.pictureWords('ta-IN',base)[tamilExample.selectedIndex];
+    return choice?.[0]===base[1]||!choice?base:wordBank.cardWithWord('ta-IN',tamilCatalogue,base,choice);
+  }
   const tamilWritingAge=5;
   const onTamilWriting=()=>state.activity==='tamil-writing';
   const onTamilReading=()=>onTamilWriting()&&app.dataset.writingMode==='read';
@@ -776,20 +783,35 @@
   }
   tamilGroup.addEventListener('change',()=>setTamilWritingGroup(tamilGroup.value));
   tamilLetter.addEventListener('change',()=>chooseBoardGuide(tamilLetter.value));
+  tamilExample.addEventListener('change',()=>{
+    stopSpeaking();
+    showGuideExample(selectedGuide);
+    if(state.sound)speakTamilGuide();
+  });
   $('tamil-writing-say').addEventListener('click',()=>{
     stopSpeaking();
     if(!state.sound){setSound(true);save({soundChanged:true});}
+    speakTamilGuide();
+  });
+  function speakTamilGuide(){
     if(tamilWordPictures.has(selectedGuide)){
       voice.prime(tamilWordPack);
       void voice.speak(selectedGuide+'.','ta-IN');
       return;
     }
-    const [letter,word,,spoken,blend]=tamilCard(selectedGuide);
+    const base=tamilCard(selectedGuide);
+    const card=tamilExampleCard(base);
+    if(card!==base){
+      voice.prime(wordBank.packFor('ta-IN',card[0]));
+      void voice.speak(wordBank.phrase('ta-IN',card),'ta-IN');
+      return;
+    }
+    const [letter,word,,spoken,blend]=base;
     const link=word?tamilCatalogue.wordLesson(letter,word).link:'';
     const phrase=link?[spoken,link,word].join(' '):word?spoken+', '+word:spoken;
     voice.prime(link?tamilCatalogue.linkedPack:blend?window.SaNaReadBooksTamilBlends.pack:tamilCatalogue.pack);
     void voice.speak(phrase+'.','ta-IN');
-  });
+  }
   const writingLinesButton=$('white-board-writing-lines'),writingRules=$('white-board-rules');
   const boardGridButton=boardBackground.querySelector('[data-writing-grid]');
   const writingLinesKey='sanaWhiteBoardWritingLines',notebookFrame=$('white-board-notebook-frame');
@@ -1260,12 +1282,24 @@
     const tamil=onTamilWriting();
     const wordImage=tamil?tamilWordPictures.get(value):null;
     tamilWordFocusControls.hidden=!wordImage;
+    tamilExample.hidden=true;
     if(!tamil||!value){
       example.removeAttribute('lang');
       window.SaNaWriting.renderExample(value,example,exampleImage,quantityGrid);
       return;
     }
-    const card=wordImage?[value,value,wordImage]:tamilCard(value);
+    const base=wordImage?[value,value,wordImage]:tamilCard(value);
+    if(!wordImage&&!tamilVowelSigns[value]){
+      const choices=wordBank.pictureWords('ta-IN',base);
+      if(tamilExample.dataset.letter!==value){
+        tamilExample.replaceChildren(...choices.map(([word],index)=>new Option((index+1)+'. '+word,word)));
+        tamilExample.dataset.letter=value;
+      }
+      tamilExample.hidden=choices.length<2;
+    }else{
+      delete tamilExample.dataset.letter;
+    }
+    const card=tamilExampleCard(base);
     const [letter,word,,,blend]=card;
     const [,cueWord,cueImage]=word?card:tamilCard(blend.vowel);
     example.hidden=false;

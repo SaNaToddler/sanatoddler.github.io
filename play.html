@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v663-tamil-appaa">
+<meta name="sana-release" content="sana-toddler-public-v664-tamil-first-picture-words">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1382,6 +1382,10 @@ body .sana-touch-wave {
 #app[data-view="tamil-writing"][data-writing-mode="read"]:not(.playroom-fit) {grid-template-rows:auto minmax(0,1fr)}
 #app.short-play[data-view="tamil-writing"] #tamil-writing-age {font-size:12px}
 #app[data-view="tamil-writing"] #white-board-example figcaption {overflow-wrap:normal}
+#tamil-writing-example {
+  margin-top:5px;min-height:32px;max-width:100%;pointer-events:auto;
+  font-size:clamp(12px,2vw,17px);font-family:"Noto Sans Tamil",system-ui,sans-serif;
+}
 #app[data-view="tamil-writing"] #white-board-order > g > text {paint-order:stroke}
 </style>
 </head>
@@ -1503,6 +1507,7 @@ body .sana-touch-wave {
     </div>
   </div>
   <figure id="white-board-example" hidden><div id="white-board-example-image" role="img"></div><div id="white-board-quantity" aria-hidden="true" hidden></div><figcaption></figcaption>
+  <select id="tamil-writing-example" class="art-tool" lang="ta" aria-label="Choose a picture word" hidden></select>
   <div id="tamil-word-focus" role="group" aria-label="Whole word or individual letter" hidden></div></figure>
 </section><select id="count-room-picker" aria-label="Counting Adventures game" hidden>
   <option value="abacus">Abacus</option><option value="cookies">Cookie Counting</option>
@@ -2025,7 +2030,7 @@ body .sana-touch-wave {
 <script src="voice-audio/read-books-indic-cues-v1.js"></script>
 <script src="voice-audio/read-books-indic-links-cues-v1.js"></script>
 <script src="voice-audio/read-books-tamil-blends-cues-v1.js"></script>
-<script src="voice-audio/read-books-extra-words-cues-v1.js?v663"></script>
+<script src="voice-audio/read-books-extra-words-cues-v1.js?v664"></script>
 <script src="voice-audio/read-books-mei-words-cues-v1.js"></script>
 <script src="voice-audio/tamil-writing-relations-cues-v1.js"></script>
 <script src="sana-voice.js?v614"></script>
@@ -2046,9 +2051,9 @@ body .sana-touch-wave {
 <script src="read-books-number-signs.js?v623"></script>
 <script src="read-books-pronunciation.js?v642"></script>
 <script src="read-books-tamil-blends.js?v637"></script>
-<script src="read-books-words.js?v663"></script>
-<script src="read-books.js?v659"></script>
-<script src="app.js?v662"></script>
+<script src="read-books-words.js?v664"></script>
+<script src="read-books.js?v664"></script>
+<script src="app.js?v664"></script>
 <script src="parent-guide.js?v662"></script>
 <script src="pwa.js?v584"></script>
 <script>

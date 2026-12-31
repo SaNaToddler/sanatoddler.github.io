@@ -97,16 +97,18 @@
     const isCounting = () => bookId === 'numbers';
     const selectedBook = () => booksByAge[openAge][bookId];
     const course = () => selectedBook().courses[locale];
-    const extraWords = (index = page) => selectedBook().wordChoices
-      ? wordBank.byLanguage[locale][course().pages[index][0]]
+    const choicesAt = (index = page) => selectedBook().wordChoices
+      ? wordBank.pictureWords(locale, course().pages[index])
       : [];
+    const lastChoice = (index = page) => Math.max(0, choicesAt(index).length - 1);
     function cardAt(index, choice) {
       const base = course().pages[index];
-      return choice ? wordBank.cardWithWord(locale, course(), base, extraWords(index)[choice - 1]) : base;
+      const example = choicesAt(index)[choice];
+      return example && example[0] !== base[1] ? wordBank.cardWithWord(locale, course(), base, example) : base;
     }
     const currentPage = () => cardAt(page, wordIndex);
-    const onLastCard = () => page === course().pages.length - 1 && wordIndex === extraWords().length;
-    const nextCard = () => wordIndex < extraWords().length
+    const onLastCard = () => page === course().pages.length - 1 && wordIndex === lastChoice();
+    const nextCard = () => wordIndex < lastChoice()
       ? [page, wordIndex + 1]
       : [(page + 1) % course().pages.length, 0];
     const voiceLocale = () => course().voiceLocale || locale;
@@ -116,7 +118,7 @@
 
     function phrase() {
       const card = currentPage();
-      if (wordIndex) return wordBank.phrase(locale, card);
+      if (card !== course().pages[page]) return wordBank.phrase(locale, card);
       const [letter, example, , bridge = course().bridge, countName] = card;
       if (isCounting()) return example + ', ' + countName + ' ' + bridge + '.';
       if (course().nativeAlphabet) {
@@ -135,7 +137,7 @@
       const narrationLanguage = voiceLocale();
       const card = currentPage();
       let pack = course().pack;
-      if (wordIndex) pack = wordBank.packFor(locale, card[0]);
+      if (card !== course().pages[page]) pack = wordBank.packFor(locale, card[0]);
       else if (wordLesson(card)?.link) pack = catalogue[locale].linkedPack;
       speak(text, narrationLanguage, pack);
       return window.SaNaVoice.duration(text, narrationLanguage);
@@ -340,18 +342,17 @@
       }
       announcement.textContent = counting ? letter + ' ' + detail : movement ? phrase() + ' ' + movement : phrase();
       jump.value = String(page);
-      const alternatives = extraWords();
-      wordChoice.hidden = !alternatives.length;
-      if (alternatives.length) {
+      const choices = choicesAt();
+      wordChoice.hidden = choices.length < 2;
+      if (!wordChoice.hidden) {
         wordChoice.lang = voiceLocale();
-        const labels = [course().pages[page][1], ...alternatives.map(([label]) => label)];
-        wordChoice.replaceChildren(...labels.map((label, index) => new Option((index + 1) + '. ' + label, String(index))));
+        wordChoice.replaceChildren(...choices.map(([label], index) => new Option((index + 1) + '. ' + label, String(index))));
         wordChoice.value = String(wordIndex);
       }
       previous.disabled = page === 0 && wordIndex === 0;
       const last = onLastCard();
       next.textContent = last ? 'Start Again' : 'Next →';
-      const nextPage = food ? 'Next food' : counting ? 'Next number' : vocabulary || wordIndex < alternatives.length ? 'Next picture word' : 'Next letter';
+      const nextPage = food ? 'Next food' : counting ? 'Next number' : vocabulary || wordIndex < lastChoice() ? 'Next picture word' : 'Next letter';
       const previousPage = food ? 'Previous food' : counting ? 'Previous number' : vocabulary || wordIndex ? 'Previous picture word' : 'Previous letter';
       previous.setAttribute('aria-label', previousPage);
       const firstPage = food ? 'Start again at the first food' : 'Start again at ' + course().pages[0][0];
@@ -439,7 +440,7 @@
 
     previous.addEventListener('click', () => {
       if (wordIndex) turn(page, wordIndex - 1);
-      else turn(page - 1, extraWords(page - 1).length);
+      else turn(page - 1, lastChoice(page - 1));
     });
     next.addEventListener('click', () => turn(...nextCard()));
     jump.addEventListener('change', () => turn(Number(jump.value)));
