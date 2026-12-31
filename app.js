@@ -2029,6 +2029,7 @@
     updateWhiteBoard();
     updateCountRooms();
     $('again').hidden=false;
+    $('again').disabled=false;
     $('show-me').hidden=false;
     updateBrushThumbnails();
     $('clean-mode').setAttribute('aria-pressed',String(!state.paintMode));$('paint-mode').setAttribute('aria-pressed',String(state.paintMode));
@@ -2050,12 +2051,16 @@
       const readerAvailable=(onTamilReading()||state.activity==='read-books'&&state.age!==5)&&readBooks.open(onTamilReading()?tamilWritingAge:state.age);
       scene.replaceChildren();
       $('item-progress-strip').hidden=true;
-      $('again').hidden=!readerAvailable;
-      $('show-me').hidden=!readerAvailable;
+      const waitingForLessons=state.activity==='read-books'&&!readerAvailable;
+      $('again').hidden=$('show-me').hidden=!readerAvailable&&!waitingForLessons;
       hint('');
       progress(0,0);
       artGeneration++;
       artState('ready');
+      if(waitingForLessons){
+        $('again').disabled=true;
+        $('show-me').disabled=true;
+      }
       updateGameNavigation();
       return;
     }

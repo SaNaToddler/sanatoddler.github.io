@@ -29,6 +29,8 @@
   }
 }
 
+#app.playroom-fit[data-view="read-books"][data-age="5"] #game-session-actions:has(#again:disabled) { display:none; }
+
 #app[data-view="read-books"][data-age="5"] .play-mat > .play-navigation {
   margin-block-start:auto;
 }
