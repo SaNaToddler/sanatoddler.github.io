@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v661-tamil-direct-tracing">
+<meta name="sana-release" content="sana-toddler-public-v662-tamil-letter-navigation">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1497,9 +1497,9 @@ body .sana-touch-wave {
         <button class="soft-button" type="button" id="white-board-undo" aria-label="Undo last white board action" disabled>↶ Undo</button>
       </div>
     </div>
-    <div id="tamil-word-navigation" role="group" aria-label="Choose the previous or next Tamil word" hidden>
-      <button id="tamil-word-previous" type="button" aria-label="Previous word" disabled>← Previous</button>
-      <button id="tamil-word-next" type="button" aria-label="Next word" disabled>Next →</button>
+    <div id="tamil-word-navigation" role="group" aria-label="Tamil tracing navigation" hidden>
+      <button id="tamil-word-previous" type="button" aria-label="Previous letter" disabled>← Previous</button>
+      <button id="tamil-word-next" type="button" aria-label="Next letter" disabled>Next →</button>
     </div>
   </div>
   <figure id="white-board-example" hidden><div id="white-board-example-image" role="img"></div><div id="white-board-quantity" aria-hidden="true" hidden></div><figcaption></figcaption>
@@ -2048,8 +2048,8 @@ body .sana-touch-wave {
 <script src="read-books-tamil-blends.js?v637"></script>
 <script src="read-books-words.js?v644"></script>
 <script src="read-books.js?v659"></script>
-<script src="app.js?v661"></script>
-<script src="parent-guide.js?v661"></script>
+<script src="app.js?v662"></script>
+<script src="parent-guide.js?v662"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

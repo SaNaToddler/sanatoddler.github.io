@@ -91,7 +91,7 @@
         ['Read and Write', '#tamil-writing-mode', 'Read opens Tamil letters, மெய்யெழுத்துகள் and உயிர்மெய். Write opens the tracing board.'],
         ['உறவுகள்', ['#read-books-book [data-book="family"]','#tamil-writing-word-tabs [data-tamil-writing-tab="family"]'], 'Tap உறவுகள் to open the grouped dropdown, then choose a word. In Read, look at its picture and listen. In Write, trace the word or practise one letter at a time.'],
         ['Word practice', '#tamil-writing-word-tabs', 'Choose a 2-, 3-, 4-, or 5-letter word tab. Pick a family or everyday word, listen, then trace from left to right. Use Previous and Next below the stencil to move through the words in the same tab. Tap an individual letter to enlarge it or முழுச் சொல் to trace the full word.'],
-        ['Choose a letter', '#tamil-writing-tools', 'Choose a letter group, or choose உயிர்க்குறிகள் to practice any of the 11 vowel signs. கு and கூ are traced as joined letters. A pale letter shows where a sign belongs. Tap Listen to hear the example.'],
+        ['Choose a letter', '#tamil-writing-tools', 'Choose a letter group, or choose உயிர்க்குறிகள் to practice any of the 11 vowel signs. கு and கூ are traced as joined letters. A pale letter shows where a sign belongs. Tap Listen to hear the example. Use Previous and Next below the sketch to move within the current group.'],
         ['Trace the shape', '#white-board-surface', 'Trace inside the guide with a finger or stylus. Start at the numbered dots and follow the arrows. Tap the dots on letters such as க் or ஃ. The picture card shows how to split a word into its written Tamil letters.']
       ],
       tools: [
