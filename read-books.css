@@ -29,6 +29,10 @@
   }
 }
 
+#app[data-view="read-books"][data-age="5"] .play-mat > .play-navigation {
+  margin-block-start:auto;
+}
+
 #read-books-preview {
   display:flex; align-items:center; justify-content:center;
   gap:clamp(12px,4vw,56px); width:100%;
@@ -508,7 +512,11 @@
   #read-books-reader[data-spoken-reader] #read-books-caption { gap:clamp(3px,.9cqh,6px); }
 }
 @media (orientation:portrait) {
-  #read-books-preview { flex-direction:column; }
+  #app[data-view="read-books"][data-age="5"] .play-mat > .play-navigation {
+  margin-block-start:auto;
+}
+
+#read-books-preview { flex-direction:column; }
 }
 @media (max-width: 1279px), (max-height: 450px) {
   #app[data-view="read-books"]:not(.immersive):not(.playroom-fit) > .topbar {
