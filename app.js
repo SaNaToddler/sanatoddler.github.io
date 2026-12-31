@@ -708,10 +708,22 @@
   const tamilWritingTabs=$('tamil-writing-word-tabs'),tamilWordFocusControls=$('tamil-word-focus');
   const tamilPracticeNavigation=$('tamil-word-navigation');
   const tamilPracticePrevious=$('tamil-word-previous'),tamilPracticeNext=$('tamil-word-next');
+  const hasTamilPictureAt=index=>!tamilExample.hidden&&index>=0&&index<tamilExample.options.length;
   for(const [button,step] of [[tamilPracticePrevious,-1],[tamilPracticeNext,1]]){
     button.addEventListener('click',()=>{
+      const nextPicture=tamilExample.selectedIndex+step;
+      if(hasTamilPictureAt(nextPicture)){
+        tamilExample.selectedIndex=nextPicture;
+        updateTamilPictureWord();
+        return;
+      }
       tamilLetter.selectedIndex+=step;
       chooseBoardGuide(tamilLetter.value);
+      if(step<0&&!tamilExample.hidden){
+        tamilExample.selectedIndex=tamilExample.options.length-1;
+        showGuideExample(selectedGuide);
+      }
+      if(!tamilExample.hidden&&state.sound)speakTamilGuide();
     });
   }
   let tamilWritingTab='letters',tamilWordFocus=null;
@@ -783,11 +795,12 @@
   }
   tamilGroup.addEventListener('change',()=>setTamilWritingGroup(tamilGroup.value));
   tamilLetter.addEventListener('change',()=>chooseBoardGuide(tamilLetter.value));
-  tamilExample.addEventListener('change',()=>{
+  tamilExample.addEventListener('change',updateTamilPictureWord);
+  function updateTamilPictureWord(){
     stopSpeaking();
     showGuideExample(selectedGuide);
     if(state.sound)speakTamilGuide();
-  });
+  }
   $('tamil-writing-say').addEventListener('click',()=>{
     stopSpeaking();
     if(!state.sound){setSound(true);save({soundChanged:true});}
@@ -1313,10 +1326,12 @@
     exampleImage.setAttribute('aria-label',cueWord);
     const caption=example.querySelector('figcaption');
     const item=wordImage?'word':'letter';
-    tamilPracticePrevious.disabled=tamilLetter.selectedIndex<=0;
-    tamilPracticeNext.disabled=tamilLetter.selectedIndex>=tamilLetter.options.length-1;
-    tamilPracticePrevious.setAttribute('aria-label','Previous '+item);
-    tamilPracticeNext.setAttribute('aria-label','Next '+item);
+    const before=hasTamilPictureAt(tamilExample.selectedIndex-1);
+    const after=hasTamilPictureAt(tamilExample.selectedIndex+1);
+    tamilPracticePrevious.disabled=!before&&tamilLetter.selectedIndex<=0;
+    tamilPracticeNext.disabled=!after&&tamilLetter.selectedIndex>=tamilLetter.options.length-1;
+    tamilPracticePrevious.setAttribute('aria-label',before?'Previous picture word':'Previous '+item);
+    tamilPracticeNext.setAttribute('aria-label',after?'Next picture word':'Next '+item);
     if(wordImage){
       caption.textContent=value;
       const parts=document.createElement('small');
