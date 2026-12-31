@@ -702,7 +702,7 @@
   const tamilCatalogue=window.SaNaReadBooksCatalogue['ta-IN'];
   const tamilWriting=window.SaNaTamilWriting;
   const {groups:tamilWritingGroups,vowelSigns:tamilVowelSigns}=tamilWriting;
-  const {groups:tamilWordGroups,pictures:tamilWordPictures,pack:tamilWordPack}=window.SaNaTamilWritingWords;
+  const {groups:tamilWordGroups,pictures:tamilWordPictures,pack:tamilWordPack,prepareFamilyPicker}=window.SaNaTamilWritingWords;
   const tamilWritingTabs=$('tamil-writing-word-tabs'),tamilWordFocusControls=$('tamil-word-focus');
   const tamilWordNavigation=$('tamil-word-navigation');
   const tamilWordPrevious=$('tamil-word-previous'),tamilWordNext=$('tamil-word-next');
@@ -724,9 +724,12 @@
   });
   tamilWritingTabs.addEventListener('click',event=>{
     const button=event.target.closest('[data-tamil-writing-tab]');
-    if(!button||button.dataset.tamilWritingTab===tamilWritingTab)return;
-    tamilWritingTab=button.dataset.tamilWritingTab;
-    setTamilWritingGroup(tamilGroup.value);
+    if(!button)return;
+    if(button.dataset.tamilWritingTab!==tamilWritingTab){
+      tamilWritingTab=button.dataset.tamilWritingTab;
+      setTamilWritingGroup(tamilGroup.value);
+    }
+    if(tamilWritingTab==='family')prepareFamilyPicker(button,tamilLetter);
   });
   const tamilCard=letter=>{
     const sign=tamilVowelSigns[letter];

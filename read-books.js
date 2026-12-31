@@ -10,7 +10,7 @@
   const pronunciation = window.SaNaReadBooksPronunciation;
   const preference = 'sanaReadBooksLanguageV1';
   const tamil = catalogue['ta-IN'];
-  const {familyCourse} = window.SaNaTamilWritingWords;
+  const {familyCourse, prepareFamilyPicker} = window.SaNaTamilWritingWords;
   const tamilBlendCues = new Map(tamil.pages.map(([letter, word, source]) => [letter, {word, source}]));
   tamilBlendCues.set('ஒ', {word:'ஒட்டகம்', source:'game-book-art/v585/pop/4/camel.webp'});
   const beginnerBooks = {...catalogue, 'ta-IN': tamil.beginner};
@@ -445,11 +445,18 @@
     jump.addEventListener('change', () => turn(Number(jump.value)));
     wordChoice.addEventListener('change', () => turn(page, Number(wordChoice.value)));
     bookTabs.addEventListener('click', event => {
-      const nextBook = event.target.closest('button')?.dataset.book;
-      if (!nextBook || nextBook === bookId || !booksByAge[openAge][nextBook]?.courses[locale]) return;
-      stopReading();
-      bookId = nextBook;
-      startCourse();
+      const button = event.target.closest('button');
+      const nextBook = button?.dataset.book;
+      if (!nextBook || !booksByAge[openAge][nextBook]?.courses[locale]) return;
+      if (nextBook !== bookId) {
+        stopReading();
+        bookId = nextBook;
+        startCourse();
+      }
+      if (bookId === 'family') {
+        if (playback) stopReading();
+        prepareFamilyPicker(button, jump);
+      }
     });
     find('read-books-replay-sign').addEventListener('click', playSign);
     language.addEventListener('change', () => {
@@ -525,6 +532,7 @@
               button.dataset.book = id;
               button.textContent = entry.label;
               if (entry.lang) button.lang = entry.lang;
+              if (id === 'family') button.setAttribute('popovertarget', 'tamil-family-picker');
               button.setAttribute('aria-controls', 'read-books-layout');
               return button;
             }));

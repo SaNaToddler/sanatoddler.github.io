@@ -36,7 +36,8 @@
     ...Object.values(groups).flatMap(group=>group.words),
     ['தம்பி',relationshipArt('younger-brother')],['தங்கச்சி',relationshipArt('younger-sister')],
     ['அண்ணா',relationshipArt('older-brother')],['அக்கா',relationshipArt('older-sister')],
-    ['மச்சான்',relationshipArt('brother-in-law')],['மதனி',relationshipArt('sister-in-law')],
+    ['மச்சான்',relationshipArt('brother-in-law')],['அண்ணி',relationshipArt('sister-in-law')],
+    ['மதனி',relationshipArt('sister-in-law')],
     ['பெரியம்மா',additional('aunt')]
   ]);
   const sections=[
@@ -46,14 +47,72 @@
     {label:'ஆச்சி, தாத்தா',words:['ஆச்சி','தாத்தா']},
     {label:'ஐயம்மா, ஐயப்பா',words:['ஐயம்மா','ஐயப்பா']},
     {label:'தாத்தா, பாட்டி',words:['தாத்தா','பாட்டி']},
-    {label:'மாமா, அத்தை மற்றும் உறவுகள்',words:['மாமா','அத்தை','மச்சான்','மதனி']},
+    {label:'மாமா, அத்தை மற்றும் உறவுகள்',words:['மாமா','அத்தை','மச்சான்','அண்ணி','மதனி']},
     {label:'சித்தி, சித்தப்பா',words:['சித்தி','சித்தப்பா']},
     {label:'பெரியப்பா, பெரியம்மா',words:['பெரியப்பா','பெரியம்மா']},
     {label:'அப்பத்தா, அம்மாச்சி',words:['அப்பத்தா','அம்மாச்சி']}
   ];
   const words=sections.flatMap(section=>section.words.map(word=>[word,pictures.get(word)]));
   groups.family={label:'உறவுகள்',sections,words};
-  const pack='tamil-writing-family-words';
+  const pack='tamil-writing-relations';
   const familyCourse={vocabulary:true,sections,pack,pages:words.map(([word,image])=>[word,word,image])};
-  window.SaNaTamilWritingWords={groups,pictures,pack,familyCourse};
+  const familyPicker=document.getElementById('tamil-family-picker');
+  let familySelect,familyTrigger;
+  let index=0;
+  const choices=[];
+  for(const {label,words} of sections){
+    const group=document.createElement('div');
+    group.className='family-picker-group';
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',label);
+    const heading=document.createElement('strong');
+    heading.textContent=label;
+    group.append(heading);
+    for(const word of words){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=word;
+      button.dataset.index=String(index++);
+      choices.push(button);
+      group.append(button);
+    }
+    familyPicker.append(group);
+  }
+  function prepareFamilyPicker(trigger,select){
+    if(typeof familyPicker.showPopover!=='function'){
+      select.focus({preventScroll:true});
+      try{select.showPicker?.();}catch{/* The word selector remains available. */}
+      return;
+    }
+    familyTrigger=trigger;
+    familySelect=select;
+    const rect=trigger.getBoundingClientRect();
+    const width=Math.min(innerWidth>=650?560:362,innerWidth-16);
+    const below=innerHeight-rect.bottom-13,above=rect.top-13;
+    const aboveButton=below<180&&above>below;
+    familyPicker.style.width=width+'px';
+    familyPicker.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px';
+    familyPicker.style.top=aboveButton?'auto':rect.bottom+5+'px';
+    familyPicker.style.bottom=aboveButton?innerHeight-rect.top+5+'px':'auto';
+    familyPicker.style.maxHeight=Math.min(560,aboveButton?above:below)+'px';
+    choices.forEach((choice,index)=>choice.setAttribute('aria-current',String(index===select.selectedIndex)));
+  }
+  familyPicker.addEventListener('toggle',event=>{
+    if(event.newState!=='open')return;
+    const selected=choices[familySelect?.selectedIndex]??choices[0];
+    selected.focus({preventScroll:true});
+    selected.scrollIntoView({block:'nearest'});
+  });
+  familyPicker.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-index]');
+    if(!button||!familySelect)return;
+    familyPicker.hidePopover();
+    familySelect.selectedIndex=Number(button.dataset.index);
+    familySelect.dispatchEvent(new Event('change',{bubbles:true}));
+    familyTrigger.focus({preventScroll:true});
+  });
+  window.addEventListener('resize',()=>{
+    if(typeof familyPicker.hidePopover==='function'&&familyPicker.matches(':popover-open'))familyPicker.hidePopover();
+  });
+  window.SaNaTamilWritingWords={groups,pictures,pack,familyCourse,prepareFamilyPicker};
 })();
