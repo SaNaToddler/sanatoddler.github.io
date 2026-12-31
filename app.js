@@ -741,17 +741,23 @@
   const onTamilReading=()=>onTamilWriting()&&app.dataset.writingMode==='read';
   const tamilPhoneTouch=matchMedia('(any-pointer: coarse)');
   const tamilStylusButton=$('tamil-writing-stylus');
+  const tamilStylusKey='sanaTamilTouchStylusV1';
   let tamilTouchStylus=false;
+  try{tamilTouchStylus=localStorage.getItem(tamilStylusKey)==='true';}catch{/* Writing can use a temporary preference. */}
   const onTamilPhoneWriting=()=>onTamilWriting()&&!onTamilReading()&&
     tamilPhoneTouch.matches&&Math.min(screen.width,screen.height)<600;
   function syncTamilStylus(){
     tamilStylusButton.hidden=!onTamilPhoneWriting();
+    const label=tamilTouchStylus?'Stylus On':'Stylus Off';
+    if(tamilStylusButton.textContent!==label)tamilStylusButton.textContent=label;
+    tamilStylusButton.setAttribute('aria-pressed',String(tamilTouchStylus));
   }
   tamilPhoneTouch.addEventListener('change',syncTamilStylus);
   tamilStylusButton.addEventListener('click',()=>{
     finishBoardStroke();
     tamilTouchStylus=!tamilTouchStylus;
-    tamilStylusButton.setAttribute('aria-pressed',String(tamilTouchStylus));
+    try{if(!window.SaNaTour?.isSample)localStorage.setItem(tamilStylusKey,String(tamilTouchStylus));}catch{/* Keep the choice for this session. */}
+    syncTamilStylus();
     hint(boardGuideHint(selectedGuide));
   });
   const tamilMode=$('tamil-writing-mode');
@@ -1402,7 +1408,7 @@
   }
   function boardGuideHint(value){
     if(onTamilWriting()){
-      if(onTamilPhoneWriting())return tamilTouchStylus?'Trace with your stylus.':'Use a stylus to trace.';
+      if(onTamilPhoneWriting()&&!tamilTouchStylus)return 'Tap Stylus Off for touch writing.';
       if(tamilWordPictures.has(value))return tamilWordFocus===null?'Trace the word.':'Trace the selected letter.';
       const sign=tamilVowelSigns[value];
       if(sign)return sign.name;
@@ -1721,8 +1727,8 @@
   boardSurface.addEventListener('pointerdown',event=>{
     if(boardStroke||event.button!==0)return;
     stopBoardDemo();
-    // Active pens report "pen". A capacitive stylus reports "touch", just like a finger.
-    if(onTamilPhoneWriting()&&event.pointerType!=='pen'&&!(tamilTouchStylus&&event.pointerType==='touch'))return;
+    // A phone can report a stylus as a pen, touch, or a mouse-compatible pointer.
+    if(onTamilPhoneWriting()&&event.pointerType!=='pen'&&!tamilTouchStylus)return;
     if(!boardSurface.hasAttribute('viewBox'))fitWhiteBoard();
     const point=boardPoint(event);
     const tracing=Boolean(activeBoard.guide);
