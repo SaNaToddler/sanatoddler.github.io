@@ -740,26 +740,8 @@
   const onTamilWriting=()=>state.activity==='tamil-writing';
   const onTamilReading=()=>onTamilWriting()&&app.dataset.writingMode==='read';
   const tamilPhoneTouch=matchMedia('(any-pointer: coarse)');
-  const tamilStylusButton=$('tamil-writing-stylus');
-  const tamilStylusKey='sanaTamilTouchStylusV1';
-  let tamilTouchStylus=false;
-  try{tamilTouchStylus=localStorage.getItem(tamilStylusKey)==='true';}catch{/* Writing can use a temporary preference. */}
   const onTamilPhoneWriting=()=>onTamilWriting()&&!onTamilReading()&&
     tamilPhoneTouch.matches&&Math.min(screen.width,screen.height)<600;
-  function syncTamilStylus(){
-    tamilStylusButton.hidden=!onTamilPhoneWriting();
-    const label=tamilTouchStylus?'Stylus On':'Stylus Off';
-    if(tamilStylusButton.textContent!==label)tamilStylusButton.textContent=label;
-    tamilStylusButton.setAttribute('aria-pressed',String(tamilTouchStylus));
-  }
-  tamilPhoneTouch.addEventListener('change',syncTamilStylus);
-  tamilStylusButton.addEventListener('click',()=>{
-    finishBoardStroke();
-    tamilTouchStylus=!tamilTouchStylus;
-    try{if(!window.SaNaTour?.isSample)localStorage.setItem(tamilStylusKey,String(tamilTouchStylus));}catch{/* Keep the choice for this session. */}
-    syncTamilStylus();
-    hint(boardGuideHint(selectedGuide));
-  });
   const tamilMode=$('tamil-writing-mode');
   tamilMode.addEventListener('click',event=>{
     const button=event.target.closest('[data-tamil-mode]');
@@ -1408,7 +1390,6 @@
   }
   function boardGuideHint(value){
     if(onTamilWriting()){
-      if(onTamilPhoneWriting()&&!tamilTouchStylus)return 'Tap Stylus Off for touch writing.';
       if(tamilWordPictures.has(value))return tamilWordFocus===null?'Trace the word.':'Trace the selected letter.';
       const sign=tamilVowelSigns[value];
       if(sign)return sign.name;
@@ -1583,7 +1564,6 @@
     const active=onWhiteBoard();
     const opening=whiteBoard.hidden;
     const tamil=active&&onTamilWriting();
-    syncTamilStylus();
     $('tamil-writing-tools').hidden=!tamil;
     tamilWritingTabs.hidden=!tamil;
     tamilWordNavigation.hidden=!tamil||!tamilWordPictures.has(selectedGuide);
@@ -1727,8 +1707,6 @@
   boardSurface.addEventListener('pointerdown',event=>{
     if(boardStroke||event.button!==0)return;
     stopBoardDemo();
-    // A phone can report a stylus as a pen, touch, or a mouse-compatible pointer.
-    if(onTamilPhoneWriting()&&event.pointerType!=='pen'&&!tamilTouchStylus)return;
     if(!boardSurface.hasAttribute('viewBox'))fitWhiteBoard();
     const point=boardPoint(event);
     const tracing=Boolean(activeBoard.guide);
@@ -3494,7 +3472,6 @@
   window.addEventListener('focus',readSharedSound);
   function fitFrame(){
     const visual=window.visualViewport,w=Math.min(visual?.width||innerWidth,innerWidth),h=Math.min(visual?.height||innerHeight,innerHeight);
-    syncTamilStylus();
     if(visual&&Math.abs(visual.scale-1)>.01)return;
     closeAgeMenu();
     // Use the visible viewport and physical safe areas without rotating content.

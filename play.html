@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v660-tamil-mobile-writing">
+<meta name="sana-release" content="sana-toddler-public-v661-tamil-direct-tracing">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1262,9 +1262,7 @@ body .sana-touch-wave {
   margin:0 4px;background:#f1f5e6eb;border:1px solid #93aa88;border-radius:10px;
 }
 #tamil-writing-tools {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
-#tamil-writing-tools[hidden],#tamil-writing-word-tabs[hidden],#tamil-writing-stylus[hidden] {display:none!important}
-#tamil-writing-stylus {background:#e5d6fb;white-space:nowrap}
-#tamil-writing-stylus[aria-pressed="true"] {background:#c6a9f2;border-color:#5c3888}
+#tamil-writing-tools[hidden],#tamil-writing-word-tabs[hidden] {display:none!important}
 #tamil-writing-tools select[hidden] {display:none!important}
 #tamil-writing-word-tabs {
   display:flex;order:1;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px;
@@ -1455,8 +1453,6 @@ body .sana-touch-wave {
     </select>
     <select id="tamil-writing-letter" class="art-tool" lang="ta" aria-label="Tamil letter"></select>
     <button id="tamil-writing-say" class="art-tool" type="button">Listen</button>
-    <button id="tamil-writing-stylus" class="art-tool" type="button" aria-pressed="false"
-      title="Turn on tracing with a touch stylus or finger" hidden>Stylus Off</button>
   </div><div id="tamil-writing-word-tabs" role="group" aria-label="Tamil writing practice" lang="ta" hidden>
     <button type="button" class="art-tool" data-tamil-writing-tab="letters" aria-pressed="true">எழுத்துகள்</button>
     <button type="button" class="art-tool" data-tamil-writing-tab="words2" aria-label="இரண்டெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">இரண்டெழுத்துச் சொற்கள்</span><span class="tamil-word-short">2 எழுத்து</span></button>
@@ -2052,8 +2048,8 @@ body .sana-touch-wave {
 <script src="read-books-tamil-blends.js?v637"></script>
 <script src="read-books-words.js?v644"></script>
 <script src="read-books.js?v659"></script>
-<script src="app.js?v660"></script>
-<script src="parent-guide.js?v660"></script>
+<script src="app.js?v661"></script>
+<script src="parent-guide.js?v661"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */
