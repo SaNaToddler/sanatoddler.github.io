@@ -368,7 +368,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 </style>
 <script src="game-input-guard.js?v335"></script>
 <script>for(const type of ['touchstart','touchmove'])document.addEventListener(type,event=>{if(event.touches.length>1)event.preventDefault();},{passive:false,capture:true});for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});</script>
-<meta name="sana-release" content="sana-toddler-public-v657-read-books-actions">
+<meta name="sana-release" content="sana-toddler-public-v658-tamil-family">
 <link rel="stylesheet" href="demo-tour.css?v464">
 <style>
 /* Keep balloon choices together and give the travelling rows the released height. */
@@ -1254,7 +1254,7 @@ body .sana-touch-wave {
 <link rel="stylesheet" href="find-asked.css?v579">
 <link rel="stylesheet" href="home-makeover.css?v595">
 <link rel="stylesheet" href="play-lock.css?v629">
-<link rel="stylesheet" href="read-books.css?v657">
+<link rel="stylesheet" href="read-books.css?v658">
 <link rel="stylesheet" href="book-cover-title.css?v646">
 <style>
 #app[data-view="tamil-writing"] #art-tools {
@@ -1434,6 +1434,7 @@ body .sana-touch-wave {
     <button type="button" class="art-tool" data-tamil-writing-tab="words3" aria-label="மூன்றெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">மூன்றெழுத்துச் சொற்கள்</span><span class="tamil-word-short">3 எழுத்து</span></button>
     <button type="button" class="art-tool" data-tamil-writing-tab="words4" aria-label="நான்கெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">நான்கெழுத்துச் சொற்கள்</span><span class="tamil-word-short">4 எழுத்து</span></button>
     <button type="button" class="art-tool" data-tamil-writing-tab="words5" aria-label="ஐந்தெழுத்துச் சொற்கள்" aria-pressed="false"><span class="tamil-word-long">ஐந்தெழுத்துச் சொற்கள்</span><span class="tamil-word-short">5 எழுத்து</span></button>
+    <button type="button" class="art-tool" data-tamil-writing-tab="family" aria-pressed="false">உறவுகள்</button>
   </div><select id="white-board-guide" aria-label="White Board category" hidden disabled><option value="">Blank Board</option><option value="notebook">Notebook</option><option value="upper">Uppercase</option><option value="lower">Lowercase</option><option value="cursive">Cursive</option><option value="numbers">Numbers</option><option value="signs">Signs</option></select><button id="white-board-studio-toggle" class="art-tool" type="button" aria-pressed="false" hidden>Creative Studio</button><div id="white-board-background" class="writing-background" role="group" aria-label="Board background" hidden><button class="art-tool" type="button" data-writing-paper="white" aria-pressed="true">White</button><button class="art-tool" type="button" data-writing-paper="black" aria-pressed="false">Black</button><button class="art-tool" type="button" data-writing-grid aria-pressed="false">Square Grid</button><button id="white-board-writing-lines" class="art-tool" type="button" aria-pressed="false" aria-controls="white-board-rules">Horizontal Lines</button></div><label id="white-board-studio-tools-wrap" hidden><span>Tools</span><select id="white-board-studio-tools" aria-label="Creative Studio tools" disabled><option value="beam">Light Beams</option><option value="turn">Move &amp; Turn</option></select></label><button id="white-board-directions" class="art-tool" type="button" aria-pressed="true" hidden>Directions</button><div id="art-brush-size" class="brush-sizes brush-size-control" role="group" aria-label="Brush size"><label for="brush-size" class="paint-label">Brush</label><input id="brush-size" type="range" min="1" max="50" value="19" aria-label="Brush size"><output for="brush-size" aria-hidden="true">19</output><button class="art-tool" type="button" data-brush-size="pen" data-pen aria-label="Pen (ultra-thin)" title="Ultra-thin pen" aria-pressed="false">Pen</button></div><div class="paint-tools" id="paint-tools" role="group" hidden><span class="paint-label">Color</span><button id="white-board-rainbow" class="art-tool" type="button" aria-pressed="false" hidden>Rainbow</button><button class="art-tool" type="button" id="erase-paint" aria-label="Erase paint" title="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14 13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9H9Z" fill="#efa497" stroke="#385b4d" stroke-width="1.8"/><path d="m7 11 8 8-2 2H9l-5-7Z" fill="#fff9e9" stroke="#385b4d" stroke-width="1.5"/></svg><span>Eraser</span></button></div></div>
   <div class="play-mat"><div id="game-status-top" class="game-status-top" aria-label="Current game status"></div><div class="play-toolbar"><div id="game-results" aria-label="Game results" aria-live="polite"><h1 id="activity-name">Shape picnic</h1><span id="result-score"></span><span class="bubble-score" id="bubble-score" hidden></span></div><div id="play-options" aria-label="Sub-levels"><div class="levels" id="play-levels" role="group" aria-label="Difficulty level">
     <button class="level" type="button" data-level="1" aria-label="Easy level" aria-pressed="false">Easy<small>little steps</small></button>
@@ -1973,8 +1974,8 @@ body .sana-touch-wave {
 <script src="demo-motion.js?v464"></script>
 <script src="robot-machines.js?v609"></script>
 <script src="handwriting.js?v650"></script>
-<script src="tamil-writing.js?v653"></script>
-<script src="tamil-writing-words.js?v650"></script>
+<script src="tamil-writing.js?v658"></script>
+<script src="tamil-writing-words.js?v658"></script>
 <script src="brush-size.js?v438"></script>
 <script src="cookie-counting.js?v534"></script>
 <script src="studio-beams.js?v364"></script>
@@ -1999,7 +2000,7 @@ body .sana-touch-wave {
 <script src="voice-audio/read-books-tamil-blends-cues-v1.js"></script>
 <script src="voice-audio/read-books-extra-words-cues-v1.js"></script>
 <script src="voice-audio/read-books-mei-words-cues-v1.js"></script>
-<script src="voice-audio/tamil-writing-words-cues-v1.js"></script>
+<script src="voice-audio/tamil-writing-family-words-cues-v1.js"></script>
 <script src="sana-voice.js?v614"></script>
 <script src="parent-check.js?v517"></script>
 <script src="chess-board-rules.js?v509"></script>
@@ -2019,9 +2020,9 @@ body .sana-touch-wave {
 <script src="read-books-pronunciation.js?v642"></script>
 <script src="read-books-tamil-blends.js?v637"></script>
 <script src="read-books-words.js?v644"></script>
-<script src="read-books.js?v644"></script>
-<script src="app.js?v657"></script>
-<script src="parent-guide.js?v652"></script>
+<script src="read-books.js?v658"></script>
+<script src="app.js?v658"></script>
+<script src="parent-guide.js?v658"></script>
 <script src="pwa.js?v584"></script>
 <script>
 /* Use Web Audio for the independently controlled background track. */

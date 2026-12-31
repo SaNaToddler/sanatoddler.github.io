@@ -31,6 +31,29 @@
       ['மாம்பழம்',food('mango')],['ஒட்டகம்',habitat(4,'camel')],['வெங்காயம்','read-books-art/v628/topics/red-onion.webp']
     ]}
   };
-  const pictures=new Map(Object.values(groups).flatMap(group=>group.words));
-  window.SaNaTamilWritingWords={groups,pictures,pack:'tamil-writing-words'};
+  const relationshipArt=key=>'read-books-art/v658/tamil-family/'+key+'.webp';
+  const pictures=new Map([
+    ...Object.values(groups).flatMap(group=>group.words),
+    ['தம்பி',relationshipArt('younger-brother')],['தங்கச்சி',relationshipArt('younger-sister')],
+    ['அண்ணா',relationshipArt('older-brother')],['அக்கா',relationshipArt('older-sister')],
+    ['மச்சான்',relationshipArt('brother-in-law')],['மதனி',relationshipArt('sister-in-law')],
+    ['பெரியம்மா',additional('aunt')]
+  ]);
+  const sections=[
+    {label:'பெற்றோர்',words:['அம்மா','அப்பா']},
+    {label:'இளைய உடன்பிறப்புகள்',words:['தம்பி','தங்கச்சி']},
+    {label:'மூத்த உடன்பிறப்புகள்',words:['அண்ணா','அக்கா']},
+    {label:'ஆச்சி, தாத்தா',words:['ஆச்சி','தாத்தா']},
+    {label:'ஐயம்மா, ஐயப்பா',words:['ஐயம்மா','ஐயப்பா']},
+    {label:'தாத்தா, பாட்டி',words:['தாத்தா','பாட்டி']},
+    {label:'மாமா, அத்தை மற்றும் உறவுகள்',words:['மாமா','அத்தை','மச்சான்','மதனி']},
+    {label:'சித்தி, சித்தப்பா',words:['சித்தி','சித்தப்பா']},
+    {label:'பெரியப்பா, பெரியம்மா',words:['பெரியப்பா','பெரியம்மா']},
+    {label:'அப்பத்தா, அம்மாச்சி',words:['அப்பத்தா','அம்மாச்சி']}
+  ];
+  const words=sections.flatMap(section=>section.words.map(word=>[word,pictures.get(word)]));
+  groups.family={label:'உறவுகள்',sections,words};
+  const pack='tamil-writing-family-words';
+  const familyCourse={vocabulary:true,sections,pack,pages:words.map(([word,image])=>[word,word,image])};
+  window.SaNaTamilWritingWords={groups,pictures,pack,familyCourse};
 })();

@@ -10,6 +10,7 @@
   const pronunciation = window.SaNaReadBooksPronunciation;
   const preference = 'sanaReadBooksLanguageV1';
   const tamil = catalogue['ta-IN'];
+  const {familyCourse} = window.SaNaTamilWritingWords;
   const tamilBlendCues = new Map(tamil.pages.map(([letter, word, source]) => [letter, {word, source}]));
   tamilBlendCues.set('ஒ', {word:'ஒட்டகம்', source:'game-book-art/v585/pop/4/camel.webp'});
   const beginnerBooks = {...catalogue, 'ta-IN': tamil.beginner};
@@ -31,7 +32,8 @@
     5: {
       alphabet: {label: 'தமிழ் எழுத்துகள்', title: 'தமிழ் எழுத்துகள்', lang: 'ta', wordChoices: true, courses: {'ta-IN': tamil}},
       tamilConsonants: {label: 'மெய்யெழுத்துகள்', title: 'தமிழ் மெய்யெழுத்துகள்', lang: 'ta', wordChoices: true, courses: {'ta-IN': tamil.consonants}},
-      tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}}
+      tamilBlends: {label: 'உயிர்மெய்', title: 'தமிழ் உயிர்மெய்', lang: 'ta', courses: {'ta-IN': tamilBlends}},
+      family: {label: 'உறவுகள்', title: 'உறவுகள்', lang: 'ta', courses: {'ta-IN': familyCourse}}
     }
   };
   const handshapes = new Map(catalogue.ase.pages.map(([letter, , source]) => [letter, source]));
@@ -122,7 +124,7 @@
         if (!lesson) return bridge + '.';
         return (lesson.link ? [bridge, lesson.link, lesson.word].join(' ') : bridge + ', ' + lesson.word) + '.';
       }
-      if (course().food) return example + '.';
+      if (course().food || course().vocabulary) return example + '.';
       if (course().topic) return course().readLetter ? letter + ', ' + example + '.' : example + '.';
       if (course().signed) return letter + '. ' + example + '.';
       return [letter, ...bridge, example].join(' ') + '.';
@@ -266,6 +268,8 @@
       const signed = Boolean(course().signed);
       const counting = isCounting();
       const food = Boolean(course().food);
+      const vocabulary = Boolean(course().vocabulary);
+      const singleWord = food || vocabulary;
       const topic = Boolean(course().topic);
       const nativeAlphabet = Boolean(course().nativeAlphabet);
       const blend = course().consonantGroups ? variant : undefined;
@@ -277,10 +281,10 @@
         food: food ? source.split('/').at(-1).split('.')[0] : undefined,
         blend
       }, topic);
-      heading.textContent = food ? example.toLocaleUpperCase(voiceLocale()) : letter;
-      firstLink.hidden = signed || food || (nativeAlphabet && !lesson?.link);
-      secondLink.hidden = signed || food || nativeAlphabet;
-      word.hidden = food || (nativeAlphabet && !example);
+      heading.textContent = singleWord ? example.toLocaleUpperCase(voiceLocale()) : letter;
+      firstLink.hidden = signed || singleWord || (nativeAlphabet && !lesson?.link);
+      secondLink.hidden = signed || singleWord || nativeAlphabet;
+      word.hidden = singleWord || (nativeAlphabet && !example);
       signingMotion.hidden = !movement;
       signingMotion.textContent = movement || '';
       if (counting) {
@@ -289,7 +293,7 @@
         caption.style.setProperty('--reader-word-length', String(Math.max(detail.length, 9)));
         word.textContent = detail.toLocaleUpperCase(voiceLocale());
         showCount(letter, source, detail);
-      } else if (food) {
+      } else if (singleWord) {
         if (course().fingerspell) showFoodSigns(example);
       } else if (topic) {
         firstLink.hidden = course().readLetter;
@@ -347,8 +351,8 @@
       previous.disabled = page === 0 && wordIndex === 0;
       const last = onLastCard();
       next.textContent = last ? 'Start Again' : 'Next →';
-      const nextPage = food ? 'Next food' : counting ? 'Next number' : wordIndex < alternatives.length ? 'Next picture word' : 'Next letter';
-      const previousPage = food ? 'Previous food' : counting ? 'Previous number' : wordIndex ? 'Previous picture word' : 'Previous letter';
+      const nextPage = food ? 'Next food' : counting ? 'Next number' : vocabulary || wordIndex < alternatives.length ? 'Next picture word' : 'Next letter';
+      const previousPage = food ? 'Previous food' : counting ? 'Previous number' : vocabulary || wordIndex ? 'Previous picture word' : 'Previous letter';
       previous.setAttribute('aria-label', previousPage);
       const firstPage = food ? 'Start again at the first food' : 'Start again at ' + course().pages[0][0];
       next.setAttribute('aria-label', last ? firstPage : nextPage);
@@ -375,6 +379,7 @@
       reader.toggleAttribute('data-counting', counting);
       reader.toggleAttribute('data-number-signs', numberSigns);
       reader.toggleAttribute('data-food', food);
+      reader.toggleAttribute('data-vocabulary', Boolean(course().vocabulary));
       reader.toggleAttribute('data-topic', topic);
       reader.toggleAttribute('data-native-alphabet', Boolean(course().nativeAlphabet));
       reader.toggleAttribute('data-spoken-reader', locale !== 'ase');
@@ -391,17 +396,21 @@
       signPanel.hidden = !numberSigns;
       foodSigns.hidden = !fingerspell;
       if (!numberSigns) signVideo.pause();
-      const {consonantGroups, groupSize} = course();
-      const letterChoice = consonantGroups ? 'Jump to a Tamil combination' : 'Jump to a letter';
+      const {consonantGroups, groupSize, sections} = course();
+      const letterChoice = sections ? 'Choose a family word' : consonantGroups ? 'Jump to a Tamil combination' : 'Jump to a letter';
       jump.setAttribute('aria-label', food ? 'Choose a food' : counting ? 'Jump to a number' : letterChoice);
       jump.lang = topic ? 'en-US' : voiceLocale();
       const options = course().pages.map(([letter, , , , english], index) => new Option(
         topic ? letter + ' · ' + english : letter, String(index)
       ));
-      jump.replaceChildren(...(consonantGroups ? consonantGroups.map((consonant, index) => {
+      const optionGroups = sections?.map(({label, words}) => [label, words.length])
+        || consonantGroups?.map(label => [label, groupSize]);
+      let start = 0;
+      jump.replaceChildren(...(optionGroups ? optionGroups.map(([label, count]) => {
         const group = document.createElement('optgroup');
-        group.label = consonant;
-        group.append(...options.slice(index * groupSize, (index + 1) * groupSize));
+        group.label = label;
+        group.append(...options.slice(start, start + count));
+        start += count;
         return group;
       }) : options));
       show(index);

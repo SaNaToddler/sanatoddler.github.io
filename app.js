@@ -771,10 +771,15 @@
     for(const button of tamilWritingTabs.querySelectorAll('[data-tamil-writing-tab]')){
       button.setAttribute('aria-pressed',String(button.dataset.tamilWritingTab===tamilWritingTab));
     }
-    tamilLetter.replaceChildren(...choices.map(value=>{
-      const sign=tamilVowelSigns[value];
-      return new Option(sign?sign.name:value,value);
-    }));
+    const options=wordGroup?.sections
+      ?wordGroup.sections.map(({label,words})=>{
+        const group=document.createElement('optgroup');
+        group.label=label;
+        group.append(...words.map(word=>new Option(word,word)));
+        return group;
+      })
+      :choices.map(value=>new Option(tamilVowelSigns[value]?.name??value,value));
+    tamilLetter.replaceChildren(...options);
     tamilLetter.value=choices.includes(letter)?letter:choices[0];
     chooseBoardGuide(tamilLetter.value);
   }
