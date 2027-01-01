@@ -253,6 +253,7 @@
     let board=create(2),age=2,level=1,active=false,machineMode=false,page=0,pageSize=STORE_PAGE_SIZE,selected=-1,picked=null,pickedKey=null,pointer=null,demoTimer=null,demoFrame=0,demoBoard=null,demoGuide=null,demoSource=null,done=false,grid=true,magnet=false,layoutFrame=0,dragGhost=null,lastCategory=readCategory(categoryStorageKey,'mixed'),lastMachineCategory=readCategory(machineCategoryStorageKey,'machine-robots');
     const usingMagnet=()=>magnet&&!machineMode;
     let alternateWorkspace=null;
+    const magnetPages=new Map();
     const lockedCategory=()=>usingMagnet()&&board.blocks.length?board.blocks[0].kind:null;
     function syncMagnet(){
       $('magnet').hidden=machineMode;
@@ -398,7 +399,7 @@
     $('inventory').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const pages=Math.ceil(stock().length/pageSize);if(pages<=1)return;page=(page+(event.key==='ArrowRight'?1:-1)+pages)%pages;renderShelf();hint(`Showing Blocks page ${page+1} of ${pages}.`);});
     function render(){renderShelf();renderBoard();requestAnimationFrame(updatePanHint);}
     function reset(){cancel();closeSize();$('axis').value='both';onReset();done=false;$('look-panel').hidden=true;$('look').textContent='Look';$('look').setAttribute('aria-pressed','false');board=create(Number(age)||2);drawingKey='';selected=-1;picked=null;pickedKey=null;$('colours').open=false;render();room.querySelector('.glossy-canvas').scrollTop=0;}
-    function start(nextAge,nextLevel,mode='blocks'){if(!active)magnet=false;alternateWorkspace=null;active=true;age=nextAge;level=nextLevel;machineMode=mode==='machines';syncMagnet();$('colours').hidden=machineMode;shelf.setAttribute('aria-label',machineMode?'Available machine parts':'Available blocks');configureCategories();dimensions();room.hidden=false;room.setAttribute('aria-label',machineMode?'Kids Assemble Exploring build room':'Glossy Blocks playroom');page=0;$('category').value=machineMode?lastMachineCategory:lastCategory;if(![...$('category').options].some(option=>option.value===$('category').value))$('category').value=machineMode?'machine-robots':'mixed';syncCategoryTab();updateLookReference();closeCategoryMenu();grid=true;room.dataset.grid='true';$('grid').setAttribute('aria-pressed','true');reset();layout();if(machineMode)hint(`Choose ${age<=3?'toy':'mechanical'} ${$('category-name').textContent.toLowerCase()}, then drag or tap each cutout part into Assemble.`);}
+    function start(nextAge,nextLevel,mode='blocks'){if(!active)magnet=false;alternateWorkspace=null;magnetPages.clear();active=true;age=nextAge;level=nextLevel;machineMode=mode==='machines';syncMagnet();$('colours').hidden=machineMode;shelf.setAttribute('aria-label',machineMode?'Available machine parts':'Available blocks');configureCategories();dimensions();room.hidden=false;room.setAttribute('aria-label',machineMode?'Kids Assemble Exploring build room':'Glossy Blocks playroom');page=0;$('category').value=machineMode?lastMachineCategory:lastCategory;if(![...$('category').options].some(option=>option.value===$('category').value))$('category').value=machineMode?'machine-robots':'mixed';syncCategoryTab();updateLookReference();closeCategoryMenu();grid=true;room.dataset.grid='true';$('grid').setAttribute('aria-pressed','true');reset();layout();if(machineMode)hint(`Choose ${age<=3?'toy':'mechanical'} ${$('category-name').textContent.toLowerCase()}, then drag or tap each cutout part into Assemble.`);}
     function leave(){cancel();closeSize();$('colours').open=false;active=false;room.hidden=true;}
     function layout(){
       layoutFrame=0;if(!active)return;
@@ -613,23 +614,32 @@ async function snapshot(){
     window.addEventListener('keydown',event=>{if(active&&event.key==='Escape'){closeSize(true);closeCategoryMenu(true);cancel();$('colours').open=false;hint('Your building stays here. Choose a block to continue.');}},{capture:true});
     window.addEventListener('blur',()=>{if(active)cancel();});
     window.addEventListener('orientationchange',()=>{if(active)cancel();});window.addEventListener('pagehide',cancel);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
+    function openBookCategory(value){
+      const category=$('category');
+      if(value===category.value)return;
+      if(usingMagnet()&&(lockedCategory()||magnetPages.has(value))){
+        cancel();closeSize();closeCategoryMenu();colours.open=false;
+        magnetPages.set(category.value,workspace());
+        switchWorkspace(magnetPages.get(value)??{board:create(age),category:value,page:0,selected:-1,done:false});
+        render();
+        hint('Pick a block from '+$('category-name').textContent+'. Your other Magnet build stays ready.');
+        return;
+      }
+      category.value=value;
+      category.dispatchEvent(new Event('change',{bubbles:true}));
+    }
     function bookPages(){
       const category=$('category'),current=category.value+'/'+page;
       const pages=[...category.options].flatMap(option=>{
-        const total=option.value===category.value?stock().length:stores(option.value,age).length;
+        const saved=usingMagnet()?magnetPages.get(option.value):null;
+        const total=option.value===category.value?stock().length:stores(option.value,age).filter(item=>
+          !saved?.board.blocks.some(block=>block.id===item.id)).length;
         const count=Math.max(1,Math.ceil(total/pageSize));
         return Array.from({length:count},(_,index)=>({
           key:option.value+'/'+index,
           label:option.text+(count>1?' · Page '+(index+1):''),
           open(){
-            if(option.value!==category.value){
-              if(lockedCategory()){
-                hint('Turn Magnet off to open another block collection. Your build will stay saved.');
-                return;
-              }
-              category.value=option.value;
-              category.dispatchEvent(new Event('change',{bubbles:true}));
-            }
+            openBookCategory(option.value);
             changeStorePage(index-page);
           }
         }));

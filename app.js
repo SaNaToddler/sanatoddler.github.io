@@ -198,6 +198,7 @@
   const puppyTail='M650 253Q744 198 705 173L723 159Q779 204 660 273Z';
   const {shapes,picnicShapes,ageLimits:shapeLevelLimits,primitive}=window.SaNaShapes;
   let shapeRound=0,shapeAge=null;
+  const shapeMatches=new Set(),seenSlideRooms=new Set();
   const picnicTotal=()=>shapeLevelLimits[state.age]??shapeLevelLimits[2];
   // Ages select activity presets. Parents can still jump to any age.
   const shapeBatchSize=4;
@@ -1043,8 +1044,8 @@
     studioFrame.inert=!open;
     studioFrame.setAttribute('aria-hidden',String(!open));
   }
-  studioButton.addEventListener('click',()=>{
-    const open=!app.hasAttribute('data-creative-studio');
+  studioButton.addEventListener('click',()=>setStudioPage(!app.hasAttribute('data-creative-studio')));
+  function setStudioPage(open){
     if(open&&guideSelect.value){
       guideSelect.value='';
       updateGuidePicker();
@@ -1052,7 +1053,8 @@
     }
     toggleCreativeStudio(open);
     hint(open?'Draw or add a picture.':'Write or draw anywhere on the White Board.');
-  });
+    updateGameNavigation();
+  }
   const boardControls=$('white-board-controls'),boardHistory=$('white-board-history');
   rainbowButton.addEventListener('click',()=>{
     finishBoardStroke();
@@ -2227,12 +2229,12 @@
     else if(state.activity==='glossy'){scene.replaceChildren();glossy.start(state.age,state.level,'blocks');}
     else if(state.activity==='abacus'){if(state.age===5)resetAbacus();else resetCountAdventure();}
     else if(state.activity==='drag'){
-      if(shapeAge!==state.age||nextPairSet){shapeAge=state.age;shapeRound=0;}
+      if(shapeAge!==state.age||nextPairSet){shapeAge=state.age;shapeRound=0;shapeMatches.clear();}
       const pool=picnicShapes.slice(0,picnicTotal());
       const batches=Math.ceil(pool.length/shapeBatchSize);
       const batch=shapeRound%batches;
       const selected=pool.slice(batch*shapeBatchSize,(batch+1)*shapeBatchSize);
-      state.shapes=selected.map((shape,i)=>({...shape,placed:false,
+      state.shapes=selected.map((shape,i)=>({...shape,placed:shapeMatches.has(shape.id),
         x:195+(i%2)*210,y:186+Math.floor(i/2)*155,
         tx:655+(i%2)*210,ty:186+Math.floor(i/2)*155}));
       renderDrag();
@@ -2241,7 +2243,8 @@
     }else if(state.activity==='puzzle'){
       scene.replaceChildren();
     }else if(state.activity==='slide'){
-      clearTimeout(slideAdvanceTimer);state.slideIndex=0;state.slideRevealed=false;state.sliders=[];renderSlide();
+      seenSlideRooms.clear();
+      openSlidePage(0);
     }else if(state.paintMode){renderPaint();}else{
       const points=artPicture().dirt;
       state.dirt=points.map(([x,y],i)=>({id:i,x,y,r:state.level===3?22:29,health:profile().dirtHealth,max:profile().dirtHealth}));renderClean();
@@ -2579,7 +2582,7 @@
     if(onWhiteBoard()){showBoardChoices();return;}
     if(state.activity==='drag'){
       const current=state.selected||state.shapes.find(shape=>!shape.placed)?.id;
-      showItemStrip(picnicShapes.slice(0,picnicTotal()).map((shape,i)=>({label:shape.id,icon:`<svg viewBox="-68 -68 136 136" aria-hidden="true">${picnicShapeArt(shape)}</svg>`,done:i<shapeRound*shapeBatchSize||state.shapes.some(item=>item.id===shape.id&&item.placed),current:current===shape.id})));
+      showItemStrip(picnicShapes.slice(0,picnicTotal()).map(shape=>({label:shape.id,icon:`<svg viewBox="-68 -68 136 136" aria-hidden="true">${picnicShapeArt(shape)}</svg>`,done:shapeMatches.has(shape.id),current:current===shape.id})));
     }else if(state.activity==='bubbles'){
       if(state.bubbleMode==='plain'){
         showItemStrip(Array.from({length:plainGoal()},(_,i)=>({label:`Pop ${i+1}`,icon:String(i+1),done:i<state.bubblePops,current:i===state.bubblePops&&!state.done})));
@@ -2592,7 +2595,7 @@
       items.splice(items.length/2,0,{label:'White Board',current:onWhiteBoard(),brushChoice:'white-board'});
       showItemStrip(items);
     }else if(state.activity==='slide'){
-      showItemStrip(slideObjects.slice(0,slideTotal()).map((name,i)=>({label:`Room ${i+1}: ${name}`,icon:`${peekFriendArt(i)}<small class="item-index">${i+1}</small>`,current:i===state.slideIndex,done:i<state.slideIndex||(i===state.slideIndex&&state.slideRevealed)})));
+      showItemStrip(slideObjects.slice(0,slideTotal()).map((name,i)=>({label:`Room ${i+1}: ${name}`,icon:`${peekFriendArt(i)}<small class="item-index">${i+1}</small>`,current:i===state.slideIndex,done:seenSlideRooms.has(i)})));
     }else if(state.activity==='abacus'&&state.age!==5){
       showItemStrip(Array.from({length:countMax()},(_,i)=>({label:`Count ${i+1}`,icon:String(i+1),done:i<countStage,current:i===countStage,later:state.age<4&&i>countStage})));
     }else if(state.activity==='abacus'){
@@ -2601,7 +2604,6 @@
   }
   function renderDrag(){
     scene.setAttribute('viewBox','0 77 1000 363');
-    const done=state.shapes.filter(shape=>shape.placed).length;
     const board=`<defs>${state.shapes.map(picnicPocketFilter).join('')}<linearGradient id="sanaWood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9863e"/><stop offset=".55" stop-color="#aa642d"/><stop offset="1" stop-color="#8f4d22"/></linearGradient></defs>
       <rect x="4" y="77" width="992" height="360" rx="18" fill="#6c3c1f" stroke="#f3d49b" stroke-width="5"/>
       <rect x="12" y="85" width="976" height="344" rx="13" fill="url(#sanaWood)"/>
@@ -2614,24 +2616,25 @@
       <text y="86" text-anchor="middle" fill="#163d33" font-size="28" font-weight="750" paint-order="stroke" stroke="#fff9e8" stroke-width="2" font-family="inherit">${shape.id.toUpperCase()}</text></g>`).join('')+
       state.shapes.filter(shape=>!shape.placed).map(shape=>`<g data-piece="${shape.id}" role="button" tabindex="0" aria-label="${shape.id} shape" class="piece ${state.selected===shape.id?'selected':''}" transform="translate(${shape.x} ${shape.y})">
       ${picnicShapeArt(shape)}</g>`).join('');
-    progress(shapeRound*shapeBatchSize+done,picnicTotal());updateGameItemStrip();prepareSceneArt();
+    progress(shapeMatches.size,picnicTotal());updateGameItemStrip();prepareSceneArt();
   }
   function matchShape(id){
     const shape=state.shapes.find(item=>item.id===id);if(!shape||shape.placed)return;
     releaseHeldObject();
     scene.querySelector(`[data-piece="${id}"]`)?.setAttribute('transform',`translate(${shape.tx} ${shape.ty})`);
     popObject(scene.querySelector(`[data-piece="${id}"]`),'shape');
-    shape.placed=true;state.selected=null;renderDrag();tone(640);
+    shape.placed=true;shapeMatches.add(id);state.selected=null;renderDrag();tone(640);
     if(state.shapes.every(item=>item.placed)){
       const total=picnicTotal();
-      const completed=shapeRound*shapeBatchSize+state.shapes.length;
-      if(completed>=total){
-        celebrate(`Wonderful! You matched all ${total} shapes. Let's play again!`,'You matched all the shapes!');
-        scheduleNextRound(()=>{shapeRound=0;});
-      }else{
+      if(shapeMatches.size===total){
+        celebrate(`Wonderful! You matched all ${total} shapes!`,'You matched all the shapes!');
+      }else if((shapeRound+1)*shapeBatchSize<total){
         hint('Great matching! Here come more new shapes.');
         sanaPraise('Great matching!');
         scheduleNextRound(()=>{shapeRound++;});
+      }else{
+        hint('You matched this page! Tap Back to visit more shapes, or Front to keep going.');
+        sanaPraise('Great matching!');
       }
     }else{
       hint('A perfect fit! Find another little shape.');
@@ -2841,6 +2844,14 @@
     const action=root.querySelector('[data-slide-door-action]');if(action){const font=open?23:38;action.textContent=slideActionText(open);action.setAttribute('x',open?890:500);action.setAttribute('font-size',font);action.dataset.captionFont=String(font);}
     const peek=root.querySelector('[data-slide-peek]');if(peek){peek.setAttribute('aria-label',open?'SaNa says peek-a-boo':'SaNa is hiding');peek.querySelector('text').textContent=slidePeekText(open);}
   }
+  function openSlidePage(index){
+    clearTimeout(slideAdvanceTimer);
+    slideDoorAnimating=false;
+    state.slideIndex=index;
+    state.slideRevealed=false;
+    state.sliders=[];
+    renderSlide();
+  }
   function renderSlide(){
     if(state.activity!=='slide')return;
     const item=slideObjects[state.slideIndex],opened=state.slideRevealed;
@@ -2860,7 +2871,8 @@
       <rect data-text-panel="slide-caption" x="250" y="365" width="500" height="62" rx="26" fill="none" stroke="#9c7140" stroke-width="3" pointer-events="none"/>
       <text class="scene-caption" data-label-for="slide-caption" data-slide-caption="" x="500" y="382" text-anchor="middle" dominant-baseline="central" font-size="27" font-weight="900" fill="#214b3e" pointer-events="none">${opened?'Door OPEN · Closes automatically':'Door CLOSED · Swipe right to open →'}</text>
       <g data-slide-peek="" role="img" aria-label="${opened?'SaNa says peek-a-boo':'SaNa is hiding'}"><text class="scene-caption" data-label-for="slide-peek" x="500" y="444" text-anchor="middle" dominant-baseline="central" font-size="48" fill="#173e35">${slidePeekText(opened)}</text></g>`;
-    progress(state.slideIndex+(opened?1:0),slideTotal());updateGameItemStrip();
+    progress(seenSlideRooms.size,slideTotal());updateGameItemStrip();
+    updateGameNavigation();
     $('activity-name').textContent=`Cave Maze · Room ${state.slideIndex+1}/${slideTotal()}`;
     if(opened)hint(`SaNa says: ${item.toUpperCase()}! The door closes automatically.`);
     else hint(`Room ${state.slideIndex+1} of ${slideTotal()}. Swipe the door right to discover a picture!`);
@@ -2879,7 +2891,8 @@
       slideDoorAnimating=false;
       if(state.activity!=='slide'||serial!==roundSerial)return;
       state.slideRevealed=open;
-      if(!open)state.slideIndex=(state.slideIndex+1)%slideTotal();
+      if(open)seenSlideRooms.add(state.slideIndex);
+      else state.slideIndex=(state.slideIndex+1)%slideTotal();
       renderSlide();tone(open?660:480,true);
       if(open){
         sanaPraise('Peek-a-boo! '+slideObjects[state.slideIndex]+'!');
@@ -3626,25 +3639,56 @@
     const cookiePages=cookies.bookPages(state.age,()=>selectBookOption(countRoomPicker,1));
     return {pages:[primary,...cookiePages.pages],current:onCookies()?cookiePages.current:primary.key};
   }
-  function roomPages(){
-    const select=$('home-room-choice');
+  function shapePages(){
+    const count=Math.ceil(picnicTotal()/shapeBatchSize);
     return {
-      current:select.value,
-      pages:[...select.options].filter(option=>!option.disabled).map(option=>({
-        key:option.value,label:option.text,open(){selectBookOption(select,option.index);}
+      current:String(shapeRound),
+      pages:Array.from({length:count},(_,index)=>({
+        key:String(index),label:'Shapes · Page '+(index+1),
+        open(){
+          if(index===shapeRound)return;
+          shapeRound=index;
+          resetRound();
+        }
       }))
     };
   }
-  function artPages(){
-    const pages=brushPictures.slice(0,brushCount()).map(([name],index)=>({
-      key:'art/'+index,label:name,
+  function bubblePages(){
+    const pages=[...app.querySelectorAll('[data-bubble-mode]')].map(button=>({
+      key:button.dataset.bubbleMode,label:button.textContent,
+      open(){if(state.bubbleMode!==button.dataset.bubbleMode)button.click();}
+    }));
+    return {pages,current:state.bubbleMode};
+  }
+  function slidePages(){
+    const pages=slideObjects.slice(0,slideTotal()).map((_,index)=>({
+      key:String(index),label:'Cave Maze · Room '+(index+1),
       open(){
-        if(!onWhiteBoard()&&brushIndex===index)return;
+        if(index===state.slideIndex)return;
+        cancelGesture();
+        clearEffects();
+        openSlidePage(index);
+      }
+    }));
+    return {pages,current:String(state.slideIndex)};
+  }
+  function openArtBoard(){
+    if(onWhiteBoard())return;
+    previousBrushPaintMode=state.paintMode;
+    whiteBoardSelected=true;
+    resetRound();
+  }
+  function artPages(){
+    const pages=[false,true].flatMap(paint=>brushPictures.slice(0,brushCount()).map(([name],index)=>({
+      key:(paint?'paint/':'wash/')+index,label:(paint?'Paint · ':'Wash · ')+name,
+      open(){
+        if(!onWhiteBoard()&&brushIndex===index&&state.paintMode===paint)return;
         whiteBoardSelected=false;
+        state.paintMode=paint;
         brushIndex=index;
         resetRound();
       }
-    }));
+    })));
     for(const option of guideSelect.options){
       const guides=guideChoices(option.value);
       for(const guide of guides.length?guides:['']){
@@ -3652,10 +3696,7 @@
           key:'board/'+option.value+'/'+guide,
           label:option.text+(guide?' · '+guide:''),
           open(){
-            if(!onWhiteBoard()){
-              whiteBoardSelected=true;
-              resetRound();
-            }
+            openArtBoard();
             if(app.hasAttribute('data-creative-studio'))toggleCreativeStudio(false);
             selectBookOption(guideSelect,option.index);
             if(selectedGuide!==guide)chooseBoardGuide(guide);
@@ -3663,7 +3704,15 @@
         });
       }
     }
-    const current=onWhiteBoard()?'board/'+guideSelect.value+'/'+selectedGuide:'art/'+brushIndex;
+    pages.push({
+      key:'creative',label:'Creative Studio',
+      open(){
+        openArtBoard();
+        if(!app.hasAttribute('data-creative-studio'))setStudioPage(true);
+      }
+    });
+    const current=app.hasAttribute('data-creative-studio')?'creative':onWhiteBoard()
+      ?'board/'+guideSelect.value+'/'+selectedGuide:(state.paintMode?'paint/':'wash/')+brushIndex;
     return {pages,current};
   }
   function tamilWritingPages(){
@@ -3721,19 +3770,41 @@
   }
   function currentBookPages(){
     switch(state.activity){
+      case 'drag':return shapePages();
+      case 'bubbles':return bubblePages();
+      case 'slide':return slidePages();
       case 'abacus':return countingPages();
       case 'brush':return artPages();
       case 'glossy':return glossy.bookPages();
       case 'machines':return robots.bookPages();
       case 'neuro':return neuroGym.bookPages();
-      case 'home-makeover':return roomPages();
+      case 'puzzle':return picturePuzzle.bookPages();
+      case slideCentre:return slideCentreRoom?.bookPages()??{pages:[],current:''};
+      case 'pickdrop':return pickDrop.bookPages();
+      case 'find-asked':return findAsked.bookPages();
+      case 'home-makeover':return homeMakeover.bookPages();
       case 'read-books':return readBooks.bookPages();
       case 'tamil-writing':return tamilBookPages();
       default:return {pages:[],current:''};
     }
   }
+  function activeDetailPages(){
+    if(state.activity==='machines')return robots.detailPages();
+    if(state.activity==='pickdrop')return pickDrop.detailPages();
+    return {pages:[],current:''};
+  }
+  function nearbyPage({pages,current},direction){
+    return pages[pages.findIndex(page=>page.key===current)+direction];
+  }
+  function openDetailEdge(last){
+    const {pages,current}=activeDetailPages();
+    const target=pages.at(last?-1:0);
+    if(target?.key!==current)target?.open();
+  }
   function openBookPageEdge(last){
-    if(onTamilWriting()&&last){
+    if(state.activity==='puzzle'){
+      picturePuzzle.openEdge(last);
+    }else if(onTamilWriting()&&last){
       setTamilMode('read');
       readBooks.bookPages().pages.at(-1)?.open();
     }else{
@@ -3741,16 +3812,16 @@
       const target=pages.at(last?-1:0);
       if(target?.key!==current)target?.open();
     }
+    openDetailEdge(last);
     updateGameNavigation();
   }
   function updateGameNavigation(){
     const index=currentBookStep();
     if(index<0)return;
-    const {pages,current}=currentBookPages();
-    const pageIndex=pages.findIndex(page=>page.key===current);
+    const route=currentBookPages(),details=activeDetailPages();
     for(const [id,direction] of [['game-back',-1],['game-front',1]]){
       const button=$(id),next=bookSteps[index+direction];
-      const subpage=pages[pageIndex+direction];
+      const subpage=nearbyPage(details,direction)??nearbyPage(route,direction);
       const ageLabel=next?.book==='tamil-writing'?'Age 5+':'Age '+next?.age;
       button.title=subpage?.label??(next?bookTitle(next.book)+' · '+ageLabel:bookEdges[direction]);
       button.setAttribute('aria-description',button.title);
@@ -3778,12 +3849,13 @@
   gameHomeButton.addEventListener('click',toggleGameShelf);
   function stepGame(direction){
     if(playLock.active||app.classList.contains('playroom-fit')||!state.activity)return;
-    const {pages,current}=currentBookPages();
-    const pageIndex=pages.findIndex(page=>page.key===current);
-    const subpage=pages[pageIndex+direction];
+    if(state.activity==='puzzle'&&!picturePuzzle.ready())return;
+    const detail=nearbyPage(activeDetailPages(),direction);
+    const subpage=detail??nearbyPage(currentBookPages(),direction);
     if(subpage){
       clearBookEdge();
       subpage.open();
+      if(!detail)openDetailEdge(direction<0);
       updateGameNavigation();
       return;
     }

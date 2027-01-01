@@ -584,6 +584,7 @@
         say(question(), true);
         tipTimer = setTimeout(showTip, 3000);
       } else nextQuestion();
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
     function stopDemo() {
       if (!demoActive) return false;
@@ -987,7 +988,13 @@
     });
     if ('ResizeObserver' in window) new ResizeObserver(updateScene).observe(stage);
     else window.addEventListener('resize', updateScene);
-    return {start, leave, newRound, pause, playDemo, stopDemo};
+    function bookPages(){
+      const pages=playable()?[['find',tab.textContent],['select',selectTab.textContent]].map(([key,label])=>({
+        key,label,open(){switchMode(key);}
+      })):[];
+      return {pages,current:mode};
+    }
+    return {start, leave, newRound, pause, playDemo, stopDemo, bookPages};
   }
   window.SaNaFindAsked = {mount};
 })();

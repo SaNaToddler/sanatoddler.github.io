@@ -22,7 +22,7 @@
     'Tap Demo to see the selected activity. Tap the board or press Escape to return to play.'];
   const boardCategory = name => required('#white-board-guide-menu [data-category="'+name+'"]');
 
-  const bookNavigationHelp = 'Front visits each game page in the current age, in dropdown order, before moving on. After Age 5 it opens the next book at its first age. Back reverses the order. Pick a cover or a dropdown choice to jump straight there. Books start at Age 2, and Tamil Writing starts at Age 5+. SaNa tells you when you reach either end.';
+  const bookNavigationHelp = 'Front visits each game page for the current age, including pages in dropdowns and beside them, before moving on. After Age 5 it opens the next book at its first age. Back reverses the order. Pick a cover or a dropdown choice to jump straight there. Books start at Age 2, and Tamil Writing starts at Age 5+. SaNa tells you when you reach either end.';
   const shared = [
     ['Back, Games and Front', required('#game-back,#game-home,#game-front'), bookNavigationHelp],
     ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose the age in the header. Changing age starts a fresh round with that age’s pictures and challenges.'],
@@ -416,7 +416,7 @@
         ['Save PNG', '#saveBtn', 'Export the board with all photos and cutouts at their displayed sizes, positions and angles.'],
         ['Demo topics', studioTours, 'Draw & erase shows background, brush, eraser and history. Photo, cut & turn shows photos and a hand-drawn mark, the selection tools, and how to turn an individual piece, all cutouts or the whole artwork. Light Beam shows a glowing stroke, the Two-Finger Beam gesture, a hand-traced circle, multiple dots, making independent beams by lifting, switching between beam tools, and Done and Edit.'],
         ['New in Creative Studio', ['#studio-new',preview('#again',{parent:true})], 'New clears the board and all items. Use Undo to bring back the previous work.'],
-        ['Back to White Board', {selector:'#white-board-studio-toggle',parent:true}, 'Tap Creative Studio again in the White Board toolbar to return.']
+        ['Back to White Board', {selector:'#white-board-studio-toggle',parent:true}, 'Tap Creative Studio again to return to the White Board. Front opens Creative Studio after the final sign, and Back returns to that sign.']
       ]
     },
     apples: {

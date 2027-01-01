@@ -532,7 +532,13 @@
       });
     }
 
+    let collectionRoute='';
     function syncCollectionControls(layout) {
+      const route=activeMode==='jump'?'jump':layout.pageIndex+'/'+layout.pages;
+      if(route!==collectionRoute){
+        collectionRoute=route;
+        room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
+      }
       const wasHidden=collectionNav.hidden;
       collectionNav.hidden=activeMode==="jump"||layout.pages<=1;
       if (collectionNav.hidden) return;
@@ -1745,12 +1751,14 @@
     }
 
     // Control Panel Event Wiring
-    jumpCountSelect.addEventListener("change", () => {
-      const count=Number(jumpCountSelect.value);
+    function setJumpCount(count){
       if (activeMode!=="jump" || ![10,20,30,40].includes(count) || count>jumpAge*10 || count===jumpCount) return;
       jumpCount=count;
+      jumpCountSelect.value=String(count);
       setupRound(false);
-    });
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
+    }
+    jumpCountSelect.addEventListener("change",()=>setJumpCount(Number(jumpCountSelect.value)));
     for (const button of numberFillingButtons) {
       button.addEventListener("click",()=>{
         const order=button.dataset.fillOrder;
@@ -1794,6 +1802,7 @@
       activeRange = selectedRanges[mode] || "A-I";
       updateModeButtons();
       setupRound(true);
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
     for (const tab of modeTabs) {
       tab.addEventListener("click", () => selectMode(tab.dataset.pickdropTab));
@@ -1808,18 +1817,17 @@
       });
     }
 
-    modeButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!itemsForRange(btn.dataset.range).length) return;
-        activeMode = btn.dataset.mode;
-        activeRange = btn.dataset.range;
-        selectedRanges[activeMode] = activeRange;
-        updateModeButtons();
-
-        closeSequence();
-        setupRound(true);
-      });
-    });
+    function selectRange(mode,range){
+      if (!itemsForRange(range).length) return;
+      activeMode=mode;
+      activeRange=range;
+      selectedRanges[mode]=range;
+      updateModeButtons();
+      closeSequence();
+      setupRound(true);
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
+    }
+    modeButtons.forEach(button=>button.addEventListener("click",()=>selectRange(button.dataset.mode,button.dataset.range)));
 
     function stopDemo() {
       if (!demo) return false;
@@ -1900,6 +1908,42 @@
       room.hidden = true;
     }
     function pause() { closeSequence(); stopDemo(); releaseDrag(true); }
-    return { start, leave, pause, cancelDrag: pause, playDemo, stopDemo, newRound: () => setupRound(true) };
+    function bookPages(){
+      const pages=[...modeButtons].filter(button=>!button.hidden).map(button=>{
+        const {mode,range}=button.dataset;
+        return {
+          key:mode+'/'+range,
+          label:(mode==='letters'?'Letters':'Numbers')+' · '+button.textContent,
+          open(){if(mode!==activeMode||range!==activeRange)selectRange(mode,range);}
+        };
+      });
+      for(const option of jumpCountSelect.options){
+        if(option.disabled)continue;
+        const count=Number(option.value);
+        pages.push({
+          key:'jump/'+count,
+          label:'Jump Up · '+count+' balls',
+          open(){selectMode('jump');setJumpCount(count);}
+        });
+      }
+      return {pages,current:activeMode==='jump'?'jump/'+jumpCount:activeMode+'/'+activeRange};
+    }
+    function detailPages(){
+      if(!active||activeMode==='jump')return {pages:[],current:''};
+      const layout=getLayout();
+      const pages=Array.from({length:layout.pages},(_,index)=>({
+        key:String(index),
+        label:'Containers · Page '+(index+1),
+        open(){
+          if(index===getLayout().pageIndex)return;
+          stopDemo();
+          releaseDrag(true);
+          droppingBalls.splice(0).forEach(ball=>ball.onComplete());
+          showCollectionPage(index);
+        }
+      }));
+      return {pages,current:String(layout.pageIndex)};
+    }
+    return {start,leave,pause,cancelDrag:pause,playDemo,stopDemo,bookPages,detailPages,newRound:()=>setupRound(true)};
   }};
 })();

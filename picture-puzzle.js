@@ -61,6 +61,7 @@
     const gallery=document.createElement('div');gallery.id='puzzle-gallery';gallery.hidden=true;gallery.setAttribute('aria-label','Choose a picture to play');gallery.innerHTML='<div class="puzzle-choices"><div class="puzzle-choice-track" role="list" aria-label="Puzzle pictures"></div></div><button type="button" id="puzzle-remove" aria-label="Remove selected picture from this game" title="Remove selected picture from this game"><span aria-hidden="true">×</span><small>Remove</small></button>';statusHome.append(gallery);
     const choices=gallery.querySelector('.puzzle-choices'),track=gallery.querySelector('.puzzle-choice-track'),removeButton=gallery.querySelector('#puzzle-remove'),rounds=new Map();
     let pictures=[],activeImage='sana',gallerySignature='',pictureSerial=0,removing=false,deleting=false;
+    let entryEdge=null;
     const storageName='sana-picture-puzzle',storeName='pictures';
     let database;
     function db(){
@@ -217,12 +218,16 @@
       removing=false;retry.hidden=true;stopDemo();cancelDrag();clearTimeout(winTimer);const token=++generation;busy=true;onReset();syncStrip();boardNode.dataset.ready='false';readyChanged();
       try{
         const next=id==='sana'?await loadDefaultPicture():pictures.find(image=>image.id===id);if(!next)throw Error('Picture unavailable');await imageFrom(next.src);if(!active||token!==generation)return;
-        activeImage=id;picture=next;board=fresh?create(age):(rounds.get(roundKey())||create(age));rounds.set(roundKey(),board);won=solved(board);preview=false;selected=null;boardNode.replaceChildren();targetNode.replaceChildren();busy=false;render();showSelectedThumbnail();if(remember)void rememberSelection(id);say(magnet?'Magnet on. Slide into Your picture to auto-fit.':'Picture ready. Choose a piece for your picture.');
+        activeImage=id;picture=next;board=fresh?create(age):(rounds.get(roundKey())||create(age));rounds.set(roundKey(),board);won=solved(board);preview=false;selected=null;boardNode.replaceChildren();targetNode.replaceChildren();busy=false;render();showSelectedThumbnail();panel.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));if(remember)void rememberSelection(id);say(magnet?'Magnet on. Slide into Your picture to auto-fit.':'Picture ready. Choose a piece for your picture.');
       }catch{if(active&&token===generation){busy=false;retry.dataset.image=id;retry.hidden=false;if(picture&&board)render();else syncStrip();say('This picture could not be opened. Try picture again or choose another.');readyChanged();}}
     }
     async function start(value){
-      removing=false;deleting=false;active=true;age=[2,3,4,5].includes(value)?value:2;panel.hidden=false;gallery.hidden=false;busy=true;const token=++generation;stopDemo();syncStrip();boardNode.dataset.ready='false';
-      await initial;if(!active||token!==generation)return;await activate(activeImage,{fresh:true,remember:false});
+      removing=false;deleting=false;entryEdge=null;active=true;age=[2,3,4,5].includes(value)?value:2;panel.hidden=false;gallery.hidden=false;busy=true;const token=++generation;stopDemo();syncStrip();boardNode.dataset.ready='false';
+      await initial;
+      if(!active||token!==generation)return;
+      const id=entryEdge===null?activeImage:entryEdge?(pictures.at(-1)?.id??'sana'):'sana';
+      entryEdge=null;
+      await activate(id,{fresh:true,remember:false});
     }
     function leave(){removing=false;deleting=false;active=false;generation++;stopDemo();clearTimeout(winTimer);panel.hidden=true;cancelDrag();statusHome.append(gallery);gallery.hidden=true;}
     async function choose(files){
@@ -321,7 +326,13 @@
       const photo=await response.blob();
       await choose([new File([photo],'SaNa practice.png',{type:photo.type})]);
     }
-    return {start,leave,demo,stopDemo,syncStrip,ready:()=>!busy,active:()=>active,tourPhoto};
+    function bookPages(){
+      const pages=[{id:'sana',label:'SaNa’s picture'},...pictures.map(({id},index)=>({id,label:'Picture '+(index+1)}))].map(({id,label})=>({
+        key:id,label,open(){void activate(id);}
+      }));
+      return {pages,current:activeImage};
+    }
+    return {start,leave,demo,stopDemo,syncStrip,ready:()=>!busy,active:()=>active,tourPhoto,bookPages,openEdge(last){entryEdge=last;}};
   }
   root.SaNaPicturePuzzle={core,mount};
 })(typeof window==='undefined'?globalThis:window);

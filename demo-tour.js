@@ -386,7 +386,7 @@
     await p.tap('[data-age-option="'+other+'"]','The age buttons change which pictures and challenges you see.');
     await p.tap('[data-age-option="'+age+'"]','Tap your age to choose its level again.');
     await p.tap('#game-back','Back visits the previous game page, then the previous age or book.',{explain:true});
-    await p.tap('#game-front','Front visits every dropdown game page before it opens the next age or book.',{explain:true});
+    await p.tap('#game-front','Front visits the game pages in order, including pages beside a dropdown, before it opens the next age or book.',{explain:true});
     await p.tap('#game-home','Games goes back to the picture chooser.');
     await p.tap('#more-games','More games shows the rest of the books.');
     await p.tap('#first-games','Return to the first page of games.');

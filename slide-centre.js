@@ -457,6 +457,7 @@
       cancelDrag();
       game.computer = computer;
       refresh();
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
 
     personButton.addEventListener('click', () => chooseOpponent(false));
@@ -992,7 +993,20 @@
       room.hidden = true;
     }
 
-    return {open, leave, newRound, toggleDemo, stopDemo, cancelDrag};
+    function bookPages(){
+      const pages=chooseComputerMove?[false,true].map(computer=>({
+        key:String(computer),
+        label:computer?'Play the Computer':'Play a Person',
+        open(){
+          if(game.computer===computer)return;
+          if(playing())newRound();
+          else stopDemo();
+          chooseOpponent(computer);
+        }
+      })):[];
+      return {pages,current:String(game.computer)};
+    }
+    return {open, leave, newRound, toggleDemo, stopDemo, cancelDrag, bookPages};
   }
 
   window.SaNaSlideCentre = {mount};

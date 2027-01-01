@@ -148,7 +148,7 @@
     const partColor=$('color'),paintButtons=room.querySelectorAll('[data-robot-paint]');
     let state=create(),active=false,selected=null,storePick=null,storeModel=null;
     let page=0,pointer=null,ghost=null,look=false,demoMotion=null,demoActive=false,demoParts=[];
-    let shelfPages=[[]],shelfScale=0,buildViewBeforeLook=null;
+    let shelfPages=[[]],shelfScale=0,buildViewBeforeLook=null,shelfRoute='';
     let keyboard=false,cursor=null,canvasFrame=0,view=null,pendingLayout=false,grid=false;
     const touches=new Map(),masks=new Map();
     let demoRestore=null,picture=null,groupMode=false,editRevision=0,saveSerial=0,selectionStroke=null,selectedGroupIds=[];
@@ -551,6 +551,11 @@
       }).join('');
       if(guided()&&!items.length)$('parts').innerHTML='<p class="robot-empty-stores">All parts placed!</p>';
       $('page-label').textContent=`${page+1} / ${pageCount()}`;$('previous-page').disabled=state.locked||demoActive||page===0;$('next-page').disabled=state.locked||demoActive||page===pageCount()-1;
+      const route=[assemblyMode,pose()?.id,page,pageCount()].join('/');
+      if(route!==shelfRoute){
+        shelfRoute=route;
+        room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
+      }
     }
     const pieceImage=(part,placed,extra='')=>{const s=shapeOf(placed),cx=placed.x+part.width/2,cy=placed.y+part.height/2;return `<image href="${part.asset}" x="${placed.x}" y="${placed.y}" width="${part.width}" height="${part.height}" transform="translate(${cx} ${cy}) rotate(${s.angle}) scale(${s.baseScale*s.widthScale*(s.flipX?-1:1)} ${s.baseScale*s.heightScale}) translate(${-cx} ${-cy})" preserveAspectRatio="xMidYMid meet" ${extra}/>`;};
     function renderSelection(){
@@ -1118,7 +1123,15 @@
       if(steps[event.key]){event.preventDefault();keyboard=true;const b=viewport.rect(view);cursor.x=Math.max(b.x,Math.min(b.x+b.width,cursor.x+steps[event.key][0]));cursor.y=Math.max(b.y,Math.min(b.y+b.height,cursor.y+steps[event.key][1]));renderBoard();}
       else if(event.key==='Enter'||event.key===' '){event.preventDefault();placeSelected(cursor);}
     });
-    for(const [id,delta] of [['previous-page',-1],['next-page',1]])$(id).addEventListener('click',()=>{if(state.locked)return;stopGesture();page=Math.max(0,Math.min(pageCount()-1,page+delta));renderShelf();});
+    function showShelfPage(index){
+      if(index===page)return;
+      stopGesture();
+      page=Math.max(0,Math.min(pageCount()-1,index));
+      renderShelf();
+    }
+    for(const [id,delta] of [['previous-page',-1],['next-page',1]])$(id).addEventListener('click',()=>{
+      if(!state.locked)showShelfPage(page+delta);
+    });
     $('look').addEventListener('click',()=>{
       if(state.locked)return;
       stopGesture();
@@ -1424,21 +1437,21 @@
     const allModels=Object.values(catalogue.poses);
     let availableModels=[];
     const specialIds=['shiny-bot-combo','little-dino','space-rover','robot-leg','pink-armored-robot'];
-    const regularModels=category=>availableModels.filter(item=>(item.category||'robots')===category&&!specialIds.includes(item.id)&&(!guided()||guidedModel(item)));
-    function storesFor(category){
+    const regularModels=(category,assisted)=>availableModels.filter(item=>(item.category||'robots')===category&&!specialIds.includes(item.id)&&(!assisted||guidedModel(item)));
+    function storesFor(category,assisted=guided()){
       const stores=[{key:'parts',label:'Parts'}];
-      if(!guided())stores.push({key:'connectors',label:state.age===5?'Connectors':'Connectors — later',disabled:state.age!==5});
-      if(category==='robots'&&(guided()||state.age===5)){
+      if(!assisted)stores.push({key:'connectors',label:state.age===5?'Connectors':'Connectors — later',disabled:state.age!==5});
+      if(category==='robots'&&(assisted||state.age===5)){
         for(const key of specialIds){
           const model=catalogue.poses[key];
-          if(availableModels.includes(model)&&(!guided()||guidedModel(model)))stores.push({key,label:model.label});
+          if(availableModels.includes(model)&&(!assisted||guidedModel(model)))stores.push({key,label:model.label});
         }
       }
       return stores;
     }
-    function modelsFor(category,key){
+    function modelsFor(category,key,assisted=guided()){
       if(key==='connectors')return [connectorPose];
-      return specialIds.includes(key)?[catalogue.poses[key]]:regularModels(category);
+      return specialIds.includes(key)?[catalogue.poses[key]]:regularModels(category,assisted);
     }
     function refreshStoreOptions(){
       $('store').replaceChildren(...storesFor($('category').value).map(({key,label,disabled})=>{
@@ -1666,28 +1679,40 @@
     }
     function bookPages(){
       const category=$('category'),store=$('store'),variant=$('variant');
-      const current=[category.value,store.value,variant.value].join('/');
+      const current=[assemblyMode,category.value,store.value,variant.value].join('/');
       const select=(list,value)=>{
         if(list.value===value)return;
         list.value=value;
         list.dispatchEvent(new Event('change',{bubbles:true}));
       };
-      const pages=[...category.options].filter(option=>!option.disabled).flatMap(option=>
-        storesFor(option.value).filter(entry=>!entry.disabled&&(state.age===5||entry.key==='parts')).flatMap(({key})=>
-          modelsFor(option.value,key).map(model=>({
-            key:[option.value,key,model.id].join('/'),
-            label:model.label,
-            open(){
-              if(state.locked)return;
-              if(demoActive)cancel();
-              select(category,option.value);
-              select(store,key);
-              select(variant,model.id);
-            }
-          }))));
+      const pages=['creative','magnet','outline'].flatMap(mode=>{
+        const label=modeButtons.find(button=>button.dataset.assemblyMode===mode).textContent;
+        const assisted=mode!=='creative';
+        return [...category.options].filter(option=>!option.disabled).flatMap(option=>
+          storesFor(option.value,assisted).filter(entry=>!entry.disabled&&(state.age===5||entry.key==='parts')).flatMap(({key})=>
+            modelsFor(option.value,key,assisted).map(model=>({
+              key:[mode,option.value,key,model.id].join('/'),
+              label:label+' · '+model.label,
+              open(){
+                if(demoActive||pointer)cancel();
+                switchMode(mode);
+                if(state.locked&&(category.value!==option.value||store.value!==key||variant.value!==model.id))$('done').click();
+                select(category,option.value);
+                select(store,key);
+                select(variant,model.id);
+              }
+            }))));
+      });
       return {pages,current};
     }
-    return {start,leave,cancel,demo,reset,tourLanding,bookPages};
+    function detailPages(){
+      const pages=Array.from({length:pageCount()},(_,index)=>({
+        key:String(index),label:'Stores · Page '+(index+1),
+        open(){if(demoActive||pointer)cancel();showShelfPage(index);}
+      }));
+      return {pages,current:String(page)};
+    }
+    return {start,leave,cancel,demo,reset,tourLanding,bookPages,detailPages};
   }
   return {catalogue,core,mount};
 });

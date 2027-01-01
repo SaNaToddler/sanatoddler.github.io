@@ -344,8 +344,10 @@
     });
     modeGroup.addEventListener('click',event=>{
       const button=event.target.closest('[data-home-mode]');
-      if(!button||button.disabled||!playing()||isBlocked())return;
-      const mode=button.dataset.homeMode;
+      if(button&&!button.disabled)chooseMode(button.dataset.homeMode);
+    });
+    function chooseMode(mode,remember=true){
+      if(!playing()||isBlocked())return;
       if(mode===currentMode()){
         if(lookView)exitLook();
         return;
@@ -358,10 +360,11 @@
       }
       if(mode==='guided')freeRooms.delete(scene.id);
       else freeRooms.add(scene.id);
-      try{localStorage.setItem(routeSetting(scene.id),mode);}catch{}
+      if(remember)try{localStorage.setItem(routeSetting(scene.id),mode);}catch{}
       if(lookView)exitLook();
       else{updateMode();defaultHint();}
-    });
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
+    }
     function exitLook(){
       const {left,top}=lookView;
       lookView=null;render();
@@ -638,7 +641,24 @@
     }
     new MutationObserver(syncLock).observe(app,{attributes:true,attributeFilter:['class']});
     syncLock();updateMagnet();
-    return{start,leave,newRound,cancelDrag,playDemo,stopDemo};
+    function bookPages(){
+      const pages=[...select.options].flatMap(option=>{
+        const modes=scenes[option.value]?[['guided','Guided Route'],['free','Free Placement']]:[['guided','']];
+        return modes.map(([mode,label])=>({
+          key:option.value+'/'+mode,
+          label:option.text+(label?' · '+label:''),
+          open(){
+            if(select.value!==option.value){
+              select.value=option.value;
+              select.dispatchEvent(new Event('change',{bubbles:true}));
+            }
+            chooseMode(mode,false);
+          }
+        }));
+      });
+      return {pages,current:select.value+'/'+(guided()?'guided':'free')};
+    }
+    return{start,leave,newRound,cancelDrag,playDemo,stopDemo,bookPages};
   }
   window.SaNaHomeMakeover={mount};
 })();
