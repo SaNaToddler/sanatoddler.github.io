@@ -22,7 +22,7 @@
     'Tap Demo to see the selected activity. Tap the board or press Escape to return to play.'];
   const boardCategory = name => required('#white-board-guide-menu [data-category="'+name+'"]');
 
-  const bookNavigationHelp = 'Front goes through Ages 2, 3, 4 and 5, then opens the next book at Age 2. Back reverses the order. A book opened from the shelf starts at Age 2. Tamil Writing opens at Age 5+. At either end, SaNa tells you when there is no other book.';
+  const bookNavigationHelp = 'Front visits each game page in the current age, in dropdown order, before moving on. After Age 5 it opens the next book at its first age. Back reverses the order. Pick a cover or a dropdown choice to jump straight there. Books start at Age 2, and Tamil Writing starts at Age 5+. SaNa tells you when you reach either end.';
   const shared = [
     ['Back, Games and Front', required('#game-back,#game-home,#game-front'), bookNavigationHelp],
     ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose the age in the header. Changing age starts a fresh round with that age’s pictures and challenges.'],
@@ -458,7 +458,7 @@
         ['Numbers and Letters', '[data-cookie-kind]', 'Choose the number or uppercase alphabet collection. The ranges grow with age, reaching 1–50 and A–Z at age 5.'],
         ['Cookie Counting Demo', '#show-me', 'The practice round shows how to match the icing character. Tap a cookie or pocket to return to your own matches.'],
         ['Cookie shapes', '[data-cookie-shape]', 'Swipe through the cookie shapes and choose any one. The same icing characters and colors remain on the cookies.'],
-        ['Score and Next batch', ['#cookie-score',required('[data-cookie-next]')], 'Check your match count. Next batch appears when the current batch is complete.'],
+        ['Score and Next batch', ['#cookie-score',required('[data-cookie-next]')], 'Check your match count. Next batch appears after a match round. Use Back or Front to visit any cookie batch in order.'],
         ['Counting games', options('#count-room-picker'), 'Switch between Cookie Counting and the other counting game for the selected age.']
       ]
     },

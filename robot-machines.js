@@ -1425,22 +1425,32 @@
     let availableModels=[];
     const specialIds=['shiny-bot-combo','little-dino','space-rover','robot-leg','pink-armored-robot'];
     const regularModels=category=>availableModels.filter(item=>(item.category||'robots')===category&&!specialIds.includes(item.id)&&(!guided()||guidedModel(item)));
+    function storesFor(category){
+      const stores=[{key:'parts',label:'Parts'}];
+      if(!guided())stores.push({key:'connectors',label:state.age===5?'Connectors':'Connectors — later',disabled:state.age!==5});
+      if(category==='robots'&&(guided()||state.age===5)){
+        for(const key of specialIds){
+          const model=catalogue.poses[key];
+          if(availableModels.includes(model)&&(!guided()||guidedModel(model)))stores.push({key,label:model.label});
+        }
+      }
+      return stores;
+    }
+    function modelsFor(category,key){
+      if(key==='connectors')return [connectorPose];
+      return specialIds.includes(key)?[catalogue.poses[key]]:regularModels(category);
+    }
     function refreshStoreOptions(){
-      const store=$('store');
-      if(guided()){
-        store.innerHTML='<option value="parts">Parts</option>'+($('category').value==='robots'?specialIds.filter(id=>availableModels.includes(catalogue.poses[id])&&guidedModel(catalogue.poses[id])).map(id=>'<option value="'+esc(id)+'">'+esc(catalogue.poses[id].label)+'</option>').join(''):'');
-        return;
-      }
-      if(state.age!==5){
-        store.innerHTML='<option value="parts">Parts</option><option value="connectors" disabled>Connectors — later</option>';
-        return;
-      }
-      store.innerHTML='<option value="parts">Parts</option><option value="connectors">Connectors</option>'+($('category').value==='robots'?specialIds.filter(id=>availableModels.includes(catalogue.poses[id])).map(id=>'<option value="'+esc(id)+'">'+esc(catalogue.poses[id].label)+'</option>').join(''):'');
+      $('store').replaceChildren(...storesFor($('category').value).map(({key,label,disabled})=>{
+        const option=new Option(label,key);
+        option.disabled=Boolean(disabled);
+        return option;
+      }));
     }
     function selectStore(preferred){
       const key=$('store').value,variant=$('variant');
       variant.closest('.robot-variant-label').hidden=['robot-leg','pink-armored-robot','little-dino','space-rover'].includes(key);
-      const models=key==='connectors'?[connectorPose]:specialIds.includes(key)?[catalogue.poses[key]]:regularModels($('category').value);
+      const models=modelsFor($('category').value,key);
       storeModel=models.find(item=>item.id===preferred)||models[0]||null;
       variant.innerHTML=models.length?models.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join(''):'<option value="" disabled>No models yet</option>';
       variant.value=storeModel?.id||'';
@@ -1627,6 +1637,7 @@
       $('selection-mode').value='part';$('part-axis').value='both';
       if(!guided())$('selection-mode').disabled=false;
       updateReference();setLook(false);showModeTabs();hint(buildHint());
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
     for(const button of modeButtons)activateOnTap(button,()=>switchMode(button.dataset.assemblyMode));
     function start(age){
@@ -1653,7 +1664,30 @@
       if(!matrix)return null;
       return new DOMPoint(to.x+part.width/2,to.y+part.height/2).matrixTransform(matrix);
     }
-    return {start,leave,cancel,demo,reset,tourLanding};
+    function bookPages(){
+      const category=$('category'),store=$('store'),variant=$('variant');
+      const current=[category.value,store.value,variant.value].join('/');
+      const select=(list,value)=>{
+        if(list.value===value)return;
+        list.value=value;
+        list.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      const pages=[...category.options].filter(option=>!option.disabled).flatMap(option=>
+        storesFor(option.value).filter(entry=>!entry.disabled&&(state.age===5||entry.key==='parts')).flatMap(({key})=>
+          modelsFor(option.value,key).map(model=>({
+            key:[option.value,key,model.id].join('/'),
+            label:model.label,
+            open(){
+              if(state.locked)return;
+              if(demoActive)cancel();
+              select(category,option.value);
+              select(store,key);
+              select(variant,model.id);
+            }
+          }))));
+      return {pages,current};
+    }
+    return {start,leave,cancel,demo,reset,tourLanding,bookPages};
   }
   return {catalogue,core,mount};
 });

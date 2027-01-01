@@ -35,6 +35,11 @@
     letters:Array.from({length:26},(_,i)=>String.fromCharCode(65+i))
   };
   const ageStock=(kind,age)=>collections[kind].slice(0,Math.ceil(collections[kind].length*(age-1)/4));
+  function cookieBatches(stock){
+    const batches=Array.from({length:Math.ceil(stock.length/4)},(_,i)=>stock.slice(i*4,i*4+4));
+    if(batches.at(-1).length===1&&batches.length>1)batches.at(-1).unshift(batches.at(-2).pop());
+    return batches;
+  }
   function artTile(index){
     return {atlas:Math.floor(index/9)+1,column:index%3,row:Math.floor((index%9)/3)};
   }
@@ -99,19 +104,18 @@
     let demoMotion=null;
     installCookieArt();
     const lastOrder=new Map();
-    const placed=new Set();
+    const matches={numbers:new Set(),letters:new Set()};
+    let placed=new Set();
 
     function report(text){
       message.textContent=text;
-      const done=batches.slice(0,batch).reduce((sum,values)=>sum+values.length,0)+placed.size;
-      progress(done,stock.length);
+      progress(matches[kind].size,stock.length);
     }
 
-    function selectCollection(){
+    function selectCollection(index=0){
       stock=ageStock(kind,age);
-      batches=Array.from({length:Math.ceil(stock.length/4)},(_,i)=>stock.slice(i*4,i*4+4));
-      if(batches.at(-1).length===1&&batches.length>1)batches.at(-1).unshift(batches.at(-2).pop());
-      batch=0;
+      batches=cookieBatches(stock);
+      batch=index;
       lastOrder.clear();
       pocketTitle.textContent=kind==='numbers'?'Number pockets':'Letter pockets';
       for(const button of kindButtons){
@@ -173,22 +177,21 @@
         return;
       }
       placed.add(value);
+      matches[kind].add(value);
       const cookie=tray.querySelector('[data-cookie-value="'+value+'"]');
       const focused=document.activeElement===cookie||document.activeElement===spot;
       choose(null);
-      cookie.disabled=true;
-      spot.innerHTML=cookiePicture(value,shape);
-      spot.setAttribute('aria-label',value+' matched');
-      spot.disabled=true;
+      markPlaced(cookie,spot,value);
       feedback();
       const done=placed.size===batches[batch].length;
       if(done){
         next.hidden=false;
         const last=batch===batches.length-1;
         next.textContent=last?'Play again':'Next batch';
-        report(last?'You matched all '+stock.length+' cookies!':'All matched! Here comes the next board.');
-        praise?.(last?'You matched all the cookies!':'You matched the batch!',true);
-        queueNext();
+        const all=matches[kind].size===stock.length;
+        report(all?'You matched all '+stock.length+' cookies!':last?'You matched this batch!':'All matched! Here comes the next board.');
+        praise?.(all?'You matched all the cookies!':'You matched the batch!',true);
+        if(!last)queueNext();
       }else{
         report(value+' matched! Pick another cookie.');
       }
@@ -204,11 +207,17 @@
       button.style.removeProperty('--cookie-dy');
     }
 
+    function markPlaced(cookie,spot,value){
+      cookie.disabled=true;
+      spot.innerHTML=cookiePicture(value,shape);
+      spot.setAttribute('aria-label',value+' matched');
+      spot.disabled=true;
+    }
+
     function build(){
       stopDemo();
       clearTimeout(advanceTimer);
       cancelDrag();
-      placed.clear();
       selected=null;
       muteClick=null;
       next.hidden=true;
@@ -219,7 +228,16 @@
       root.style.setProperty('--cookie-batch-size',values.length);
       spots.innerHTML=order.map(value=>'<button type="button" class="cookie-spot" data-cookie-spot="'+value+'" aria-label="'+word()+' '+value+'">'+pocketPicture(value)+'</button>').join('');
       tray.innerHTML=shuffled(values).map(value=>'<button type="button" class="cookie-piece" data-cookie-value="'+value+'" aria-label="Cookie with '+word()+' '+value+'" aria-pressed="false">'+trayPicture(value,shape)+'</button>').join('');
-      report('Tap or drag each cookie to its matching '+word()+'.');
+      placed=new Set(values.filter(value=>matches[kind].has(value)));
+      for(const value of placed){
+        markPlaced(tray.querySelector('[data-cookie-value="'+value+'"]'),spots.querySelector('[data-cookie-spot="'+value+'"]'),value);
+      }
+      if(placed.size===values.length){
+        next.hidden=false;
+        next.textContent=batch===batches.length-1?'Play again':'Next batch';
+      }
+      report(placed.size===values.length?'You matched this batch!':'Tap or drag each cookie to its matching '+word()+'.');
+      root.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
 
     root.addEventListener('click',event=>{
@@ -272,6 +290,7 @@
     window.addEventListener('pointercancel',event=>{if(drag?.id===event.pointerId)cancelDrag();});
     function advance(){
       const focus=document.activeElement===next;
+      if(batch===batches.length-1)matches[kind].clear();
       batch=(batch+1)%batches.length;
       build();
       if(focus)tray.querySelector('button')?.focus({preventScroll:true});
@@ -327,12 +346,28 @@
 
     return {
       cancelDrag,stopDemo,demo,
-      reset(nextAge){age=nextAge;selectCollection();showShapes();},
+      reset(nextAge){
+        if(age!==nextAge){kind='numbers';matches.numbers.clear();matches.letters.clear();}
+        else matches[kind].clear();
+        age=nextAge;selectCollection();showShapes();
+      },
       show(nextAge){
-        if(age!==nextAge||!spots.childElementCount){age=nextAge;selectCollection();}
+        if(age!==nextAge||!spots.childElementCount)this.reset(nextAge);
         else report(message.textContent);
         showShapes();
-        if(!next.hidden)queueNext();
+      },
+      bookPages(nextAge,openRoom){
+        const pages=Object.keys(collections).flatMap(collection=>cookieBatches(ageStock(collection,nextAge)).map((values,index)=>({
+          key:collection+'/'+index,
+          label:'Cookies · '+values[0]+'–'+values.at(-1),
+          open(){
+            openRoom();
+            if(age===nextAge&&kind===collection&&batch===index)return;
+            kind=collection;
+            selectCollection(index);
+          }
+        })));
+        return {pages,current:kind+'/'+batch};
       },
       leave(){clearTimeout(advanceTimer);cancelDrag();stopDemo();clearHint();}
     };

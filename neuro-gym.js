@@ -770,18 +770,19 @@
       lanes.forEach(redraw);
       updateEditControls();
       instructions();
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
 
-    function exercises() {
-      if (mode === 'trace') return carvedBook;
-      if (mode === 'together' || mode === 'opposite') {
+    function exercises(activity=mode) {
+      if (activity === 'trace') return carvedBook;
+      if (activity === 'together' || activity === 'opposite') {
         return themes.map(([label,key,path]) => [
-          label,path,path,mode === 'opposite',key
+          label,path,path,activity === 'opposite',key
         ]);
       }
-      if (mode === 'match') return matchingThemes;
-      if (mode === 'shapes') return shapePairThemes;
-      if (mode === 'ladder') return [['Level 1'],['Level 2'],['Level 3']];
+      if (activity === 'match') return matchingThemes;
+      if (activity === 'shapes') return shapePairThemes;
+      if (activity === 'ladder') return [['Level 1'],['Level 2'],['Level 3']];
       return [];
     }
 
@@ -1365,6 +1366,7 @@
       lanes.forEach(redraw);
       updateEditControls();
       instructions();
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
 
     function chooseMode(nextMode,resetCreation = false,savedRound = null) {
@@ -1971,7 +1973,40 @@
       observer.observe(lane.field);
       observer.observe(lane.board);
     }
-    return {start,leave,playDemo,stopDemo:()=>stopDemo(false)};
+    function bookPages(){
+      const pages=[...$('mode').options].flatMap(option=>exercises(option.value).map(([label],index)=>({
+        key:option.value+'/'+index,
+        label:option.text+' · '+label,
+        open(){
+          if(mode!==option.value)chooseMode(option.value);
+          if(exercise!==index)setExercise(index);
+        }
+      })));
+      pages.push({key:'free',label:'Free Drawing',open(){if(mode!=='free')chooseMode('free');}});
+      const writingGroups=practiceGroups(age);
+      for(const option of category.options){
+        const choices=writingGroups.find(group=>group.value===option.value)?.choices??[['',option.text]];
+        for(const [value,label] of choices){
+          pages.push({
+            key:'letters/'+option.value+'/'+value,
+            label:option.text+(value?' · '+label:''),
+            open(){
+              if(category.value!==option.value){
+                category.value=option.value;
+                selectedGuide='';
+                categoryPicker.sync();
+              }
+              if(mode!=='letters')chooseMode('letters');
+              syncPracticeOptions();
+              if(selectedGuide!==value||creationPage!=='letters:'+age+':'+value)showPracticePage(value);
+            }
+          });
+        }
+      }
+      const current=mode==='letters'?'letters/'+category.value+'/'+selectedGuide:mode==='free'?'free':mode+'/'+exercise;
+      return {pages,current};
+    }
+    return {start,leave,playDemo,stopDemo:()=>stopDemo(false),bookPages};
   }
   window.SaNaNeuroGym = {mount};
 })();

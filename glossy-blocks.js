@@ -384,6 +384,7 @@
       const all=stock(),pages=Math.max(1,Math.ceil(all.length/pageSize));page=Math.max(0,Math.min(page,pages-1));const columns=STORE_COLUMNS;
       shelf.innerHTML=all.slice(page*pageSize,(page+1)*pageSize).map((item,slot)=>{const key=page+'/'+slot,shown=pickedKey===key&&picked?picked:item;return `<g transform="translate(${slot%columns*SIZE} ${Math.floor(slot/columns)*SIZE})" data-glossy-item="${item.id}" data-glossy-key="${key}" data-glossy-kind="${item.kind}" role="button" tabindex="0" aria-label="${esc(shown.name)} ${machineMode?'part':'block'}" aria-pressed="${pickedKey===key}"><title>${esc(shown.name)}</title>${tile(shown,'store')}${item.kind==='machine-part'?`<ellipse data-glossy-source-focus="" cx="90" cy="82" rx="78" ry="68" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`:`<rect data-glossy-source-focus="" x="10" y="10" width="160" height="160" rx="8" fill="none" stroke="#173e35" stroke-width="6" stroke-dasharray="14 7" pointer-events="none"/>`}</g>`;}).join('');
       if(!all.length&&usingMagnet())shelf.innerHTML='<text x="270" y="270" text-anchor="middle" fill="#286b57" font-size="25" font-weight="800">All blocks placed!</text>';
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
       const noun=machineMode?'Parts':'Blocks';$('inventory').innerHTML=`${all.length}<span>${noun}</span>`;$('inventory').disabled=pages<=1;$('inventory').setAttribute('aria-label',`${all.length} ${noun}${usingMagnet()?' remaining':''}. Page ${page+1} of ${pages}. Use Previous or Next below to browse.`);$('store-pager').hidden=pages<=1;$('store-prev').disabled=page<=0;$('store-next').disabled=page>=pages-1;$('store-page-label').textContent=`Page ${page+1} of ${pages}`;
     }
     function updatePanHint(){if(!active)return;const canvas=room.querySelector('.glossy-canvas');$('pan-hint').hidden=canvas.scrollHeight<=canvas.clientHeight+1;}
@@ -612,7 +613,30 @@ async function snapshot(){
     window.addEventListener('keydown',event=>{if(active&&event.key==='Escape'){closeSize(true);closeCategoryMenu(true);cancel();$('colours').open=false;hint('Your building stays here. Choose a block to continue.');}},{capture:true});
     window.addEventListener('blur',()=>{if(active)cancel();});
     window.addEventListener('orientationchange',()=>{if(active)cancel();});window.addEventListener('pagehide',cancel);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
-    return {start,leave,reset,demo,cancel};
+    function bookPages(){
+      const category=$('category'),current=category.value+'/'+page;
+      const pages=[...category.options].flatMap(option=>{
+        const total=option.value===category.value?stock().length:stores(option.value,age).length;
+        const count=Math.max(1,Math.ceil(total/pageSize));
+        return Array.from({length:count},(_,index)=>({
+          key:option.value+'/'+index,
+          label:option.text+(count>1?' · Page '+(index+1):''),
+          open(){
+            if(option.value!==category.value){
+              if(lockedCategory()){
+                hint('Turn Magnet off to open another block collection. Your build will stay saved.');
+                return;
+              }
+              category.value=option.value;
+              category.dispatchEvent(new Event('change',{bubbles:true}));
+            }
+            changeStorePage(index-page);
+          }
+        }));
+      });
+      return {pages,current};
+    }
+    return {start,leave,reset,demo,cancel,bookPages};
   }
   return {core,mount};
 });

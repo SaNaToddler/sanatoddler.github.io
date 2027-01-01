@@ -292,7 +292,8 @@
     hint('Match the colorful icing on each cookie.');
     if(reset)cookies.reset(state.age);else cookies.show(state.age);
   }
-  countRoomPicker.addEventListener('change',()=>{
+  countRoomPicker.addEventListener('change',updateCountingPage);
+  function updateCountingPage(){
     if(state.activity!=='abacus')return;
     stopDemo();
     cancelCountAdvance();
@@ -307,7 +308,8 @@
       else renderAbacus();
       abacusHint();
     }else resetCountAdventure();
-  });
+    updateGameNavigation();
+  }
   const glossy=window.SaNaGlossyBlocks.mount({app,scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();scheduleNextRound();},onReset:()=>{clearEffects();state.done=false;}});
   const robots=window.SaNaRobotMachines.mount({scene,praise:sanaPraise,hint:words=>hint(words),feedback:()=>{tone(580);haptic(25,0);},complete:words=>{celebrate(words);applause();},onReset:()=>{clearEffects();state.done=false;}});
   const neuroGym=window.SaNaNeuroGym.mount({
@@ -766,14 +768,17 @@
   const tamilMode=$('tamil-writing-mode');
   tamilMode.addEventListener('click',event=>{
     const button=event.target.closest('[data-tamil-mode]');
-    if(!button||button.dataset.tamilMode===app.dataset.writingMode)return;
+    if(button)setTamilMode(button.dataset.tamilMode);
+  });
+  function setTamilMode(mode){
+    if(mode===app.dataset.writingMode)return;
     stopSpeaking();
     finishBoardStroke();
-    app.dataset.writingMode=button.dataset.tamilMode;
+    app.dataset.writingMode=mode;
     whiteBoardSelected=!onTamilReading();
     placeGameTools();
     resetRound();
-  });
+  }
   function setTamilWritingGroup(group,letter){
     const wordGroup=tamilWordGroups[tamilWritingTab];
     const choices=wordGroup?wordGroup.words.map(([word])=>word):tamilWritingGroups[group];
@@ -802,6 +807,7 @@
     stopSpeaking();
     showGuideExample(selectedGuide);
     if(state.sound)speakTamilGuide();
+    updateGameNavigation();
   }
   $('tamil-writing-say').addEventListener('click',()=>{
     stopSpeaking();
@@ -1442,6 +1448,7 @@
     selectAgeBoard();
     showBoardChoices();
     hint(boardGuideHint(value));
+    updateGameNavigation();
   }
   function boardGuideHint(value){
     if(onTamilWriting()){
@@ -2004,12 +2011,13 @@
     save();levelControls();parentAgeControls();
     return true;
   }
-  function chooseParentAge(value){
-    const activity=state.activity,paintMode=state.paintMode,showWhiteBoard=onWhiteBoard();
+  function chooseParentAge(value,lastPage=false){
+    const activity=state.activity,paintMode=state.paintMode;
     if(!setAgeProfile(value))return;
     if(!activity){setChooserPage(chooserPage);return;}
     if(!activityAvailable(activityForAge(activity))){gameMenu();return;}
-    startActivity(activity,paintMode,showWhiteBoard);
+    startActivity(activity,paintMode);
+    openBookPageEdge(lastPage);
   }
   ageOptions.forEach((option,index)=>{
     option.addEventListener('click',()=>chooseParentAge(option.dataset.ageOption));
@@ -2042,13 +2050,15 @@
     const title=bookTitle(bookForActivity(id));
     parentCheck.ask('Answer the sum to open '+title+'.',enter);
   }
-  function openBook(id,age=bookAges(id)[0]){
+  function openBook(id,age=bookAges(id)[0],lastPage=false){
     setAgeProfile(age);
     startActivity(id);
+    openBookPageEdge(lastPage);
   }
   function startActivity(id,paintMode=false,showWhiteBoard=false){
     id=activityForAge(id);
     if(!activityAvailable(id))return;
+    if(id==='abacus'&&!window.SaNaTour?.isSample)countRoomPicker.value='abacus';
     stopSpeaking();lastPraise=-Infinity;
     if(id==='tamil-writing')app.dataset.writingMode='write';
     else delete app.dataset.writingMode;
@@ -3606,17 +3616,152 @@
     const age=book==='tamil-writing'?tamilWritingAge:state.age;
     return bookSteps.findIndex(step=>step.book===book&&step.age===age);
   }
-  function updateGameNavigation(){
-    const index=currentBookStep();
-    for(const [id,direction] of [['game-back',-1],['game-front',1]]){
-      const button=$(id),next=bookSteps[index+direction];
-      const ageLabel=next?.book==='tamil-writing'?'Age 5+':'Age '+next?.age;
-      button.title=next?bookTitle(next.book)+' · '+ageLabel:bookEdges[direction];
-      button.setAttribute('aria-description',button.title);
-      // The unavailable turn keeps focus and gives SaNa's boundary message.
-      button.setAttribute('aria-disabled',String(!next));
+  function selectBookOption(control,index){
+    if(control.selectedIndex===index)return;
+    control.selectedIndex=index;
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function countingPages(){
+    const primary={key:'main',label:countRoomPicker.options[0].text,open(){selectBookOption(countRoomPicker,0);}};
+    const cookiePages=cookies.bookPages(state.age,()=>selectBookOption(countRoomPicker,1));
+    return {pages:[primary,...cookiePages.pages],current:onCookies()?cookiePages.current:primary.key};
+  }
+  function roomPages(){
+    const select=$('home-room-choice');
+    return {
+      current:select.value,
+      pages:[...select.options].filter(option=>!option.disabled).map(option=>({
+        key:option.value,label:option.text,open(){selectBookOption(select,option.index);}
+      }))
+    };
+  }
+  function artPages(){
+    const pages=brushPictures.slice(0,brushCount()).map(([name],index)=>({
+      key:'art/'+index,label:name,
+      open(){
+        if(!onWhiteBoard()&&brushIndex===index)return;
+        whiteBoardSelected=false;
+        brushIndex=index;
+        resetRound();
+      }
+    }));
+    for(const option of guideSelect.options){
+      const guides=guideChoices(option.value);
+      for(const guide of guides.length?guides:['']){
+        pages.push({
+          key:'board/'+option.value+'/'+guide,
+          label:option.text+(guide?' · '+guide:''),
+          open(){
+            if(!onWhiteBoard()){
+              whiteBoardSelected=true;
+              resetRound();
+            }
+            if(app.hasAttribute('data-creative-studio'))toggleCreativeStudio(false);
+            selectBookOption(guideSelect,option.index);
+            if(selectedGuide!==guide)chooseBoardGuide(guide);
+          }
+        });
+      }
+    }
+    const current=onWhiteBoard()?'board/'+guideSelect.value+'/'+selectedGuide:'art/'+brushIndex;
+    return {pages,current};
+  }
+  function tamilWritingPages(){
+    const pages=[];
+    for(const [group,letters] of Object.entries(tamilWritingGroups)){
+      for(const [index,letter] of letters.entries()){
+        const words=tamilVowelSigns[letter]?[[tamilVowelSigns[letter].name]]:wordBank.pictureWords('ta-IN',tamilCard(letter));
+        for(const [picture,[word]] of words.entries()){
+          pages.push({
+            key:'letters/'+group+'/'+index+'/'+picture,
+            label:tamilVowelSigns[letter]?word:letter+' · '+word,
+            open(){
+              if(tamilWritingTab!=='letters'||tamilGroup.value!==group){
+                tamilWritingTab='letters';
+                setTamilWritingGroup(group,letter);
+              }
+              selectBookOption(tamilLetter,index);
+              if(!tamilExample.hidden)selectBookOption(tamilExample,picture);
+            }
+          });
+        }
+      }
+    }
+    for(const [tab,group] of Object.entries(tamilWordGroups)){
+      for(const [index,[word]] of group.words.entries()){
+        pages.push({
+          key:tab+'/'+index,label:word,
+          open(){
+            if(tamilWritingTab!==tab){
+              tamilWritingTab=tab;
+              setTamilWritingGroup(tamilGroup.value);
+            }
+            selectBookOption(tamilLetter,index);
+          }
+        });
+      }
+    }
+    const current=tamilWritingTab==='letters'
+      ?'letters/'+tamilGroup.value+'/'+tamilLetter.selectedIndex+'/'+(tamilExample.hidden?0:tamilExample.selectedIndex)
+      :tamilWritingTab+'/'+tamilLetter.selectedIndex;
+    return {pages,current};
+  }
+  function tamilBookPages(){
+    if(onTamilReading()){
+      const route=readBooks.bookPages();
+      return {current:route.current,pages:[{
+        key:'write-end',label:'Tamil Writing · Write',
+        open(){setTamilMode('write');tamilWritingPages().pages.at(-1)?.open();}
+      },...route.pages]};
+    }
+    const route=tamilWritingPages();
+    return {current:route.current,pages:[...route.pages,{
+      key:'read-start',label:'Tamil Writing · Read',open(){setTamilMode('read');}
+    }]};
+  }
+  function currentBookPages(){
+    switch(state.activity){
+      case 'abacus':return countingPages();
+      case 'brush':return artPages();
+      case 'glossy':return glossy.bookPages();
+      case 'machines':return robots.bookPages();
+      case 'neuro':return neuroGym.bookPages();
+      case 'home-makeover':return roomPages();
+      case 'read-books':return readBooks.bookPages();
+      case 'tamil-writing':return tamilBookPages();
+      default:return {pages:[],current:''};
     }
   }
+  function openBookPageEdge(last){
+    if(onTamilWriting()&&last){
+      setTamilMode('read');
+      readBooks.bookPages().pages.at(-1)?.open();
+    }else{
+      const {pages,current}=currentBookPages();
+      const target=pages.at(last?-1:0);
+      if(target?.key!==current)target?.open();
+    }
+    updateGameNavigation();
+  }
+  function updateGameNavigation(){
+    const index=currentBookStep();
+    if(index<0)return;
+    const {pages,current}=currentBookPages();
+    const pageIndex=pages.findIndex(page=>page.key===current);
+    for(const [id,direction] of [['game-back',-1],['game-front',1]]){
+      const button=$(id),next=bookSteps[index+direction];
+      const subpage=pages[pageIndex+direction];
+      const ageLabel=next?.book==='tamil-writing'?'Age 5+':'Age '+next?.age;
+      button.title=subpage?.label??(next?bookTitle(next.book)+' · '+ageLabel:bookEdges[direction]);
+      button.setAttribute('aria-description',button.title);
+      // The unavailable turn keeps focus and gives SaNa's boundary message.
+      button.setAttribute('aria-disabled',String(!next&&!subpage));
+    }
+  }
+  app.addEventListener('sana-book-page-change',updateGameNavigation);
+  app.addEventListener('change',event=>{
+    if(event.target.matches('#home-room-choice,#robot-category,#robot-store,#robot-variant'))updateGameNavigation();
+  });
   function gameMenu(){fitPlayroom(false);home();homeButton.focus({preventScroll:true});}
   function toggleGameShelf(event){
     // A double-click still switches shelves just once.
@@ -3633,13 +3778,22 @@
   gameHomeButton.addEventListener('click',toggleGameShelf);
   function stepGame(direction){
     if(playLock.active||app.classList.contains('playroom-fit')||!state.activity)return;
+    const {pages,current}=currentBookPages();
+    const pageIndex=pages.findIndex(page=>page.key===current);
+    const subpage=pages[pageIndex+direction];
+    if(subpage){
+      clearBookEdge();
+      subpage.open();
+      updateGameNavigation();
+      return;
+    }
     const next=bookSteps[currentBookStep()+direction];
     if(!next){showBookEdge(direction);return;}
     if(next.book===bookForActivity(state.activity)){
-      chooseParentAge(next.age);
+      chooseParentAge(next.age,direction<0);
       return;
     }
-    requestBookEntry(next.book,()=>openBook(next.book,next.age));
+    requestBookEntry(next.book,()=>openBook(next.book,next.age,direction<0));
   }
   $('game-back').addEventListener('click',()=>stepGame(-1));$('game-front').addEventListener('click',()=>stepGame(1));
   const bookSwipeAreas=app.querySelectorAll('.play-navigation');

@@ -362,9 +362,10 @@
         const upcoming = new Image();
         upcoming.src = './' + upcomingSource;
       }
+      room.dispatchEvent(new Event('sana-book-page-change',{bubbles:true}));
     }
 
-    function startCourse(index = 0) {
+    function startCourse(index = 0, choice = 0) {
       const signed = Boolean(course().signed);
       const counting = isCounting();
       const numberSigns = Boolean(course().numberSigns);
@@ -414,7 +415,7 @@
         start += count;
         return group;
       }) : options));
-      show(index);
+      show(index, choice);
       speakPage();
     }
 
@@ -503,7 +504,33 @@
       }
     });
 
+    function bookPages(){
+      if(!openAge||room.hidden||reader.hidden)return {pages:[],current:''};
+      const pages=Object.entries(booksByAge[openAge]).flatMap(([id,entry])=>{
+        const lesson=entry.courses[locale];
+        if(!lesson)return [];
+        return lesson.pages.flatMap((card,index)=>{
+          const examples=entry.wordChoices?wordBank.pictureWords(locale,card):[[card[0]]];
+          return examples.map(([label],choice)=>({
+            key:id+'/'+index+'/'+choice,
+            label:entry.label+' · '+label,
+            open(){
+              if(id===bookId){
+                if(index!==page||choice!==wordIndex)turn(index,choice);
+                return;
+              }
+              stopReading();
+              bookId=id;
+              startCourse(index,choice);
+            }
+          }));
+        });
+      });
+      return {pages,current:bookId+'/'+page+'/'+wordIndex};
+    }
+
     return {
+      bookPages,
       toggleDemo() {
         if (!room.hidden && !reader.hidden) togglePlayback('demo');
       },
