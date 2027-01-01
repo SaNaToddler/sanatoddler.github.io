@@ -22,24 +22,26 @@
     'Tap Demo to see the selected activity. Tap the board or press Escape to return to play.'];
   const boardCategory = name => required('#white-board-guide-menu [data-category="'+name+'"]');
 
+  const bookNavigationHelp = 'Front goes through Ages 2, 3, 4 and 5, then opens the next book at Age 2. Back reverses the order. A book opened from the shelf starts at Age 2. Tamil Writing opens at Age 5+. At either end, SaNa tells you when there is no other book.';
   const shared = [
+    ['Back, Games and Front', required('#game-back,#game-home,#game-front'), bookNavigationHelp],
     ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose the age in the header. Changing age starts a fresh round with that age’s pictures and challenges.'],
     ['Demo', required('#show-me'), 'Watch a full practice round and see the hand use the game’s controls. Tap anywhere to stop and return to your own game.'],
     ['New', required('#again'), 'Start a fresh round in the current game or mode.'],
-    ['Back, Games and Front', required('#game-back,#game-home,#game-front'), 'Back and Front move through the games and modes. Games opens the other shelf of books.'],
     ['Play settings', required('#play-settings > summary'), 'Open Sound & vibration for the separate sound, background music and touch feedback controls.'],
     ['Game sound', required('#sound'), 'Turn game sounds and SaNa’s voice on or off. Automatic voice leveling and the shared audio preamp maintain clear, consistent volume across the games.'],
     ['Background music', required('#music-toggle'), 'Use Music to turn the background track on or off. It can play while game sounds are off.'],
     ['Touch feedback', required('#vibration-toggle'), 'Turn visual touch waves and haptic (touch) vibration on or off. Haptic vibration works on supported devices.'],
     ['Fit playroom and Normal view', [{selector:'#fit-playroom',hidden:true,label:'Fit playroom',icon:'#playroom-fit-icon'},{selector:'#fit-playroom',hidden:true,label:'Normal view',icon:'#exit-fullscreen-icon'}], 'Fit playroom gives the game more space and keeps its tools. Normal view restores all controls.'],
     ['Play Lock', [{selector:'#play-lock',hidden:true,label:'Unlocked',locked:false},{selector:'#play-lock',hidden:true,label:'Locked',locked:true}], 'Hold for 3 seconds to lock or unlock. Golden waves show the countdown even with touch feedback off. The lock protects the playroom and releases after 15 minutes of inactivity. Device-level gestures remain device controlled.'],
-    ['Return to Welcome', '.brand', 'Tap the house on a portrait phone shelf or the SaNa logo where it’s shown to return to Welcome. More games and Back to first game switch shelves.'],
+    ['Home and Welcome', '#home', 'Use Home to return to the game shelf. On the shelf, tap Home again to return to Welcome and use the optional Addition Lock.'],
     ['Update app', required('#update-app'), 'Check for an app update. The number shows the release running on this device.'],
     ['Print / Save', preview('.screen-export-trigger',{hidden:true,limit:1}), 'Preview, print or save the playroom as an image or PDF.'],
     ['How to Play', required('#how-to-play'), 'Open the instructions for the current book or review these common game controls.']
   ];
 
   const commonControls = [
+    ['Back, Games and Front',bookNavigationHelp+' Games opens the game shelf.'],
     ['Play settings','Open all three sound and touch settings.'],
     ['Game sound','Turn game sounds and the Demo voice on or off.'],
     ['Background music','Turn background music on or off independently.'],
@@ -49,14 +51,13 @@
     ['How to Play','See the instructions for the current book.'],
     ['Demo','Watch a practice round. Tap the game to stop.'],
     ['New','Start a fresh round in the current game.'],
-    ['Back, Games and Front','Back and Front change games or modes. Games opens the shelves.'],
     ['Print / Save','Print the playroom or save an image or PDF.'],
-    ['Return to Welcome','Return to Welcome to change the optional Addition Lock.'],
+    ['Home and Welcome','Home opens the game shelf. Use Home again from the shelf to return to Welcome.'],
     ['Age 2, 3, 4 and 5','Choose an age. Changing age starts a fresh round.'],
     ['Update app','Check for a newer version of SaNaToddler.']
   ].map(([heading,text]) => {
     const source = shared.find(row => row[0] === heading)[1];
-    return [heading,heading === 'Return to Welcome' ? {selector:'.brand',hidden:true,label:'Welcome'} : source,text];
+    return [heading,source,text];
   });
 
   const rooms = {
@@ -632,9 +633,7 @@
 
   let pictureCount = 0;
   function artwork(source,spec = {}) {
-    const svg = source.matches('a.brand')
-      ? [...source.querySelectorAll('svg')].find(icon => icon.getClientRects().length)
-      : source.matches('svg') ? source : source.querySelector('svg');
+    const svg = source.matches('svg') ? source : source.querySelector('svg');
     const image = source.matches('img') ? source : source.querySelector('img');
     if (image && !svg) {
       const photo = element('img','guide-art');
@@ -707,7 +706,7 @@
     const chip = element('span','guide-chip');
     chip.dataset.guideSource = source.id ? '#' + source.id : spec.selector;
     copyStyle(chip,source);
-    const name = spec.label || (source.matches('a.brand') ? source.getAttribute('aria-label') : controlName(source));
+    const name = spec.label || controlName(source);
     if (typeof spec.locked === 'boolean') {
       chip.style.backgroundColor = spec.locked ? '#ad362e' : '#1f6741';
       chip.style.backgroundImage = 'none';

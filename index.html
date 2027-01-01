@@ -247,7 +247,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 <link rel="stylesheet" href="book-cover-title.css?v646">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SaNaToddler">
-<meta name="sana-release" content="sana-toddler-public-v665-tamil-picture-navigation">
+<meta name="sana-release" content="sana-toddler-public-v666-book-age-navigation">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="parent-check.css?v516">
 <link rel="stylesheet" href="play-lock.css?v629">
@@ -306,7 +306,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
       </div>
     </div>
   </section>
-  <footer class="bottomline"><p><span id="offline-status" role="status">Preparing offline play…</span></p><div class="footer-actions"><button class="about-button" type="button" id="about">About this project</button></div></footer>
+  <footer class="bottomline"><p><span id="offline-status" role="status">Preparing offline play…</span></p><div class="footer-actions"><button class="about-button" type="button" id="welcome-controls">Common Game Controls</button><button class="about-button" type="button" id="about">About this project</button></div></footer>
   <div class="dialog-shade" id="dialog-shade" hidden>
     <section class="dialog-panel" id="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
       <h2 id="dialog-title"></h2><div id="dialog-copy"></div><button id="close-dialog" type="button">Got it</button>
@@ -404,6 +404,15 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkConnection();});
   setInterval(()=>{if(!document.hidden)void checkConnection();},60000);
   void checkConnection();
+  document.getElementById('welcome-controls').addEventListener('click',event=>show('Common Game Controls',`
+    <section class="about-card">
+      <ol>
+        <li><strong>Back and Front.</strong> Front goes from Age 2 through 3, 4 and 5, then opens the next book at its first age. Back goes in reverse. SaNa tells you when you reach the first or last book.</li>
+        <li><strong>Open a book.</strong> Pick a cover to start at Age 2. Tamil Writing starts at Age 5+.</li>
+        <li><strong>Games and Home.</strong> Games or Home takes you to the shelf. Use Home on the shelf to return to Welcome.</li>
+        <li><strong>Demo and New.</strong> Demo shows how to play. New starts a fresh round.</li>
+      </ol>
+    </section>`,event.currentTarget));
   document.getElementById('about').addEventListener('click',event=>show('📜 About this project',`
     <section class="about-card"><h3><img class="about-mascot" src="sana-puppy-welcome-circle-v199.png" alt="">SaNa Little Hands</h3><p>Kids Puzzle Library · starting sets for ages 2–5</p><p class="about-quote">“Little hands, happy discoveries.”</p><p class="about-dedication"><strong>Created with love for my grandchildren, SeYon and SeYilai, in Everett, WA 98203, USA.</strong></p>
       <p>Grown-ups can choose any age and select Easy, Medium or Challenge where available. These are starting settings, never ability grades.</p>
@@ -451,7 +460,7 @@ h1 span{display:block;font-size:.62em;letter-spacing:-.8px;margin-bottom:8px;col
 })();
 </script>
 <script src="pwa.js?v584"></script>
-<script src="share.js?v665"></script>
+<script src="share.js?v666"></script>
 <script src="screen-renderer.js?v371"></script>
 <script src="screen-export.js?v475"></script>
 </body>

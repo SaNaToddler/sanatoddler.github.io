@@ -385,12 +385,12 @@
     const other=age===2?3:2;
     await p.tap('[data-age-option="'+other+'"]','The age buttons change which pictures and challenges you see.');
     await p.tap('[data-age-option="'+age+'"]','Tap your age to choose its level again.');
-    await p.tap('#game-back','Back goes to the previous book or mode.',{explain:true});
-    await p.tap('#game-front','Front goes to the next book or mode. A grown-up answers a sum to open another book.',{explain:true});
+    await p.tap('#game-back','Back goes to the previous age. From Age 2, it opens the previous book at Age 5.',{explain:true});
+    await p.tap('#game-front','Front goes to the next age. From Age 5, it opens the next book at its first age.',{explain:true});
     await p.tap('#game-home','Games goes back to the picture chooser.');
     await p.tap('#more-games','More games shows the rest of the books.');
     await p.tap('#first-games','Return to the first page of games.');
-    await p.tap('.brand','SaNa opens the welcome screen for families.',{explain:true});
+    await p.tap('#home','From the game shelf, Home opens the Welcome screen for families.',{explain:true});
     await p.tap('#update-app','Grown-ups use Update to check for a new version.',{explain:true});
   }
 

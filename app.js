@@ -199,7 +199,7 @@
   const {shapes,picnicShapes,ageLimits:shapeLevelLimits,primitive}=window.SaNaShapes;
   let shapeRound=0,shapeAge=null;
   const picnicTotal=()=>shapeLevelLimits[state.age]??shapeLevelLimits[2];
-  // Age is a parent-selected starting level, never a locked progression.
+  // Ages select activity presets. Parents can still jump to any age.
   const shapeBatchSize=4;
   const comingSoon='New game coming soon';
   const slideCentre='slide-centre';
@@ -237,6 +237,8 @@
 
   const bookTenTitle='Jump and Go';
   const bookTenRooms=['jump','coming','ducks','puppies','elephants'];
+  const bookForActivity=activity=>bookTenRooms.includes(activity)?'jump':activity;
+  const bookAges=id=>id==='tamil-writing'?[tamilWritingAge]:[2,3,4,5];
   function activityForAge(id){
     if(!bookTenRooms.includes(id))return id;
     if(state.age===5)return 'jump';
@@ -251,7 +253,7 @@
   const hasAgeSettings=saved.ageSettings&&typeof saved.ageSettings==='object'&&!Array.isArray(saved.ageSettings);
   const ageSettings=hasAgeSettings?saved.ageSettings:{};
   if(!hasAgeSettings)ageSettings.common={level:saved.level,bubbleSpeed:saved.bubbleSpeed,bubbleSize:saved.bubbleSize,bubbleSet:'full'};
-  // Four-button age selector: new sessions default to Age 2; retain saved ages.
+  // The shelf may keep the saved age. A book opened from a cover starts at its first age.
   if(ageProfiles.getAge()===null)ageProfiles.select(2);
   const preferences=()=>ageSettings[ageProfiles.getAge()??'common']??{};
   const initial=preferences();
@@ -1883,6 +1885,7 @@
   const ageFiveShortcut=$('age-five-preview-shortcut');
   cardGrid.innerHTML=Object.entries(activities).filter(([id])=>Object.hasOwn(bookCovers,id)).map(([id,activity])=>bookCard(id,activity)).join('');
   const bookCards=[...cardGrid.querySelectorAll('[data-activity]')];
+  const bookSteps=bookCards.flatMap(({dataset:{activity}})=>bookAges(activity).map(age=>({book:activity,age})));
   const playableBooks=()=>bookCards.filter(card=>activityAvailable(activityForAge(card.dataset.activity)));
   const preferredSlots=6;
   let chooserPage=0,shelfSlots=preferredSlots;
@@ -1913,7 +1916,12 @@
     ageFiveShortcut.hidden=state.age!==null||(chooserPage===0&&hasMore);
     $('card-page').textContent=chooserPage?'More games':'First games';
     const homeDestination=hasMore?(chooserPage?'Back to first game':'More games'):'Back to games';
-    homeButton.title=gameHomeButton.title=homeDestination;
+    const homeLabel=state.activity?'Back to game books':'Return to Welcome';
+    homeButton.title=homeLabel;
+    homeButton.setAttribute('aria-label',state.activity?'Home · Game books':'Home · Welcome');
+    if(state.activity)homeButton.setAttribute('aria-controls','activity-grid');
+    else homeButton.removeAttribute('aria-controls');
+    gameHomeButton.title=homeDestination;
   }
   function fitBookShelf(){
     const style=getComputedStyle(cardGrid);
@@ -1955,8 +1963,7 @@
   firstGamesButton.addEventListener('click',()=>goToShelf(0));
   ageFiveShortcut.addEventListener('click',()=>{
     requestBookEntry(slideCentre,()=>{
-      chooseParentAge(5);
-      startActivity(slideCentre);
+      openBook(slideCentre,5);
       $('game-home').focus({preventScroll:true});
     });
   });
@@ -1986,17 +1993,20 @@
     app.dataset.age=String(state.age??'family');
     ageOptions.forEach(option=>{const active=Number(option.dataset.ageOption)===(state.age??2);option.setAttribute('aria-checked',String(active));option.tabIndex=active?0:-1;});
     app.classList.toggle('age-profile',state.age!==null);
-    const welcome=app.querySelector('a.brand');if(welcome)welcome.href=ageProfiles.navigation('index.html');
   }
-  function chooseParentAge(value){
-    if(String(state.age??'')===String(value))return;
-    const activity=state.activity,paintMode=state.paintMode,showWhiteBoard=onWhiteBoard();
+  function setAgeProfile(value){
+    if(String(state.age??'')===String(value))return false;
     save();ageProfiles.select(value);state.age=ageProfiles.getAge();const selected=preferences();
     state.level=1;
     state.bubbleSpeed=Object.hasOwn(bubbleSpeeds,selected.bubbleSpeed)?selected.bubbleSpeed:null;state.bubbleSize=Object.hasOwn(bubbleDiameters,selected.bubbleSize)?selected.bubbleSize:null;
     state.bubbleSet=selected.bubbleSet==='full'||state.age===null?'full':'starter';state.bubbleMode=profile().bubbleMode;state.brushSize=presets[profile().brushSize];
     try{history.replaceState(null,'',ageProfiles.navigation(location.pathname+location.search));}catch{/* The current page choice still works without history access. */}
     save();levelControls();parentAgeControls();
+    return true;
+  }
+  function chooseParentAge(value){
+    const activity=state.activity,paintMode=state.paintMode,showWhiteBoard=onWhiteBoard();
+    if(!setAgeProfile(value))return;
     if(!activity){setChooserPage(chooserPage);return;}
     if(!activityAvailable(activityForAge(activity))){gameMenu();return;}
     startActivity(activity,paintMode,showWhiteBoard);
@@ -2016,12 +2026,11 @@
     heading.textContent=title;
     heading.hidden=!title;
   }
-  function home(){const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;readBooks.leave();homeMakeover.leave();slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
+  function home(){clearBookEdge();const previousActivity=state.activity;clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;stopSpeaking();comingPage.hidden=true;readBooks.leave();homeMakeover.leave();slideCentreRoom?.leave();pickDrop.leave();findAsked.leave();whiteBoardSelected=false;updateWhiteBoard();playSettings.open=false;glossy.leave();robots.leave();picturePuzzle.leave();neuroGym.leave();monkeyClimb.leave();duckPond?.leave();puppyParade?.leave();elephantTrail?.leave();cancelCountAdvance();stopBubbles();cancelGesture();clearEffects();artGeneration++;artState('ready');state.activity=null;syncBookTitle();updateCountRooms();state.selected=null;const header=app.querySelector('.topbar');header.append($('sound'),$('music-toggle'),$('vibration-toggle'));app.dataset.view='home';placeGameTools();parentAgeControls();$('home-view').hidden=false;$('activity-view').hidden=true;fitBookShelf();setChooserPage(previousActivity?pageForBook(previousActivity):chooserPage);$('again').hidden=true;$('show-me').hidden=true;$('bubble-tracker').hidden=true;$('item-progress-strip').hidden=true;progress(0,0);hint('Choose a picture. I’ll play with you!');}
   function levelControls(){document.querySelectorAll('[data-level]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===state.level)));}
   function setLevel(level,reset=true){cancelGesture();const changed=state.level!==level;state.level=level;if(changed)state.brushSize=presets[profile().brushSize];levelControls();save();if(reset&&state.activity)resetRound();else if(reset)hint(level===2?'Medium level: choose a picture and play together!':level===1?'Easy level: fewer, bigger things to try.':'Challenge level: a few more things to discover.');}
   function requestBookEntry(id,enter){
-    const bookId=activity=>bookTenRooms.includes(activity)?'jump':activity;
-    if(bookId(id)===bookId(state.activity)){
+    if(bookForActivity(id)===bookForActivity(state.activity)){
       enter();
       return;
     }
@@ -2030,8 +2039,12 @@
       enter();
       return;
     }
-    const title=bookTenRooms.includes(id)?bookTenTitle:activities[id].title;
+    const title=bookTitle(bookForActivity(id));
     parentCheck.ask('Answer the sum to open '+title+'.',enter);
+  }
+  function openBook(id,age=bookAges(id)[0]){
+    setAgeProfile(age);
+    startActivity(id);
   }
   function startActivity(id,paintMode=false,showWhiteBoard=false){
     id=activityForAge(id);
@@ -2040,8 +2053,9 @@
     if(id==='tamil-writing')app.dataset.writingMode='write';
     else delete app.dataset.writingMode;
     if(!window.SaNaTour?.isSample)voice.prime();
-    whiteBoardSelected=showWhiteBoard||id==='tamil-writing';setChooserPage(pageForBook(id));closeAgeMenu();playSettings.open=false;$('play-settings-panel').append($('sound'),$('music-toggle'),$('vibration-toggle'));state.activity=id;state.paintMode=paintMode;app.dataset.view=id;placeGameTools();syncBookTitle();$('home-view').hidden=true;$('activity-view').hidden=false;$('again').hidden=false;$('show-me').hidden=false;$('activity-name').textContent=activities[id].title;$('step-note').textContent=activities[id].note;resetRound();}
+    whiteBoardSelected=showWhiteBoard||id==='tamil-writing';state.activity=id;setChooserPage(pageForBook(id));closeAgeMenu();playSettings.open=false;$('play-settings-panel').append($('sound'),$('music-toggle'),$('vibration-toggle'));state.paintMode=paintMode;app.dataset.view=id;placeGameTools();syncBookTitle();$('home-view').hidden=true;$('activity-view').hidden=false;$('again').hidden=false;$('show-me').hidden=false;$('activity-name').textContent=activities[id].title;$('step-note').textContent=activities[id].note;resetRound();}
   function resetRound({nextPairSet=false}={}){
+    clearBookEdge();
     roundSerial++;
     clearTimeout(slideAdvanceTimer);slideDoorAnimating=false;cancelCountAdvance();$('art-reward').hidden=true;stopBubbles();cancelGesture();clearEffects();state.done=false;state.selected=null;state.strokes=[];
     $('play-levels').hidden=true;$('abacus-stage').hidden=state.activity!=='abacus';
@@ -3457,7 +3471,7 @@
     if(!activityAvailable(activityForAge(id)))return;
     requestBookEntry(id,()=>{
       tone(500);
-      startActivity(id);
+      openBook(id);
       $('game-home').focus({preventScroll:true});
     });
   }));
@@ -3569,10 +3583,40 @@
   }
   const playLock=window.SaNaPlayLock(app,fitPlayroom);
   fitPlayroomButton.addEventListener('click',()=>fitPlayroom(!app.classList.contains('playroom-fit')));
-  const gameSteps=()=>Object.keys(activities).filter(activityAvailable).flatMap(activity=>[1].flatMap(level=>(activity==='bubbles'?['plain','numbers','letters','shapes']:activity==='brush'?['clean','paint']:['']).map(mode=>({activity,level,mode}))));
-  function currentStep(){return gameSteps().findIndex(step=>step.activity===state.activity&&((state.activity==='abacus'&&state.age===null)||step.level===state.level)&&step.mode===(state.activity==='bubbles'?state.bubbleMode:state.activity==='brush'?(state.paintMode?'paint':'clean'):''));}
-  function stepLabel(step){if(step?.activity==='coming')return comingSoon;if(step?.activity===slideCentre)return slideCentreTitle;if(step?.activity==='read-books')return activities['read-books'].title;return step?`${activities[step.activity].title} · ${['','Easy','Medium','Challenge'][step.level]}${step.mode?' · '+(bubbleModes[step.mode]?.label||step.mode):''}`:'Games';}
-  function updateGameNavigation(){const index=currentStep(),steps=gameSteps();for(const [id,direction] of [['game-back',-1],['game-front',1]]){$(id).title=stepLabel(steps[index+direction]);$(id).setAttribute('aria-description',$(id).title);}}
+  const bookEdges={
+    '-1':'You’re at the first book! Tap Games or Home to choose another book.',
+    1:'You’ve reached the last book! More books are coming.'
+  };
+  const bookEdge=$('book-edge-bubble'),bookEdgeCopy=$('book-edge-copy');
+  let bookEdgeTimer;
+  function clearBookEdge(){
+    clearTimeout(bookEdgeTimer);
+    bookEdge.hidden=true;
+    bookEdgeCopy.textContent='';
+  }
+  function showBookEdge(direction){
+    clearTimeout(bookEdgeTimer);
+    bookEdge.hidden=false;
+    bookEdgeCopy.textContent=bookEdges[direction];
+    bookEdgeTimer=setTimeout(clearBookEdge,5500);
+  }
+  function bookTitle(id){return id==='jump'?bookTenTitle:activities[id].title;}
+  function currentBookStep(){
+    const book=bookForActivity(state.activity);
+    const age=book==='tamil-writing'?tamilWritingAge:state.age;
+    return bookSteps.findIndex(step=>step.book===book&&step.age===age);
+  }
+  function updateGameNavigation(){
+    const index=currentBookStep();
+    for(const [id,direction] of [['game-back',-1],['game-front',1]]){
+      const button=$(id),next=bookSteps[index+direction];
+      const ageLabel=next?.book==='tamil-writing'?'Age 5+':'Age '+next?.age;
+      button.title=next?bookTitle(next.book)+' · '+ageLabel:bookEdges[direction];
+      button.setAttribute('aria-description',button.title);
+      // The unavailable turn keeps focus and gives SaNa's boundary message.
+      button.setAttribute('aria-disabled',String(!next));
+    }
+  }
   function gameMenu(){fitPlayroom(false);home();homeButton.focus({preventScroll:true});}
   function toggleGameShelf(event){
     // A double-click still switches shelves just once.
@@ -3582,17 +3626,20 @@
     if(state.activity)gameMenu();
     setChooserPage(nextPage);
   }
-  homeButton.addEventListener('click',toggleGameShelf);
+  homeButton.addEventListener('click',()=>{
+    if(state.activity)gameMenu();
+    else location.assign(ageProfiles.navigation('index.html'));
+  });
   gameHomeButton.addEventListener('click',toggleGameShelf);
   function stepGame(direction){
-    if(playLock.active)return;
-    const next=gameSteps()[currentStep()+direction];
-    if(!next){gameMenu();return;}
-    requestBookEntry(next.activity,()=>{
-      setLevel(next.level,false);
-      if(next.activity==='bubbles')state.bubbleMode=next.mode;
-      startActivity(next.activity,next.mode==='paint');
-    });
+    if(playLock.active||app.classList.contains('playroom-fit')||!state.activity)return;
+    const next=bookSteps[currentBookStep()+direction];
+    if(!next){showBookEdge(direction);return;}
+    if(next.book===bookForActivity(state.activity)){
+      chooseParentAge(next.age);
+      return;
+    }
+    requestBookEntry(next.book,()=>openBook(next.book,next.age));
   }
   $('game-back').addEventListener('click',()=>stepGame(-1));$('game-front').addEventListener('click',()=>stepGame(1));
   const bookSwipeAreas=app.querySelectorAll('.play-navigation');

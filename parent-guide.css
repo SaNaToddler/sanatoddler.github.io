@@ -13,7 +13,6 @@
 #app.immersive #how-to-play-full{display:flex;position:absolute;left:82px;bottom:12px;z-index:35;min-height:34px;max-height:38px;font-size:12px}
 #app.narrow .guide-trigger{min-height:28px;font-size:11px;padding:3px 4px;gap:2px}
 #app.narrow[data-view="home"] .topbar{gap:2px;padding-inline:4px}
-#app.narrow[data-view="home"] #home{display:none}
 #app.narrow[data-view="home"] .topbar .icon-button{width:28px;min-width:28px;height:30px;padding:4px}
 #app.narrow[data-view="home"] .app-update-button{min-width:65px;min-height:30px;font-size:11px;padding:3px 4px;gap:2px}
 #app.narrow[data-view="home"] .brand-mark{width:24px;height:28px}
