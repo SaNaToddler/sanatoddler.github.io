@@ -234,8 +234,10 @@
           button.setAttribute('aria-current',String(option.selected));
           const chooseOption=()=>{
             if(button.disabled)return;
-            select.value=option.value;
-            select.dispatchEvent(new Event('change',{bubbles:true}));
+            if(select.value!==option.value){
+              select.value=option.value;
+              select.dispatchEvent(new Event('change',{bubbles:true}));
+            }
             sync();
             details.open=false;
             summary.focus({preventScroll:true});

@@ -1818,7 +1818,7 @@
     }
 
     function selectRange(mode,range){
-      if (!itemsForRange(range).length) return;
+      if ((activeMode===mode&&activeRange===range)||!itemsForRange(range).length) return;
       activeMode=mode;
       activeRange=range;
       selectedRanges[mode]=range;

@@ -1052,7 +1052,7 @@
       chooseBoardGuide('');
     }
     toggleCreativeStudio(open);
-    hint(open?'Draw or add a picture.':'Write or draw anywhere on the White Board.');
+    hint(open?'Draw or add a picture. Back returns to the last sign.':'Write or draw anywhere on the White Board.');
     updateGameNavigation();
   }
   const boardControls=$('white-board-controls'),boardHistory=$('white-board-history');
@@ -1459,6 +1459,7 @@
       if(sign)return sign.name;
       return value==='ஃ'?'Tap each of the three dots.':activities['tamil-writing'].hint;
     }
+    if(guideSelect.value==='signs'&&value===guideChoices('signs').at(-1))return 'Trace the sign. Front opens Creative Studio.';
     if(value==='●')return 'Tap inside the circle to draw a dot.';
     if(value==='÷')return 'Brush anywhere inside the line and the two dots.';
     if(guideSelect.value==='notebook')return 'Write on the notebook page.';
@@ -1569,9 +1570,10 @@
     if(!event.isTrusted||!app.hasAttribute('data-creative-studio'))return;
     const demo=studioFrame.contentWindow?.SaNaStudioDemo;
     if(!demo?.active?.())return;
+    demo.stop();
+    if(event.type==='click'&&event.target.closest('#game-back,#game-front'))return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    demo.stop();
   }
   document.addEventListener('click',stopEmbeddedStudioDemo,true);
   document.addEventListener('keydown',event=>{
@@ -1584,6 +1586,7 @@
     updateGuidePicker();
     if(!onWhiteBoard())return;
     if(app.hasAttribute('data-creative-studio'))toggleCreativeStudio(false);
+    else if(boardStrip.dataset.boardChoices===state.age+'/'+guideSelect.value)return;
     chooseBoardGuide(guideChoices(guideSelect.value)[0]||'');
   });
   const whiteBoardAge=()=>onTamilWriting()?tamilWritingAge:state.age;
@@ -3501,7 +3504,11 @@
   document.querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>setLevel(Number(button.dataset.level))));
   // Share one settings area so normal phone play has height for several readable rows.
   $('bubble-settings').prepend($('bubble-modes'));
-  document.querySelectorAll('[data-bubble-mode]').forEach(button=>button.addEventListener('click',()=>{state.bubbleMode=button.dataset.bubbleMode;resetRound();}));
+  document.querySelectorAll('[data-bubble-mode]').forEach(button=>button.addEventListener('click',()=>{
+    if(state.bubbleMode===button.dataset.bubbleMode)return;
+    state.bubbleMode=button.dataset.bubbleMode;
+    resetRound();
+  }));
   $('bubble-full-set').addEventListener('click',()=>{state.bubbleSet=state.bubbleSet==='full'?'starter':'full';save();resetRound();});
   document.querySelectorAll('[data-bubble-speed]').forEach(button=>button.addEventListener('click',()=>{state.bubbleSpeed=button.dataset.bubbleSpeed;updateBubbleSettings();save();}));
   document.querySelectorAll('[data-bubble-size]').forEach(button=>button.addEventListener('click',()=>{state.bubbleSize=button.dataset.bubbleSize;updateBubbleSettings();fitBubbleField();save();}));
@@ -3617,10 +3624,10 @@
     bookEdge.hidden=true;
     bookEdgeCopy.textContent='';
   }
-  function showBookEdge(direction){
+  function showBookMessage(text){
     clearTimeout(bookEdgeTimer);
     bookEdge.hidden=false;
-    bookEdgeCopy.textContent=bookEdges[direction];
+    bookEdgeCopy.textContent=text;
     bookEdgeTimer=setTimeout(clearBookEdge,5500);
   }
   function bookTitle(id){return id==='jump'?bookTenTitle:activities[id].title;}
@@ -3793,8 +3800,23 @@
     if(state.activity==='pickdrop')return pickDrop.detailPages();
     return {pages:[],current:''};
   }
-  function nearbyPage({pages,current},direction){
-    return pages[pages.findIndex(page=>page.key===current)+direction];
+  function locatePage(route){
+    const {pages,current}=route;
+    const index=pages.findIndex(page=>page.key===current);
+    return {pages,index,known:!pages.length||index>=0};
+  }
+  const unknownBookPageMessage='Choose a game page to use Back or Front.';
+  function currentBookLocation(){
+    return {book:currentBookStep(),main:locatePage(currentBookPages()),detail:locatePage(activeDetailPages())};
+  }
+  function bookTurn(location,direction){
+    if(location.book<0||!location.main.known||!location.detail.known)return {message:unknownBookPageMessage};
+    const detail=location.detail.pages[location.detail.index+direction];
+    if(detail)return {subpage:detail,detail:true};
+    const subpage=location.main.pages[location.main.index+direction];
+    if(subpage)return {subpage};
+    const next=bookSteps[location.book+direction];
+    return next?{next}:{message:bookEdges[direction]};
   }
   function openDetailEdge(last){
     const {pages,current}=activeDetailPages();
@@ -3816,17 +3838,15 @@
     updateGameNavigation();
   }
   function updateGameNavigation(){
-    const index=currentBookStep();
-    if(index<0)return;
-    const route=currentBookPages(),details=activeDetailPages();
+    if(!state.activity)return;
+    const location=currentBookLocation();
     for(const [id,direction] of [['game-back',-1],['game-front',1]]){
-      const button=$(id),next=bookSteps[index+direction];
-      const subpage=nearbyPage(details,direction)??nearbyPage(route,direction);
+      const button=$(id),{subpage,next,message}=bookTurn(location,direction);
       const ageLabel=next?.book==='tamil-writing'?'Age 5+':'Age '+next?.age;
-      button.title=subpage?.label??(next?bookTitle(next.book)+' · '+ageLabel:bookEdges[direction]);
+      button.title=message??subpage?.label??(bookTitle(next.book)+' · '+ageLabel);
       button.setAttribute('aria-description',button.title);
-      // The unavailable turn keeps focus and gives SaNa's boundary message.
-      button.setAttribute('aria-disabled',String(!next&&!subpage));
+      // Keep the unavailable arrow focusable so SaNa can explain why it cannot turn.
+      button.setAttribute('aria-disabled',String(Boolean(message)));
     }
   }
   app.addEventListener('sana-book-page-change',updateGameNavigation);
@@ -3850,8 +3870,9 @@
   function stepGame(direction){
     if(playLock.active||app.classList.contains('playroom-fit')||!state.activity)return;
     if(state.activity==='puzzle'&&!picturePuzzle.ready())return;
-    const detail=nearbyPage(activeDetailPages(),direction);
-    const subpage=detail??nearbyPage(currentBookPages(),direction);
+    const {subpage,detail,next,message}=bookTurn(currentBookLocation(),direction);
+    if(message){showBookMessage(message);return;}
+    if(app.hasAttribute('data-creative-studio'))studioFrame.contentWindow?.SaNaStudioDemo?.stop();
     if(subpage){
       clearBookEdge();
       subpage.open();
@@ -3859,8 +3880,6 @@
       updateGameNavigation();
       return;
     }
-    const next=bookSteps[currentBookStep()+direction];
-    if(!next){showBookEdge(direction);return;}
     if(next.book===bookForActivity(state.activity)){
       chooseParentAge(next.age,direction<0);
       return;

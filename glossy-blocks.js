@@ -562,7 +562,16 @@ async function snapshot(){
     });
     $('category').addEventListener('change',()=>{if(lockedCategory()){$('category').value=lockedCategory();syncCategoryTab();hint('Collection locked. Clear the build or turn Magnet off to change it.');return;}cancel();if(machineMode){lastMachineCategory=$('category').value;try{if(!window.SaNaTour?.isSample)localStorage.setItem(machineCategoryStorageKey,lastMachineCategory);}catch{/* The in-memory choice still survives age and game changes. */}}else{lastCategory=$('category').value;try{if(!window.SaNaTour?.isSample)localStorage.setItem(categoryStorageKey,lastCategory);}catch{/* The in-memory choice still survives age and game changes. */}}page=0;picked=null;pickedKey=null;selected=-1;closeCategoryMenu();syncCategoryTab();updateLookReference();render();hint(machineMode?`Choose ${$('category-name').textContent.toLowerCase()} and place each loose part in Assemble.`:'Pick a block. Build stays.');});
     $('category-toggle').addEventListener('click',()=>{if(lockedCategory())return;const menu=$('category-menu'),open=menu.hidden;menu.hidden=!open;$('category-toggle').setAttribute('aria-expanded',String(open));if(open)menu.querySelector('[aria-selected="true"]')?.focus({preventScroll:true});});
-    $('category-menu').addEventListener('click',event=>{const option=event.target.closest('[data-glossy-category-option]');if(!option||lockedCategory())return;$('category').value=option.dataset.glossyCategoryOption;$('category').dispatchEvent(new Event('change',{bubbles:true}));$('category-toggle').focus({preventScroll:true});});
+    $('category-menu').addEventListener('click',event=>{
+      const option=event.target.closest('[data-glossy-category-option]'),category=$('category');
+      if(!option||lockedCategory())return;
+      if(category.value!==option.dataset.glossyCategoryOption){
+        category.value=option.dataset.glossyCategoryOption;
+        category.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      closeCategoryMenu();
+      $('category-toggle').focus({preventScroll:true});
+    });
     $('look').addEventListener('click',()=>{const show=$('look-panel').hidden;$('look-panel').hidden=!show;$('look').textContent=show?'Back to build':'Look';$('look').setAttribute('aria-pressed',String(show));if(show)hint(`Look at the completed ${$('category-name').textContent.toLowerCase()} reference. Press Back to build when ready.`);else hint('Your Assemble room is ready. Place the loose parts where you want them.');});
     $('colour').addEventListener('input',event=>setColour(event.target.value));
     room.querySelector('.glossy-swatches').addEventListener('click',event=>{const button=event.target.closest('[data-glossy-colour]');if(button){setColour(button.dataset.glossyColour);$('colours').open=false;$('colour-toggle').focus({preventScroll:true});}});

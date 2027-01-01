@@ -1740,6 +1740,7 @@
     $('mode').addEventListener('change',() => chooseMode($('mode').value));
     $('create-mode').addEventListener('change',() => chooseMode($('create-mode').value));
     category.addEventListener('change',()=>{
+      if(thumbnails.dataset.category===category.value&&practiceAge===age)return;
       selectedGuide='';
       categoryPicker.sync();
       syncPracticeOptions();

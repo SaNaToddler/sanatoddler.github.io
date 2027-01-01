@@ -22,7 +22,7 @@
     'Tap Demo to see the selected activity. Tap the board or press Escape to return to play.'];
   const boardCategory = name => required('#white-board-guide-menu [data-category="'+name+'"]');
 
-  const bookNavigationHelp = 'Front visits each game page for the current age, including pages in dropdowns and beside them, before moving on. After Age 5 it opens the next book at its first age. Back reverses the order. Pick a cover or a dropdown choice to jump straight there. Books start at Age 2, and Tamil Writing starts at Age 5+. SaNa tells you when you reach either end.';
+  const bookNavigationHelp = 'Front visits each game page for the current age, including pages in dropdowns and beside them, before moving on. After Age 5 it opens the next book at its first age. Back reverses the order. Pick a cover, dropdown choice or tab to jump straight there. Back and Front continue from that page. Books start at Age 2, and Tamil Writing starts at Age 5+. SaNa tells you when you reach either end.';
   const shared = [
     ['Back, Games and Front', required('#game-back,#game-home,#game-front'), bookNavigationHelp],
     ['Age 2, 3, 4 and 5', required('[data-age-option]'), 'Choose the age in the header. Changing age starts a fresh round with that age’s pictures and challenges.'],

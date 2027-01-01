@@ -107,8 +107,11 @@
     const button=event.target.closest('button[data-index]');
     if(!button||!familySelect)return;
     familyPicker.hidePopover();
-    familySelect.selectedIndex=Number(button.dataset.index);
-    familySelect.dispatchEvent(new Event('change',{bubbles:true}));
+    const index=Number(button.dataset.index);
+    if(familySelect.selectedIndex!==index){
+      familySelect.selectedIndex=index;
+      familySelect.dispatchEvent(new Event('change',{bubbles:true}));
+    }
     familyTrigger.focus({preventScroll:true});
   });
   window.addEventListener('resize',()=>{
